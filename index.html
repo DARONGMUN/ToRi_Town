@@ -6511,7 +6511,11 @@ const SheetNet = {
   localThink() {
     const now = Date.now();
     let st = this.localLoad();
-    if (!st) st = { key: null, tx: 0, ty: 0, spawnedAt: 0, claimedAt: null, nextAt: now + 20000 };
+    if (!st) {
+      /* first run offline: one sheet is due in 20 s, then every 3–8 minutes */
+      st = { key: null, tx: 0, ty: 0, spawnedAt: 0, claimedAt: null, nextAt: now + 20000 };
+      this.localSave(st);
+    }
     const active = st.key && !st.claimedAt && (now - st.spawnedAt) < SHEET_TTL_MS;
     if (active) {
       applySheetSpawn(st.tx, st.ty, st.key);
