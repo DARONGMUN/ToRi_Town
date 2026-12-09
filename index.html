@@ -4244,7 +4244,7 @@ const plaza = makeScene({
   },
   interacts: [
     { x: 20, y: 19, w: 1, h: 1, name: '마을 안내 표지판', act: 'sign' },
-    { x: 23, y: 12, w: 6, h: 6, name: '분수', act: 'fountain' },
+    /* v16: the fountain is scenery — no [A] prompt floating over the water */
     { x: 32, y: 14, w: 2, h: 1, name: '마을 게시판', act: 'board' },
   ],
   /* v16: the four benches in the first plaza can be sat on — each time a
@@ -11017,7 +11017,7 @@ function enterWorld() {
   sfxCheer();
   /* v14: no welcome popup in the middle of the screen — the chat line is
      enough, and the village is playable from the first second */
-  toast('🎸 ToRi_Town v14에 오신 걸 환영해요!', 2400);
+  toast('🎸 ToRi_Town v16에 오신 걸 환영해요!', 2400);
   Chat.add('안내', '픽셀 마을에 오신 걸 환영해요! 반짝이는 악보를 탭해서 주우면 그 곡이 바로 흘러요.', false);
   if (maybeRestoreBaetoriRiff() || state.riffRestoreNotice) {
     state.riffRestoreNotice = false;
