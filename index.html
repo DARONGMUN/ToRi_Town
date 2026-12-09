@@ -2406,10 +2406,9 @@ function outfitThumb(key, px, emoKey) {
   /* only the character: the expression marks beside the head (the "..." puff,
      the anger cross) have no place on a shop card — the bake records the
      body's own box, so the crop hugs the figure and nothing else */
-  const b0 = (typeof g.bx0 === 'number') ? g.bx0 : Math.round(g.ax) - 30;
-  const b1 = (typeof g.bx1 === 'number') ? g.bx1 : Math.round(g.ax) + 30;
-  const sx = Math.max(0, Math.min(b0, Math.round(g.ax) - 20) + OUTFIT_PAD - 2);
-  const sw = Math.min(pv.width - sx, (Math.max(b1, Math.round(g.ax) + 20) - Math.min(b0, Math.round(g.ax) - 20)) + OUTFIT_PAD * 2 + 4);
+  const cxa = Math.round(g.ax);
+  const sx = Math.max(0, cxa - 27 + OUTFIT_PAD);
+  const sw = Math.min(pv.width - sx, 52);
   const sy = Math.max(0, g.ay + OUTFIT_PAD - 118);
   const sh = Math.min(pv.height - sy, 118 + OUTFIT_PAD);
   const kk = Math.min(cv.width / sw, cv.height / sh) * 0.96;
