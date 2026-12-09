@@ -64,6 +64,10 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #sheetPill:active{transform:translateY(1px);}
 #sheetPill .ic{font-size:13px;}
 #sheetPill .v{font-weight:900;font-size:13px;letter-spacing:.2px;font-variant-numeric:tabular-nums;}
+/* v16: a quiet "one sheet is out there" — a soft glow, nothing more */
+#sheetPill.sheet-live{box-shadow:0 0 0 2px rgba(255,226,150,.55), 0 6px 16px rgba(200,150,40,.22);}
+#sheetPill.sheet-live .ic{animation:sheetGlow 1.8s ease-in-out infinite;}
+@keyframes sheetGlow{0%,100%{filter:none;}50%{filter:drop-shadow(0 0 4px rgba(255,220,130,.95));}}
 #sheetPill .u{font-size:9.5px;color:var(--muted);font-weight:800;letter-spacing:.4px;}
 #sheetPill.bump{animation:bump .45s;}
 
@@ -1025,7 +1029,6 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div id="fade"></div>
   <!-- v14: no hidden audio-only frames — every song plays in a small player
        you can actually see (iOS Safari mutes a hidden iframe) -->
-  <div id="ytHost" aria-hidden="true"><div id="ytFrame"></div></div>
 
   <div id="hud">
     <!-- top-left: minimap + riff + online list -->
@@ -1067,15 +1070,6 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     </button>
     <div id="prompt"><span class="key" id="promptKey">E</span><span class="p-name" id="promptName">상호작용</span></div>
     <div id="dialog"><div class="d-name" id="dName"></div><div class="d-text" id="dText"></div></div>
-    <!-- v14: the sheet's Builder's Grooves song plays in this little card -->
-    <div id="buskCard" title="악보 연주 중">
-      <div class="bc-head">
-        <span class="bc-ic">🎼</span>
-        <span class="bc-song"><b id="buskTitle">GLEN NA MARA</b><small id="buskSub">악보 연주 중</small></span>
-        <button class="bc-btn" id="buskStop" aria-label="연주 멈추기">✕</button>
-      </div>
-      <div class="bc-video"><div id="ytFrame3"></div></div>
-    </div>
 
     <div id="toast"></div>
     <div id="zoneTitle"><div class="zt" id="zt"></div><div class="zs" id="zs"></div></div>
@@ -1459,11 +1453,6 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div id="rhythm">
     <div class="rh-top">
       <div class="rh-song"><div class="t" id="rhTitle">괴인 - In My Pocket</div><div class="s" id="rhSub">BASS PART</div><div class="rh-src" id="rhSrc">🎹 내장 130BPM 트랙</div></div>
-      <div class="rh-video" id="rhVideoCard">
-        <div class="rhv-frame"><div id="ytFrame2"></div></div>
-        <button class="rhv-play" id="rhvPlay">▶ 노래 켜기</button>
-        <div class="rhv-cap" id="rhvCap">괴인 - In My Pocket</div>
-      </div>
       <div class="rh-stats">
         <div class="rh-combo" id="rhCombo"></div>
         <div class="rh-score" id="rhScore">0</div>
@@ -1476,7 +1465,6 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="rh-judge" id="rhJudge"></div>
       <div class="rh-progress"><i id="rhProg"></i></div>
       <div class="rh-howto" id="rhHowto"></div>
-      <button class="rh-sound" id="rhSound">🔊 소리가 안 나면 여기를 탭</button>
       <button class="rh-sync-open" id="rhSyncOpen">🥁 박자 맞추기</button>
       <div class="rh-sync-panel" id="rhSyncPanel">
         <div class="rsp-head">노래에 맞춰 <b>8~12번</b> 두드려 주세요</div>
@@ -1967,6 +1955,140 @@ function spr5Face(style, emo, px) {
   const k = Math.max(px / sw, px / sh);
   c.drawImage(set.body, sx, sy, sw, sh, (px - sw * k) / 2, (px - sh * k) / 2, sw * k, sh * k);
   return cv;
+}
+
+/* seated sprites v16 — baked from the five drawings (see tools16/bake_seat.py) */
+'use strict';
+const SEAT_SPR = {"a": {"w": 82, "h": 104, "r": ".32#7H.6#7.29/.29#4MF3MH#2.3#3MF3H#4.26/.27#3HFA5EAB#5FBA5BF#3.25/.26#2MFA11#3FA10F#2.24/.24M#2FA13F#MEA4BA6F#2.23/.23H#2BA7FM#HMA3HFA2BM5FA5H#2.21/.18#6MBA6F#6HA6MFAE2BF2A5H#6.16/.17#3M2FBA7M#MFA2FM#MA7FMF2EA7B3FH#2.15/.16#2FA2EA8HMFA6M#FA4M#MFM#2FA10EM#2.14/.15#2FEA9B#MA9MHA3#2FA4F#2FA10M#.14/.15#2BFMHA6B#FA10B#FAH2A8F#FA5BFA2B#2.13/.14#5FBA6#FEA11MF2#A9EF#BA4BMHFA#2.13/.12#3M2BA8HMEA12F#2FA10EF#A6F#5.12/.10H#2F2A10M2A9FM2BA2H2A3FHMA7HMEA6FM#5.9/.9#2MA6BFBA3B#A9F#4FEMFA2H#3MA6B#BA10F#3.8/.8#2MA5FH2FA4MFA8B#HF2M#F3AM#GDG#MA5EM2A12F#2.7/.8#MA4M#2FA5F#A9M#A2E2M#A2F#GCDCG#A6F#A4BMFA6F#2.6/.7#2A4H#MA6EMFA3FBA3F#BEBFBA#FE#G2#2MG#FA6HFA4BM#2FA4M#.6/.7#FA3M#FA8#FA2FMA4HFEBH#2F3B#F5H#MA5EM2EA5FM#MBA3#2.5/.7#FA2F#FEA6EFHA2B#A4B#AEM#MFE10F#2BA5FMEA7F#2FA2H#.5/.7#FAB#2A8EM2A2M2A4FMEF#ME13F#FA6FA8EF#2FEF#.5/.7#2AM#FA8B#BAB#BA4HFEM#FE13F#FA2FBA13F#2B#2.5/.7H#3HA8EM#AEMHA8HME15#FA2MFA9MFA2EF#3.6/.8#3MA8B#FA2#FA8#FE15#FA2M2EA8B#BA3H#2.6/.8#2HA8EMHA2F#A8F#FE15#FA2FHA10M2EA3H#H.5/.7#3BA8F#BA2#FA8M#E16#FA3#FA9F#BA4H#H.4/.5#3MA3BMBA4MBA2M#A9MHE16HMA3M2EA9M2EA2FBM#2.3/.2#4MFEA2F#FA8F#FA9FHE16F#A3B#BA9B#A3FMAM#2H./.#2HFBEABF#HBA8M#FA10MHE16F#FEAEMHA10#FA3#FEF#3/#2FA2FM#3MA5BA2F#2FA8F2A#FE17MHMH2#2MFA7EFHEA2M#BA2H#/#MEAH#4FA4B#5MBA3FMA3EF2B#MF4E12F#3M4#2MBA6F#FA2B#MA2M#/#MEM#2.#MA4F#FBF2BEA3F#FA4#10ME9F#2M#AEA2BF#2FA5EHMA3#2FA#2/#2F#2.#2A4F#FEA7B#FEA2B#2M#ME4FM#2FE6M#FE2M2EA4B#2A6MHA3F#MH#2/.#3.H#FA3F#FEA6EF#MA4#2FEHFE6F#2FE4M#FE4#MA5F#MEA4B#BA2F#3.2/.5#2A3B#HA6EAF#MA4M#FEF#E8F#ME4#ME5F#MA5M#BABA3#FA3#2.3/.4#2FA3#2FA5BF#2FEA3B#HA2HFE9F#F4#FE7M#FA3B#M2BA3#2A3H#.3/.4#2A3M#2A5MH2FA6H#FEFHE2F5E3F#6E3FMH#H2#3HM2#2MA4#2A3M#.3/.4#HA2F#2MA5BMAEA3EBM#HA2#9HE3#2F2#2E2M#7M#F#M#2BA4#2FA2#2.3/.4#2ME#4A6FHMB2FM#M#MEM#M#4K#MFE3#ME2M#E3MK6E3F#3A4F#2FEF#2.3/.5#7FA6BM#H#MFEH2M2E2K6FE4#ME2M#FE2FK5FE4H#FA4M#2F2#2.4/.6#6BA9FMFBA#2FE3FK5E4F#FE2F#FE3FK3ME5M#A5M#5.5/.9#2MA9M#7FE4FMF3E4M#E4M#E4F3E5F#MA6#4.6/.8#3BA2B#A3EM#FEFH#4E12F#ME4F#ME10F#2BA2B#A2B#5.4/.5#4HBA2EM#A3B#MECEF#2F#2E10F#HE6F#ME8F#3MA3#FEABM2#2.4/.4#3FBA3EF#2A3F#FEC3#2EF#2FE6FM#2E8F#2MF4M#2HEH2A3#2FA3F#2.4/.5#2MFBF2M#3A3F#FEC3F2E2FH#2M4H#2ME10FM#6MFE2H2A2B#3M2#3.5/.6#7MF#FA2B#HE2C2E6FMH5FE6F3E6F5E3F#FA2M#.#4.7/.11#2FE#2A3F#FE23MF2E14H#A2F#2.12/.12#2F#2FEA2M#HF2M#FE33H#FAB#2.13/.13#5FAEAM#4MAFME29F#3A3#2.13/.14#6H3FB#MEA2M#FE24F2#5A3F#3.11/.18H#3FA2H#A4#3MFE18F2M#2MF#3FA4#3.10/.20#2BA2M#A4M2F#4M3F10MH#4MBAM#.#2HF2M#2.11/.19#2MA3H#A4M2EL#L#2M#13L3#A3#2.2#6.12/.16#4LA3L#MA4#LELHEMHEA#2CGD3#2EM2E2M#A2C#2.20/.16#3BEA2L#2BA3L#BEMLEM#M#2LEC4M#M3A2M#A3M#2.19/.17#3M2#3LA3L#2L2HAL#2M2#LE5L#H#2BAL#LA2B#3.18/.19#5LA2BM#ML#LAL#MFE2M#2ML2H#MEL#2BA#2A4M#2.17/.22#2M3#3A2#ML#LE5LM#4LE3L#2B#3L3M#2.17/.24#5MA2H#2LE18#10.18/.26#3HAB#2ME19L#5.22/.25#2M2#ML#2E5L2E14#2LM#2.21/.24#2LEL#4ME5MLE9ME4L#LEL#2.20/.23#2LEL4#2LE5LME8LME4L#HML2#2.19/.23#MEL5#2E7ME8MLE5#ML2EH#.19/.23#MEL5#LE7#LE6L#LE5M#L3H#.19/.23#L6M#LE6L#LE6M2E6L#L4#.19/.23#L6#ME8M#E6#LE7#ML3#.19/.23#L6#LE3L6#LE4LHE8M#L3#.19/.23#L5M#ELM#8ME4HM2#3ML2EL#HL2#.19/.23#L5#8CELH#ME3L#3MG2#3ML#2L2#.19/.23#L6#7MLE2M#LE2L#LE2AC2#5HL2#.19/.23#L6#9LE2#HEL#ME4LG#4L4#.19/.23#LEM2L#3H6#2LEL#L#ME3LM#6L4#.19/.23#ML#5H8#HE2#3E3M#10LM#.19/.24#L#4H9#2LEL#LE2M#2H6#3LM#.19/.24#L#4H8#3HEL#E2L#3H7#2LM.20/.24#EH#2H2#2H5#4L2#E2M#3H7#2LM#.19/.24#EM#H3#2H6#3M2#L2#3H9#M2#.19/.23#5H3#2H6#10H10#4.19/.24#4H3#2H7#8H11#3.20/.24#3H4#H8#7H3#2H4#H2#3.20/.24#4H2#2H9#6H3#H5#2H2#3.19/.23#5H2#2H10#4H3#2H5#8.18/.23#LI#2H2#2H10#4H2#2H7#4LM#.18/.22#2LIM#H2#2H4#2H4#7H8#4L2#2.17/.22#2LIL#4H4#3H5#6H8#4L2#2.17/.22#9H3#2H7#5H10#6.18/.22#HL#6H2#2H6#6H3#4H4#3HM#.18/.22#MIH#4H2#2H7#5H4#7H2#2ML#.18/.22#L2#5H2#H10#3H6#6H#2HL#.18/.22#L2#4H14#4H9#6I#.18/.22#L2#6H4#3H6#3H4#3H4#4I#2.17/.21#2IM#6H2#7H3#3H3#7H4#2LM#.17/.21#MI#ML#8M3#7H3#4M2#4H3#ML#.17/.21#MI#MI#6MLI4MH#4H2#2MLI3LM#3H#2L2#.17/.21#MI#MIL#4L7MLM#6L9M#4L2#2.16/.21#L2#LI2M#2ML10#6L10H#3MI#2.16/.21#IL#I3#2LI11L#4LI11#3MIM#.16/.21#IL#L2M#LI12L#3HI12M#3IM#.16/.20#HIH#5L10#5.#2M3L9#4LM#.16/.20#LI#2.3#15.3#14.2#LI#2.15/.20#HM#2.37#M2#2.15/.20#4.38#5.15"}, "b": {"w": 82, "h": 104, "r": ".32H#6H.7#6.29/.29#5M4H#2.4#3M4#4.26/.27#3HF2AEA2EAF#2.2#2FBEAE2F3#2H.24/.26#2HFA9EB#4FEA9M#2.23/.25#2FA13F#2FA3E4A5M#2.22/.23#3FA7F2MFBA3#MEA2FM3F2A5M#2.21/.20H#3MBA6BM#5FA2MFA2MHMF3MFA5F#6M.15/.16#6FBA7F#3M2H#2FABA3FE2A2E2A11FH#.15/.15#2M2FBA9F#2FA3BM#HA6FH#2MFA13H#.14/.14#2MA11EF#MA7F#FA3F#2F3M#2FA11B#2.13/.14#FA3BF2A6F#MA9M#A2F#MA6F#MA6F2A2EM#.13/.14#B2M#3MBA4B#MA11#FA#MA8B#MA5F#2MFA#2.12/.14#4MFA6B#MA12FM2#A11#MA6F#2H#2.12/.12#3MFA9HMA13B#2FA11B#FA7FM#4.10/.10#3MBA3EA6M#A9F#2FA2MHA3M#MBA5EMHA8EF2M#2.9/.9#2MBA4FM2A4F#FA8M#4MEMFEB#5BA5B#FA11B#3.7/.8#2FA4FH#MBA4#MA8F#FABM#FB2A#2GCG#MA6M2EA3FBAEA5H#H.6/.7#2FEA3M#MBEA3EF#A9#MA3EM#BAF#GDGCG#BA5B#FA3BM#FBA5H#.6/.7#HA4M#FEA5E#MA8F#A2FM2AMFA#G2#3G#MEA5#FEA4F#2MBA3B#2.5/.7#BA3M#FEA6F#A3MFA4#MEB#3FEF2MEFE2F#2MA6MFEA6F#2FA3M#.5/.7#BA2M#FA7EF#A2B#A5#BAM#FE12H#BA5F2A7EB#2MA2M#.5/.7#FAB#MA9#FA2M2A4FHEB#ME13F#BA5B2A10H#FAM#.5/.7#2AM#BA8F#A2B#FA4MFEF#E14F#BA2FBA8FMA4#2F#2.5/.8#3MA9#FA2M#A5MBA#ME14F#BA2MFA8EM2EA2B#3.6/.8#3BA8F#A3#FA8#FE14F#BA2M2EA8B#FA3F#2.6/.7#3FA9#FA2M#A8F#E15F#BA2B#BA8EMHA4B#2.5/.5#4FA9MFA2B#FA8F#E16#FA3#FA9B#FA5H#2.3/.3#4FA4BFA5BA3#MA9F#E16MHA3MHA10MHA3BFAM#2.2/.H#2MFA5FHBA7B#2A10F#E16F#BA2B#BA9F#BA3#FAM#2./#3BEAB2F2#MBA3FBABM#HA11MHE17#FABAMHEA9HMA3M#BAF#2/#HBAFM#4FA4M#5FA4MA4BFA#FE17M#6HFA8F#A4#MA2M#/#FEF#2.#2FA3B#MABFBA5MHA3EFM2#5HFE10F#3MF4#2HBA6B#FA3#2BAH#/#HF#2.2#MA3B#MA9M#A4F#4F4#3FE7M#MF2#AEA3F#2BA6HMA3F#H2#H/.#3.2#2A3B#MA9H#BA3M#HAM2E5FH#FE5F#FE3M#A5B#2A6MHA3F#3.2/.2#2.#2BA3#HA8F#2BA3F#MA2#FE7M#E5#ME5H2BA4G#FA5B#FA2B#2.3/.4#2FA3H#BA4BFM#2FA5#2A2F#E9#MEFEF#FE6M#FA3EH#A6#MA3M#.3/.4#HA3M#HA5MHMFBA5F#FA2#FE9M#M#3ME3F5M#2M2FM#FMA3B#2A3M#.3/.4#2A2F#2MA5BMAEA4BM#2A2M#MH#5ME2F#2F2#FEF#10M#4MA3B#2MA2M#.3/.5#FB#4A6F#MF3M#M#MEM#9ME2F#FE2#MEFMHK5FEFEM#3BA3B#2MAB#2.3/.5#4.#2BA6BM#3MFA#M2HF2K6FE4#FE2#ME3K6FE3C#2MA4M#2HEM#.4/.6#3.#2BA9#2FBA#2ME3K6FE3F#FE2F#FE2FK5E5M#BA4M#2M2#H.4/.9M#MA8B#5H#2FE4K4FE4#2E3F#FE3F4E5F#MA3BAG#4H.5/.5#5HA3F#A4H#FEF#2F#2E12F#FE4M#FE11M#BA2GMA2F#3.6/.5#4MA4M#A3F#FECEF#F2#ME10F#ME6#2FE9M#MA3B#BA2F#4.4/.5#2A6F#HA3F#E2C3#2EF#2FE6FM#ME8#2MFE4FM#2H#A4#2BA3F#2.4/.6#HA3BM#3A3F#E2C3F2E2F#3M4H#2FE10M#8MEF#A4#3F3H#2.4/.6H#2H#3M2#A3F#ME2C2E6FM#4HFE6F2E6FM4FE3M#A3M#7.6/.8#5F2#MA3M#FE23M2E14F#MA2F#2.12/.12#2EM#FA3M#HF2M#FE32F#2BAF#2.13/.13#5FA2BM#4MAFHFE27FM#2FA2F#2.13/.14#8GAF#FA3M#MFE23FM#4FA3M#3.11/.20#HA2C#FA3C#4MF2E14F3M#2M2#4BA3F#2.11/.19M#MA3#FA4#FB#6M2F7M2#5HBA#2.2#2M3#3.11/.16#4MA3G#LA4#MAHMAM#LH#8HM#GB2#BAB#2.3#5.13/.15#4LA3L#2BA3G#LAM2EM#M2#DC4M#M2#BEL#A3#2.21/.16#3ABGM#2MA4#2A2HM#5HEC3AL#5MB#GA2L#2.20/.16M#8BA2B#3AG#3LFEM#HLF2L#2LF2M#3MA3M#3.18/.21#4ABM#2L#LH#LE5LH#4ME5F#3HBA2#3.18/.22#7A2M#2LE8L3E9#8.19/.23#3.#2A2L#LE21L#M.24/.27#2ML#2E23H#.24/.25#7LE4LE12LME4L#5.20/.24#2MLM#2LE5L2E11MLE5#2LM#2.19/.23#2L2M2#2E7MLE9L2E6L#M2L#2.18/.23#MLM3#LE7LME8LME2L2E3L#HMLM#.18/.23#L2M2#2E8LME8LME2L2E4H#M2L#.18/.23#L2MH#LE4LH#2MHLE7HLE8L#M3#.18/.23#L2M#2LE2LH#ML2H#2LE5LMELM2LE4L#MLM#.18/.23#L2H#LE2L#2LE5M#ME4M#3H2#2LE2L#2L2#.18/.23#L2#HE2M#MLM4LE2L#ME2L#MLE3L2#HE2L#L2#.18/.23#L2#2L#2M2#6HLEL#L2#LE3L2E2C#2LM#L2#.18/.23#L2M#4M#MHM4#2LE#M#LE2M#4MLC#3HL2#.18/.23#L3M#4H7M#HE#2MEL#3H3#2L#2M2LM#.18/.23#HLM2#3H10#4E2#2MH6#3M2L#2.18/.23#7H11#3LEM#MH7#7.19/.24#5H4#H6#4EC#2MH6#8.19/.24#ML#2H3#2MH6#3L2#H9#4LM#.19/.24#ML#2H2#2HMH2M2H2#6MH2M2H3M#4M2#.19/.24#M2#H3#2MH2M3H2#6H3M3H4#6.19/.24#4H2#2H5MH4#5H3M2H5#6.19/.23#4H2#2H11#4H4M2H6#6.18/.23#4H2#2MH9M#4H4M3H6#5.18/.23#7MH4M2H4M#4MH5MH7#3M#.17/.22#7H4MH#2H6#3MH4MH#2H5#5.17/.21#2LM#3H4M#6H3M#2H7#4H5#2LH#.16/.21#ML2#2H5#4H#4H2#2MH#H4#5H4#2L2#.16/.21#MLM#2MH3#2H4M2H#8H3M2H2#3H4#ML#.16/.21#ML#2H4#2H8M#7MH7#3H3#ML#.16/.21#ML#2MH#2H11M#5MH10#2H#2L2#.16/.21#5M#2H4#5H5#3H14#6.16/.22#4H5#9H3#2H8#3H5#5.16/.22#4H3#4ML3M#3H#3H6#7H4#4.16/.22#4H2#3HL7#6H#H2#3ML2M#3H3#MH#.16/.22#LM#7M7#7H2#4H2M2#7M2#.16/.22#L2#6LI7L3#7ML6MLM#4LM#.16/.22#L2M#4I11L#6LI10#4LM#.16/.22#L2M#2M15#4M12L#3LM#.16/.22#L2M#2LIL13#3L13I#2MLM#.16/.22#L2M#2LIL12I#3IL11I2#2L2M#.16/.22#L3#3L13H#3ML12#2HL2H#.16/.22#L3#.#15.2#16HL2H#.16/.22#L3#.33#HL2H#.16/.22#MLM#.33#2L2#2.16/.23#3.35#4.17"}, "c": {"w": 77, "h": 104, "r": ".30#7.6H#6.27/.27#4MF3M#3.3#3M4#4.24/.25#3MB2A5BM#2.#2FBA4BFM#2H.22/.24#2MA11M#3BA9B#2.22/.23#2FA7F2A4#2BA12#2.21/.20#4FA6F#4FA2MHA3M#4MBA3B#3.19/.16#6MBA5F#7FAF2AB#MFB3F2A5M#5H.14/.15#3M2FA7F#2FA3F#2BA3F2AFM2FA11FH#2.13/.14#2FA2EA7F#FA6B#MA4F#HM2H#MA11M#2.12/.14#FEABGBA5F#FA8B#GA2M#FA4FH#FA10#2.12/.14#F2#2MFA4F#FA10M2EF#BA7F#FA6MFAB#2.11/.12#5MBA5B#FA11BHB#FA9F#BA5M#2F#2.11/.11#3FBA8#MA9BA3M#MA11M#A6FH#4.10/.9#3FA10F#A8BH#2FAF#BABM#2FA6#FA8FM#3.8/.8H#2BA4FMA4B#FA8#5FBHA2#2H#2FA5F#A10FM#2.7/.8#HA4F#2FA4MHA8M#FAF#2BGAM#GC2H#A6#GA4BA6F#2.6/.7#2A3F#2FA5B#GA7B#GA4#MEG#G4D#FA5FMA4F#MFA4F#2.5/.6#2FA2F#HA7FHA8M2A2M#F2HAMHGH2#G2MA6HBA4B#2HFA3H#.5/.6#MA2F#MA8#FA2M2A3B#BAM#2MC2AF2E4H#HA6HFA6F#2FA2F#.5/.6#MA2#2A8B#BAB#BA3FMAG#HFEC3E2C3E2M#BA5MFA7B#2MAF#.5/.6#MAG#FA8M2A2M2A4MFEM#FEC10EF#FA5F2A4F2A3H#M2#.5/.6#2FM#A8B#FAB#GA4MB2#MEC11E2#FA11B#BA3#4.5/.7#3MA8F#A2F#A7G#FEC11E2#FA2HGA8FHA4#2H.5/.8#2A9#FA2#FA7F#FEC11E2#FA2M2A9#FA3BH#H.4/.6H#2FA8M2A2M#A8MHEC12E2#GA2FHA9F#A5H#H.3/.5#3BA2BMBA3BMBAB#FA8M2EC14#FA2B#BA9#FA3FBH#H.2/.3#3MA3F#FA4BA3#HA9M2EC13EMHA3HMA9M#A3FMAH#2./.#3MBEAFM#FA7F#2A8BAHMEC13EF#A3B#BA8G#BA2B#FAM#2/#2MBAFM#3BA3F2ABM#MA8BMA#FE4C10E2#M2HM#2FA8#MA3H#A2M#/#MAB#5A4M#5FA4MFA3FMF#M4FE2C7E2M#3MHM#3FA6M#A3M#FEF#/#FB#2.#2FA3M#B2F2A5M2A4H#9FE2C4E2#2M#MEA2BF#2FA5B#FA2B#2F#2/#2H#.#2MA3M#BA8F#BA2B#2M#ME4FM#MEC3E2#2FED#FA5M#BA5HMA3#4./.2#.2#HA3F#FA8F#FA3#2FA#FEC3E2F#FEC2EF#FECEF#FA5#2A5G#A3M#2.2/.4#2BA2B#MA7BH#FA3M#MEF#FEC3E3M#FE3#MEC3EF#FA4F#BA4B#GA2F#.3/.4#MA3#2BA4BFM#MBA4#2A2M2E8F#MH#M#FE4F3#2F2BA#F3A2B#FA2F#.3/.4#FA2H#2A5FMFGA4EF#FAF#F3M3F2E2H#2M#2E2FH#9M#3BA2B#HA2F#.3/.4#2AF#3A6FBA5F#2A2#9ME2M#E2F#FEH#6F4#3MA3F#2BAM#.3/.5#FM#3FA5B#MF2M#4B#HF#K5FE3M#E2F#FE2MK5FE3F#2BA3M#2AF#2.3/.5#4.#FA7MH#2F#4FE2K6FE3H#E2F#FE2FK4MEC2EC#MA4#6.4/.6#5BA8M#3F#2ME3FK4FECEF#ME3#2ECEF4E2C2EF#GA2BAF#4.5/.8#2FA8H#MF#2M#2E5F3EC2EM#FECEF#FECA4C3EF#MA2BMA2M#2.6/.4#5MA3FHA3F#FEAF#MF#ME7C2EF#FEC3EH#FE2C4E2F#2FA2B#GA2M#3.4/.4#2M2BA4#2A3M#EC3H#EF#ME8F#HEC4E2H#F2E4FM#HM#A3#2A3B#2.4/.4#2MBEA2F#3A3M#EC3GMFEF#2HF4M#2ME2C5E2M#4H#3MEF#A3#3F2M#2.4/.5#3M2H#4BA2M#FEC3EC2EFM#6MFE2CE2CE2C2E2FHM2HFE3M#A2F#7.5/.7#5F2#MA3#HE2CE3C2E3CF2CE3C2EFM3FEC2E9F#HAG#2.11/.11#HEM#BA2F#2F3MFE10C4ECFEFCEC7E4H#BA#2.12/.11H#5FAEF#5FAFE3C10E2CE2C8E2FH#FA2#2.12/.13#5M3F2#HA3#2FE2C20E2FM#3BA2M#3.10/.17#4BAM#A3B#2HFE2C14E4FH#5MA3F#2.10/.19#MA2F#BA3M#H#HMC2E11CF2H#3F#2.#3F2M#2.10/.18#2FA2F#BA3M#EM#3CM#M2F5M#4H#MA2#2.3#5.11/.15#4MA2B#HA4M#AFHA#MAM#8M#MA2#FAB#2.19/.15#2LBA2L#2LA3L#LEM#EMHAL#C5#2AHMAB#LA2H#.19/.15#2L3M#3A3L#2GA#GA#4MEC3AL#3HA2#HA2L#2.18/.16#5HMA3M#M2G2LB#2ML#2LE3FM#LM#HAM#LA2BH#2.16/.20#2L2M#2HAM#AL#MFE3#7LE2L#HM#2MB2L#2.16/.21#6LAG#H#ME6LM3LFE4F#9.17/.26#MAB#2ME18L#2.23/.24#4LM#2E20H#5.19/.23#2M2#4LE4LE10LE4L#2M2#2.18/.22#HLM3H#2E5MLE8LME5#2M2L#2.17/.22#LM4H#LE5L2E8L2E5M#H2ML#.17/.22#LM4#2LE6L2E6LME6L#2M2L#.17/.22#LM3H#ME7L2E6MLE6L#2M2L#.17/.22#LM3#2L2E3LE2L2E5LMELE6L#HML#.17/.22#LM3#ME2LM#6LE4LHM#4HLE2#2ML#.17/.22#LHM#2EL#2HL5M#ME2LH#ML4M#2LM#ML#.17/.22#LM2#2M2#2L2E5L#ME#HLE4CL#2H2#ML#.17/.22#LM2H#HL#4HLEC2EL#H#E2CELM#7ML#.17/.22#M2H2#9LECE2H#LECEL#9M2#.17/.22#8H5#2LE3M#ECEL#2H5#6.17/.23#6H7#2LE2H#LEL#2H6#5.18/.23#6H7#3LM#3L#2H8#4.18/.23#6H7#12H7#4.18/.23#M2#6H5#10H8#4.18/.23#LM#6H5#10H6#H#4.18/.23#8H7#8H7#6.18/.23#8H7#8H7#6.18/.23#7H9#6H3#H5#5.18/.23#6H6#2H2#10H5#5.18/.22#H2#4H6#13H3#H3#5.17/.21#MLM#3H2#4H3#10H2#5H2#5.16/.21#M2H#3H#5H4#8H3#5H2#2M2#.16/.21#M2H#7H7#7H6#6M2#.16/.21#M3#5H9#6H9#4M2#.16/.21#HM2#5H2#6H#5H3#4H4#3MH#.16/.22#12L2M#16H2#6.16/.22#10L6M#7ML4#9.17/.22#2L#6L8#6L7M#7.17/.22#HL#5LML6M2#4M2L5M3#6.17/.22#ML#5M10#4M7LM2#3LM#.17/.22#ML#4I11#3MI10M#2LM#.17/.22#LM#4I11M#2LI10M#2M2#.17/.22#LM#4HM9H#4M10#3ML#.17/.22#LM#16.#15ML#.17/.22#LM#.30#ML#.17/.21#2LH#.30#ML#2.16/.21#ML#2.30#HL#2.16/.21#2M#2.30#2M#2.16/.21#H2#2.30#2H2#2.15/.21#L3#.30#ML2#2.15/.21#M3#.30#M3#2.15/.21#5.31#4.16"}, "d": {"w": 74, "h": 104, "r": ".29#7.6#7.25/.27#3MF3M#3.3#2MF3M#3.23/.25#2HFA2EA4F#2.#2BA3EA2F#3.21/.24#2FA10F#3A10M#2.20/.22#2HA7F2BA2EM#BA3B3A5M#2.19/.19#4MA6FH#3MAEFMA2FM5A5M#5.15/.15#5MFBA6M#6HA2BEFMAE3ABA5F2M2#3.13/.14#2MBA10M#MFA2FM#MA5FMHMFAEA9F#2.12/.14#MEA2B2A6H#FA6M#BA2F#HF3M#MA10G#2.11/.14#GM#2MFA5H2A9HMEF#FA4EBM#BA4M2FAEM#.11/.13#4FBA6H2A10F#E#FEA6EF#A4BM#2F2#.11/.11#3HFAE2A5M#A12MHMA9EMHA6F#4.10/.10#2MBAEA2FA4F#BA7FHMBEF#FEAM#MA6#FA7GM#3.8/.8#3FA3FM2A4B#FEA6F#4FBHA2#4MA5F#A9BFH#2.6/.8#MA3F#2FA4EM2A7B#MB2H#B2AM#GCG#FA5#FA4BA6F#2.5/.7#2A3F#HBEA4B#BA6EM#AE2A#MEF#G3CGMA4EM2EA3FMFBA4M#.5/.6H#FA2F#MA6EM2A2F2A3B#BEFMFBMAMG2MH2G#A5FHA5FH#MBA2B#2.4/.6#2A2F#MA8#FEAMBA2EFMEF#2ME2AFE4F#2FA4B#A7F#2FA2M#.4/.6#2A2#2A7EF#AEM2EA3MFA#2FE8CEF#FEA4MBA8H#MAM#.4/.6#2F2#FA7EM2EA#FA3BMAF#FE8C2E2HMA5FBA4F2A3M#F#2.4/.7#H#2A8F#AEF#A4BFEMHE10CE2M2A2MBA7EMFA3#3.5/.8#2FA7EM2A2#FA4B2A#FE10CE2M2A2MFEA6EFHA4#2.5/.6#3FA3BA3EFHA2F#A8#FE9C3EM2A2FMA9HFA3B#2.4/.4#3MBA2BFBA4MBEA#FA7F#E11CE2M2EAB#A9F#A3BG#2.3/.2#3MA4FMFA8H2A8F#E10C3EF#A3HFA9#FA2BMB#2H./.#HFA3BF#MA7EB#2A9F#E5C2E3C3EF#BAEF#A9FHA2EM2AH#2/#HA2FH#3MA4MFBFM#MA3B2A5M2E6C2E2C3E2HFAB2#FEA8#FA2B#FAH#/#FAM#4MEA2EF#H#2MFA3BMA4MA#MF3E3C2E2CECE2M#6MBEA6M2EA2#2EF#/#2M#.2#2A3EM#A8E#FA3F#7HFE2C3E3F#3HB3M#2MA6F#A3F#4/.#2.2#2BA3M#A7EB#MA3M#HM#EF3M#2E2C2E2F#MEF#BEA3M#MA6#FA2F#3./.5#FA3F#BA7F#MA3M#FAM2E5F#2E4F#ME3M#BA4F#FA5M2A3#2.2/.4#2A3F#MEA4BFH#FA3F#FEB#FE6F#FE3M#E5M#FA4#HA5M#BA2#.3/.4#MA2F#2BA3BM2#MBA4H#A2M2E6CEH#M#M#ME6F#MB2AF#BFA3M#FA2#.3/.4#MA2#3A5F2E2A4F#FEF#FM5FE2F#2M#2FEFM#8M2#2HA3M#MAB#.3/.4#2BF#3FA5M2BABFH#2AF#9E2F#FEF#FEM#6F3MH#2FA2B#2MEH#.3/.5#H2#.#MA6M#H#HF2#F#FEK6E3F#FEF#FE2FK5E4#2HA3F#2M2#.4/.6#3.#FA6EBM#MBF#2FE2FK4ME3F#FE2#ME2FK4FE4M#BA3F#4H.4/.9#2BA7#2M#4HECE2FK2FE4#HE3M#E3F4E5#MA5H#2.6/.5H.#3FA2FHA3M#FE2#MF#FEC2E3ACE2F#FE3F#ME2CA3C2E2M#BA5BH#3.4/.4#4MBA3#MA3#MEC2F#EF#FE5CE2F#MECE3F#ME7FM#MA3#MEA2FM#2.3/.4#3AEA3M#MA3#FEC2D#FEM#HFE4FH#ME2CE4F#2F5M#2M#A3#2FBABM#2.3/.5H#2F3#3MA3#MEC3E2FEF#8FE2CE6FM#6MEM#A2B#7.5/.7#5FM#A3F#FE4M#2FEF6E2C2EF3E5F5CEF#FA2#2.2#3.6/.10H#F2#FA3M#F3M#F2#2FE7C2EF3E11F#2A2#2.12/.11#2FM#A4M#4CMEFM#2FE6C2E12FM#2BAG#.13/.12#5FA3FG#2CFCE3F#ME12AE3F2#5A2B#2.12/.13#7HGA#2ME7M2F3E7F3M#3MB#3GA2F#3.10/.18#2BA2H#2ME7#5H#2H2#4MF#GAG#4FBA#3.10/.17#2MA3#GF#2MFCE3H#4G4#4CAC#BAG#.2#6.11/.15#3MA3M#BA2M#2CE3#4HC4M#3MAB#CAF#.19/.15#3AGM#2MA3M2HE4#HF#FE4F#FM#2M#FA2#2.18/.16#6MA2G#MHME4#FEF#2M2H#FEFEF#3BA2H#2.16/.20#2F2#2MB#FE4#FE3MH2ME7M#2MF2#2.16/.20#6AG#E4C#LE15H#5.17/.24#2M#ME4L#LE15L#.21/.23#2HM#LE4L#F2E15#5.17/.22#2LEL#E5L#ELE9MLE4M#L2#2.16/.22#MEF#ME5M2F2E9HFE4L#L3#.16/.22#LEL#LE5#L3E8LHE6#ML2#2.15/.22#L2M#E6#ML2E8HLE6M#L2#2.15/.22HEL#ME6#2LE8LME7L#L2#2.15/.22HEL#ME5L#3E8#LE7L#L2#2.15/.22HELM#E5M#3L2E5M2E9HML#2.15/.22#L3#ME2L#7MLE3M#3MLE5M#4.15/.22#ME2L#M2#3H4#3LEL#2LGM#2MLE2L#3.16/.22#2M3#5H7#2M#ME3ACG#2MLEH#2.16/.23#3M#5H8#3E5C2#2H#MH#.17/.23#2ME#4H10#2ME5M#2M#4.17/.23#2ML#2H2#H3#H6#3LEL#2LM#M#3.17/.23#2MH#H2#2H3#2H7#2H#MLEL#EL#2.17/.23#M#3H2#2H3#2H8#3LE2L#LM2#.17/.23H2#2H2#3H3#2H9#4LEM#M2#.17/.22#H2#2H2#2H5#2H9#4HL#2M#.17/.22#5H2#2H5#2MH5#2H#5M#2MH#.16/.22#8H6#2H7#10M2#.16/.21#2H#6H6#2H9#11.16/.21#L3#5H6#2H10#6ML2#2.15/.20#ML4H#3H6#2H12#3LEL3#2.14/.20HL6#2H6#3H5#2H6#2L5M#.14/.20MEL5#2H6#3H4#2H3#2H2#2HL5#.14/.20#L6#2H7#2H3#2H2#4H2#3L4M#.14/.20#8H8#2H2#2H2#H#14.14/.21#7H2#2H2#8H#H2#13.15/.21#3L2#H3#2H2#8H3#2L2ELM#7.15/.21#3M2#H2#2H3#7H3#2L3ML3M#5.15/.21#2H#3H#2H5#5H3#2M3LI5#2MH#.15/.21#9H6#4H2#2MHLI5L2M#MH#.15/.21#8H7#4H2#2MLI3L2M3#2M2#.15/.21#7H9#6HI3LM2L3M#2M2#.15/.21#6H4#3H4#5LI2LML2IL#2LM#3.15/.21HM#4H2#7H2#4MILML2ILM#HLIM#3.15/.20#M2#7H4#9LMLILM#2LI3L#3.15/.20#MH2#6H6#8MLH#2LI5L#3.15/.20#15H#10HMI7L#4.14/.20#11M2H#8MIL2I10#M2#.14/.20#9ML4M#7HI13L#M#.14/.20#8M2L4M2#7M13#2M#.14/.20#7MLIL4ILM2#19HM#.14/.20#7L9M2#5.14#3.14/.19#4.#ML13#4.14#4.13/.19#4.#LI13M#3.14#4.13/.24#LI13M#2.16#2.14/.24#2M13#2.33/.25#15.34"}, "e": {"w": 82, "h": 104, "r": ".30#9.4H#8.30/.27#5H4#4.2#4H4#5.27/.25#4FB2A5BM#5FBA5BF#3H.25/.23H#3FA11#4FA10F#3.24/.22#4BA12B#2FA4BA7B#4.22/.18#6MA7FM#2MFA2FMA2BM#3MFA6M#6.18/.15#4HF3A7FM#2M3HA3BA2FMF3#3FA5BF3H#4.15/.14#2MFA11F#HFA17FM#FA10F#2M.14/.13#2FA12M#FA21F#FA11#2.14/.13#MA12M#FA8FMA2F2A9F#FA10F#2.13/.13#BABFM2BA5M#FA8M#BA2F#FA8EF#BA5FMFBAM#.13/.13#FH#2FBA5F#FA8F#FA4F#FA8EMHA5BM#2MH#.13/.11H#4FAEA5E#MA9#MEA5F#BA8B#FA5EAM#4.12/.9#4MFA9M#A9F#BA7M#A9M#A9FH#3.10/.8#2HFAEA9B#FA9HMA8B#FA9#FA10FM#2.9/.6#3MA6F2A5M#A10#FEA8M#A9M2A12F#3.7/.6#2FA5F#MFA4B#FA9F#BA9B#FA8F#BA5HMBA5#3.6/.5#2BA4M#2FA6F#A10MHA11M2EA7E#FA5FH#MBA3B#2.6/.4#2FA3BH#MA8#FEA9MHA11B#BA7EM2EA6F#2FA3F#2.5/.4#2A3B#2FEA8#FA9EM#A12HFA8MHA9M#FA3#2.5/.4#2A2B#2FA9F#BA10MHA12FBA4MBA2B#FA5BFA2H#FA2M#.5/.4#2FAM#MA9EMHEA2BFA5EM#A18MFA3#FEA5MBAB#2BA#2.5/.4#3B#2A11#MA3FMEA5F#FA17FHA3M#A5EFMA2F#MF#2.5/.5#4FA10F#BA3#MEA6#FEA16F#FA2F#BA5BMA3#4.6/.5#4BA10M#A3B#FA7#MA17EM#A3HMEA9M#3.6/.6#2MA10F#FA3M#BA7F#BA17B#FA2F#FEA9#2.7/.5#2MA11H#A4#MGBA6E#MEA17F#FA2M#FA9F#2.6/.3#3MA3EMA5EM#FA3F#BF2EA6F#FEA17M#FA2M#BEA8M#3.4/.#3HFA2EBH#A2BF2M#FA4#MEM2A8H#FA18M#2F2M#MFA4MA3F#4.2/#3FAEABF#2A3FH#HFA4#2BEF#BA7F#2FA10MFEA5FM#4HMBA3#MBA3FH#2./#2BEAF#4A7EA2EB#2FA3#FA9M#HFAEA6F#FA6EAB2A7B#2MFA3M#2/#FEB#4HA8BABF#2BA4F#A10F#2MFBA6M#BA12BFA3G#4FAB#2/#ME#5A10M#2FA7#MEA7FA2FMHFA7HMEA12MFA3F#4MAH#/#7BA11BA9F#BA7MFA11EM#A13F#A4M#4F#2/.#5MA4FH#A9BA6#MA7M2EA11F#FA13M2A4H#5./.4#2A4M#2FA8F2A5EF#A2BMA3F#A13#FA3F#A8B#MA3F#4.2/.4#FA3M#2MA9HFA6F#FEB#FA3#FA12#FA3F#A9M#MA3H#.4/.4#BA2F#3BA9#FA7#MEA#MA3M#A12#FA3HFA4FBA3F#2FA2F#2.3/.4#FAB#4A10#FA7HMEB#2BA2B#MEA10#FA2B#FA4FMA3F#3BAF#2.3/.4#2AM#F#2A4M2A4#MA7HMEA#2HA3F#FEA8B#FA2MHA6#BA2M#3MA#3.3/.4#4HEH#A3F#FA4F#A7HFEF#F#2BEAF#FA8F#A2F#FA6#FA2M#3HF#2.4/.5#3FE#2A3H2A5B#FA5F#AEM#AB#2FAEF#MFA3B2EM2EA#HA7#MA2M#6.5/.6#2FH#FA2F#FA6M#A4EMFEF#FA3F#2MFM#2MAEF2B#BAM#A8#MA2B#2.9/.7#3MA3M#A7B#MA2BFMFH#FA6FM4FBA2HFMFE#2FA7B#GA3M#2.8/.4#5FA4#MA8F#FAM#4FA15F#BF2#2BA8M#FA4M#3.6/.4#2F2A5F#FA5BA3M#FEABA18M2F#2FA9F#3BA4F#5.3/.4#2BEA4F#2FA4BMA4M#MA19F#FBFA11M#B#2BA6#3.3/.5#3M3#2M#MA5#FA4F#A15F2EA#HA9F2A2B#FAH#2MB2FM#3.4/.6#6MA#2BA4#MA10HBA9MFEF#BA9HFA2B#GF#10.5/.11#MAG#2GA3#MA10#FA8FMEF#FA6F2A2#FA2B#4.14/.12#HM#2BA2F#HGA9MHA7EF3#MA7HFA2#MA3F#2.15/.13#3FA3#3HA9B#FEA5M2#2FA3BA3G#A3H#A4M#3.13/.12#2MGA2BH#4A4#BA4F#FA5M2FA4MFA3M#A3F#HFA3FM#2.12/.12#2MBLM#2.#2MA3B#LA5M#MA4EA5L#A4M#A3G#3MLBLH#2.12/.12#7.2#2BA3M#BA6M#2M2LBA5#MA4M#GA3H#8.13/.20#2LA3L#2CA7#2H2LGLA3B#LA4G#2A3G#3.18/.18#3LA3L#3GA2G#A3M#A2ELMA3B#LA4G#3LA2B#2.18/.18#3A2LH#4A3M#A3M#A3L#A3B#LA4G#5L2#3.17/.18#10MA2G#2LA2M#A3M#BA3M#BMA3#2.#6.18/.20#4.#2MA2L#4BG#LA2L#3A3B#H#GA2L#2.24/.24#3LGM#3L#3MA2L#2L#2LA2B#3ML2#2.24/.25#6ME2L#2H2#2MLEL#3H2#7.25/.28#2LE5LM3E6LM4EM#H.27/.27#2ME23H#.27/.27#2LE2L2E19L#2.26/.26#2LE3MLE20L#2.25/.25#2LE4#LE15MLE3L#3.24/.24#2ME4L#LE15HLE4L#2.24/.24#2E5L#LE15HME5L#.24/.24#3L4#20HL3M#2.24/.23#9L18M#8.23/.22#2LE2L#MLEL18E2L#ME2L#2.22/.22#MEL2H#EL24#L4#2.21/.22#L4#MEL24#L4#2.21/.22#L4#L26M#L3#2.21/.22#L3M#L27#L3#2.21/.22#L3M#L27#L3#2.21/.22#L3M#L27#L3#2.21/.22#MELM#L25EM#LEM#2.21/.22#2L2M#MEL24#ML2#2.22/.22#2LEM#2MLE20L2H#MEM#.23/.23#LEL#M#2M20#2H#LEM#.23/.23#HEL#L2#22LC#LEM#.23/.23#2L2#M2#2H8#3H7#2M2#LE#2.23/.23#2LIH#3H9#3H7#5IL#2.23/.24#LIM#3H9#3H7#5IL#.24/.23#3LH#5H6#4H5#7L#3.23/.22#2ML5M#20ML5M#2.22/.22#2I7L2M7L2M7L2I7#2.22/.22#2L2I7M7I2M7I8L#2.22/.22#3M32#3.22/.22#37H.22/.23#ML2#7H3#9H3#6LIM#.23/.23#L3#7H3#9H3#6MIM#.23/.22#2L3#7H5#5H4#7MIL#2.22/.22#2LIM#8H5#3H5#7MI2#2.22/.22#MIL#9H5#3H4#9LIM#2.21/.22#LIL#4H10#3H6#H2#4LIL#2.21/.21#2LIL#4H10#3H9#4LIL#2.21/.21#2LIM#.#4H7#5H6#6MI2#2.21/.21#2LIH#.2H#24.#2I2L#2.20/.20#2LI2H#.4#9.3#9.3#2I2L#2.20/.21#2MH#2.28#2HM#3.20/.21#5.30#4H.21"}};
+
+/* ============================================================
+   SEATED SPRITES v16
+   The five drawings the user sent are baked (tools16/bake_seat.py) into
+   one code per pixel:
+     . empty  # ink   A/B hair   C/D skin   E/F shirt   G/H pants
+     I/J shoe  K eye  L/M chair  N blush   O highlight
+   Only hair / shirt / pants take the player's own colours; ink, skin,
+   shoes, glasses, eyes and the chair stay exactly as drawn.
+     a  앞모습 · 두 손 무릎 위        b  앞모습 · 기대어 앉아 팔 내리고
+     c  앞모습 · 턱 괴고 앉은         d  앞모습 · 한쪽 다리 올린
+     e  뒷모습 · 공연장 전용
+   ============================================================ */
+'use strict';
+
+const SEAT_KEYS = ['a', 'b', 'c', 'd', 'e'];
+const SEAT_FRONT = ['a', 'b', 'c', 'd'];
+const SEAT_CODE = '.#ABCDEFGHIJKLMNO';
+
+const SEAT_GRIDS = (() => {
+  const out = {};
+  for (const k of SEAT_KEYS) {
+    const src = SEAT_SPR[k];
+    if (!src) continue;
+    const w = src.w, h = src.h;
+    const g = new Uint8Array(w * h);
+    const rows = String(src.r).split('/');
+    for (let y = 0; y < h && y < rows.length; y++) {
+      const row = rows[y];
+      let x = 0, pend = -1, num = '';
+      const flush = () => {
+        if (pend < 0) { num = ''; return; }
+        const n = num ? parseInt(num, 10) : 1;
+        for (let i = 0; i < n && x < w; i++) g[y * w + x++] = pend;
+        num = ''; pend = -1;
+      };
+      for (let i = 0; i < row.length; i++) {
+        const ch = row[i];
+        if (ch >= '0' && ch <= '9') { num += ch; continue; }
+        flush();
+        pend = ch === '.' ? 0 : SEAT_CODE.indexOf(ch);
+      }
+      flush();
+    }
+    out[k] = { w: w, h: h, g: g };
+  }
+  return out;
+})();
+
+const SEAT_FIXED = {
+  1: '#1a1610', 4: '#f7e3cd', 5: '#e5c3ad',
+  10: '#f7f3e8', 11: '#d6d2c8',
+  12: '#6a5a8c', 13: '#c6c2ce', 14: '#96929e',
+  15: '#f2b7b7', 16: '#ffffff',
+};
+
+function seatColour(style) {
+  const hair = hexRgb(style.hairColor || '#e8b569');
+  const shirt = hexRgb(style.shirt || '#f8f2de');
+  const pants = hexRgb(style.pants || '#423b34');
+  const mix = (c, k) => [Math.round(c[0] * k), Math.round(c[1] * k), Math.round(c[2] * k)];
+  const base = {};
+  for (const k in SEAT_FIXED) base[k] = hexRgb(SEAT_FIXED[k]);
+  base[2] = hair; base[3] = mix(hair, 0.86);
+  base[6] = shirt; base[7] = mix(shirt, 0.9);
+  base[8] = pants; base[9] = mix(pants, 0.76);
+  return base;
+}
+
+const SEAT_CACHE = new Map();
+
+function seatCanvas(style, pose) {
+  const grid = SEAT_GRIDS[pose] || SEAT_GRIDS.a;
+  if (!grid) return null;
+  const key = [pose, style.hairColor, style.shirt, style.pants].join('|');
+  const hit = SEAT_CACHE.get(key);
+  if (hit) return hit;
+  if (SEAT_CACHE.size > 24) SEAT_CACHE.clear();
+  const w = grid.w, h = grid.h;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const c = cv.getContext('2d');
+  const img = c.createImageData(w, h);
+  const d = img.data;
+  const base = seatColour(style);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const code = grid.g[y * w + x];
+      if (!code) continue;
+      const col = base[code];
+      if (!col) continue;
+      const i = (y * w + x) * 4;
+      d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+    }
+  }
+  c.putImageData(img, 0, 0);
+  SEAT_CACHE.set(key, cv);
+  return cv;
+}
+
+/* draw a seated player with the feet on (x, y) */
+function seatDraw(c, x, y, o) {
+  const pose = SEAT_GRIDS[o.pose] ? o.pose : 'a';
+  const cv = seatCanvas(o, pose);
+  if (!cv) return;
+  const u = spr5Unit(o.scale) * 0.92;
+  const w = cv.width * u, h = cv.height * u;
+  const x0 = Math.round(x - w / 2);
+  const y0 = Math.round(y - h);
+  /* shadow under the chair */
+  const k = u / 2;
+  c.fillStyle = 'rgba(28,26,16,0.24)';
+  c.beginPath();
+  c.ellipse(x, y - 1, 30 * k, 7 * k, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(28,26,16,0.12)';
+  c.beginPath();
+  c.ellipse(x, y - 1, 42 * k, 10 * k, 0, 0, Math.PI * 2);
+  c.fill();
+  const prev = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = u >= 0.8;
+  c.drawImage(cv, x0, y0, w, h);
+  c.imageSmoothingEnabled = prev;
+}
+
+/* the pose this seat uses: the concert seats always show the back */
+function seatPoseFor(seat) {
+  if (seat && seat.back) return 'e';
+  return SEAT_FRONT[Math.floor(Math.random() * SEAT_FRONT.length)];
 }
 
 /* ============================================================
@@ -2918,9 +3040,7 @@ function drawPlotHouse(c, p) {
     circ(c, x + 4 + i * 5, groundY + 3, 3, i % 2 ? st.accent : '#ff9ccb');
     px(c, x + 4 + i * 5, groundY + 5, 1, 2, '#4f9553');
   }
-  /* empty plot plate — another player's house can live here later */
-  px(c, x + w - 26, groundY - 24, 24, 8, 'rgba(59,51,40,.72)');
-  signText(c, '빈 집', x + w - 14, groundY - 18, '#f6f0dc', 4.5);
+  /* v16: no "빈 집" plate — an empty plot is just grass */
 }
 
 function buildingDoorX(b) { return (b.x + b.w / 2) * T; }
@@ -2966,16 +3086,9 @@ function bDoor(c, b, opts) {
   // mat
   px(c, dx + 1, dy + dh + 5, dw - 2, 7, opts.mat || '#8a4a5e');
   for (let i = 0; i < 4; i++) px(c, dx + 3 + i * 5, dy + dh + 6, 3, 5, shade(opts.mat || '#8a4a5e', 16));
-  // sign above the door
-  const label = opts.label || b.name;
-  c.font = '900 8px "Apple SD Gothic Neo",sans-serif';
-  c.font = '900 8px "Apple SD Gothic Neo",sans-serif';
-  const tw = Math.min(w - 20, c.measureText(b.icon + ' ' + label).width + 14);
-  const sx = cx - tw / 2;
-  px(c, sx, dy - 25, tw, 14, '#150e20');
-  px(c, sx + 1, dy - 24, tw - 2, 12, opts.signBg || shade(b.accent, -40));
-  px(c, sx + 1, dy - 24, tw - 2, 1, shade(b.accent, 20));
-  signText(c, b.icon + ' ' + label, cx, dy - 15, '#fff2f8', 6.5);
+  /* v16: the floating name plate above the door is gone — the village
+     should read as a place, not as a menu. The name still comes up in the
+     [들어가기] card when you stand in front of it, and on the minimap. */
   // lanterns beside the door
   for (const lx of [dx - 9, dx + dw + 4]) {
     px(c, lx, dy + 2, 2, 6, '#2a1f33');
@@ -4021,7 +4134,6 @@ const plaza = makeScene({
     px(c, 31.6 * T, 14.5 * T, 64, 20, '#8a5f3d');
     px(c, 31.65 * T, 14.55 * T, 62, 18, '#d9bf8f');
     px(c, 31.7 * T, 14.6 * T, 60, 1, '#f0e3c4');
-    signText(c, 'PIXEL VILLAGE', 33.9 * T, 15.9 * T, '#5a3a26', 8);
     px(c, 32.4 * T, 16.1 * T, 3, 3, '#c9738f');
     S.block(32, 14, 2, 1);
 
@@ -4092,8 +4204,6 @@ const plaza = makeScene({
     px(c, 20.2 * T, 29.1 * T, 78, 26, '#8a5f3d');
     px(c, 20.25 * T, 29.15 * T, 76, 24, '#e2cfa4');
     px(c, 20.3 * T, 29.2 * T, 74, 1, '#f4e8cb');
-    signText(c, '집터 구역', 23.3 * T, 29.9 * T, '#5a3a26', 9);
-    signText(c, 'HOMES · VILLAGE PLOTS', 23.3 * T, 30.8 * T, '#8a6a4a', 6);
     S.block(21, 29, 2, 1);
 
     for (const p of HOME_PLOTS) {
@@ -4112,7 +4222,6 @@ const plaza = makeScene({
       const cx = buildingDoorX(hb), fy = buildingFrontY(hb);
       px(c, cx + 22, fy - 30, 34, 16, '#8a3f2d');
       px(c, cx + 23, fy - 29, 32, 14, '#f6f0dc');
-      signText(c, '내 집', cx + 39, fy - 18, '#8a3f2a', 9);
       const g = c.createRadialGradient(cx, fy + 8, 4, cx, fy + 8, 40);
       g.addColorStop(0, 'rgba(255,220,160,.22)'); g.addColorStop(1, 'rgba(255,220,160,0)');
       c.fillStyle = g; c.fillRect(cx - 40, fy - 10, 80, 56);
@@ -4137,6 +4246,12 @@ const plaza = makeScene({
     { x: 20, y: 19, w: 1, h: 1, name: '마을 안내 표지판', act: 'sign' },
     { x: 23, y: 12, w: 6, h: 6, name: '분수', act: 'fountain' },
     { x: 32, y: 14, w: 2, h: 1, name: '마을 게시판', act: 'board' },
+  ],
+  /* v16: the four benches in the first plaza can be sat on — each time a
+     different one of the four front poses */
+  seats: [
+    { tx: 20, ty: 12, bench: true }, { tx: 31, ty: 12, bench: true },
+    { tx: 20, ty: 17, bench: true }, { tx: 31, ty: 17, bench: true },
   ],
 });
 
@@ -4332,7 +4447,7 @@ const concert = makeScene({
   },
   seats: (() => {
     const a = [];
-    for (const ty of [12, 14, 16, 18]) for (const tx of [5, 7, 9, 19, 21, 23]) a.push({ tx, ty });
+    for (const ty of [12, 14, 16, 18]) for (const tx of [5, 7, 9, 19, 21, 23]) a.push({ tx, ty, back: true });
     return a;
   })(),
   walkRects: [[13 * T, 10 * T, 3 * T, 11 * T]],      /* aisle runner */
@@ -6172,11 +6287,13 @@ const Busk = {
     if (typeof paintBuskCard === 'function') paintBuskCard();
     const self = this;
     let attempted = false;
-    /* v13: the sheet's own Builder's Grooves track first; the synth melody of
-       the same sheet only when the stream cannot start */
+    /* v16: the sheet's own Builder's Grooves MP3 from assets/audio first;
+       the synth melody of the same sheet only when it cannot be decoded */
+    if (typeof VillageBgm !== 'undefined') VillageBgm.duck('busk', true);
     try {
-      if (typeof BuskVideo !== 'undefined') {
-        attempted = BuskVideo.play(sheet,
+      if (typeof BuskAudio !== 'undefined') {
+        BuskAudio.onEnd = () => { if (Busk.sheet) Busk.stop(true); };
+        attempted = BuskAudio.play(sheet,
           () => { if (self.sheet === sheet) { self.live = true; Song.stop(); if (typeof paintBuskCard === 'function') paintBuskCard(); } },
           () => { if (self.sheet === sheet) Song.start(sheet); });
       }
@@ -6192,11 +6309,13 @@ const Busk = {
 
   stop(silent) {
     if (!this.sheet) {
-      try { if (typeof BuskVideo !== 'undefined') BuskVideo.stop(); } catch (e) { }
+      try { if (typeof BuskAudio !== 'undefined') BuskAudio.stop(true); } catch (e) { }
+      if (typeof VillageBgm !== 'undefined') VillageBgm.release('busk');
       return;
     }
     this.sheet = null; this.live = false; Song.stop();
-    try { if (typeof BuskVideo !== 'undefined') BuskVideo.stop(); } catch (e) { }
+    try { if (typeof BuskAudio !== 'undefined') BuskAudio.stop(true); } catch (e) { }
+    if (typeof VillageBgm !== 'undefined') VillageBgm.release('busk');
     if (typeof paintBuskCard === 'function') paintBuskCard();
     if (!silent) toast('🎵 연주를 멈췄어요', 1600);
   },
@@ -6220,342 +6339,603 @@ const Busk = {
 };
 
 /* ============================================================
-   MUSIC v14 — Builder's Grooves songs, played in players you can SEE
-   · No always-on radio any more (the HUD pill is gone): music only
-     happens when you pick up a score sheet or start a concert.
-   · iOS Safari will not give sound to an audio-only iframe or to a
-     playVideo() call made outside the finger's own event. Every song
-     therefore plays in a small visible card, and the play call is
-     issued inside the tap handler that starts it.
-   · 한 영상을 시작한 뒤에는 같은 ID 로 loadVideoById / seekTo(0) 을
-     다시 부르지 않는다 (v13 버그 수정 유지).
-   · 어떤 실패도 게임 입력을 막지 않는다 (모든 호출 try/catch).
+   SHEET NET v16 — one rare score sheet, first come first served
+   · The village shows at most ONE sheet. It appears every 3–8 minutes,
+     sits somewhere in the plaza and is gone once somebody picks it up
+     (or after 60 minutes, whichever comes first).
+   · Which sheet, where, and who got it lives on Supabase (`town_sheet`,
+     one row, plus the `claim_town_sheet` / `roll_town_sheet` RPCs), so two
+     players never see or claim two different copies of the same spawn.
+   · No network (or a rejected request) falls back to the same rules kept
+     locally, so the village keeps working offline.
    ============================================================ */
 'use strict';
 
-/* @buildersgrooves — Builder's Grooves Official Channel 공개 영상 */
-const MUSIC_TRACKS = [
-  { id: 'RXJFjX7krdc', title: 'GLEN NA MARA', dur: '3:05' },
-  { id: 'c2iw-2kJvbk', title: 'UNBREAKERBLE', dur: '3:03' },
-  { id: 'tTs9mX0V3-w', title: 'Clowd', dur: '3:22' },
-  { id: 'sg_xGe3WjCQ', title: 'Night City', dur: '3:19' },
-  { id: 'b0HexChzk8M', title: 'Sweet Pumpkin', dur: '2:15' },
-  { id: '1a3anHkf5-E', title: 'Old Story', dur: '2:49' },
-  { id: 'D5J6xOFy1m0', title: 'Neev', dur: '3:42' },
-  { id: '-tJpZ6XvzCQ', title: 'By the hearth', dur: '3:18' },
-  { id: 'SVM5gkBzeB0', title: 'Walking on the Snow', dur: '3:45' },
-  { id: 'SQbgFa8QXco', title: 'Cafe Green', dur: '3:16' },
-  { id: '7Cm2q2qbyQs', title: 'Magic dice', dur: '3:47' },
-  { id: 'wuM-F_mPLB0', title: 'Dream Walk', dur: '4:03' },
-];
-const MUSIC_CHANNEL = 'https://www.youtube.com/@buildersgrooves';
-const CONCERT_VIDEO = { id: '1Bu-RP3qdF4', title: '괴인 - In My Pocket' };
+const SB_URL = 'https://ekidphmglmeeewhurdck.supabase.co';
+const SB_KEY = 'sb_publishable_wddH8giQS64WOzmkeT3dpg_aafmB_wW';
 
-/* call counters — the regression test reads these to prove a started
-   video is never re-loaded / re-seeked inside one playback */
-const YT_STATS = { loads: 0, plays: 0, seeks: 0, players: 0, log: [] };
-function ytNote(kind, id) {
-  YT_STATS.log.push({ kind: kind, id: id || '', at: Math.round(performance.now()) });
-  if (YT_STATS.log.length > 200) YT_STATS.log.shift();
-}
+const SHEET_TTL_MS = 60 * 60 * 1000;            /* an unclaimed sheet expires after 60 min */
+const SHEET_GAP_MIN_MS = 3 * 60 * 1000;         /* the next one waits 3–8 min */
+const SHEET_GAP_MAX_MS = 8 * 60 * 1000;
+const SHEET_POLL_MS = 3500;                     /* how often a player in the plaza looks */
+const SHEET_ROLL_RETRY_MS = 8000;
 
-/* ---------- IFrame API loader ---------- */
-let ytApiState = 0;           /* 0 idle · 1 loading · 2 ready · 3 failed */
-const ytApiWaiters = [];
-function loadYTApi(cb) {
-  if (window.YT && window.YT.Player) { ytApiState = 2; cb(); return; }
-  if (cb) ytApiWaiters.push(cb);
-  if (ytApiState === 1) return;
-  if (ytApiState === 3) { cb && cb(false); return; }
-  ytApiState = 1;
-  window.onYouTubeIframeAPIReady = function () {
-    ytApiState = 2;
-    while (ytApiWaiters.length) { try { ytApiWaiters.shift()(); } catch (e) { } }
-  };
-  try {
-    const s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
-    s.async = true;
-    s.onerror = function () {
-      ytApiState = 3;
-      while (ytApiWaiters.length) { try { ytApiWaiters.shift()(false); } catch (e) { } }
-    };
-    document.head.appendChild(s);
-  } catch (e) {
-    ytApiState = 3;
-  }
-  /* if the API script never answers, stop hanging: the WebAudio fallback plays */
-  setTimeout(() => {
-    if (ytApiState === 1) {
-      ytApiState = 3;
-      while (ytApiWaiters.length) { try { ytApiWaiters.shift()(false); } catch (e) { } }
+const SheetNet = {
+  mode: 'live',                /* live | offline */
+  row: null,
+  busy: false,
+  lastPoll: 0,
+  lastRoll: 0,
+  shownKey: null,              /* the sheet this client is currently showing */
+  watchKey: null,              /* a sheet we saw alive, to notice somebody else taking it */
+  notices: 0,
+  localKey: 'pixelmusic.townsheet.v1',
+  lastServerTry: 0,
+
+  headers() {
+    return { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+  },
+
+  async rest(path, opts) {
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { } }, 4500) : 0;
+    try {
+      const o = Object.assign({ headers: this.headers() }, opts || {});
+      if (ctl) o.signal = ctl.signal;
+      const r = await fetch(SB_URL + path, o);
+      if (!r.ok) throw new Error('sb ' + r.status);
+      const txt = await r.text();
+      return txt ? JSON.parse(txt) : null;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-  }, 9000);
-}
-/* warm the API up on the first real finger so a later tap can play at once */
-let ytWarm = false;
-function warmYtApi() {
-  if (ytWarm) return;
-  ytWarm = true;
-  try { loadYTApi(() => { }); } catch (e) { }
-}
+  },
 
-function makeYtPlayer(hostId, opts) {
-  const P = {
-    player: null, ready: false, failed: false, playing: false,
-    videoId: null, ytState: -1, errorCode: 0,
-    creating: false, pending: null, lastPlay: 0, seekT: null, seekAt: 0, playAsked: false,
-    onState: opts.onState || function () { },
-    onError: opts.onError || function () { },
+  isActive(row) {
+    if (!row || !row.sheet_key || row.claimed_at) return false;
+    const born = Date.parse(row.spawned_at || '');
+    if (!isFinite(born)) return true;
+    return (Date.now() - born) < SHEET_TTL_MS;
+  },
 
-    /* build / load once. Same videoId → never reloads (v13). */
-    build(videoId, autoplay) {
-      if (this.failed) { this.onError('api'); return; }
-      if (this.creating) { this.pending = { videoId: videoId, autoplay: !!autoplay }; return; }
-      if (this.player) {
-        if (this.videoId === videoId) {          /* already loaded — resume, never restart */
-          if (autoplay) this.play();
-          return;
-        }
-        this.videoId = videoId; this.seekT = null; this.playing = false; this.playAsked = false;
-        try {
-          this.player.loadVideoById(videoId);
-          YT_STATS.loads++; ytNote('load', videoId);
-          if (autoplay) this.play();
-          else setTimeout(() => { try { this.player && this.player.pauseVideo(); } catch (e) { } }, 260);
-        } catch (e) { }
-        return;
+  /* ---------- called from the plaza game loop ---------- */
+  think() {
+    const now = Date.now();
+    if (this.mode === 'offline') {
+      this.localThink();
+      /* every minute or so, see whether the server is back */
+      if (now - this.lastServerTry > 60000) {
+        this.lastServerTry = now;
+        this.ping();
       }
-      this.videoId = videoId;
-      this.creating = true;
-      loadYTApi((ok) => {
-        this.creating = false;
-        if (ok === false) { this.failed = true; this.onError('api'); return; }
-        const pend = this.pending; this.pending = null;
-        if (this.player) { if (pend || autoplay) this.play(); return; }
-        try {
-          this.player = new window.YT.Player(hostId, {
-            height: '180', width: '320', videoId: videoId,
-            playerVars: {
-              autoplay: autoplay ? 1 : 0, controls: 0, disablekb: 1, fs: 0,
-              playsinline: 1, modestbranding: 1, rel: 0, iv_load_policy: 3,
-              origin: location.origin,
-            },
-            events: {
-              onReady: (e) => {
-                this.ready = true;
-                YT_STATS.players++; ytNote('player', videoId);
-                try { this.player.unMute(); this.player.setVolume(80); } catch (er) { }
-                if (autoplay) this.play();
-                this.onState('ready');
-                if (pend) { this.build(pend.videoId, pend.autoplay); }
-              },
-              onStateChange: (e) => {
-                const st = e.data;
-                this.ytState = st;
-                this.playing = (st === 1);
-                this.onState(st === 1 ? 'playing' : st === 2 ? 'paused' : st === 0 ? 'ended' : st === 3 ? 'buffering' : 'cued');
-              },
-              onError: (e) => {
-                this.failed = true; this.playing = false;
-                this.errorCode = (e && e.data) || 0;
-                this.onError('player');
-              },
-            },
-          });
-        } catch (e) {
-          this.failed = true; this.onError('player');
-        }
-      });
-    },
-
-    play() {
-      if (!this.player || !this.ready) return;
-      if (this.playing) return;
-      /* a player that is still starting (buffering) does not need a second
-         playVideo — but the FIRST ask must always go out, otherwise a video
-         that was just loaded and sits in buffering never makes a sound */
-      if (this.ytState === 3 && this.playAsked) return;
-      const now = performance.now();
-      if (now - this.lastPlay < 450) return;
-      this.lastPlay = now;
-      try {
-        this.player.unMute();
-        this.player.playVideo(); this.playAsked = true;
-        YT_STATS.plays++; ytNote('play', this.videoId);
-      } catch (e) { }
-    },
-    pause() { try { this.player && this.player.pauseVideo(); } catch (e) { } this.playing = false; },
-    stop() { try { this.player && this.player.stopVideo(); } catch (e) { } this.playing = false; this.ytState = -1; },
-    mute(on) { try { this.player && (on ? this.player.mute() : this.player.unMute()); } catch (e) { } },
-    seek(t) {
-      if (!this.player || !this.ready) return;
-      const now = performance.now();
-      if (this.seekT !== null && Math.abs(this.seekT - t) < 0.05 && now - this.seekAt < 1600) return;
-      this.seekT = t; this.seekAt = now;
-      try { this.player.seekTo(t, true); YT_STATS.seeks++; ytNote('seek', this.videoId); } catch (e) { }
-    },
-    get time() { try { return this.player ? this.player.getCurrentTime() : 0; } catch (e) { return 0; } },
-    kill() { try { this.player && this.player.destroy(); } catch (e) { } this.player = null; this.ready = false; },
-  };
-  return P;
-}
-
-/* ---------- the removed village radio ----------
-   v14: no always-on Builder's Grooves radio pill. This stub keeps the
-   debug hook (__pxw.music()) answering without playing anything. */
-const Music = {
-  removed: true,
-  arm() { }, start() { }, play() { }, pause() { }, next() { }, prev() { }, duck() { }, toggleMute() { }, paint() { },
-  track() { return MUSIC_TRACKS[0]; },
-  state() { return { removed: true, tracks: MUSIC_TRACKS.length, playing: false, started: false, failed: false, muted: true, yt: ytApiState }; },
-};
-
-/* ---------- busking: the sheet's own Builder's Grooves track ----------
-   v14: the card (#buskCard) is shown first, and playVideo() runs inside
-   the same tap that picked the sheet up, so iOS Safari lets the sound out.
-   No sound within 2.2 s → the sheet's synth melody takes over. */
-const BuskVideo = {
-  player: null, playing: false, failed: false, songId: null,
-  onPlay: null, onFail: null, watch: 0, startedAt: 0,
-
-  init() {
-    if (this.player) return;
-    this.player = makeYtPlayer('ytFrame3', {
-      onState: (st) => {
-        if (st === 'playing') {
-          this.playing = true; this.failed = false; this.startedAt = performance.now();
-          clearTimeout(this.watch);
-          paintBuskCard();
-          if (this.onPlay) { try { this.onPlay(); } catch (e) { } }
-        } else if (st === 'paused' || st === 'ended' || st === 'cued') {
-          this.playing = false;
-          paintBuskCard();
-        }
-      },
-      onError: () => {
-        this.failed = true; this.playing = false;
-        clearTimeout(this.watch);
-        paintBuskCard();
-        if (this.onFail) { try { this.onFail(); } catch (e) { } }
-      },
-    });
-  },
-
-  trackOf(sheet) {
-    const i = (sheet && typeof sheet.tr === 'number') ? sheet.tr : -1;
-    return MUSIC_TRACKS[((i % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length];
-  },
-
-  /* returns true when a YouTube attempt started (the caller keeps the synth
-     silent and waits for onPlay), false when it cannot even try */
-  play(sheet, onPlay, onFail) {
-    this.init();
-    this.onPlay = onPlay || null;
-    this.onFail = onFail || null;
-    this.playing = false;
-    const track = this.trackOf(sheet);
-    this.songId = track.id;
-    if (!this.player || this.player.failed) return false;
-    clearTimeout(this.watch);
-    /* the same track is already loaded from an earlier performance: rewind
-       it once (a new performance starts at the top) and play — never reload
-       the video, never seek while it is playing */
-    if (this.player.videoId === track.id && this.player.ready && this.player.player) {
-      /* a new performance starts at the top of the same song: one rewind,
-         then play (play is a no-op if it is already running) */
-      this.player.seek(0);
-      this.player.playAsked = false;
-      this.player.play();
-    } else {
-      this.player.build(track.id, true);
+      return;
     }
-    this.watch = setTimeout(() => {
-      if (!this.playing && this.onFail) { try { this.onFail(); } catch (e) { } }
-      paintBuskCard();
-    }, 2200);
-    setTimeout(paintBuskCard, 700);
+    if (this.busy || now - this.lastPoll < SHEET_POLL_MS) return;
+    this.lastPoll = now;
+    this.busy = true;
+    this.sync().catch(() => { this.goOffline(); }).then(() => { this.busy = false; });
+  },
+
+  async ping() {
+    try {
+      const r = await this.rest('/rest/v1/town_sheet?id=eq.1&select=id');
+      if (r && r.length) { this.mode = 'live'; this.lastPoll = 0; }
+    } catch (e) { }
+  },
+
+  async sync() {
+    const r = await this.rest('/rest/v1/town_sheet?id=eq.1&select=*');
+    const row = (r && r[0]) || null;
+    if (!row) { this.goOffline(); return; }
+    this.mode = 'live';
+    const prev = this.row;
+    this.row = row;
+
+    if (this.isActive(row)) {
+      applySheetSpawn(row.tile_x, row.tile_y, row.sheet_key);
+      this.watchKey = row.sheet_key;
+      this.shownKey = row.sheet_key;
+      return;
+    }
+
+    /* the sheet we were showing is gone — say so if it was somebody else */
+    if (this.watchKey && row.claimed_at && row.claimed_by !== (state.name || '')) {
+      if (this.notices !== 1) { }        /* keep the toast single-shot per claim */
+      toast('누군가 악보를 주웠어요 · 다음 악보를 기다려 볼까요?', 2400);
+      this.watchKey = null;
+    }
+    this.shownKey = null;
+    clearSheetSpawn();
+
+    /* time for the next one? the server decides with its own clock */
+    const nextAt = Date.parse(row.next_at || '');
+    if (!isFinite(nextAt) || Date.now() >= nextAt) await this.roll();
+  },
+
+  async roll() {
+    if (Date.now() - this.lastRoll < SHEET_ROLL_RETRY_MS) return;
+    this.lastRoll = Date.now();
+    const key = sheetPickKey();
+    const tile = randomSheetTile();
+    if (!key || !tile) return;
+    let row = null;
+    try {
+      const r = await this.rest('/rest/v1/rpc/roll_town_sheet', {
+        method: 'POST',
+        body: JSON.stringify({ p_key: key, p_x: tile.tx, p_y: tile.ty }),
+      });
+      row = (r && r[0]) || null;
+    } catch (e) { this.goOffline(); return; }
+    if (row && this.isActive(row)) {
+      applySheetSpawn(row.tile_x, row.tile_y, row.sheet_key);
+      this.watchKey = row.sheet_key;
+    }
+  },
+
+  /* ---------- picking one up ---------- */
+  async claim(key) {
+    if (this.mode === 'offline') return this.claimLocal(key);
+    const me = state.name || '배토리';
+    let row = null;
+    try {
+      const r = await this.rest('/rest/v1/rpc/claim_town_sheet', {
+        method: 'POST',
+        body: JSON.stringify({ p_key: key, p_player: me }),
+      });
+      row = (r && r[0]) || null;
+    } catch (e) {
+      this.goOffline();
+      return this.claimLocal(key);
+    }
+    if (!row) return false;                     /* somebody else got there first */
+    this.row = row;
+    this.watchKey = null;
+    this.shownKey = null;
+    return String(row.claimed_by || '') === me;
+  },
+
+  /* ---------- no network: the same rules, kept on this device ---------- */
+  goOffline() {
+    if (this.mode === 'offline') return;
+    this.mode = 'offline';
+    this.lastServerTry = Date.now();
+  },
+
+  localLoad() {
+    try { return JSON.parse(localStorage.getItem(this.localKey) || 'null'); } catch (e) { return null; }
+  },
+  localSave(st) {
+    try { localStorage.setItem(this.localKey, JSON.stringify(st)); } catch (e) { }
+  },
+
+  localThink() {
+    const now = Date.now();
+    let st = this.localLoad();
+    if (!st) st = { key: null, tx: 0, ty: 0, spawnedAt: 0, claimedAt: null, nextAt: now + 20000 };
+    const active = st.key && !st.claimedAt && (now - st.spawnedAt) < SHEET_TTL_MS;
+    if (active) {
+      applySheetSpawn(st.tx, st.ty, st.key);
+      this.shownKey = st.key;
+      return;
+    }
+    clearSheetSpawn();
+    if (now < st.nextAt) return;
+    const key = sheetPickKey();
+    const tile = randomSheetTile();
+    if (!key || !tile) return;
+    st = { key: key, tx: tile.tx, ty: tile.ty, spawnedAt: now, claimedAt: null, nextAt: now };
+    this.localSave(st);
+    applySheetSpawn(tile.tx, tile.ty, key);
+    this.shownKey = key;
+  },
+
+  claimLocal(key) {
+    const st = this.localLoad();
+    if (!st || st.key !== key || st.claimedAt) return false;
+    if ((Date.now() - st.spawnedAt) > SHEET_TTL_MS) return false;
+    st.claimedAt = Date.now();
+    st.nextAt = Date.now() + SHEET_GAP_MIN_MS + Math.random() * (SHEET_GAP_MAX_MS - SHEET_GAP_MIN_MS);
+    this.localSave(st);
+    this.shownKey = null;
     return true;
-  },
-
-  /* a finger on the little card itself: always allowed to start the sound */
-  tapPlay() {
-    if (!this.player) return;
-    if (this.player.videoId) { this.player.play(); }
-  },
-
-  stop() {
-    clearTimeout(this.watch);
-    this.onPlay = null; this.onFail = null;
-    if (this.player) this.player.pause();
-    this.playing = false;
   },
 
   state() {
     return {
-      playing: this.playing, failed: this.failed, songId: this.songId,
-      ready: !!(this.player && this.player.ready),
-      visible: !!(document.getElementById('buskCard') || {}).offsetParent,
+      mode: this.mode, shown: this.shownKey,
+      row: this.row ? { key: this.row.sheet_key, x: this.row.tile_x, y: this.row.tile_y, claimed_by: this.row.claimed_by } : null,
     };
   },
 };
 
-/* ---------- concert play-along (visible small player in the header) ---------- */
-const RhythmVideo = {
-  player: null, started: false, failed: false, ready: false, everPlayed: false, primedAt: 0,
+/* ============================================================
+   MUSIC v16 — real audio files, no YouTube player anywhere
+   · Every song is a small MP3 in `assets/audio/` (mono, ~72 kbps),
+     fetched once and decoded into an AudioBuffer. Playback is plain
+     WebAudio (AudioBufferSourceNode → GainNode), so there is no
+     iframe, no player card and no "tap to unmute" step.
+   · Scores (악보) play their own Builder's Grooves track; the concert
+     rhythm game plays 「괴인 - In My Pocket」 0:00–1:54.
+   · The little village loop from v1 (the cosy C–Am–F–G arpeggio) is
+     back as `VillageBgm`; it fades out whenever a song or an
+     instrument takes over.
+   · Anything that cannot be fetched or decoded falls back to the
+     built-in synth (Song / startBacking), so the game never goes
+     silent-silent or breaks an input.
+   ============================================================ */
+'use strict';
 
-  init() {
-    if (this.player) return;
-    this.player = makeYtPlayer('ytFrame2', {
-      onState: (st) => {
-        this.ready = !!(this.player && this.player.ready);
-        if (st === 'playing') paintRhVideo();
-        else if (st === 'paused' || st === 'cued') paintRhVideo();
-      },
-      onError: () => { this.failed = true; paintRhVideo(); },
-    });
+const AUDIO_DIR = 'assets/audio/';
+
+/* the twelve Builder's Grooves sheets, in the same order as SHEETS.tr */
+const MUSIC_TRACKS = [
+  { file: '01-glen-na-mara.mp3', title: 'GLEN NA MARA' },
+  { file: '02-unbreakable.mp3', title: 'UNBREAKERBLE' },
+  { file: '03-clowd.mp3', title: 'Clowd' },
+  { file: '04-night-city.mp3', title: 'Night City' },
+  { file: '05-sweet-pumpkin.mp3', title: 'Sweet Pumpkin' },
+  { file: '06-old-story.mp3', title: 'Old Story' },
+  { file: '07-neev.mp3', title: 'Neev' },
+  { file: '08-by-the-hearth.mp3', title: 'By the hearth' },
+  { file: '09-walking-on-the-snow.mp3', title: 'Walking on the Snow' },
+  { file: '10-cafe-green.mp3', title: 'Cafe Green' },
+  { file: '11-magic-dice.mp3', title: 'Magic dice' },
+  { file: '12-dream-walk.mp3', title: 'Dream Walk' },
+];
+const MUSIC_CHANNEL = 'https://www.youtube.com/@buildersgrooves';
+
+/* the concert song — the rhythm game plays 0:00 – 1:54 of it */
+const CONCERT_AUDIO = { file: '13-goyin-in-my-pocket.mp3', title: '괴인 - In My Pocket' };
+const CONCERT_VIDEO = { id: 'local', title: CONCERT_AUDIO.title };   /* kept for labels */
+const CONCERT_LEN = 114;            /* 1:54 — the end of the game */
+const CONCERT_FADE = 1.2;           /* a short fade so 1:54 does not click */
+
+/* ---------- the audio bank ------------------------------------------- */
+/* one fetch + decodeAudioData per file, shared by every player */
+const AudioBank = {
+  cache: {}, pending: {},
+
+  url(file) { return AUDIO_DIR + file; },
+
+  loaded(file) { return !!this.cache[file]; },
+
+  load(file) {
+    if (this.cache[file]) return Promise.resolve(this.cache[file]);
+    if (this.pending[file]) return this.pending[file];
+    const self = this;
+    const p = (async () => {
+      const res = await fetch(self.url(file), { cache: 'force-cache' });
+      if (!res.ok) throw new Error('audio ' + res.status + ' ' + file);
+      const raw = await res.arrayBuffer();
+      const a = ac();
+      if (!a) throw new Error('no audiocontext');
+      const buf = await new Promise((ok, bad) => {
+        let settled = false;
+        const done = (b) => { if (!settled) { settled = true; ok(b); } };
+        const fail = (e) => { if (!settled) { settled = true; bad(e || new Error('decode')); } };
+        try {
+          const r = a.decodeAudioData(raw, done, fail);
+          if (r && r.then) r.then(done, fail);
+        } catch (e) { fail(e); }
+      });
+      self.cache[file] = buf;
+      return buf;
+    })();
+    this.pending[file] = p.then((b) => { delete self.pending[file]; return b; },
+      (e) => { delete self.pending[file]; throw e; });
+    return this.pending[file];
   },
 
-  /* v14: called from the [합주모드]/[공연모드] tap itself — this is the only
-     place iOS Safari accepts an unmuted playVideo(). */
-  prime() {
-    this.started = true;
-    this.init();
-    this.failed = false;
-    this.everPlayed = false;
-    this.primedAt = performance.now();
+  /* warm a file up without caring about the result */
+  warm(file) { try { this.load(file).catch(() => { }); } catch (e) { } },
+};
+
+/* ---------- one playing song ----------------------------------------- */
+/* returns a handle immediately; the sound starts as soon as the file is
+   decoded (usually the first time, ~0.1–0.4 s after the tap). */
+function audioPlay(file, opts) {
+  opts = opts || {};
+  const h = {
+    file: file, started: false, stopped: false, failed: false, done: false,
+    src: null, gain: null, startedAt: 0, offset: opts.offset || 0,
+    duration: 0, volume: (opts.gain == null ? 0.7 : opts.gain),
+  };
+  h.ready = AudioBank.load(file).then((buf) => {
+    if (h.stopped) { h.done = true; return h; }
+    const a = ac();
+    if (!a || !state.sound) { h.failed = true; h.done = true; return h; }
+    const src = a.createBufferSource();
+    const gain = a.createGain();
+    src.buffer = buf;
+    src.loop = !!opts.loop;
+    if (opts.loopStart) src.loopStart = opts.loopStart;
+    if (opts.loopEnd) src.loopEnd = opts.loopEnd;
+    src.connect(gain); gain.connect(a.destination);
+    const now = a.currentTime;
+    const vol = Math.max(0.0001, h.volume);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + (opts.fadeIn == null ? 0.08 : opts.fadeIn));
+    const off = Math.max(0, Math.min(h.offset, Math.max(0, buf.duration - 0.05)));
+    try { src.start(now, off); } catch (e) { h.failed = true; return h; }
+    h.src = src; h.gain = gain; h.startedAt = now - off; h.duration = buf.duration;
+    h.started = true;
+    src.onended = () => {
+      if (h.stopped) return;
+      h.done = true;
+      if (opts.onEnd) { try { opts.onEnd(h); } catch (e) { } }
+    };
+    if (opts.onStart) { try { opts.onStart(h); } catch (e) { } }
+    return h;
+  }).catch((e) => {
+    h.failed = true; h.done = true;
+    if (opts.onFail) { try { opts.onFail(e); } catch (err) { } }
+    return h;
+  });
+
+  h.time = () => {
+    const a = ac();
+    if (!h.src || !a || !h.started) return 0;
+    return Math.max(0, a.currentTime - h.startedAt);
+  };
+  h.stop = (fade) => {
+    if (h.stopped) return;
+    h.stopped = true;
+    const a = ac();
+    const f = fade == null ? 0.12 : fade;
+    if (!h.src || !a) { h.done = true; return; }
     try {
-      this.player.build(CONCERT_VIDEO.id, true);
-      this.player.play();
+      const g = h.gain.gain;
+      const t = a.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(Math.max(0.0001, g.value), t);
+      g.exponentialRampToValueAtTime(0.0001, t + f);
+      h.src.stop(t + f + 0.02);
     } catch (e) {
-      this.failed = true;
+      try { h.src.stop(); } catch (err) { }
     }
-    paintRhVideo();
-    setTimeout(paintRhVideo, 900);
-    setTimeout(paintRhVideo, 2400);
+    h.done = true;
+  };
+  return h;
+}
+
+/* ============================================================
+   VILLAGE BGM — the v1 loop, brought back
+   The arpeggio walks C – Am – F – G, one note every 245 ms, with a
+   soft bass on the first beat of each bar. Its own GainNode is the
+   bus, so it can fade under a song or an instrument and come back.
+   ============================================================ */
+const VILLAGE_CHORDS = [[261.63, 329.63, 392.0], [220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66]];
+const VillageBgm = {
+  on: true, step: 0, timer: null, bus: null, level: 0.25, ducked: false, ducks: {},
+
+  busNode() {
+    const a = ac();
+    if (!a) return null;
+    if (!this.bus) {
+      this.bus = a.createGain();
+      this.bus.gain.value = 0.0001;
+      this.bus.connect(a.destination);
+    }
+    return this.bus;
   },
 
-  /* kept for callers that just want the sound going again (card tap) */
+  /* the bus level for the current state: 0 while ducked or muted */
+  target() {
+    if (!this.on || !state.sound) return 0.0001;
+    return this.ducked ? 0.0001 : (this.level || 0.25);
+  },
+
+  apply(ramp) {
+    const a = ac(); if (!a) return;
+    const bus = this.busNode(); if (!bus) return;
+    const t = a.currentTime;
+    const v = Math.max(0.0001, this.target());
+    try {
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), t);
+      bus.gain.exponentialRampToValueAtTime(v, t + (ramp == null ? 0.45 : ramp));
+    } catch (e) { }
+  },
+
   start() {
-    this.init();
-    if (!this.player.player) return;
-    this.everPlayed = true;
-    try { this.player.play(); } catch (e) { this.failed = true; }
+    if (this.timer) { this.apply(0.6); return; }
+    const self = this;
+    this.busNode();
+    this.apply(0.8);
+    this.timer = setInterval(() => self.tick(), 245);
   },
 
-  stop() {
-    if (!this.player) return;
-    this.player.pause();
+  stop(silent) {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (silent) return;
+    const a = ac(); if (!a || !this.bus) return;
+    const t = a.currentTime;
+    try {
+      this.bus.gain.cancelScheduledValues(t);
+      this.bus.gain.setValueAtTime(Math.max(0.0001, this.bus.gain.value), t);
+      this.bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    } catch (e) { }
   },
 
-  get time() { return this.player ? this.player.time : 0; },
+  /* a second voice needs the BGM quiet. Each source names itself, so a
+     double on/off from one source can never leave the others silent. */
+  duck(src, on) {
+    const k = src || 'other';
+    if (on) this.ducks[k] = 1; else delete this.ducks[k];
+    const next = Object.keys(this.ducks).length > 0;
+    if (next === this.ducked) return;
+    this.ducked = next;
+    this.apply(next ? 0.35 : 0.7);
+  },
+  release(src) { this.duck(src, false); },
+
+  toggle() {
+    this.on = !this.on;
+    this.apply(0.3);
+    return this.on;
+  },
+
+  /* one 245 ms step of the v1 loop, routed through the bus */
+  tick() {
+    if (!state.entered || !this.on || !state.sound || this.ducked) return;
+    const a = ac();
+    if (!a || a.state !== 'running') return;
+    const ch = VILLAGE_CHORDS[Math.floor(this.step / 8) % VILLAGE_CHORDS.length];
+    const seq = [0, 2, 1, 2, 0, 1, 2, 1];
+    this.voice(ch[seq[this.step % 8]] * 2, 0.19, 'triangle', 0.020);
+    if (this.step % 4 === 0) this.voice(ch[0] / 2, 0.55, 'sine', 0.034);
+    if (this.step % 2 === 0) this.brush(0.04, 0.008, 6000);
+    this.step++;
+  },
+
+  voice(freq, dur, type, vol) {
+    const a = ac(); const bus = this.busNode();
+    if (!a || !bus) return;
+    const t0 = a.currentTime + 0.01;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(bus);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  },
+
+  brush(dur, vol, freq) {
+    const a = ac(); const bus = this.busNode();
+    if (!a || !bus) return;
+    const n = Math.max(1, Math.floor(a.sampleRate * dur));
+    const b = a.createBuffer(1, n, a.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = a.createBufferSource(); s.buffer = b;
+    const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.9;
+    const g = a.createGain(); g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(bus);
+    s.start(a.currentTime + 0.01);
+  },
+
+  state() {
+    return { on: this.on, ducked: this.ducked, running: !!this.timer, level: this.target() };
+  },
+};
+
+/* ============================================================
+   BUSKING — a sheet's own audio file
+   No card, no iframe: the song simply plays from `assets/audio/`.
+   The synth melody of the same sheet is the fallback when the file
+   cannot be fetched (offline) — and it is also what the player hears
+   if the browser has no audio at all.
+   ============================================================ */
+const BuskAudio = {
+  handle: null, songId: null, playing: false, failed: false, watch: 0,
+
+  trackOf(sheet) {
+    const i = (sheet && typeof sheet.tr === 'number') ? sheet.tr : 0;
+    return MUSIC_TRACKS[((i % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length];
+  },
+
+  play(sheet, onPlay, onFail) {
+    this.stop(true);
+    const track = this.trackOf(sheet);
+    this.songId = track.file;
+    this.playing = false;
+    this.failed = false;
+    AudioBank.warm('13-goyin-in-my-pocket.mp3');
+    const self = this;
+    this.handle = audioPlay(track.file, {
+      gain: 0.62, fadeIn: 0.15,
+      onStart: () => {
+        self.playing = true;
+        if (onPlay) { try { onPlay(); } catch (e) { } }
+      },
+      onEnd: () => {
+        self.playing = false;
+        if (self.onEnd) { try { self.onEnd(); } catch (e) { } }
+      },
+      onFail: () => {
+        self.failed = true; self.playing = false;
+        if (onFail) { try { onFail(); } catch (e) { } }
+      },
+    });
+    return true;
+  },
+
+  /* the ✕ stops it, and so does walking away */
+  stop(silent) {
+    if (this.handle) { try { this.handle.stop(silent ? 0.05 : 0.2); } catch (e) { } }
+    this.handle = null;
+    this.playing = false;
+  },
+
+  state() {
+    return { playing: this.playing, failed: this.failed, songId: this.songId };
+  },
+};
+
+/* ============================================================
+   CONCERT AUDIO — 「괴인 - In My Pocket」 0:00–1:54
+   The player is created inside the [합주모드]/[공연모드] tap, so iOS
+   gives it sound at once. `time` is the AudioContext clock: no drift
+   against the chart.
+   ============================================================ */
+const RhythmAudio = {
+  handle: null, started: false, failed: false, stopping: false, onEnd: null,
+
+  prime() {
+    this.stop(true);
+    this.started = true; this.failed = false; this.stopping = false;
+    VillageBgm.duck('rhythm', true);
+    const self = this;
+    this.handle = audioPlay(CONCERT_AUDIO.file, {
+      gain: 0.78, fadeIn: 0.05,
+      onFail: () => { self.failed = true; },
+    });
+    return this.handle;
+  },
+
+  start() {
+    if (!this.handle) return this.prime();
+    if (this.handle.started) return this.handle;
+    return this.prime();
+  },
+
+  /* fade the tail out at 1:54 (or when the player leaves) */
+  stop(silent) {
+    if (this.handle) {
+      try { this.handle.stop(silent ? 0.06 : CONCERT_FADE); } catch (e) { }
+    }
+    this.handle = null;
+    this.stopping = true;
+    VillageBgm.release('rhythm');
+    this.started = false;
+  },
+
+  get time() { return this.handle ? this.handle.time() : 0; },
+  get duration() { return this.handle ? this.handle.duration : 0; },
 
   state() {
     return {
       started: this.started, failed: this.failed,
-      ready: !!(this.player && this.player.ready),
-      playing: !!(this.player && this.player.playing),
-      video: CONCERT_VIDEO.id,
+      ready: !!(this.handle && this.handle.started),
+      playing: !!(this.handle && this.handle.started && !this.handle.stopped),
+      file: CONCERT_AUDIO.file,
+      time: this.time,
+    };
+  },
+};
+
+/* ---------- debug hook (__pxw.music()) ---------- */
+const Music = {
+  removed: true,
+  arm() { }, start() { VillageBgm.start(); }, play() { }, pause() { }, next() { }, prev() { },
+  duck() { }, toggleMute() { return VillageBgm.toggle(); }, paint() { },
+  track() { return MUSIC_TRACKS[0]; },
+  state() {
+    return {
+      tracks: MUSIC_TRACKS.length, bgm: VillageBgm.state(),
+      bank: Object.keys(AudioBank.cache),
     };
   },
 };
@@ -6605,6 +6985,8 @@ const RH_PERFECT = 0.11, RH_GOOD = 0.23, RH_MISS = 0.25;
    moment the song starts, so nothing waits for an intro any more. The old
    RH_VIDEO_OFFSET (2.2 s) is gone; a synced tap-tempo grid replaces it. */
 const SEED = { bass: 23, guitar: 11, drums: 37, mic: 51 };
+/* v16: the concert song plays 0:00 – 1:54 and the game ends with it */
+const RH_SONG_LEN = 114;
 
 /* ---------- tap tempo: play the song, tap the beat, the chart follows ---------- */
 const RH_SYNC_KEY = 'pixelmusic.rhythm.sync.v1';
@@ -6688,7 +7070,9 @@ function buildChart(inst, mode) {
     t: Math.round(beat * RH_BEAT * 1000) / 1000, lane: 0, kind: 0, dur: 0, x: 0.5,
     hit: false, judged: false, holding: false, big: false,
   }, o));
-  const BAR0 = 1, BAR1 = practice ? 18 : 34;   /* v15: the first tile is already on the way when the song starts */
+  /* v16: the chart covers the whole 0:00–1:54 stretch of the song */
+  const BARS_FULL = Math.ceil(RH_SONG_LEN / (RH_BEAT * 4));
+  const BAR0 = 1, BAR1 = practice ? 18 : BARS_FULL;
   const step = practice ? 2 : 1;         /* practice: one note per two beats */
   const bars = BAR1 - BAR0;
 
@@ -6918,24 +7302,8 @@ function rhInit() {
   }
 
   rhEls.quit && (rhEls.quit.onclick = () => rhQuit());
-  /* v15 tools: the sound rescue button, the tap-tempo panel and its pad */
-  const sndBtn = document.getElementById('rhSound');
-  if (sndBtn) {
-    const kick = (ev) => {
-      if (ev && ev.cancelable) ev.preventDefault();
-      try {
-        RhythmVideo.init();
-        if (!RhythmVideo.player.player) RhythmVideo.prime();
-        else RhythmVideo.start();
-        const p = RhythmVideo.player.player;
-        if (p && p.unMute) { p.unMute(); if (p.setVolume) p.setVolume(90); }
-        if (p && p.playVideo) p.playVideo();
-      } catch (e) { }
-      paintRhVideo(); paintRhTools();
-    };
-    sndBtn.addEventListener('pointerdown', kick);
-    sndBtn.addEventListener('touchstart', kick, { passive: false });
-  }
+  /* v16: the tap-tempo panel is the only extra tool (the sound needs no
+     rescue button any more — it is a plain audio file) */
   const syncOpen = document.getElementById('rhSyncOpen');
   if (syncOpen) {
     const open = (ev) => { if (ev.cancelable) ev.preventDefault(); TapTempo.open(); };
@@ -6996,13 +7364,14 @@ function rhStart(inst, mode) {
   RH.mode = mode || 'show';
   RH_APPROACH = (RH.mode === 'practice') ? RH_APPROACH_PRACTICE : RH_APPROACH_SHOW;
   RH.notes = buildChart(RH.inst, RH.mode);
-  RH.len = (RH.notes.length ? RH.notes[RH.notes.length - 1].t : 30) + RH_BEAT * 4;
+  RH.len = RH_SONG_LEN;                     /* the song itself ends the game */
   RH.open = true;
   RH.running = false; RH.ended = false;
   RH.score = 0; RH.combo = 0; RH.maxCombo = 0;
   RH.perfect = 0; RH.good = 0; RH.miss = 0; RH.judged = 0;
   RH.flash = [0, 0, 0, 0, 0, 0];
-  RH.auto = false; RH.hold = null; RH.fallback = false; RH.videoTried = false;
+  RH.auto = false; RH.hold = null; RH.fallback = false; RH.audioTried = false;
+  RH.useAudio = true;
   RH.result = null;
   rhEls.root.classList.add('show');
   rhEls.root.classList.add('mode-' + INSTRUMENTS[RH.inst].mode);
@@ -7040,9 +7409,12 @@ function rhStart(inst, mode) {
   /* v15: the concert film is a small visible player in the header, and it
      starts right here — inside the finger's own [합주모드]/[공연모드] tap —
      because iOS Safari mutes any playVideo() outside a gesture. */
+  /* v16: the concert MP3 starts here, inside the finger's own tap, so iOS
+     gives it sound immediately — and the chart clock rides the audio clock */
   RH.aligned = false;
-  try { RhythmVideo.stop(); RhythmVideo.prime(); } catch (e) { }
-  if (typeof paintRhVideo === 'function') paintRhVideo();
+  if (typeof RhythmAudio !== 'undefined') {
+    try { RhythmAudio.prime(); } catch (e) { }
+  }
   paintRhTools();
   if (state.sound) tone(660, 0.1, 'square', 0.03, 0);
 }
@@ -7073,16 +7445,12 @@ const TapTempo = {
     p.classList.toggle('show', show);
     if (show) {
       this.paint();
-      /* the panel is a finger tap: this is the moment to start the song */
-      try { RhythmVideo.start(); } catch (e) { }
-      paintRhVideo(); paintRhTools();
+      paintRhTools();
     }
   },
   /* a drum tap on the pad — recorded on the song's own clock */
   hit() {
     if (!RH.open || !RH.running) return;
-    try { RhythmVideo.start(); } catch (e) { }
-    paintRhVideo();
     const t = rhSongTime(performance.now());
     const n = RhythmSync.tap(t);
     const c = document.getElementById('rspCount');
@@ -7124,13 +7492,8 @@ function reflowChart() {
   RH.len = Math.max(t + 8, last + (RhythmSync.on ? RhythmSync.beat() : RH_BEAT) * 4);
 }
 
-/* the 🔊 button only shows while the film is silent */
+/* v16: the only tool left on the stage is the 🥁 tap-tempo button */
 function paintRhTools() {
-  const sb = document.getElementById('rhSound');
-  if (!sb) return;
-  let playing = false;
-  try { playing = !!RhythmVideo.state().playing; } catch (e) { }
-  sb.classList.toggle('show', !!RH.open && !playing);
   const op = document.getElementById('rhSyncOpen');
   if (op) op.classList.toggle('on', !!RhythmSync.on);
 }
@@ -7170,19 +7533,8 @@ function rhDrawBeatLines(c, x0, x1, lineY, travel) {
   }
 }
 
-/* the little concert player card says what it is doing */
-function paintRhVideo() {
-  const card = document.getElementById('rhVideoCard');
-  if (!card) return;
-  let vs = { playing: false, failed: false, ready: false };
-  try { vs = RhythmVideo.state(); } catch (e) { }
-  card.classList.toggle('playing', !!vs.playing);
-  card.classList.toggle('need-tap', !vs.playing);
-  const cap = document.getElementById('rhvCap');
-  if (cap) cap.textContent = vs.playing ? '▶ ' + CONCERT_VIDEO.title : (vs.failed ? 'YouTube 차단 · 내장 트랙' : '탭해서 노래 켜기');
-  const btn = document.getElementById('rhvPlay');
-  if (btn) btn.textContent = vs.failed ? '▶ 다시 시도' : '▶ 노래 켜기';
-}
+/* v16: there is no player card any more */
+function paintRhVideo() { }
 
 function startBacking() {
   stopBacking();
@@ -7199,7 +7551,17 @@ function startBacking() {
 }
 function stopBacking() { if (RH.backing) { clearInterval(RH.backing); RH.backing = null; } }
 
-function rhSongTime(now) { return (now - RH.t0) / 1000; }
+/* v16: the song's own clock. Once the MP3 is playing, every judgement uses
+   the AudioContext time, so the notes and the music never drift. */
+function RhythmaudioTime() {
+  try { return (typeof RhythmAudio !== 'undefined') ? RhythmAudio.time : 0; } catch (e) { return 0; }
+}
+function rhSongTime(now) {
+  if (RH.useAudio && typeof RhythmAudio !== 'undefined' && RhythmAudio.state().playing) {
+    return RhythmaudioTime();
+  }
+  return (now - RH.t0) / 1000;
+}
 
 function judgeNote(n, d) {
   n.hit = true; n.judged = true;
@@ -7311,30 +7673,23 @@ function rhUpdate(now) {
     rhEls.count.classList.remove('show');
   }
 
-  /* the song: YouTube if it loads, the 130BPM synth if it does not.
-     v15: the chart starts on the song's own clock (no count-in), and the
-     first playing frame pulls the chart exactly onto the film's time. */
-  if (t > 0 && !RH.videoTried) {
-    RH.videoTried = true;
-    try { RhythmVideo.start(); } catch (e) { }
+  /* the song: the concert MP3 from assets/audio, the 130BPM synth only if
+     the file cannot be decoded. The chart clock is the audio clock, so what
+     the player hears and what they hit can never drift apart. */
+  if (t > 0 && !RH.audioTried) {
+    RH.audioTried = true;
+    if (typeof RhythmAudio !== 'undefined') { try { RhythmAudio.start(); } catch (e) { } }
   }
-  let vs0 = { failed: true, ready: false, playing: false };
-  try { vs0 = RhythmVideo.state(); } catch (e) { }
-  if (!RH.aligned && vs0.playing) {
-    const vt = RhythmVideo.time;
-    if (vt >= 0 && vt < 5) {
-      RH.aligned = true;
-      /* chart time 0 == the film's first frame: what you hear is what you play */
-      RH.t0 = performance.now() - vt * 1000;
-      paintRhVideo();
-      if (typeof paintBuskCard === 'function') paintBuskCard();
-    }
+  let as0 = { failed: false, ready: false, playing: false, time: 0 };
+  try { as0 = RhythmAudio.state(); } catch (e) { }
+  if (!RH.aligned && as0.playing) {
+    RH.aligned = true;
+    RH.t0 = performance.now() - RhythmaudioTime() * 1000;
   }
-  if (!RH.fallback && t > 1.4 && !vs0.playing) {
+  if (!RH.fallback && t > 1.4 && !as0.playing) {
     RH.fallback = true; startBacking();
-    paintRhVideo();
   }
-  if (RH.fallback && vs0.playing) { stopBacking(); RH.fallback = false; paintRhVideo(); }
+  if (RH.fallback && as0.playing) { stopBacking(); RH.fallback = false; }
   if (!RH.toolsT || now - RH.toolsT > 350) { RH.toolsT = now; paintRhTools(); }
 
   /* misses */
@@ -7364,12 +7719,10 @@ function rhUpdate(now) {
     RH.srcT = t;
     const el = document.getElementById('rhSrc');
     if (el) {
-      let vs = { ready: false, failed: true };
-      try { vs = RhythmVideo.state(); } catch (e) { }
-      const ytOn = !!vs.playing;
+      const audioOn = !!(as0 && as0.playing) || (typeof RhythmAudio !== 'undefined' && RhythmAudio.state().ready);
       el.textContent = (RhythmSync.on ? ('🥁 내 박자 ' + Math.round(RhythmSync.bpm) + 'BPM · ') : '') +
-        (ytOn ? '🎬 YouTube · ' + CONCERT_VIDEO.title : '🎹 내장 트랙 · ' + CONCERT_VIDEO.title);
-      el.classList.toggle('on', !!ytOn);
+        (audioOn ? '🎧 음원 · ' + CONCERT_AUDIO.title : '🎹 내장 트랙 · ' + CONCERT_AUDIO.title);
+      el.classList.toggle('on', !!audioOn);
     }
   }
   const p = clamp((t / RH.len) * 100, 0, 100);
@@ -7392,7 +7745,8 @@ function rhFinish() {
   if (RH.ended) return;
   RH.ended = true; RH.running = false;
   stopBacking();
-  try { RhythmVideo.stop(); } catch (e) { }
+  /* 1:54 — the song fades out and the result screen comes up */
+  try { if (typeof RhythmAudio !== 'undefined') RhythmAudio.stop(); } catch (e) { }
   const total = RH.notes.length;
   const acc = total ? (RH.perfect + RH.good * 0.55) / total : 0;
   let rank = 'D';
@@ -7429,12 +7783,15 @@ function showResult() {
       ? '<div class="rk-riff">🎵 리프 +' + r.riff + (r.place ? '  ·  순위표 ' + r.place + '위 등록' : '') + '</div>'
       : '<div class="rk-riff" style="color:#cbbce6">연습 모드 — 리프와 순위표는 공연모드에서 쌓여요</div>') +
     '<div class="rh-board show"><div class="bh">🏆 ' + I.name + ' TOP 3</div><div class="lb-list">' + (boardRows || '<div class="lb-empty">아직 기록이 없어요</div>') + '</div></div>' +
-    '<div class="rk-btns"><button id="rhAgain" class="pri">다시 도전</button><button id="rhBoardBtn">순위표</button><button id="rhClose">나가기</button></div>' +
+    '<div class="rk-btns"><button id="rhAgain" class="pri">다시 하기</button>' +
+    '<button id="rhOther">다른 악기</button><button id="rhClose">나가기</button></div>' +
     '</div>';
   rhEls.result.classList.add('show');
-  document.getElementById('rhAgain').onclick = () => rhStart(RH.inst, RH.mode);
+  /* 다시 하기 = the same part again from 0:00 */
+  document.getElementById('rhAgain').onclick = () => { try { RhythmAudio.stop(true); } catch (e) { } rhStart(RH.inst, RH.mode); };
   document.getElementById('rhClose').onclick = () => rhClose();
-  document.getElementById('rhBoardBtn').onclick = () => { rhClose(); openLeaderboard(RH.inst); };
+  /* 다른 악기 = back to the four-part chooser */
+  document.getElementById('rhOther').onclick = () => { rhClose(); setTimeout(() => { try { openConcert(); } catch (e) { } }, 60); };
 }
 
 function rhQuit() {
@@ -7447,7 +7804,7 @@ function rhQuit() {
 function rhClose() {
   RH.open = false; RH.running = false; RH.ended = true;
   stopBacking();
-  try { RhythmVideo.stop(); } catch (e) { }
+  try { if (typeof RhythmAudio !== 'undefined') RhythmAudio.stop(true); } catch (e) { }
   cancelAnimationFrame(RH.raf);
   rhEls.root.classList.remove('show');
   rhEls.root.classList.remove('mode-bass', 'mode-guitar', 'mode-drums', 'mode-mic');
@@ -8111,13 +8468,10 @@ function updateEffects(dt) {
 
 /* ---------- NPCs ---------- */
 const CAT_PAL = { name: '고양이', hair: '#c9a06a', skin: '#e2bd8c', shirt: '#e2bd8c', shirt2: '#c9a06a', pants: '#c9a06a', shoe: '#a9835a' };
-const NPCS = [
-  { name: '고양이', scene: 'plaza', x: 31.4 * T, y: 10.6 * T, pal: CAT_PAL, hair: 0, cat: true, lines: ['야옹…', '냥. (리프 냄새가 난다)'] },
-  { name: '낭만기타', scene: 'concert', x: 6 * T, y: 17.5 * T, pal: PALETTES[3], hair: 2, outfit: 1, lines: ['오늘 공연모드 한 판 어때?', '드럼 파트는 심장이 뛴다니까!'] },
-  { name: '픽셀러버', scene: 'arcade', x: 18 * T, y: 8.4 * T, pal: PALETTES[2], hair: 0, lines: ["ToRi's Pick! 은 꼭 해봐!", '리듬게임 점수는 잡화점 리프로 이어진대.'] },
-  { name: '상점 주인', scene: 'shop', x: 13 * T, y: 9.5 * T, pal: PALETTES[5], hair: 1, outfit: 1, acc: 'glasses', fixed: true, lines: ['어서 오세요! 리프로 멋을 내 볼까요?', '공연장에서 리프를 모으면 여기서 쓸 수 있어요.'] },
-  { name: '니트냥', scene: 'knit', x: 17.5 * T, y: 14.5 * T, pal: PALETTES[0], hair: 0, lines: ['한 코 한 코, 마음 가는 대로.', '완성한 작품은 전시판에 걸어 봐요!'] },
-];
+/* v16: the village has no residents any more — every field NPC (고양이,
+   낭만기타, 픽셀러버, 상점 주인, 니트냥) is gone. The empty list keeps the
+   NPC code paths (prompt, talk, draw) harmless. */
+const NPCS = [];
 for (const n of NPCS) { n.walkT = Math.random() * 4; n.bubbleT = 5 + Math.random() * 8; n.dir = 'down'; n.phase = 0; }
 
 function drawCat(c, x, y, phase) {
@@ -8315,6 +8669,17 @@ function enterScene(id, spawn) {
       }
     }, 900);
   }
+  /* v16: the knitting room opens its coloring book by itself too — that
+     was the "뜨개질방 창이 안 뜬다" report: the room appeared but the window
+     only opened when you found the work table and pressed [액션]. */
+  if (state.entered && id === 'knit') {
+    clearTimeout(state.knitOpenT);
+    state.knitOpenT = setTimeout(() => {
+      if (state.scene === 'knit' && state.entered && !state.modal && !state.traveling) {
+        try { openKnit('color'); } catch (e) { }
+      }
+    }, 800);
+  }
   /* v14: the studio opens the instrument jam and the house opens the
      miniroom by themselves, the way the cinema opens its video window */
   if (state.entered && id === 'studio') {
@@ -8458,6 +8823,7 @@ function startTapMove(x, y, act) {
 function updateTapMove(dt) {
   const tm = state.tapMove;
   if (!tm) return false;
+  if (player.sitting) { state.tapMove = null; return false; }
   tm.t += dt;
   const dx = tm.x - player.x, dy = tm.y - player.y;
   const dist = Math.hypot(dx, dy);
@@ -8496,7 +8862,11 @@ function updatePlayer(dt) {
   if (len0 > 0.14) state.tapMove = null;
   if (updateTapMove(dt)) return;
   const moving = len0 > 0.14;
-  if (moving && player.sitting) standUp(true);
+  /* v16: seated, the joystick is locked — only [액션] stands you up */
+  if (player.sitting) {
+    player.moving = false; player.frame = 0;
+    return;
+  }
   if (moving && state.emoteT > 0) { state.emoteT = 0; state.emoteId = 'neutral'; }
   if (moving && typeof Busk !== 'undefined' && Busk.sheet) Busk.stop();
   player.moving = moving;
@@ -8599,16 +8969,21 @@ function talkTo(n) {
 }
 function sitDown(seat) {
   player.sitting = true; player.sit = seat;
+  /* v16: a front seat picks one of the four front poses at random every
+     time, the concert seats always show the back of the head */
+  player.sitPose = seatPoseFor(seat);
   player.x = (seat.tx + 0.5) * T;
   player.y = (seat.ty + 0.8) * T;
   player.dir = 'up';
+  player.moving = false; player.frame = 0;
+  if (typeof joy !== 'undefined') { joy.x = 0; joy.y = 0; }
   sfxBlip();
-  toast('앉았어요 · 이동하면 일어나요');
+  toast('앉았어요 · [액션]으로 일어나요');
 }
 function standUp(silent) {
   if (!player.sitting) return;
   const s = player.sit;
-  player.sitting = false; player.sit = null;
+  player.sitting = false; player.sit = null; player.sitPose = null;
   let ny = (s.ty + 1.4) * T, nx = (s.tx + 0.5) * T;
   if (blockedBox(nx, ny)) ny = (s.ty + 2.1) * T;
   if (blockedBox(nx, ny)) nx = (s.tx + 0.5) * T;
@@ -8617,13 +8992,11 @@ function standUp(silent) {
 }
 
 /* ---------- dynamic world bits ---------- */
-/* ---------- score sheets: random spawns around the walkable village (v12) ----------
-   v11 hid eight sheets at fixed tiles. Now up to three sheets sparkle into
-   existence at random walkable spots, a collected one is replaced elsewhere,
-   and any sheet left too long quietly relocates. */
-const MAX_SHEETS = 3;
-const SHEET_STAY_MS = 38000;
-const SPAWNS = [];                 /* { uid, id, tx, ty, born, pop } */
+/* ---------- score sheets: ONE rare sheet for the whole village (v16) ----------
+   v12 put three sheets out at once and replaced them every 38 seconds.
+   v16 shows a single sheet, every 3–8 minutes, and it belongs to whoever
+   picks it up first — that claim lives on Supabase (see sheetnet.js). */
+const SPAWNS = [];                 /* 0 or 1 · { uid, id, tx, ty, born, pop } */
 let sheetUid = 1;
 
 function tileFreeIn(S, tx, ty) {
@@ -8650,44 +9023,43 @@ function randomSheetTile() {
   return null;
 }
 
-function spawnSheet() {
-  if (state.scene !== 'plaza') return null;
-  const left = Sheets.remaining();
-  if (!left.length) return null;
-  const used = new Set(SPAWNS.map(sp => sp.id));
-  const pool = left.filter(sh => !used.has(sh.id));
-  const sheet = (pool.length ? pool : left)[Math.floor(Math.random() * (pool.length ? pool.length : left.length))];
-  const tile = randomSheetTile();
-  if (!tile) return null;
-  const sp = { uid: 'sp' + (sheetUid++), id: sheet.id, tx: tile.tx, ty: tile.ty, born: performance.now(), pop: 0 };
+/* which of the twelve sheets this spawn is — one I still miss if possible,
+   so the village keeps handing out the 도감 */
+function sheetPickKey() {
+  const left = (typeof Sheets !== 'undefined') ? Sheets.remaining() : [];
+  const pool = left.length ? left : SHEETS;
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)].id;
+}
+
+/* the one sheet on screen right now */
+function applySheetSpawn(tx, ty, key) {
+  const cur = SPAWNS[0];
+  if (cur && cur.id === key && cur.tx === tx && cur.ty === ty) return cur;
+  const fresh = !cur || cur.id !== key;
+  SPAWNS.length = 0;
+  const sp = { uid: 'sp' + (sheetUid++), id: key, tx: tx, ty: ty, born: performance.now(), pop: 0 };
   SPAWNS.push(sp);
-  if (state.entered) {
+  if (state.entered && fresh) {
     addSparkle((sp.tx + 0.5) * T, (sp.ty + 0.5) * T);
-    if (Math.hypot((sp.tx + 0.5) * T - player.x, (sp.ty + 0.5) * T - player.y) < 12 * T) sfxBlip();
+    const near = Math.hypot((sp.tx + 0.5) * T - player.x, (sp.ty + 0.5) * T - player.y) < 12 * T;
+    if (near) sfxBlip();
   }
   return sp;
 }
 
+function clearSheetSpawn() {
+  if (SPAWNS.length) SPAWNS.length = 0;
+}
+
 function ensureSheetSpawns() {
-  let guard = 0;
-  while (SPAWNS.length < MAX_SHEETS && Sheets.remaining().length && guard++ < 6) {
-    if (!spawnSheet()) break;
-  }
   updateSheetHud(false);
 }
 
 function updateSheetSpawns(dt, nowMs) {
   if (state.scene !== 'plaza') return;
-  const now = nowMs === undefined ? performance.now() : nowMs;
   for (const sp of SPAWNS) sp.pop = Math.min(1, sp.pop + dt * 3.4);
-  const stale = SPAWNS.filter(sp => now - sp.born > SHEET_STAY_MS);
-  for (const sp of stale) {
-    addSparkle((sp.tx + 0.5) * T, (sp.ty + 0.5) * T);
-    sp.born = now; sp.pop = 0;
-    const tile = randomSheetTile();
-    if (tile) { sp.tx = tile.tx; sp.ty = tile.ty; }
-  }
-  ensureSheetSpawns();
+  if (typeof SheetNet !== 'undefined') SheetNet.think();
 }
 
 function sheetAtWorld(wx, wy, radius) {
@@ -8703,6 +9075,11 @@ function updateSheetHud(bump) {
   const v = document.getElementById('sheetVal');
   if (v) v.textContent = Sheets.count() + '/' + Sheets.total();
   const p = document.getElementById('sheetPill');
+  if (p) {
+    /* v16: a quiet "there is one out there" — no banner, no card */
+    p.classList.toggle('sheet-live', SPAWNS.length > 0);
+    p.title = SPAWNS.length ? '지금 마을 어딘가에 악보 1장' : '마을에 악보가 없어요';
+  }
   if (p && bump) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
 }
 
@@ -8781,19 +9158,35 @@ function pickSheet(spawn) {
   if (!spawn) return;
   const idx = SPAWNS.indexOf(spawn);
   if (idx < 0) return;
-  SPAWNS.splice(idx, 1);
-  const sheet = SHEET_BY_ID[spawn.id];
-  if (!sheet || Sheets.has(sheet.id)) { ensureSheetSpawns(); return; }
-  const n = Sheets.add(sheet.id);
-  updateSheetHud(true);
-  addSparkle(player.x, player.y - 14);
-  sfxCheer();
-  toast('🎼 악보를 찾았어요 — 「' + sheet.name + '」 (' + n + '/' + Sheets.total() + ')', 2800);
-  /* v14: straight away, inside this very tap — iOS Safari only lets a
-     YouTube video start (with sound) from the finger's own event */
-  if (state.entered) Busk.start(sheet);
-  /* a new sheet shows up somewhere else a moment later */
-  setTimeout(() => { if (state.entered) ensureSheetSpawns(); }, 1500);
+  const key = spawn.id;
+  const sheet = SHEET_BY_ID[key];
+  if (!sheet) return;
+  /* v16: the sheet belongs to whoever claims it first — the server says yes
+     or no, and on "no" it disappears from this client too */
+  const take = (ok) => {
+    const i2 = SPAWNS.indexOf(spawn);
+    if (i2 >= 0) SPAWNS.splice(i2, 1);
+    if (!ok) {
+      sfxBlip();
+      toast('누군가 먼저 주웠어요 · 다음 악보를 기다려 볼까요?', 2400);
+      return;
+    }
+    if (!Sheets.has(sheet.id)) {
+      const n = Sheets.add(sheet.id);
+      updateSheetHud(true);
+      toast('🎼 악보를 찾았어요 — 「' + sheet.name + '」 (' + n + '/' + Sheets.total() + ')', 2800);
+    } else {
+      toast('🎼 「' + sheet.name + '」 — 도감에 있는 곡이에요', 2000);
+    }
+    addSparkle(player.x, player.y - 14);
+    sfxCheer();
+    /* the song plays right here, inside the finger's own tap */
+    if (state.entered) Busk.start(sheet);
+  };
+  try {
+    if (typeof SheetNet !== 'undefined') { SheetNet.claim(key).then(take, () => take(true)); return; }
+  } catch (e) { }
+  take(true);
 }
 
 /* ---------- v12: direct taps on the world ---------- */
@@ -8808,7 +9201,7 @@ function buildingAtWorld(wx, wy) {
 
 function interactAtWorld(wx, wy) {
   const S = sceneOf();
-  const all = S.interacts.concat(S.seats ? S.seats.map((s, i) => ({ id: 'seat-' + i, x: s.tx + 0.1, y: s.ty + 0.1, w: 0.8, h: 0.8, name: '좌석', act: 'seat', seat: s })) : []);
+  const all = S.interacts.concat(S.seats ? S.seats.map((s, i) => ({ id: 'seat-' + i, x: s.tx + 0.1, y: s.ty + 0.1, w: 0.8, h: 0.8, name: s.bench ? '벤치' : '좌석', act: 'seat', seat: s })) : []);
   for (const it of all) {
     const x0 = it.x * T - 6, y0 = it.y * T - 8, x1 = (it.x + it.w) * T + 6, y1 = (it.y + it.h) * T + 10;
     if (wx >= x0 && wx <= x1 && wy >= y0 && wy <= y1) return it;
@@ -9055,8 +9448,17 @@ function render(t, dt) {
     const look = charLook();
     if (player.sitting && player.sit) {
       const s = player.sit;
+      /* v16: the seated drawing from the sheets — four front angles at
+         random on a bench, always the back view in the concert hall */
+      const pose = player.sitPose || (s.back ? 'e' : 'a');
       list.push({
-        y: (s.ty + 0.9) * T, draw: () => drawChar(ctx, (s.tx + 0.5) * T, (s.ty + 1.05) * T, Object.assign({}, look, { dir: 'up', frame: 0, sitting: true })),
+        y: (s.ty + 1.06) * T,
+        draw: () => {
+          if (typeof seatDraw === 'function') {
+            try { seatDraw(ctx, (s.tx + 0.5) * T, (s.ty + 1.06) * T, Object.assign({}, look, { pose: pose })); return; } catch (e) { }
+          }
+          drawChar(ctx, (s.tx + 0.5) * T, (s.ty + 1.05) * T, Object.assign({}, look, { dir: 'up', frame: 0, sitting: true }));
+        },
       });
     } else {
       const pose = Object.assign({}, look, { dir: player.dir, frame: player.sitting ? 0 : player.frame });
@@ -9671,6 +10073,8 @@ const InstrumentStudio = {
     this.paintFoot();
     /* a fresh, silent bus: nothing is playing until a key is touched */
     sbSilence();
+    /* v16: the village loop steps aside while an instrument is played */
+    try { VillageBgm.duck('studio', true); } catch (e) { }
   },
 
   close() {
@@ -9678,6 +10082,7 @@ const InstrumentStudio = {
     this.closedAt = performance.now();
     this.open_ = false;
     sbSilence();
+    try { VillageBgm.release('studio'); } catch (e) { }
     if (root) root.classList.remove('show');
     document.body.classList.remove('inst-open');
   },
@@ -10605,6 +11010,8 @@ function enterWorld() {
   if (ol) ol.innerHTML = '<div class="on-me">' + escapeHtml(state.name) + ' <i>(나)</i></div>';
   updateRunBtn();
   ac();
+  /* v16: the cosy v1 village loop comes back, quiet, under everything */
+  try { VillageBgm.start(); } catch (e) { }
   enterScene('plaza', SCENES.plaza.spawn);
   addSparkle(player.x, player.y - 18);
   sfxCheer();
@@ -11174,6 +11581,7 @@ const VIDEOS = [
 ];
 const CHANNEL_URL = 'https://www.youtube.com/@tori_guitar_p';
 function buildCinema() {
+  try { VillageBgm.duck('cinema', true); } catch (e) { }
   const grid = $('videoGrid');
   if (!grid || grid.dataset.built) return;
   grid.dataset.built = '1';
@@ -11209,6 +11617,7 @@ function playVideo(i, force) {
   if (now) now.textContent = '▶ ' + v.title + ' · ' + v.dur;
   const openYt = $('cineOpenYt');
   if (openYt) openYt.href = 'https://www.youtube.com/watch?v=' + v.id;
+  try { VillageBgm.duck('cinema', true); } catch (e) { }
   const grid = $('videoGrid');
   if (grid) [...grid.children].forEach((c2, j) => c2.classList.toggle('sel', j === i));
 }
@@ -11284,7 +11693,8 @@ function toggleSound() {
     b.title = state.sound ? '소리 끄기' : '소리 켜기';
   }
   toast(state.sound ? '🔊 소리를 켰어요' : '🔇 소리를 껐어요');
-  if (state.sound) ac();
+  if (state.sound) { ac(); try { VillageBgm.start(); } catch (e) { } }
+  try { VillageBgm.apply(0.25); } catch (e) { }
 }
 
 /* ============================================================
@@ -11724,28 +12134,8 @@ bindTap($('decoClear'), () => {
   state.deco = []; saveDeco(); toast('방을 비웠어요 · 자동 저장됨');
 });
 
-/* busking card — the score sheet's own Builder's Grooves track, in a
-   small visible YouTube player (v14) */
-function paintBuskCard() {
-  const card = $('buskCard'), t = $('buskTitle'), sub = $('buskSub');
-  if (!card) return;
-  const sheet = (typeof Busk !== 'undefined') ? Busk.sheet : null;
-  if (sheet) {
-    if (t) t.textContent = sheetSongTitle(sheet);
-    if (sub) {
-      const live = (typeof BuskVideo !== 'undefined') && BuskVideo.state().playing;
-      sub.textContent = '「' + sheet.name + '」 ' + (live ? '연주 중' : '준비 중 · 화면을 탭해 재생');
-    }
-    card.classList.add('show');
-  } else {
-    card.classList.remove('show');
-  }
-}
-
-/* tapping the little player itself always starts the sound (a finger on it) */
-bindTap(document.querySelector('#buskCard .bc-video'), () => {
-  if (typeof BuskVideo !== 'undefined') BuskVideo.tapPlay();
-});
+/* v16: the sheet's song is a plain audio file — there is no card to paint */
+function paintBuskCard() { }
 
 /* canvas: tap the world to pick up a sheet, enter a door, talk, or walk */
 function canvasTile(ev) {
@@ -11810,16 +12200,14 @@ function wireUi() {
   bindTap($('exitBtn'), () => exitToVillage());
   bindTap($('closeWorldmap'), closeModal);
   bindTap($('wmClose2'), closeModal);
-  bindTap($('cinemaClose'), closeModal);
+  bindTap($('cinemaClose'), () => { try { VillageBgm.release('cinema'); } catch (e) { } closeModal(); });
   bindTap($('arcadeClose'), closeModal);
   bindTap($('mrClose'), closeModal);
   bindTap($('instBtn'), () => { if (state.scene === 'studio') InstrumentStudio.open(); });
   bindTap($('roomBtn'), () => { openHomeMiniRoom(); });
-  bindTap($('rhvPlay'), () => { RhythmVideo.start(); paintRhVideo(); paintRhTools(); });
   bindTap($('shopClose'), closeModal);
   bindTap($('sheetClose'), closeModal);
   bindTap($('sheetPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openSheetBook(); });
-  bindTap($('buskStop'), () => { Busk.stop(); sfxBlip(); });
   bindTap($('cinemaBtn'), () => { if (state.scene === 'cinema') openCinema(); });
   /* shop: every purchase goes through the preview panel's [구매하기] */
   bindTap($('sdBuy'), () => { const it = shopBuySel(); if (it) renderShop(); });
@@ -11911,7 +12299,7 @@ window.__pxw = {
   },
   planLabels: (sc) => villagePlanLabels(sc || 8),
   spawns: () => SPAWNS.map(sp => ({ id: sp.id, tx: sp.tx, ty: sp.ty, age: performance.now() - sp.born })),
-  spawnSheet, ensureSheetSpawns, worldTap: worldTapAt, tapMove: () => state.tapMove,
+  sheetNet: () => SheetNet.state(), ensureSheetSpawns, worldTap: worldTapAt, tapMove: () => state.tapMove,
   doorSpawn: (sceneId) => buildingDoorSpawn(sceneId || state.scene),
   freeTile: (tx, ty) => findFreeTile(tx, ty),
   music: () => (typeof Music !== 'undefined' ? Music.state() : null),
@@ -11924,8 +12312,10 @@ window.__pxw = {
   rhythmTap: (t) => TapTempo.hit(),
   rhythmApply: () => TapTempo.apply(false),
   reflowChart,
-  buskVideo: () => (typeof BuskVideo !== 'undefined' ? BuskVideo.state() : null),
-  ytStats: () => YT_STATS,
+  buskAudio: () => (typeof BuskAudio !== 'undefined' ? BuskAudio.state() : null),
+  bgm: () => VillageBgm.state(),
+  audioBank: () => ({ loaded: Object.keys(AudioBank.cache), pending: Object.keys(AudioBank.pending) }),
+  concertAudio: () => (typeof RhythmAudio !== 'undefined' ? RhythmAudio.state() : null),
   tracks: () => MUSIC_TRACKS,
   shopSel: () => shopSel,
   shopSelect: (id) => { shopSel = id; renderShop(); },
@@ -11938,7 +12328,7 @@ window.__pxw = {
   cinema: { open: openCinema, play: playVideo, idx: () => cinemaIdx, videos: VIDEOS, build: buildCinema },
   paintBuskCard,
   musicNext: () => Music.next(), musicPlay: () => Music.play(), musicPause: () => Music.pause(),
-  rhythmVideo: () => (typeof RhythmVideo !== 'undefined' ? RhythmVideo.state() : null),
+  rhythmVideo: () => (typeof RhythmAudio !== 'undefined' ? RhythmAudio.state() : null),
   plots: HOME_PLOTS, plan: VILLAGE_PLAN,
   mini: () => ({ ang: 0, northUp: true, scene: miniScene, marker: { x: player.x, y: player.y, dir: player.dir } }),
   blocked: (x, y) => blockedBox(x, y), solidAt: (x, y) => solidAtWorld(x, y),

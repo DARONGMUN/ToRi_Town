@@ -1,3 +1,117 @@
+# ToRi_Town v16 · 픽셀 음악 마을 (Audio Files · 1:54 Concert · Shared Sheet Edition)
+
+라이브: https://darongmun.github.io/ToRi_Town/  ·  저장소 `DARONGMUN/ToRi_Town` `main`
+기반 소스: `src15/` · 빌드: `python3 build15.py` → `index.html` (v15 백업 `index_v15.html`)
+음원: `assets/audio/*.mp3` (13곡, 26MB)
+
+## v16에서 달라진 점 (2026-12-09)
+
+### 1. 유튜브 대신 **음원 파일** — 플레이어 창이 사라졌다
+- `index.html` 옆 `assets/audio/` 에 13곡을 넣고, `fetch` → `AudioContext.decodeAudioData` 로
+  메모리에 올린 뒤 **WebAudio(AudioBufferSource → GainNode)** 로 재생합니다.
+- YouTube IFrame API·`#ytFrame*`·악보 플레이어 카드(`#buskCard`)·리듬게임 영상 카드
+  (`#rhVideoCard`)·`🔊 소리가 안 나면 여기를 탭` 버튼은 **전부 삭제**. 화면에 음악 창이 없습니다.
+- 곡은 처음 한 번만 받아 캐시하므로(`force-cache`) 두 번째부터는 즉시 재생됩니다.
+- 파일을 못 받거나 디코드가 실패하면(오프라인) 예전 그대로 **내장 신스 폴백**
+  (`Song` 멜로디 / 130BPM 백킹)이 대신 흐릅니다.
+
+| 파일 | 곡 | 길이 | 비트레이트 | 크기 |
+|---|---|---|---|---|
+| `01-glen-na-mara.mp3` | GLEN NA MARA | 3:05 | 69 kbps | 1.5 MB |
+| `02-unbreakable.mp3` | UNBREAKERBLE | 3:03 | 77 kbps | 1.7 MB |
+| `03-clowd.mp3` | Clowd | 3:22 | 73 kbps | 1.8 MB |
+| `04-night-city.mp3` | Night City | 3:18 | 73 kbps | 1.8 MB |
+| `05-sweet-pumpkin.mp3` | Sweet Pumpkin | 2:14 | 84 kbps | 1.4 MB |
+| `06-old-story.mp3` | Old Story | 2:49 | 79 kbps | 1.6 MB |
+| `07-neev.mp3` | Neev | 3:41 | 78 kbps | 2.1 MB |
+| `08-by-the-hearth.mp3` | By the hearth | 3:18 | 81 kbps | 1.9 MB |
+| `09-walking-on-the-snow.mp3` | Walking on the Snow | 3:45 | 78 kbps | 2.1 MB |
+| `10-cafe-green.mp3` | Cafe Green | 3:15 | 89 kbps | 2.1 MB |
+| `11-magic-dice.mp3` | Magic dice | 3:47 | 86 kbps | 2.3 MB |
+| `12-dream-walk.mp3` | Dream Walk | 4:02 | 90 kbps | 2.6 MB |
+| `13-goyin-in-my-pocket.mp3` | 괴인 - In My Pocket | 3:36 | 106 kbps | 2.7 MB |
+
+- 전부 **모노 72 kbps MP3**(ffmpeg `-ac 1 -ar 44100 -b:a 72k`, 곡에 따라 VBR로 69~106 kbps),
+  합계 **26 MB** (상한 40 MB 이하). **추출 실패 곡 0개.**
+- 추출 경로: 이 환경의 데이터센터 IP는 YouTube가 봇으로 막아(`yt-dlp` 모든 클라이언트
+  `Sign in to confirm you're not a bot`, Invidious/Piped 403) 원격 브라우저의 실제 세션으로
+  `cnvmp3.com` 변환 → `downloads/` 로 내려받아 ffmpeg로 변환했습니다. SoundCloud에도 같은
+  12곡이 있지만 전부 Widevine DRM(`is_drm`)이 걸려 있어 받을 수 없었습니다.
+
+### 2. 리듬게임 「괴인」 0:00–1:54 · 끝나면 종료 화면 · 악기를 바꾸면 처음부터
+- 재생 구간을 **0:00 ~ 1:54(114초)** 로 고정했습니다. 차트도 114초까지(244노트) 생성되고,
+  1:54에 도달하면 음원이 1.2초 페이드로 멈추고 **종료 화면**(점수·판정·리프·TOP3)이 뜹니다.
+- 종료 화면 버튼은 **[다시 하기] · [다른 악기] · [나가기]**.
+- 판정 시계는 `performance.now()` 가 아니라 **오디오 클럭**(`AudioContext.currentTime`)을
+  씁니다. `RH.t0` 를 오디오 시작 시각에 한 번 맞춰 듣는 소리와 노트가 어긋나지 않습니다.
+- **[다시 하기]/[다른 악기]/[나가기] 뒤 다시 시작하면 항상 `offset 0`** 에서 새
+  `AudioBufferSource` 를 만들어 재생합니다(이어듣기 없음).
+
+### 3. 뜨개질방 창이 안 뜨던 문제
+- 원인: 방은 들어가졌지만 색칠북 창은 **작업대 앞에서 [액션]** 을 눌러야만 열렸습니다.
+  (v15의 `deriveSolids` 회귀가 아니라, 영화관·작업실처럼 자동으로 열리지 않는 구조였습니다.)
+- 수정: `enterScene('knit')` 에서 0.8초 뒤 미니룸/영화관과 같은 방식으로 `openKnit()` 를
+  자동 호출. 작업대·전시판·털실 선반 상호작용은 그대로 동작합니다.
+
+### 4. 첫 버전(v1) 마을 BGM 부활 + 연주하면 자동으로 꺼짐
+- v1 `index.html` 의 그 루프(C–Am–F–G 아르페지오, 245ms 스텝, 베이스+브러시)를
+  `VillageBgm` 으로 그대로 옮겼습니다. 자체 GainNode 버스(기본 0.25)로 재생합니다.
+- **스튜디오 악기 연주 / 리듬게임 / 악보 연주 / 영화관 영상** 중 하나라도 시작되면
+  `duck()` 가 0.35초에 걸쳐 0.0001로 페이드아웃하고, 끝나면 0.7초에 걸쳐 돌아옵니다.
+  (소스별 키를 쓰는 Set 방식이라 중복 호출로 볼륨이 붙잡히지 않습니다.)
+- HUD `♪` 버튼은 마스터 사운드 토글 그대로이며 BGM에도 즉시 적용됩니다.
+
+### 5. NPC 0명
+- 고양이·낭만기타·픽셀러버·상점 주인·니트냥 등 필드 NPC를 **전부 제거**(`NPCS = []`).
+  이름표·말풍선·대화 경로도 함께 사라집니다. 미니룸 방명록 예시 글은 그대로입니다.
+
+### 6. 터치하지 않는 안내 문구 삭제
+- 건물 문 위에 떠 있던 이름판, `빈 집` 팻말, 바닥에 그려져 있던 `PIXEL VILLAGE`·
+  `집터 구역`·`내 집` 글자를 제거했습니다. 장소 이름은 **[들어가기] 카드와 미니맵/월드맵**에서만
+  보입니다. 상호작용 프롬프트(`[액션]`)·HUD는 그대로입니다.
+
+### 7. 의자 앉기 — 앞모습 4각도(랜덤) / 공연장은 뒷모습
+- 보내 주신 앉은 자세 5장을 `tools16/bake_seat.py` 로 **흰 배경 제거 → 오토크롭 → 104px 격자 →
+  코드 분류**(.투명 #외곽선 A/B머리 C/D피부 E/F상의 G/H하의 I/J신발 K눈 L/M의자 N볼 O하이라이트)
+  해서 `src15/seat_data.js` 로 구웠습니다.
+- 런타임에는 **머리색·상의색·하의색만** 다롱 님이 고른 색으로 다시 칠하고, 얼굴·안경·눈·신발·
+  의자는 원본 그대로 둡니다(`seat.js`).
+- **광장 벤치 4개**: 앉을 때마다 A·B·C·D 중 하나를 랜덤으로. **[액션]으로 일어나기**,
+  앉은 동안 조이스틱·탭 이동은 잠깁니다.
+- **공연장 객석 24석**: 항상 뒷모습(E) — 등받이 너머로 머리와 등이 보입니다.
+
+### 8. 악보는 이제 **아주 가끔 1장, 먼저 줍는 사람 것** (v16 추가 요청)
+- 동시 3개 스폰·38초 재배치·1.5초 재스폰 로직을 삭제하고 **최대 1장**만 둡니다.
+- 스폰 간격 **3~8분 랜덤**, 못 주우면 **60분 뒤 만료** 후 새 악보가 다른 자리에 등장합니다.
+- 상태는 Supabase(`ekidphmglmeeewhurdck`, ToRi's Pick! 과 같은 프로젝트, 공개 키)에 있습니다.
+
+  | 객체 | 내용 |
+  |---|---|
+  | `public.town_sheet` (단일 행 `id=1`) | `sheet_key`, `tile_x`, `tile_y`, `spawned_at`, `claimed_at`, `claimed_by`, `next_at` |
+  | `public.claim_town_sheet(p_key text, p_player text)` | 조건부 원자 UPDATE (`... where id=1 and claimed_at is null and sheet_key=p_key ... returning *`) — 진 쪽은 0행을 받습니다. 성공 시 `next_at = now() + 180~480초` |
+  | `public.roll_town_sheet(p_key text, p_x int, p_y int)` | `pg_advisory_xact_lock` 안에서 만료/획득된 행만 새 악보로 교체, `now() >= next_at` 일 때만 |
+  | RLS | `select` 만 공개(anon), 쓰기는 두 RPC(SECURITY DEFINER)로만 |
+
+- 네트워크가 없거나 요청이 실패하면 **로컬 모드**로 폴백합니다(같은 3~8분 간격·60분 만료를
+  `localStorage` 에 기록). 1분마다 서버를 다시 확인해 붙으면 자동으로 live 로 돌아옵니다.
+- 도감은 그대로 12/12, 악보-곡 1:1 매핑 유지. HUD `n/12 악보` 에 악보가 떠 있을 때만
+  아주 옅은 글로우가 붙고, 남이 주우면 `누군가 악보를 주웠어요` 토스트만 뜹니다.
+
+## 검증 (2026-12-09)
+
+- `tools16/v16_test.py` — 390×844 **34/34**
+  · iframe/YouTube API 0 · 13곡 디코드(콘서트 216초) · BGM 재생/덕킹/복귀 · 악보 연주가
+  MP3 로 재생 · 차트 114초·244노트 · 판정 시계=오디오 시계(오차 0.02초) · 1:54 종료 화면·
+  버튼 3개 · 다시 하기/다른 악기 모두 0:00 재시작 · 뜨개방 자동 창 · NPC 0 · 문 이름판 제거 ·
+  앞모습 4종 랜덤/공연장 뒷모습 · 앉으면 조이스틱 잠금 · 콘솔 에러 0
+- `tools16/sheetnet_test.py`, `sheetnet_test2.py` — 브라우저 컨텍스트 2개로 같은 악보를 보게 하고
+  A가 주우면 **B는 claim 실패(0행)**, B 화면에서 사라지고 `누군가 악보를 주웠어요` 토스트,
+  도감은 A 1 / B 0.
+- 산출물: `downloads/pixel_world_v16_chair.png`, `pixel_world_v16_rhythm_end.png`,
+  `pixel_world_v16_village.png`, `pixel_world_v16.mp4`
+
+---
+
 # ToRi_Town v15 · 픽셀 음악 마을 (Song-first Rhythm · 4px Collision · Miniroom Door Edition)
 
 라이브: https://darongmun.github.io/ToRi_Town/  ·  저장소 `DARONGMUN/ToRi_Town` `main`
