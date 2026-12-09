@@ -5377,6 +5377,7 @@ const Busk = {
     if (!sheet) return;
     this.sheet = sheet; this.t = 0; this.noteT = 0; this.dur = 0; this.frame = 0;
     Song.start(sheet);
+    try { if (typeof Music !== 'undefined') Music.duck(true); } catch (e) { }
     addSparkle(player.x, player.y - 16);
     addBubble('player', '🎶', 2.4);
     toast('🎼 「' + sheet.name + '」 연주 시작 · 이동하면 멈춰요', 2600);
@@ -5387,6 +5388,7 @@ const Busk = {
   stop(silent) {
     if (!this.sheet) return;
     this.sheet = null; Song.stop(); this.frame = 0;
+    try { if (typeof Music !== 'undefined') Music.duck(false); } catch (e) { }
     if (!silent) toast('🎵 연주를 멈췄어요 · 원래 음악으로 돌아왔어요', 1800);
   },
 
@@ -5588,7 +5590,8 @@ const Music = {
   /* the radio steps aside while the player busks with a score sheet */
   duck(on) {
     if (!this.player || !this.started) return;
-    if (on) this.player.pause(); else this.player.play();
+    if (on) { this.ducked = this.playing; if (this.ducked) this.player.pause(); }
+    else if (this.ducked) { this.ducked = false; this.player.play(); }
   },
 
   paint() {
