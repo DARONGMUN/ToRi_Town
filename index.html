@@ -970,6 +970,52 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   .si-titles{max-width:96px;overflow:hidden;}
 }
 
+/* ============================================================
+   v15 · rhythm: tap-tempo sync + "no sound? tap here"
+   ============================================================ */
+.rh-sound{
+  position:absolute;left:50%;top:6px;transform:translateX(-50%);
+  display:none;align-items:center;gap:5px;z-index:6;
+  padding:7px 13px;border-radius:999px;border:2px solid #ffd166;
+  background:rgba(40,22,10,.92);color:#ffe9b0;font:inherit;font-size:11px;font-weight:900;
+  box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 18px rgba(255,209,102,.35);
+  cursor:pointer;animation:soundPulse 1.5s ease-in-out infinite;
+}
+.rh-sound.show{display:inline-flex;}
+@keyframes soundPulse{0%,100%{box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 10px rgba(255,209,102,.25)}50%{box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 22px rgba(255,209,102,.6)}}
+.rh-sync-open{
+  position:absolute;right:8px;top:6px;z-index:6;display:inline-flex;align-items:center;gap:4px;
+  padding:6px 11px;border-radius:999px;border:2px solid var(--brown);
+  background:rgba(250,245,229,.94);color:var(--brown);font:inherit;font-size:10.5px;font-weight:900;
+  box-shadow:0 3px 0 rgba(0,0,0,.3);cursor:pointer;
+}
+.rh-sync-open.on{background:#ffe6a3;border-color:#c98a2a;}
+.rh-sync-panel{
+  position:absolute;right:6px;top:40px;z-index:8;width:216px;display:none;flex-direction:column;gap:6px;
+  padding:10px;border-radius:14px;border:2px solid var(--brown);
+  background:rgba(250,245,229,.98);color:#4a3a22;box-shadow:0 8px 20px rgba(0,0,0,.45);
+}
+.rh-sync-panel.show{display:flex;}
+.rsp-head{font-size:10px;font-weight:800;line-height:1.35;color:#6a5636;}
+.rsp-head b{color:#c2531f;}
+.rsp-tap{
+  height:96px;border-radius:12px;border:3px solid var(--brown);cursor:pointer;
+  background:linear-gradient(180deg,#ffe9b0,#f2c46a);color:#4a3a22;font:inherit;font-weight:900;font-size:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.4) inset;touch-action:none;user-select:none;
+}
+.rsp-tap small{font-size:10px;font-weight:800;opacity:.7;}
+.rsp-tap.hit{transform:translateY(3px);filter:brightness(1.08);box-shadow:0 1px 0 rgba(0,0,0,.25);}
+.rsp-val{font-size:11.5px;font-weight:800;text-align:center;color:#5a4a30;}
+.rsp-val b{font-size:15px;color:#c2531f;font-variant-numeric:tabular-nums;}
+.rsp-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.rsp-row button{
+  padding:7px 4px;border-radius:9px;border:2px solid var(--brown);background:#f6ecd6;color:#4a3a22;
+  font:inherit;font-size:10px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.2);
+}
+.rsp-row button.pri{background:#8ef0c4;border-color:#3f9a74;}
+.rsp-row button:active{transform:translateY(2px);box-shadow:none;}
+
 </style>
 </head>
 <body>
@@ -1426,10 +1472,22 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     </div>
     <div class="rh-area">
       <canvas id="rhCanvas"></canvas>
-      <div class="rh-count" id="rhCount">3</div>
+      <div class="rh-count" id="rhCount">♪</div>
       <div class="rh-judge" id="rhJudge"></div>
       <div class="rh-progress"><i id="rhProg"></i></div>
       <div class="rh-howto" id="rhHowto"></div>
+      <button class="rh-sound" id="rhSound">🔊 소리가 안 나면 여기를 탭</button>
+      <button class="rh-sync-open" id="rhSyncOpen">🥁 박자 맞추기</button>
+      <div class="rh-sync-panel" id="rhSyncPanel">
+        <div class="rsp-head">노래에 맞춰 <b>8~12번</b> 두드려 주세요</div>
+        <button class="rsp-tap" id="rspTap"><span>TAP</span><small><b id="rspCount">0</b>/12</small></button>
+        <div class="rsp-val"><b id="rspBpm">130</b> BPM · 오프셋 <b id="rspOff">0</b> ms</div>
+        <div class="rsp-row">
+          <button data-adj="bpm-">BPM −5</button><button data-adj="bpm+">BPM +5</button>
+          <button data-adj="off-">−50ms</button><button data-adj="off+">+50ms</button>
+        </div>
+        <div class="rsp-row"><button id="rspReset">초기화</button><button id="rspDone" class="pri">적용</button></div>
+      </div>
     </div>
     <div class="rh-keys" id="rhKeys">
       <button class="rh-key" data-lane="0"><span>🎵</span><small>D</small></button>
@@ -3417,20 +3475,70 @@ function signText(c, text, x, y, col, size, align) {
   c.restore();
 }
 
+/* v15: the collision grid is four times finer than the tile grid (4 px
+   cells). Blocking a whole 16 px tile for a lamp post that stands at 0.6 of
+   a tile is exactly what made the player bump into "empty" floor, so every
+   solid is now a 4 px cell. Rooms that paint their own props get the map
+   straight from the picture (deriveSolids). */
+const SUB = 4;
+let GAME_PROPS_PASS = false;   /* true while deriveSolids paints the props only */
+
 function makeScene(def) {
   const S = Object.assign({}, def);
-  S.solid = new Uint8Array(def.w * def.h);
+  S.sub = SUB;
+  S.cw = def.w * SUB;
+  S.ch = def.h * SUB;
+  S.solid = new Uint8Array(S.cw * S.ch);
   S.doors = def.doors || [];
   S.interacts = def.interacts || [];
+  S.walkRects = def.walkRects || [];      /* flat coverings you may stand on: px rects */
   S.canvas = document.createElement('canvas');
   S.canvas.width = def.w * T;
   S.canvas.height = def.h * T;
   S.ctx = S.canvas.getContext('2d');
   S.ctx.imageSmoothingEnabled = false;
+  /* tile rect (walls, whole rooms) */
   S.block = (tx, ty, tw, th) => {
     for (let y = ty; y < ty + (th || 1); y++) for (let x = tx; x < tx + (tw || 1); x++) {
-      if (x >= 0 && y >= 0 && x < S.w && y < S.h) S.solid[y * S.w + x] = 1;
+      if (x < 0 || y < 0 || x >= S.w || y >= S.h) continue;
+      for (let sy = 0; sy < SUB; sy++) for (let sx = 0; sx < SUB; sx++) {
+        S.solid[(y * SUB + sy) * S.cw + (x * SUB + sx)] = 1;
+      }
     }
+  };
+  S.clear = (tx, ty, tw, th) => {
+    for (let y = ty; y < ty + (th || 1); y++) for (let x = tx; x < tx + (tw || 1); x++) {
+      if (x < 0 || y < 0 || x >= S.w || y >= S.h) continue;
+      for (let sy = 0; sy < SUB; sy++) for (let sx = 0; sx < SUB; sx++) {
+        S.solid[(y * SUB + sy) * S.cw + (x * SUB + sx)] = 0;
+      }
+    }
+  };
+  /* world-pixel rect (furniture footprint): a 4 px cell is solid when at
+     least half of it lies inside the rect */
+  S.blockPx = (x, y, w, h) => {
+    const x1 = x + w, y1 = y + h;
+    for (let cy = Math.floor(y / SUB); cy <= Math.floor((y1 - 0.001) / SUB); cy++) {
+      for (let cx = Math.floor(x / SUB); cx <= Math.floor((x1 - 0.001) / SUB); cx++) {
+        if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) continue;
+        const ox = Math.max(0, Math.min(x1, (cx + 1) * SUB) - Math.max(x, cx * SUB));
+        const oy = Math.max(0, Math.min(y1, (cy + 1) * SUB) - Math.max(y, cy * SUB));
+        if (ox * oy >= SUB * SUB * 0.5) S.solid[cy * S.cw + cx] = 1;
+      }
+    }
+  };
+  S.clearPx = (x, y, w, h) => {
+    for (let cy = Math.floor(y / SUB); cy <= Math.floor((y + h - 0.001) / SUB); cy++) {
+      for (let cx = Math.floor(x / SUB); cx <= Math.floor((x + w - 0.001) / SUB); cx++) {
+        if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) continue;
+        S.solid[cy * S.cw + cx] = 0;
+      }
+    }
+  };
+  S.solidAtPx = (x, y) => {
+    const cx = Math.floor(x / SUB), cy = Math.floor(y / SUB);
+    if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) return true;
+    return !!S.solid[cy * S.cw + cx];
   };
   SCENES[def.id] = S;
   return S;
@@ -3527,6 +3635,7 @@ function paintDoorway(c, S, d, tone) {
 }
 
 function finishShell(c, S) {
+  if (S.propsPass) return;
   // interior soft light from above
   const g = c.createLinearGradient(0, T * 2, 0, T * 6);
   g.addColorStop(0, 'rgba(255,236,200,.07)'); g.addColorStop(1, 'rgba(255,236,200,0)');
@@ -3538,21 +3647,24 @@ function finishShell(c, S) {
 }
 
 function baseShell(S, wallKind, floorFn) {
+  S.floorKind = wallKind;
+  S.floorFn = floorFn;
   const c = S.ctx;
   const P = wallPalette(wallKind);
+  /* v15: the props pass paints only what stands on the floor, so the room
+     itself is skipped and the picture tells us where the floor is */
+  if (S.propsPass) return P;
   c.clearRect(0, 0, S.canvas.width, S.canvas.height);
   px(c, 0, 0, S.w * T, S.h * T, '#0b0714');
   for (let ty = 2; ty < S.h - 1; ty++) for (let tx = 1; tx < S.w - 1; tx++) floorFn(c, tx, ty, S);
   paintBackWall(c, S, P);
   paintSideWalls(c, S, P);
   paintBottomWall(c, S, P);
-  // solids
+  /* solids: walls first, the floor is open */
   S.solid.fill(1);
-  for (let ty = 2; ty < S.h - 1; ty++) for (let tx = 1; tx < S.w - 1; tx++) S.solid[ty * S.w + tx] = 0;
+  S.clear(1, 2, S.w - 2, S.h - 3);
   for (const d of S.doors) {
-    for (let y = d.y; y < d.y + d.h; y++) for (let x = d.x; x < d.x + d.w; x++) {
-      if (x >= 0 && y >= 0 && x < S.w && y < S.h) S.solid[y * S.w + x] = 0;
-    }
+    S.clear(d.x, d.y, d.w, d.h);
     paintDoorway(c, S, d, d.tone);
   }
   return P;
@@ -3779,6 +3891,7 @@ const VILLAGE_PLAN = {
 
 /* paved stone area (plaza floor) */
 function paveStone(c, tx, ty, tw, th, col) {
+  if (GAME_PROPS_PASS) return;          /* ground, not furniture */
   const base = col || '#b8b0c6';
   for (let y = ty; y < ty + th; y++) for (let x = tx; x < tx + tw; x++) {
     const r = h2(x * 7 + 3, y * 5 + 9);
@@ -3799,6 +3912,7 @@ function paveStone(c, tx, ty, tw, th, col) {
 
 /* packed-earth road */
 function dirtRoad(c, tx, ty, tw, th) {
+  if (GAME_PROPS_PASS) return;          /* ground, not furniture */
   for (let y = ty; y < ty + th; y++) for (let x = tx; x < tx + tw; x++) {
     const r = h2(x * 5 + 7, y * 3 + 2), r2 = h2(x * 2 + 11, y * 7 + 5);
     px(c, x * T, y * T, T, T, r > 0.5 ? '#d3bd90' : '#cbb383');
@@ -3828,6 +3942,7 @@ function villageTree(c, tx, ty, size) {
 
 /* low grass hill with tufts */
 function grassHill(c, cx, cy, rx, ry, tone) {
+  if (GAME_PROPS_PASS) return;          /* ground, not furniture */
   c.fillStyle = tone || 'rgba(122,178,96,.55)';
   c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fill();
   for (let i = 0; i < 10; i++) {
@@ -4096,7 +4211,7 @@ const concert = makeScene({
     }
     S.block(4, 10, 20, 1);
     // aisle gap in the barrier
-    for (let x = 13; x <= 15; x++) S.solid[10 * S.w + x] = 0;
+    S.clear(13, 10, 3, 1);
     px(c, 13 * T, 10 * T, 3 * T, T, '#552542');
     px(c, 13.6 * T, 10 * T + 4, 1.8 * T, 1, '#8a4467');
     px(c, 13 * T, 10 * T, 1, T, '#38162a');
@@ -4220,6 +4335,7 @@ const concert = makeScene({
     for (const ty of [12, 14, 16, 18]) for (const tx of [5, 7, 9, 19, 21, 23]) a.push({ tx, ty });
     return a;
   })(),
+  walkRects: [[13 * T, 10 * T, 3 * T, 11 * T]],      /* aisle runner */
   doors: [{ x: 13, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(200,160,255,.28)', spawn: { tx: 5.5, ty: 8.4, dir: 'down' } }],
   interacts: [
     { x: 12, y: 9, w: 4, h: 2, name: '리듬 스테이지', act: 'rhythm' },
@@ -4346,6 +4462,7 @@ const studio = makeScene({
     }
     finishShell(c, S);
   },
+  walkRects: [[8 * T, 12 * T, 6 * T, 5 * T], [12.4 * T, 8 * T, 5 * T, 4 * T]],  /* rugs */
   doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(190,220,255,.25)', spawn: { tx: 4, ty: 15.4, dir: 'down' } }],
   interacts: [
     { x: 4, y: 3, w: 9, h: 2, name: 'DAW · 모니터', act: 'monitor' },
@@ -4435,6 +4552,7 @@ const cinema = makeScene({
     for (const ty of [11, 13, 15, 17, 19]) for (const tx of [5, 7, 9, 16, 18, 20]) a.push({ tx, ty });
     return a;
   })(),
+  walkRects: [[12 * T, 10 * T, 3 * T, 11 * T]],      /* centre aisle */
   doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,150,190,.25)', spawn: { tx: 14.5, ty: 8.4, dir: 'down' } }],
   interacts: [
     { x: 6, y: 3, w: 14, h: 2, name: '기타토리 스크린', act: 'screen' },
@@ -4651,6 +4769,7 @@ const knit = makeScene({
     S.block(6, 14, 1, 1);
     finishShell(c, S);
   },
+  walkRects: [[7 * T, 13.4 * T, 9 * T, 4.6 * T], [6 * T, 19 * T, 16, 9], [17 * T, 20 * T, 14, 9]],  /* rug + cushions */
   doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,190,150,.28)', spawn: { tx: 25, ty: 15.4, dir: 'down' } }],
   interacts: [
     { x: 9, y: 9, w: 6, h: 2, name: '뜨개 작업대', act: 'knit' },
@@ -4745,6 +4864,7 @@ const shop = makeScene({
     signText(c, 'OPEN', 12.9 * T, 2 * T + 33, '#8ef0c4', 6);
     finishShell(c, S);
   },
+  walkRects: [[8.5 * T, 14.4 * T, 9 * T, 3.4 * T]],  /* rug */
   doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,215,150,.28)', spawn: { tx: 4, ty: 24.4, dir: 'down' } }],
   interacts: [
     { x: 7, y: 11, w: 12, h: 3, name: '잡화점 카운터', act: 'shop' },
@@ -4826,6 +4946,7 @@ const home = makeScene({
     for (let i = 0; i < 9; i++) px(c, 8 * T + i * 18, 11 * T, 3, 2, '#d8a6c8');
     finishShell(c, S);
   },
+  walkRects: [[11 * T, 19 * T, 3 * T, 12]],          /* welcome mat */
   doors: [{ x: 11, y: 20, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,215,150,.25)', spawn: { tx: 24, ty: 24.4, dir: 'down' } }],
   interacts: [
     { x: 3, y: 16, w: 1, h: 1, name: '미니룸 보드', act: 'minirooom' },
@@ -4835,10 +4956,93 @@ const home = makeScene({
 });
 
 /* ---------- build all ---------- */
+/* v15: the collision map is read off the room's own picture.
+   1. paint the room a second time with baseShell/finishShell skipped — what
+      lands on that canvas is exactly the furniture, never the floor;
+   2. a 4 px cell is solid when at least half of it is covered by a prop;
+   3. specks that are decor rather than obstacles (confetti, grass tufts,
+      cables, a lamp's thin post) are dropped;
+   4. the wall ring and the doorway are then laid on top, and everything the
+      scene lists in walkRects (rugs, mats, an aisle runner) is opened again.
+   So "open floor in the picture" and "floor you can walk on" are the same
+   thing by construction — no invisible walls are possible. */
+function deriveSolids(S) {
+  if (!S || !S.paint || S.noDerive) return;
+  const sub = S.sub, cw = S.cw, ch = S.ch;
+  const pc = document.createElement('canvas');
+  pc.width = S.canvas.width; pc.height = S.canvas.height;
+  const pctx = pc.getContext('2d', { willReadFrequently: true });
+  pctx.imageSmoothingEnabled = false;
+  const oldCtx = S.ctx, oldSolid = S.solid, oldPass = S.propsPass;
+  S.ctx = pctx; S.solid = new Uint8Array(cw * ch); S.propsPass = true; GAME_PROPS_PASS = true;
+  try { S.paint(pctx, S); } catch (e) { }
+  S.propsPass = oldPass; GAME_PROPS_PASS = false; S.ctx = oldCtx; S.solid = oldSolid;
+
+  const solid = new Uint8Array(cw * ch);
+  let data = null;
+  try { data = pctx.getImageData(0, 0, pc.width, pc.height).data; } catch (e) { }
+  if (data) {
+    for (let cy = 0; cy < ch; cy++) {
+      for (let cx = 0; cx < cw; cx++) {
+        let on = 0;
+        for (let y = cy * sub; y < cy * sub + sub; y++) {
+          const row = y * pc.width;
+          for (let x = cx * sub; x < cx * sub + sub; x++) {
+            if (data[(row + x) * 4 + 3] >= 200) on++;
+          }
+        }
+        if (on * 2 >= sub * sub) solid[cy * cw + cx] = 1;
+      }
+    }
+    /* drop the specks: anything whose little island is under 4 cells and
+       thinner than 10 px in both directions is decor, not furniture */
+    const seen = new Uint8Array(cw * ch);
+    const stack = [];
+    for (let i = 0; i < cw * ch; i++) {
+      if (!solid[i] || seen[i]) continue;
+      stack.length = 0; stack.push(i); seen[i] = 1;
+      const cells = [];
+      let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+      while (stack.length) {
+        const k = stack.pop(); cells.push(k);
+        const cx = k % cw, cy = (k / cw) | 0;
+        if (cx < x0) x0 = cx; if (cx > x1) x1 = cx;
+        if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+        for (const dxy of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dxy[0], ny = cy + dxy[1];
+          if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
+          const nk = ny * cw + nx;
+          if (solid[nk] && !seen[nk]) { seen[nk] = 1; stack.push(nk); }
+        }
+      }
+      const wpx = (x1 - x0 + 1) * sub, hpx = (y1 - y0 + 1) * sub;
+      const thinLine = Math.min(wpx, hpx) < 6 && Math.max(wpx, hpx) > 24;   /* a neon strip, a floor guide */
+      const speck = cells.length < 4 && (wpx < 10 || hpx < 10);
+      if (thinLine || speck) for (const k of cells) solid[k] = 0;
+    }
+  }
+
+  /* the wall ring is solid: two rows at the back, one row at the bottom,
+     one column each side */
+  for (let cy = 0; cy < ch; cy++) {
+    for (let cx = 0; cx < cw; cx++) {
+      const tx = (cx / sub) | 0, ty = (cy / sub) | 0;
+      if (tx <= 0 || ty <= 1 || tx >= S.w - 1 || ty >= S.h - 1) solid[cy * cw + cx] = 1;
+    }
+  }
+  S.solid = solid;
+  if (window.__KEEP_PROPS) S._propsCanvas = pc;   /* debug: the picture the map came from */
+  /* the doorway and the flat coverings are always walkable */
+  for (const d of S.doors) S.clear(d.x, d.y, d.w, d.h);
+  for (const r of S.walkRects) S.clearPx(r[0], r[1], r[2], r[3]);
+  S.derived = true;
+}
+
 function rebuildScene(id) {
   const S = SCENES[id];
   if (!S) return;
   S.paint(S.ctx, S);
+  deriveSolids(S);
 }
 
 function buildAllScenes() {
@@ -4846,6 +5050,7 @@ function buildAllScenes() {
     const S = SCENES[id];
     if (S.built) continue;
     S.paint(S.ctx, S);
+    deriveSolids(S);
     S.built = true;
   }
 }
@@ -5713,7 +5918,7 @@ function parseSeq(str) {
    ------------------------------------------------------------ */
 const SHEETS = [
   {
-    id: 's_dawn', name: '새벽 광장', mood: '잔잔한 아르페지오', ic: '🎼', col: '#ffe08a',
+    id: 's_dawn', name: '새벽 광장', ic: '🎼', col: '#ffe08a',
     tr: 0, song: 'GLEN NA MARA',
     place: '분수대 물가', hint: '광장 분수대 옆, 물이 튀는 자리',
     bpm: 76, wave: 'triangle', vol: 0.030,
@@ -5722,7 +5927,7 @@ const SHEETS = [
     chord: 'G4/2 B4/2 C5/2 D5/2',
   },
   {
-    id: 's_punk', name: '픽셀 펑크', mood: '신나는 펑크 리프', ic: '🎸', col: '#ff9c6a',
+    id: 's_punk', name: '픽셀 펑크', ic: '🎸', col: '#ff9c6a',
     tr: 1, song: 'UNBREAKERBLE',
     place: '공연장 뒤편', hint: '공연장 서쪽 담장 그늘',
     bpm: 132, wave: 'square', vol: 0.024,
@@ -5731,7 +5936,7 @@ const SHEETS = [
     chord: 'E4/2 D4/2 A3/2 B3/2',
   },
   {
-    id: 's_waltz', name: '분수 왈츠', mood: '세 박자 왈츠', ic: '🎶', col: '#a6d8ff',
+    id: 's_waltz', name: '분수 왈츠', ic: '🎶', col: '#a6d8ff',
     tr: 2, song: 'Clowd',
     place: '벤치 아래', hint: '광장 서쪽 벤치 밑',
     bpm: 96, wave: 'sine', vol: 0.032,
@@ -5740,7 +5945,7 @@ const SHEETS = [
     chord: 'A3/3 D3/3 E3/3 A3/3',
   },
   {
-    id: 's_neon', name: '네온 로드', mood: '시티팝 리듬', ic: '🌃', col: '#8ef0c4',
+    id: 's_neon', name: '네온 로드', ic: '🌃', col: '#8ef0c4',
     tr: 3, song: 'Night City',
     place: '등불 아래', hint: '집터 골목 가로등 발치',
     bpm: 104, wave: 'sawtooth', vol: 0.020,
@@ -5749,7 +5954,7 @@ const SHEETS = [
     chord: 'B4/2 G4/2 A4/2 F#4/2',
   },
   {
-    id: 's_afternoon', name: '오후의 동요', mood: '동요풍 멜로디', ic: '☀️', col: '#ffd166',
+    id: 's_afternoon', name: '오후의 동요', ic: '☀️', col: '#ffd166',
     tr: 4, song: 'Sweet Pumpkin',
     place: '화단 속', hint: '아케이드 앞 화단 속',
     bpm: 108, wave: 'triangle', vol: 0.030,
@@ -5758,7 +5963,7 @@ const SHEETS = [
     chord: 'F4/2 C4/2 D4/2 Bb3/2',
   },
   {
-    id: 's_oldstory', name: '오래된 이야기', mood: '잔잔한 발라드', ic: '📖', col: '#d9b48f',
+    id: 's_oldstory', name: '오래된 이야기', ic: '📖', col: '#d9b48f',
     tr: 5, song: 'Old Story',
     place: '집터 북쪽 담장', hint: '집터 구역 북쪽 오래된 담장 아래',
     bpm: 72, wave: 'triangle', vol: 0.030,
@@ -5767,7 +5972,7 @@ const SHEETS = [
     chord: 'A3/4 F3/4 C4/4 G3/4',
   },
   {
-    id: 's_starlit', name: '별빛 아르페지오', mood: '몽환적인 밤', ic: '🌙', col: '#cbb6ff',
+    id: 's_starlit', name: '별빛 아르페지오', ic: '🌙', col: '#cbb6ff',
     tr: 6, song: 'Neev',
     place: '나무 뒤', hint: '집터 구역 입구 큰 나무 아래',
     bpm: 68, wave: 'sine', vol: 0.030,
@@ -5776,7 +5981,7 @@ const SHEETS = [
     chord: 'D4/4 A4/4',
   },
   {
-    id: 's_lullaby', name: '뜨개 자장가', mood: '포근한 자장가', ic: '🧶', col: '#f4c8cc',
+    id: 's_lullaby', name: '뜨개 자장가', ic: '🧶', col: '#f4c8cc',
     tr: 7, song: 'By the hearth',
     place: '안내판 뒤', hint: '광장 게시판 뒤편',
     bpm: 64, wave: 'sine', vol: 0.032,
@@ -5785,7 +5990,7 @@ const SHEETS = [
     chord: 'G4/4 E4/4 C4/4 D4/4',
   },
   {
-    id: 's_morning', name: '아침 산책', mood: '맑은 아침 멜로디', ic: '🌤️', col: '#bfe3a8',
+    id: 's_morning', name: '아침 산책', ic: '🌤️', col: '#bfe3a8',
     tr: 8, song: 'Walking on the Snow',
     place: '아케이드 뒤 골목', hint: '아케이드 동쪽 골목길',
     bpm: 112, wave: 'triangle', vol: 0.029,
@@ -5794,7 +5999,7 @@ const SHEETS = [
     chord: 'C4/2 G3/2 A3/2 F3/2',
   },
   {
-    id: 's_cafe', name: '카페 그린', mood: '따뜻한 보사노바', ic: '☕', col: '#a8d8c0',
+    id: 's_cafe', name: '카페 그린', ic: '☕', col: '#a8d8c0',
     tr: 9, song: 'Cafe Green',
     place: '잡화점 앞 화분', hint: '잡화점 문 앞 화분 옆',
     bpm: 92, wave: 'sine', vol: 0.031,
@@ -5803,7 +6008,7 @@ const SHEETS = [
     chord: 'E3/2 A3/2 D3/2 G3/2',
   },
   {
-    id: 's_encore', name: '앵콜!', mood: '빠른 셔플 락', ic: '🔥', col: '#ff7ab6',
+    id: 's_encore', name: '앵콜!', ic: '🔥', col: '#ff7ab6',
     tr: 10, song: 'Magic dice',
     place: '담장 아래', hint: '집터 구역 남쪽 담장 아래',
     bpm: 144, wave: 'square', vol: 0.022,
@@ -5812,7 +6017,7 @@ const SHEETS = [
     chord: 'A4/2 D4/2 E4/2 A4/2',
   },
   {
-    id: 's_dreamwalk', name: '꿈길 산책', mood: '몽롱한 꿈결', ic: '💫', col: '#c9b6ff',
+    id: 's_dreamwalk', name: '꿈길 산책', ic: '💫', col: '#c9b6ff',
     tr: 11, song: 'Dream Walk',
     place: '분수대 동쪽 길', hint: '광장 동쪽 길가 돌담',
     bpm: 66, wave: 'sine', vol: 0.030,
@@ -5863,8 +6068,33 @@ const Sheets = {
    melody sequencer (WebAudio) — offline fallback for a sheet song
    ------------------------------------------------------------ */
 const Song = {
-  sheet: null, timer: null, loopStart: 0, loopLen: 0, beats: 0,
+  sheet: null, timer: null, loopStart: 0, loopLen: 0, beats: 0, bus: null,
   get active() { return !!this.sheet; },
+
+  /* v15: the melody is scheduled ahead of time, so stopping it means cutting
+     the bus — clearing the timer alone left the already-queued notes ringing
+     over whatever came next (that was the music that "leaked" into the
+     instrument studio). */
+  busOf(a) {
+    if (!this.bus) {
+      this.bus = a.createGain();
+      this.bus.gain.value = 1;
+      this.bus.connect(a.destination);
+    }
+    return this.bus;
+  },
+  cut() {
+    const a = ac();
+    const b = this.bus;
+    this.bus = null;
+    if (!a || !b) return;
+    try {
+      b.gain.cancelScheduledValues(a.currentTime);
+      b.gain.setValueAtTime(b.gain.value, a.currentTime);
+      b.gain.linearRampToValueAtTime(0.0001, a.currentTime + 0.03);
+    } catch (e) { }
+    setTimeout(() => { try { b.disconnect(); } catch (e) { } }, 140);
+  },
 
   seqOf(sheet) {
     const spb = 60 / sheet.bpm;
@@ -5886,7 +6116,7 @@ const Song = {
     g.gain.setValueAtTime(0.0001, when);
     g.gain.exponentialRampToValueAtTime(vol, when + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-    o.connect(g); g.connect(a.destination);
+    o.connect(g); g.connect(this.busOf(a));
     o.start(when); o.stop(when + dur + 0.04);
   },
 
@@ -5923,6 +6153,7 @@ const Song = {
   stop() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     this.sheet = null;
+    this.cut();
   },
 };
 
@@ -6370,11 +6601,72 @@ const RH_APPROACH_PRACTICE = 2.95;
 let RH_APPROACH = RH_APPROACH_SHOW;
 /* v13: generous mobile judgement windows (was PERFECT 70ms · hit 160ms) */
 const RH_PERFECT = 0.11, RH_GOOD = 0.23, RH_MISS = 0.25;
-/* v14: the concert film starts inside the [공연모드] tap (iOS needs that), so
-   the chart is lined up with the video clock: the notes begin once the film
-   has played this many seconds — the song's intro becomes the countdown. */
-const RH_VIDEO_OFFSET = 2.2;
+/* v15: the notes run on the song's own clock — the chart starts at 0 the
+   moment the song starts, so nothing waits for an intro any more. The old
+   RH_VIDEO_OFFSET (2.2 s) is gone; a synced tap-tempo grid replaces it. */
 const SEED = { bass: 23, guitar: 11, drums: 37, mic: 51 };
+
+/* ---------- tap tempo: play the song, tap the beat, the chart follows ---------- */
+const RH_SYNC_KEY = 'pixelmusic.rhythm.sync.v1';
+const RhythmSync = {
+  bpm: RH_BPM, offset: 0, on: false, taps: [], lastTap: 0,
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(RH_SYNC_KEY) || 'null');
+      if (d && isFinite(d.bpm) && d.bpm >= 40 && d.bpm <= 220) {
+        this.bpm = Math.round(d.bpm * 10) / 10;
+        this.offset = Math.round(+d.offset || 0);
+        this.on = true;
+      }
+    } catch (e) { }
+    return this;
+  },
+  save() {
+    try {
+      localStorage.setItem(RH_SYNC_KEY, JSON.stringify({ bpm: this.bpm, offset: this.offset, at: Date.now() }));
+    } catch (e) { }
+    this.on = true;
+  },
+  beat() { return 60 / this.bpm; },
+  offSec() { return this.offset / 1000; },
+  reset() { this.bpm = RH_BPM; this.offset = 0; this.on = false; this.taps = []; try { localStorage.removeItem(RH_SYNC_KEY); } catch (e) { } },
+  /* one drum tap in song time (seconds) */
+  tap(t) {
+    const now = performance.now();
+    if (this.taps.length && now - this.lastTap > 2200) this.taps = [];
+    this.lastTap = now;
+    this.taps.push(t);
+    if (this.taps.length > 12) this.taps.shift();
+    if (this.taps.length >= 3) this.estimate();
+    return this.taps.length;
+  },
+  estimate() {
+    const taps = this.taps.slice();
+    if (taps.length < 3) return null;
+    const gaps = [];
+    for (let i = 1; i < taps.length; i++) {
+      const g = taps[i] - taps[i - 1];
+      if (g > 0.15 && g < 2) gaps.push(g);
+    }
+    if (gaps.length < 2) return null;
+    gaps.sort((a, b) => a - b);
+    /* the median gap shrugs off one rushed or one late tap */
+    const med = gaps.length % 2 ? gaps[(gaps.length - 1) / 2] : (gaps[gaps.length / 2 - 1] + gaps[gaps.length / 2]) / 2;
+    let bpm = 60 / med;
+    /* a tap now and then lands on the off-beat; fold it back into 70–160 */
+    while (bpm < 70) bpm *= 2;
+    while (bpm > 160) bpm /= 2;
+    this.bpm = Math.round(bpm * 2) / 2;
+    const beat = 60 / this.bpm;
+    /* the first tap sets the phase of the whole grid */
+    let ph = taps[0] % beat;
+    if (ph < 0) ph += beat;
+    this.offset = Math.round(ph * 1000);
+    this.on = true;
+    return { bpm: this.bpm, offset: this.offset };
+  },
+};
+RhythmSync.load();
 
 /* ---------- charts ---------- */
 function seeded(seed) {
@@ -6396,7 +6688,7 @@ function buildChart(inst, mode) {
     t: Math.round(beat * RH_BEAT * 1000) / 1000, lane: 0, kind: 0, dur: 0, x: 0.5,
     hit: false, judged: false, holding: false, big: false,
   }, o));
-  const BAR0 = 2, BAR1 = practice ? 18 : 34;
+  const BAR0 = 1, BAR1 = practice ? 18 : 34;   /* v15: the first tile is already on the way when the song starts */
   const step = practice ? 2 : 1;         /* practice: one note per two beats */
   const bars = BAR1 - BAR0;
 
@@ -6442,6 +6734,20 @@ function buildChart(inst, mode) {
   }
 
   notes.sort((a, b) => a.t - b.t);
+  /* v15: when the player has tapped the song's beat, the chart is written on
+     that grid — every note lands exactly on one of their beats */
+  if (RhythmSync.on) {
+    const beat = RhythmSync.beat(), off = RhythmSync.offSec();
+    for (const n of notes) {
+      const k = Math.round((n.t - off) / beat);
+      n.t = Math.round((off + k * beat) * 1000) / 1000;
+      if (n.dur > 0.08) {
+        const kd = Math.max(1, Math.round(n.dur / beat));
+        n.dur = Math.round(kd * beat * 1000) / 1000;
+      }
+    }
+    notes.sort((a, b) => a.t - b.t);
+  }
   /* drop notes that would stack on the same lane too closely */
   const out = [];
   for (const n of notes) {
@@ -6612,6 +6918,51 @@ function rhInit() {
   }
 
   rhEls.quit && (rhEls.quit.onclick = () => rhQuit());
+  /* v15 tools: the sound rescue button, the tap-tempo panel and its pad */
+  const sndBtn = document.getElementById('rhSound');
+  if (sndBtn) {
+    const kick = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      try {
+        RhythmVideo.init();
+        if (!RhythmVideo.player.player) RhythmVideo.prime();
+        else RhythmVideo.start();
+        const p = RhythmVideo.player.player;
+        if (p && p.unMute) { p.unMute(); if (p.setVolume) p.setVolume(90); }
+        if (p && p.playVideo) p.playVideo();
+      } catch (e) { }
+      paintRhVideo(); paintRhTools();
+    };
+    sndBtn.addEventListener('pointerdown', kick);
+    sndBtn.addEventListener('touchstart', kick, { passive: false });
+  }
+  const syncOpen = document.getElementById('rhSyncOpen');
+  if (syncOpen) {
+    const open = (ev) => { if (ev.cancelable) ev.preventDefault(); TapTempo.open(); };
+    syncOpen.addEventListener('pointerdown', open);
+    syncOpen.addEventListener('touchstart', open, { passive: false });
+  }
+  const pad = document.getElementById('rspTap');
+  if (pad) {
+    const hit = (ev) => {
+      if (ev.cancelable) ev.preventDefault();
+      pad.classList.add('hit');
+      setTimeout(() => pad.classList.remove('hit'), 90);
+      TapTempo.hit();
+    };
+    pad.addEventListener('pointerdown', hit);
+    pad.addEventListener('touchstart', hit, { passive: false });
+  }
+  document.querySelectorAll('.rsp-row [data-adj]').forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.adj;
+      TapTempo.adjust(k.replace(/[+-]$/, ''), k.endsWith('+') ? 1 : -1);
+    };
+  });
+  const rDone = document.getElementById('rspDone');
+  if (rDone) rDone.onclick = () => { TapTempo.apply(false); TapTempo.open(false); };
+  const rReset = document.getElementById('rspReset');
+  if (rReset) rReset.onclick = () => { RhythmSync.reset(); TapTempo.reset(); reflowChart(); sfxBlip(); };
   window.addEventListener('keydown', ev => {
     if (!RH.open || !RH.running) return;
     if (ev.key === 'Escape') { rhQuit(); return; }
@@ -6672,23 +7023,151 @@ function rhStart(inst, mode) {
   [...(rhEls.keys6 ? rhEls.keys6.children : [])].forEach((b, i) => {
     const s = b.querySelector('small'); if (s) s.textContent = I.keys[i] || '';
   });
-  rhEls.count.textContent = '3';
+  rhEls.count.textContent = '♪';
   rhEls.count.classList.add('show');
+  setTimeout(() => { if (rhEls) rhEls.count.classList.remove('show'); }, 700);
   rhResize();
-  RH.t0 = performance.now() + 2600;
+  /* v15: no count-in. The chart clock starts right here, together with the
+     song, so the notes are already flowing from the very first second. */
+  RH.t0 = performance.now();
   RH.running = true;
   RH.last = performance.now();
+  RhythmSync.taps = [];
+  TapTempo.reset();
   cancelAnimationFrame(RH.raf);
   RH.raf = requestAnimationFrame(rhLoop);
   stopBacking();
-  /* v14: the concert film is a small visible player in the header, and it
+  /* v15: the concert film is a small visible player in the header, and it
      starts right here — inside the finger's own [합주모드]/[공연모드] tap —
-     because iOS Safari mutes any playVideo() outside a gesture. The chart
-     is then aligned to the video clock so the notes still land on the beat. */
+     because iOS Safari mutes any playVideo() outside a gesture. */
   RH.aligned = false;
   try { RhythmVideo.stop(); RhythmVideo.prime(); } catch (e) { }
   if (typeof paintRhVideo === 'function') paintRhVideo();
+  paintRhTools();
   if (state.sound) tone(660, 0.1, 'square', 0.03, 0);
+}
+
+/* ============================================================
+   v15 · tap tempo — the player drums the song's beat, the chart follows
+   ============================================================ */
+const TapTempo = {
+  reset() {
+    RhythmSync.taps = [];
+    const c = document.getElementById('rspCount'); if (c) c.textContent = '0';
+    this.paint();
+  },
+  paint() {
+    const b = document.getElementById('rspBpm');
+    const o = document.getElementById('rspOff');
+    if (b) b.textContent = String(Math.round(RhythmSync.bpm));
+    if (o) o.textContent = String(RhythmSync.offset);
+    const btn = document.getElementById('rhSyncOpen');
+    if (btn) btn.classList.toggle('on', !!RhythmSync.on);
+    const src = document.getElementById('rhSrc');
+    if (src) src.dataset.sync = RhythmSync.on ? '1' : '';
+  },
+  open(on) {
+    const p = document.getElementById('rhSyncPanel');
+    if (!p) return;
+    const show = on === undefined ? !p.classList.contains('show') : on;
+    p.classList.toggle('show', show);
+    if (show) {
+      this.paint();
+      /* the panel is a finger tap: this is the moment to start the song */
+      try { RhythmVideo.start(); } catch (e) { }
+      paintRhVideo(); paintRhTools();
+    }
+  },
+  /* a drum tap on the pad — recorded on the song's own clock */
+  hit() {
+    if (!RH.open || !RH.running) return;
+    try { RhythmVideo.start(); } catch (e) { }
+    paintRhVideo();
+    const t = rhSongTime(performance.now());
+    const n = RhythmSync.tap(t);
+    const c = document.getElementById('rspCount');
+    if (c) c.textContent = String(Math.min(12, n));
+    this.paint();
+    sfxBlip();
+    if (RhythmSync.taps.length >= 8) this.apply(true);
+  },
+  /* the grid is written into the chart from here on */
+  apply(auto) {
+    RhythmSync.estimate();
+    RhythmSync.save();
+    reflowChart();
+    this.paint();
+    if (auto) showJudge('SYNC ' + Math.round(RhythmSync.bpm), 'g');
+  },
+  adjust(kind, dir) {
+    if (kind === 'bpm') RhythmSync.bpm = Math.min(220, Math.max(40, RhythmSync.bpm + dir * 5));
+    else RhythmSync.offset = RhythmSync.offset + dir * 50;
+    const beat = RhythmSync.beat() * 1000;
+    if (RhythmSync.offset < 0) RhythmSync.offset += beat;
+    if (RhythmSync.offset > beat) RhythmSync.offset -= beat;
+    RhythmSync.on = true;
+    RhythmSync.save();
+    reflowChart();
+    this.paint();
+    sfxBlip();
+  },
+};
+
+/* after a new grid: keep what is already judged, rewrite what is still ahead */
+function reflowChart() {
+  if (!RH.open) return;
+  const t = rhSongTime(performance.now());
+  const keep = RH.notes.filter(n => n.judged || n.holding);
+  const fresh = buildChart(RH.inst, RH.mode).filter(n => n.t > t + 0.9);
+  RH.notes = keep.concat(fresh).sort((a, b) => a.t - b.t);
+  const last = RH.notes.length ? RH.notes[RH.notes.length - 1].t : t + 30;
+  RH.len = Math.max(t + 8, last + (RhythmSync.on ? RhythmSync.beat() : RH_BEAT) * 4);
+}
+
+/* the 🔊 button only shows while the film is silent */
+function paintRhTools() {
+  const sb = document.getElementById('rhSound');
+  if (!sb) return;
+  let playing = false;
+  try { playing = !!RhythmVideo.state().playing; } catch (e) { }
+  sb.classList.toggle('show', !!RH.open && !playing);
+  const op = document.getElementById('rhSyncOpen');
+  if (op) op.classList.toggle('on', !!RhythmSync.on);
+}
+
+/* the beat grid the notes ride on, drawn on the lane */
+function rhDrawBeatLines(c, x0, x1, lineY, travel) {
+  const beat = RhythmSync.on ? RhythmSync.beat() : RH_BEAT;
+  const off = RhythmSync.on ? RhythmSync.offSec() : 0;
+  const k0 = Math.floor((RH.now - off) / beat) - 1;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 44; k++) {
+    const idx = k0 + k;
+    const bt = off + idx * beat;
+    const dt = bt - RH.now;
+    if (dt > RH_APPROACH || dt < -0.35) continue;
+    const y = lineY - (dt / RH_APPROACH) * travel;
+    if (y < -2 || y > lineY + 2) continue;
+    const strong = idx % 4 === 0;
+    c.fillStyle = strong ? 'rgba(255,226,150,.42)' : 'rgba(255,236,180,.18)';
+    c.fillRect(x0, y, x1 - x0, strong ? 2 : 1);
+    /* a tick at both edges so the grid reads even over a busy lane */
+    c.fillStyle = strong ? 'rgba(255,226,150,.75)' : 'rgba(255,236,180,.38)';
+    c.fillRect(x0, y - 1, 6, 3);
+    c.fillRect(x1 - 6, y - 1, 6, 3);
+  }
+  c.restore();
+  /* the judgement line flashes on every beat */
+  const since = ((RH.now - off) % beat + beat) % beat;
+  const pulse = Math.max(0, 1 - since / Math.min(0.22, beat));
+  if (pulse > 0.01) {
+    c.save();
+    c.globalAlpha = pulse * 0.5;
+    c.fillStyle = '#ffe6a3';
+    c.fillRect(x0, lineY - 2, x1 - x0, 3);
+    c.restore();
+  }
 }
 
 /* the little concert player card says what it is doing */
@@ -6709,13 +7188,14 @@ function startBacking() {
   stopBacking();
   if (!state.sound) return;
   let beat = 0;
+  const step = (RhythmSync.on ? RhythmSync.beat() : RH_BEAT) * 1000;
   RH.backing = setInterval(() => {
     if (!RH.running || !state.sound) return;
     const a = ac(); if (!a || a.state !== 'running') return;
     if (beat % 2 === 0) tone(110 * [1, 1.2, 1.5, 1.33][(beat / 8 | 0) % 4], 0.22, 'sine', 0.022, 0);
     if (beat % 4 === 0) noiseHit(0.03, 0.008, 0, 6000);
     beat++;
-  }, RH_BEAT * 1000);
+  }, step);
 }
 function stopBacking() { if (RH.backing) { clearInterval(RH.backing); RH.backing = null; } }
 
@@ -6832,9 +7312,8 @@ function rhUpdate(now) {
   }
 
   /* the song: YouTube if it loads, the 130BPM synth if it does not.
-     v14: the video was already started in the tap that opened the stage.
-     While the countdown runs, the chart is lined up with the video clock
-     (once) so the first note lands where the music starts. */
+     v15: the chart starts on the song's own clock (no count-in), and the
+     first playing frame pulls the chart exactly onto the film's time. */
   if (t > 0 && !RH.videoTried) {
     RH.videoTried = true;
     try { RhythmVideo.start(); } catch (e) { }
@@ -6843,11 +7322,10 @@ function rhUpdate(now) {
   try { vs0 = RhythmVideo.state(); } catch (e) { }
   if (!RH.aligned && vs0.playing) {
     const vt = RhythmVideo.time;
-    if (vt >= 0 && vt < 4) {
+    if (vt >= 0 && vt < 5) {
       RH.aligned = true;
-      /* chart t=0 must fall on video time RH_VIDEO_OFFSET, so the first note
-         lands with the music and the film's intro still gives a countdown */
-      RH.t0 = performance.now() - (vt - RH_VIDEO_OFFSET) * 1000;
+      /* chart time 0 == the film's first frame: what you hear is what you play */
+      RH.t0 = performance.now() - vt * 1000;
       paintRhVideo();
       if (typeof paintBuskCard === 'function') paintBuskCard();
     }
@@ -6857,6 +7335,7 @@ function rhUpdate(now) {
     paintRhVideo();
   }
   if (RH.fallback && vs0.playing) { stopBacking(); RH.fallback = false; paintRhVideo(); }
+  if (!RH.toolsT || now - RH.toolsT > 350) { RH.toolsT = now; paintRhTools(); }
 
   /* misses */
   for (const n of RH.notes) {
@@ -6888,7 +7367,8 @@ function rhUpdate(now) {
       let vs = { ready: false, failed: true };
       try { vs = RhythmVideo.state(); } catch (e) { }
       const ytOn = !!vs.playing;
-      el.textContent = ytOn ? '🎬 YouTube · ' + CONCERT_VIDEO.title : '🎹 내장 130BPM 트랙 · ' + CONCERT_VIDEO.title;
+      el.textContent = (RhythmSync.on ? ('🥁 내 박자 ' + Math.round(RhythmSync.bpm) + 'BPM · ') : '') +
+        (ytOn ? '🎬 YouTube · ' + CONCERT_VIDEO.title : '🎹 내장 트랙 · ' + CONCERT_VIDEO.title);
       el.classList.toggle('on', !!ytOn);
     }
   }
@@ -7053,6 +7533,8 @@ function rhDrawBass(c, w, h) {
     c.globalAlpha = 1;
   }
 
+  rhDrawBeatLines(c, x0, x0 + totalW, lineY, travel);
+
   const nowT = RH.now;
   for (const n of RH.notes) {
     if (n.judged) continue;
@@ -7108,18 +7590,8 @@ function rhDrawGuitar(c, w, h) {
     c.fillStyle = 'rgba(240,226,190,.30)';
     c.beginPath(); c.arc(x0 + totalW / 2, yy, 3, 0, Math.PI * 2); c.fill();
   }
-  /* fret wires (horizontal) so the neck reads as a fretboard */
-  const beatPx = (RH_BEAT / RH_APPROACH) * travel;
-  const firstBeat = Math.floor(RH.now / RH_BEAT);
-  c.save(); c.globalCompositeOperation = 'lighter';
-  for (let b = -2; b < 40; b++) {
-    const bt = (firstBeat + b) * RH_BEAT;
-    const yy = lineY - ((bt - RH.now) / RH_APPROACH) * travel;
-    if (yy < 0 || yy > lineY) continue;
-    c.fillStyle = 'rgba(255,232,190,' + (b % 4 === 0 ? 0.10 : 0.045) + ')';
-    c.fillRect(x0, yy, totalW, 1);
-  }
-  c.restore();
+  /* fret wires + the beat grid the notes ride on */
+  rhDrawBeatLines(c, x0, x0 + totalW, lineY, travel);
   /* string glow per lane */
   for (let i = 0; i < 6; i++) {
     const lx = x0 + i * laneW;
@@ -7198,6 +7670,25 @@ function rhDrawDrums(c, w, h) {
   /* lane split: 동 위 / 카 아래 */
   c.fillStyle = 'rgba(255,255,255,.08)';
   c.fillRect(jx, cy, w - jx - rightPad, 1);
+
+  /* v15: the beat grid, one vertical line per beat, flowing right to left */
+  {
+    const beat = RhythmSync.on ? RhythmSync.beat() : RH_BEAT;
+    const off = RhythmSync.on ? RhythmSync.offSec() : 0;
+    const k0 = Math.floor((RH.now - off) / beat) - 1;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 44; k++) {
+      const idx = k0 + k, bt = off + idx * beat;
+      const dt = bt - RH.now;
+      if (dt > RH_APPROACH || dt < -0.3) continue;
+      const x = jx + (dt / RH_APPROACH) * travelX;
+      if (x < jx - 2 || x > w - rightPad + 2) continue;
+      const strong = idx % 4 === 0;
+      c.fillStyle = strong ? 'rgba(255,236,180,.22)' : 'rgba(255,236,180,.08)';
+      c.fillRect(x, cy - trackH / 2, strong ? 2 : 1, trackH);
+    }
+    c.restore();
+  }
 
   /* the drum (judgement target) */
   c.save();
@@ -7292,6 +7783,8 @@ function rhDrawMic(c, w, h) {
   bg.addColorStop(1, 'rgba(255,214,255,.20)');
   c.fillStyle = bg; c.fill();
   c.strokeStyle = 'rgba(233,205,255,.38)'; c.lineWidth = 2; c.stroke();
+  /* the beat grid the notes ride on */
+  rhDrawBeatLines(c, w * 0.06, w * 0.94, lineY, travel);
   /* three guide curves inside the track so the line reads as a song path */
   c.strokeStyle = 'rgba(255,220,255,.16)';
   c.lineWidth = 1;
@@ -7659,9 +8152,7 @@ function palLook(pal, hairStyle) {
 function sceneOf() { return SCENES[state.scene]; }
 function solidAtWorld(x, y) {
   const S = sceneOf();
-  const tx = Math.floor(x / T), ty = Math.floor(y / T);
-  if (tx < 0 || ty < 0 || tx >= S.w || ty >= S.h) return true;
-  return !!S.solid[ty * S.w + tx];
+  return S.solidAtPx(x, y);
 }
 function blockedBox(x, y) {
   const hw = 6;
@@ -7738,11 +8229,10 @@ const fadeEl = document.getElementById('fade');
 function tileFreeScene(sceneId, tx, ty) {
   const S = SCENES[sceneId] || sceneOf();
   if (tx < 1 || ty < 1 || tx >= S.w - 1 || ty >= S.h - 1) return false;
-  if (S.solid[ty * S.w + tx]) return false;
-  for (const [ox, oy] of [[-6, -4], [6, -4], [-6, 4], [6, 4], [0, -4], [0, 4]]) {
-    const xx = Math.floor(((tx + 0.5) * T + ox) / T), yy = Math.floor(((ty + 0.72) * T + oy) / T);
-    if (xx < 0 || yy < 0 || xx >= S.w || yy >= S.h) return false;
-    if (S.solid[yy * S.w + xx]) return false;
+  const cx = (tx + 0.5) * T, cy = (ty + 0.72) * T;
+  if (S.solidAtPx(cx, cy)) return false;
+  for (const off of [[-6, -4], [6, -4], [-6, 4], [6, 4], [0, -4], [0, 4]]) {
+    if (S.solidAtPx(cx + off[0], cy + off[1])) return false;
   }
   return true;
 }
@@ -7887,15 +8377,48 @@ function updateZoneHud() {
   const ib = document.getElementById('instBtn');
   if (ib) ib.style.display = (state.entered && S.id === 'studio') ? 'inline-flex' : 'none';
   const rb = document.getElementById('roomBtn');
-  if (rb) rb.style.display = (state.entered && S.id === 'home') ? 'inline-flex' : 'none';
+  if (rb) rb.style.display = (state.entered && (S.id === 'plaza' || S.id === 'home')) ? 'inline-flex' : 'none';
 }
 
 /* ---------- building entry ---------- */
+/* v15: 내 집 문은 거실 씬으로 들어가지 않고 미니룸 창을 바로 띄웁니다. */
+function homeDoorFront() {
+  const b = (typeof BUILDING_BY_SCENE !== 'undefined') ? BUILDING_BY_SCENE.home : null;
+  if (!b) return null;
+  const tx = Math.floor(b.x + b.w / 2 - 0.5);
+  const y0 = Math.floor(b.y + b.h + 0.4);
+  for (let d = 0; d <= 5; d++) {
+    for (const dx of [0, -1, 1]) {
+      if (tileFreeScene('plaza', tx + dx, y0 + d)) return { tx: tx + dx, ty: y0 + d, dir: 'up' };
+    }
+  }
+  return buildingDoorSpawn('home');
+}
+function openHomeMiniRoom() {
+  const go = () => {
+    if (typeof MiniRoom !== 'undefined') { try { MiniRoom.open(); } catch (e) { } }
+  };
+  if (state.scene === 'plaza') { go(); return; }
+  const sp = homeDoorFront();
+  travel('plaza', sp || SCENES.plaza.spawn);
+  setTimeout(go, 520);
+}
 function enterBuilding(b) {
   if (!b) return;
+  if (b.scene === 'home') { homeDoorTap(); return; }
   const S = SCENES[b.scene];
   const sp = S ? findFreeTile(S.spawn.tx, S.spawn.ty, b.scene) : null;
   travel(b.scene, sp ? { tx: sp.tx, ty: sp.ty, dir: S.spawn.dir || 'up' } : undefined);
+}
+/* standing in front of the house: open the window, keep the feet on the path */
+function homeDoorTap() {
+  const sp = homeDoorFront();
+  if (state.scene !== 'plaza' && sp) {
+    travel('plaza', sp);
+    setTimeout(() => { if (typeof MiniRoom !== 'undefined') { try { MiniRoom.open(); } catch (e) { } } }, 520);
+    return;
+  }
+  if (typeof MiniRoom !== 'undefined') { try { MiniRoom.open(); } catch (e) { } }
 }
 function exitToVillage() {
   const b = (typeof BUILDING_BY_SCENE !== 'undefined') ? BUILDING_BY_SCENE[state.scene] : null;
@@ -8105,12 +8628,10 @@ let sheetUid = 1;
 
 function tileFreeIn(S, tx, ty) {
   if (tx < 1 || ty < 1 || tx >= S.w - 1 || ty >= S.h - 1) return false;
-  if (S.solid[ty * S.w + tx]) return false;
   const x = (tx + 0.5) * T, y = (ty + 0.72) * T;
-  for (const [ox, oy] of [[-6, -4], [6, -4], [-6, 4], [6, 4], [0, -4], [0, 4]]) {
-    const xx = Math.floor((x + ox) / T), yy = Math.floor((y + oy) / T);
-    if (xx < 0 || yy < 0 || xx >= S.w || yy >= S.h) return false;
-    if (S.solid[yy * S.w + xx]) return false;
+  if (S.solidAtPx(x, y)) return false;
+  for (const off of [[-6, -4], [6, -4], [-6, 4], [6, 4], [0, -4], [0, 4]]) {
+    if (S.solidAtPx(x + off[0], y + off[1])) return false;
   }
   return true;
 }
@@ -8950,11 +9471,37 @@ function sbCtx() {
   SB_STATS.ctx++;
   return a;
 }
+/* v15: every studio voice goes through ONE bus, so leaving the room or
+   switching instrument can cut whatever is still ringing (a crash cymbal,
+   a held bass note) in a single gesture. Nothing is ever started here by
+   itself — a voice is only created from a finger's pointerdown. */
+const SB = { bus: null, ctx: null };
+function sbBus(a) {
+  if (SB.bus && SB.ctx === a) return SB.bus;
+  const g = a.createGain();
+  g.gain.value = 1;
+  g.connect(a.destination);
+  SB.bus = g; SB.ctx = a;
+  return g;
+}
 function sbMaster(a) {
   const g = a.createGain();
   g.gain.value = 0.9 * (InstrumentStudio.vol === undefined ? 0.7 : InstrumentStudio.vol);
-  g.connect(a.destination);
+  g.connect(sbBus(a));
   return g;
+}
+/* silence everything the studio has already scheduled */
+function sbSilence() {
+  const a = SB.ctx;
+  if (!a || !SB.bus) return;
+  const old = SB.bus;
+  try {
+    old.gain.cancelScheduledValues(a.currentTime);
+    old.gain.setValueAtTime(old.gain.value, a.currentTime);
+    old.gain.linearRampToValueAtTime(0.0001, a.currentTime + 0.03);
+  } catch (e) { }
+  SB.bus = null;
+  setTimeout(() => { try { old.disconnect(); } catch (e) { } }, 120);
 }
 function sbEnv(g, t0, peak, attack, decay) {
   g.gain.setValueAtTime(0.0001, t0);
@@ -9122,12 +9669,15 @@ const InstrumentStudio = {
     this.renderTabs();
     this.render();
     this.paintFoot();
+    /* a fresh, silent bus: nothing is playing until a key is touched */
+    sbSilence();
   },
 
   close() {
     const root = document.getElementById('studioInst');
     this.closedAt = performance.now();
     this.open_ = false;
+    sbSilence();
     if (root) root.classList.remove('show');
     document.body.classList.remove('inst-open');
   },
@@ -9153,6 +9703,7 @@ const InstrumentStudio = {
 
   setInst(id) {
     if (!['piano', 'drums', 'guitar', 'bass'].includes(id)) return;
+    if (this.inst !== id) sbSilence();   /* the previous instrument's tail stops here */
     this.inst = id;
     this.renderTabs();
     this.render();
@@ -10598,7 +11149,7 @@ function renderSheetBook() {
     div.innerHTML =
       '<div class="sc-ic">' + (got ? s.ic : '🎼') + '</div>' +
       '<div class="sc-n">' + (got ? escapeHtml(s.name) : '???') + '</div>' +
-      '<div class="sc-m">' + (got ? ('♪ ' + escapeHtml(sheetSongTitle(s)) + ' · ' + escapeHtml(s.mood)) : '아직 찾지 못한 악보') + '</div>' +
+      '<div class="sc-m">' + (got ? ('♪ ' + escapeHtml(sheetSongTitle(s))) : '아직 찾지 못한 악보') + '</div>' +
       '<div class="sc-p">' + (got ? '📍 찾음 · ' + escapeHtml(s.place) : '💡 마을 어딘가에 랜덤으로 등장') + '</div>';
     if (got) {
       const b = document.createElement('button');
@@ -11263,8 +11814,8 @@ function wireUi() {
   bindTap($('arcadeClose'), closeModal);
   bindTap($('mrClose'), closeModal);
   bindTap($('instBtn'), () => { if (state.scene === 'studio') InstrumentStudio.open(); });
-  bindTap($('roomBtn'), () => { if (state.scene === 'home') MiniRoom.open(); });
-  bindTap($('rhvPlay'), () => { RhythmVideo.start(); paintRhVideo(); });
+  bindTap($('roomBtn'), () => { openHomeMiniRoom(); });
+  bindTap($('rhvPlay'), () => { RhythmVideo.start(); paintRhVideo(); paintRhTools(); });
   bindTap($('shopClose'), closeModal);
   bindTap($('sheetClose'), closeModal);
   bindTap($('sheetPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openSheetBook(); });
@@ -11346,6 +11897,9 @@ window.__pxw = {
     inst: () => InstrumentStudio.inst, set: (i) => InstrumentStudio.setInst(i),
     state: () => ({ inst: InstrumentStudio.inst, oct: InstrumentStudio.oct, vol: InstrumentStudio.vol, open: InstrumentStudio.open_, drive: InstrumentStudio.drive }),
     hits: () => SB_STATS.hits, lastHit: () => SB_STATS.last,
+    silent: () => ({ bus: !!SB.bus, song: (typeof Song !== 'undefined') ? !!Song.active : false,
+      hits: SB_STATS.hits }),
+    cut: () => { if (typeof sbSilence === 'function') sbSilence(); },
   },
   miniroom: {
     open: () => MiniRoom.open(), close: () => MiniRoom.close(),
@@ -11362,6 +11916,14 @@ window.__pxw = {
   freeTile: (tx, ty) => findFreeTile(tx, ty),
   music: () => (typeof Music !== 'undefined' ? Music.state() : null),
   rhythmPrimeInGesture: () => (window.__rhPrimeGesture === true),
+  rhythm: () => ({ open: RH.open, mode: RH.mode, inst: RH.inst, running: RH.running, notes: RH.notes.length,
+    t0: RH.t0, now: RH.now, aligned: !!RH.aligned, fallback: RH.fallback,
+    sync: { on: RhythmSync.on, bpm: RhythmSync.bpm, offset: RhythmSync.offset }, taps: RhythmSync.taps.length }),
+  rhythmNotes: () => RH.notes.map(n => ({ t: n.t, lane: n.lane, dur: n.dur, judged: n.judged })),
+  rhythmSync: RhythmSync,
+  rhythmTap: (t) => TapTempo.hit(),
+  rhythmApply: () => TapTempo.apply(false),
+  reflowChart,
   buskVideo: () => (typeof BuskVideo !== 'undefined' ? BuskVideo.state() : null),
   ytStats: () => YT_STATS,
   tracks: () => MUSIC_TRACKS,
