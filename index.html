@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
-<title>ToRi_Town v12 · 픽셀 음악 마을</title>
-<meta name="description" content="ToRi_Town v12 픽셀 음악 마을 — 한결 작아진 치비 캐릭터와 넓어진 시야, 색깔 커스텀, 광장에 숨은 악보 8개를 찾아 기타로 연주하는 버스킹, 악보 도감, 공연장 리듬게임, 잡화점, 미니맵/월드맵, 영화관, 아케이드, 뜨개질방, 내 집터.">
+<title>ToRi_Town v13 · 픽셀 음악 마을</title>
+<meta name="description" content="ToRi_Town v13 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
 <style>
 /* ============================================================
    PIXEL MUSIC WORLD v3 — warm cream / olive / brown UI
@@ -720,6 +720,58 @@ canvas#game { touch-action: none; }
 }
 .rh-src.on { color: #8ef0c4; border-color: rgba(142,240,196,.45); background: rgba(142,240,196,.10); }
 
+/* ================= v13 additions ================= */
+#ytHost3 {
+  position: fixed; left: -9999px; top: 0; width: 2px; height: 2px;
+  overflow: hidden; opacity: .01; pointer-events: none; z-index: -1;
+}
+#ytHost3 iframe { width: 2px; height: 2px; border: 0; }
+
+/* busking pill: the score sheet's Builder's Grooves track, shown only while playing */
+#buskPill {
+  display: none; align-items: center; gap: 4px; margin-top: 6px;
+  background: linear-gradient(180deg, #fff3d0, #f4dca6);
+  border: 2.5px solid var(--brown); border-radius: 999px;
+  box-shadow: var(--shadow), 0 0 0 2px rgba(255, 209, 102, .55);
+  padding: 3px 6px 3px 5px; max-width: 214px;
+}
+#buskPill.show { display: inline-flex; }
+#buskPill .bp-ic { font-size: 13px; line-height: 1; }
+#buskPill .bp-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+#buskPill .bp-title { font-size: 10px; font-weight: 900; color: var(--brown); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 138px; }
+#buskPill .bp-sub { font-size: 7.5px; font-weight: 800; color: #8a6a34; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 138px; }
+#buskPill .bp-btn { background: #fdfaf0; border: 1.5px solid var(--brown3); border-radius: 999px;
+  color: var(--brown2); font: inherit; font-size: 10px; font-weight: 900; padding: 1px 5px; cursor: pointer; }
+
+/* shop: preview first, pay second */
+.shop-detail {
+  display: none; gap: 10px; align-items: stretch; margin: 4px 0 10px;
+  background: #fbf4e2; border: 2px solid var(--brown3); border-radius: 14px; padding: 8px 9px;
+}
+.shop-detail.show { display: flex; }
+.shop-detail canvas { width: 96px; height: auto; image-rendering: pixelated; flex: 0 0 auto;
+  background: #f3ead2; border-radius: 10px; border: 2px solid #e2d6b8; align-self: center; }
+.shop-detail .sd-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.shop-detail .sd-top { display: flex; align-items: center; gap: 6px; }
+.shop-detail .sd-ic { font-size: 20px; }
+.shop-detail .sd-n { font-size: 13px; font-weight: 900; color: var(--brown); }
+.shop-detail .sd-d { font-size: 10px; line-height: 1.45; color: var(--brown2); }
+.shop-detail .sd-price { font-size: 12px; font-weight: 900; color: var(--coral); }
+.shop-detail .sd-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.shop-btn.big { font-size: 11px; padding: 7px 12px; border-radius: 10px; }
+.shop-detail .sd-note { font-size: 8.5px; color: #8f8264; line-height: 1.3; }
+.shop-item { cursor: pointer; }
+.shop-item .si-prev { position: absolute; left: 5px; top: 5px; font-size: 7.5px; font-weight: 900;
+  background: var(--yellow); color: var(--brown); border-radius: 999px; padding: 1px 5px; }
+.shop-item.sel { border-color: var(--coral); box-shadow: 0 0 0 2px rgba(201,74,41,.3); }
+
+/* cinema: says what to tap and keeps the open-in-YouTube link handy */
+.cine-now { font-size: 10.5px; font-weight: 800; color: var(--brown2); margin-bottom: 6px; }
+.cine-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.cine-hint { font-size: 9px; color: var(--brown3); font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -729,6 +781,7 @@ canvas#game { touch-action: none; }
   <div id="fade"></div>
   <div id="ytHost" aria-hidden="true"><div id="ytFrame"></div></div>
   <div id="ytHost2" aria-hidden="true"><div id="ytFrame2"></div></div>
+  <div id="ytHost3" aria-hidden="true"><div id="ytFrame3"></div></div>
 
   <div id="hud">
     <!-- top-left: minimap + riff + online list -->
@@ -738,12 +791,17 @@ canvas#game { touch-action: none; }
         <div class="mini-open" id="miniOpen"><span class="mkey">M</span> 지도</div>
       </div>
       <div id="riffPill"><span class="ic">🎸</span><span class="v" id="riffVal">500</span><span class="u">리프</span></div>
-      <button id="sheetPill" title="악보 도감 (Tab)"><span class="ic">🎼</span><span class="v" id="sheetVal">0/8</span><span class="u">악보</span></button>
+      <button id="sheetPill" title="악보 도감 (Tab)"><span class="ic">🎼</span><span class="v" id="sheetVal">0/12</span><span class="u">악보</span></button>
       <div id="musicPill" title="Builder's Grooves 라디오">
         <button class="mp-btn" id="musicPlay" aria-label="재생/일시정지">▶</button>
         <span class="mp-body"><span class="mp-title" id="musicTitle">Builder's Grooves</span><span class="mp-sub" id="musicSub">마을 라디오</span></span>
         <button class="mp-btn" id="musicNext" aria-label="다음 곡">⏭</button>
         <button class="mp-btn" id="musicMute" aria-label="음소거">🔊</button>
+      </div>
+      <div id="buskPill" title="연주 중인 악보">
+        <span class="bp-ic">🎼</span>
+        <span class="bp-body"><span class="bp-title" id="buskTitle">GLEN NA MARA</span><span class="bp-sub" id="buskSub">악보 연주 중</span></span>
+        <button class="bp-btn" id="buskStop" aria-label="연주 멈추기">✕</button>
       </div>
       <div id="onlinePanel">
         <div class="on-head"><span class="dot"></span><span>지금 <b id="online">1</b>명</span></div>
@@ -756,6 +814,7 @@ canvas#game { touch-action: none; }
       <div class="tr-row">
         <button class="round-btn" id="soundBtn" title="소리"><span>♪</span></button>
         <button class="round-btn" id="helpBtn" title="도움말"><span>?</span></button>
+        <button class="round-btn" id="cinemaBtn" title="기타토리 영상 보기" style="display:none"><span>🎬</span></button>
       </div>
       <div id="zonePill">
         <span class="zp-ico" id="zoneIco">🎪</span>
@@ -849,7 +908,7 @@ canvas#game { touch-action: none; }
       <div class="entry-help">
         <b>PC</b> WASD·방향키 이동 / Shift·R 달리기 / E·Space 상호작용 / M 월드맵 / Tab 악보 도감 / Enter 채팅<br>
         <b>모바일</b> 조이스틱 이동 · 액션/달리기 버튼 · <b>화면을 직접 탭</b>해 악보 줍기·건물 입장 · 미니맵 탭 = 전체 지도<br>
-        첫 입장 선물 <b>500 리프</b> · 마을에 랜덤으로 나타나는 <b>악보 8개</b>를 모아 보세요.
+        첫 입장 선물 <b>500 리프</b> · 마을에 랜덤으로 나타나는 <b>악보 12개</b>를 모아 보세요.
       </div>
     </div>
   </div>
@@ -876,7 +935,7 @@ canvas#game { touch-action: none; }
   <div class="modal" id="sheetModal">
     <div class="modal-card" style="width:min(620px,100%)">
       <div class="modal-head">
-        <div><h2>🎼 악보 도감</h2><div class="sub">찾은 악보 <b id="sheetCount">0 / 8</b> · 골라서 다시 연주할 수 있어요</div></div>
+        <div><h2>🎼 악보 도감</h2><div class="sub">찾은 악보 <b id="sheetCount">0 / 12</b> · 골라서 다시 연주할 수 있어요</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="sheetClose">닫기 ✕</button>
       </div>
@@ -917,11 +976,11 @@ canvas#game { touch-action: none; }
         <div class="cs-modes">
           <button class="cs-mode practice" data-mode="practice">
             <div class="mt">🥁 합주모드 <span class="tag">연습</span></div>
-            <div class="ms">실패 페널티 없이 자유롭게 노트를 치며 파트별 연주를 익혀요. 「괴인 - In My Pocket」에 맞춰 연습!</div>
+            <div class="ms">실패 페널티 없이 자유롭게 노트를 치며 파트별 연주를 익혀요. 노트가 더 적고 더 천천히 내려와요(2.95초). 「괴인 - In My Pocket」에 맞춰 연습!</div>
           </button>
           <button class="cs-mode perform" data-mode="show">
             <div class="mt">🎤 공연모드 <span class="tag">점수</span></div>
-            <div class="ms">PERFECT/GOOD/MISS 판정과 콤보로 점수를 내고, 점수에 비례해 리프를 받아요. 파트별 순위표 등록!</div>
+            <div class="ms">PERFECT/GOOD/MISS 판정과 콤보로 점수를 내고, 점수에 비례해 리프를 받아요. 노트가 천천히 내려오고 판정이 넉넉해요(±110ms PERFECT · ±230ms GOOD). 파트별 순위표 등록!</div>
           </button>
         </div>
         <div class="cs-foot">
@@ -936,17 +995,32 @@ canvas#game { touch-action: none; }
   <div class="modal" id="shopModal">
     <div class="modal-card shop-card">
       <div class="modal-head">
-        <div><h2>🛍️ 잡화점 · Riff Store</h2><div class="sub">리프로 캐릭터를 꾸며 보세요 · 구매 즉시 착용</div></div>
+        <div><h2>🛍️ 잡화점 · Riff Store</h2><div class="sub">아이템을 눌러 미리보기 · [구매하기]를 눌러야 결제돼요</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="shopClose">닫기 ✕</button>
       </div>
       <div class="modal-body shop-body">
         <div class="shop-top">
           <div class="shop-bal">🎸 <span id="shopBal">500</span> 리프</div>
-          <div class="hint">공연모드에서 리프를 모아 염색·의상·액세서리·악기를 구매할 수 있어요.</div>
+          <div class="hint">아이템을 누르면 <b>내 캐릭터가 착용한 모습</b>이 먼저 보여요. [구매하기]를 눌러야 리프가 줄어요.</div>
           <div class="shop-preview">
-            <canvas id="shopPrev" width="150" height="200"></canvas>
-            <div class="cap">미리보기</div>
+            <canvas id="shopPrev" width="180" height="230"></canvas>
+            <div class="cap" id="shopPrevCap">내 캐릭터</div>
+          </div>
+        </div>
+        <div class="shop-detail" id="shopDetail">
+          <canvas id="shopPrevBig" width="210" height="270"></canvas>
+          <div class="sd-info">
+            <div class="sd-top"><span class="sd-ic" id="sdIc">🎁</span><span class="sd-n" id="sdName">아이템을 골라 보세요</span></div>
+            <div class="sd-d" id="sdDesc">목록에서 아이템을 누르면 착용 미리보기가 나와요. 구매는 [구매하기] 버튼으로만 됩니다.</div>
+            <div class="sd-price" id="sdPrice">🎵 가격</div>
+            <div class="sd-btns">
+              <button class="shop-btn big" id="sdBuy" style="display:none">구매하기</button>
+              <button class="shop-btn big" id="sdEquip" style="display:none">착용하기</button>
+              <button class="shop-btn big ghost" id="sdTakeOff" style="display:none">벗기</button>
+              <button class="shop-btn big ghost" id="sdClose">미리보기 닫기</button>
+            </div>
+            <div class="sd-note" id="sdNote">결제는 [구매하기]를 눌렀을 때만 이루어져요.</div>
           </div>
         </div>
         <div class="shop-house-row"><button class="cs-board-btn" id="openHouse">🏠 내 집 외관 꾸미기</button><span>마을에 있는 내 집 지붕·벽 색을 바꿔요 (무료)</span></div>
@@ -968,7 +1042,12 @@ canvas#game { touch-action: none; }
         <button class="xbtn" id="cinemaClose">닫기 ✕</button>
       </div>
       <div class="modal-body">
+        <div class="cine-now" id="cineNow">▶ 아래 목록에서 영상을 골라 바로 감상하세요</div>
         <div class="videoframe"><img id="cinemaPoster" alt="" class="vposter"><iframe id="cinemaFrame" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen title="기타토리 영상"></iframe></div>
+        <div class="cine-actions">
+          <a class="yt-link" id="cineOpenYt" href="https://www.youtube.com/@tori_guitar_p" target="_blank" rel="noopener">↗ 지금 영상 유튜브에서 열기</a>
+          <span class="cine-hint">영화관에 들어오면 이 창이 바로 열려요 · 🎬 버튼이나 스크린을 눌러도 열려요</span>
+        </div>
         <div class="video-grid" id="videoGrid"></div>
         <div class="channel-row">
           <span>영상은 실제 유튜브 채널 <b>기타토리(@tori_guitar_p)</b>의 공개 영상이에요.</span>
@@ -1068,7 +1147,7 @@ canvas#game { touch-action: none; }
         <b>공연장</b> · 무대 앞에서 4파트(베이스·일렉·드럼·마이크) 중 하나를 골라 공연. 파트마다 게임 방식이 달라요.<br>
         <b>잡화점</b> · 광장 동쪽 문. 공연모드에서 모은 리프로 구매·착용.<br>
         <b>내 집터</b> · [꾸미기]로 가구 16종 배치, 자동 저장.<br>
-        <b>악보</b> · 마을에 랜덤으로 나타나는 악보 8개. 직접 탭하거나 다가가서 [액션] · Tab 또는 🎼 버튼으로 도감에서 다시 연주.
+        <b>악보</b> · 마을에 랜덤으로 나타나는 악보 12개. 직접 탭하거나 다가가서 [액션] · Tab 또는 🎼 버튼으로 도감에서 다시 연주. 찾은 악보마다 Builder's Grooves 곡이 1:1 로 흐릅니다.
       </div>
     </div>
   </div>
@@ -2894,6 +2973,113 @@ function nearBuilding() {
     }
   }
   return best;
+}
+
+/* ------------------------------------------------------------
+   v13: the village plan as a reusable painter — the whole world map
+   and the little minimap are the same drawing at two scales, so the
+   minimap reads as the world map zoomed around the player.
+   c: 2D context · sc: px per tile · X/Y: tile → canvas px
+   ------------------------------------------------------------ */
+function paintVillagePlan(c, sc, X, Y, opt) {
+  const o = opt || {};
+  const VW = VIL_W, VH = VIL_H;
+  const R = (tx, ty, tw, th, col) => { c.fillStyle = col; c.fillRect(X(tx), Y(ty), tw * sc, th * sc); };
+
+  /* grass */
+  c.fillStyle = '#8fbb6c'; c.fillRect(X(0), Y(0), VW * sc, VH * sc);
+  const dots = o.dots === undefined ? 240 : o.dots;
+  for (let i = 0; i < dots; i++) {
+    const gx = X((i * 37) % VW), gy = Y((i * 61) % VH);
+    c.fillStyle = i % 3 ? 'rgba(70,120,60,.10)' : 'rgba(150,200,120,.16)';
+    const s2 = Math.max(0.6, sc * 0.055);
+    c.fillRect(gx, gy, s2, s2);
+  }
+  /* the two zones, very lightly tinted */
+  if (!o.noZones) {
+    c.fillStyle = 'rgba(255,255,255,.06)';
+    c.fillRect(X(0), Y(0), VW * sc, VILLAGE_PLAN.zoneSplit * sc);
+    c.fillStyle = 'rgba(120,90,60,.10)';
+    c.fillRect(X(0), Y(VILLAGE_PLAN.zoneSplit), VW * sc, (VH - VILLAGE_PLAN.zoneSplit) * sc);
+  }
+
+  /* roads + paved plaza */
+  for (const [rx, ry, rw, rh] of VILLAGE_PLAN.roads) R(rx, ry, rw, rh, '#d9c79b');
+  for (const [px0, py0, pw, ph] of VILLAGE_PLAN.paved) R(px0, py0, pw, ph, '#c3bcd0');
+
+  /* fountain */
+  const F = VILLAGE_PLAN.fountain;
+  if (F) {
+    c.fillStyle = '#8fb9d8';
+    c.beginPath();
+    c.ellipse(X(F.tx + F.tw / 2), Y(F.ty + F.th / 2), F.tw * sc * 0.55, F.th * sc * 0.55, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  /* activity buildings: bright blocks with an accent roof strip + icon */
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  for (const b of BUILDINGS) {
+    if (b.kind === 'home') continue;
+    const bx = X(b.x), by = Y(b.y), bw = b.w * sc, bh = b.h * sc;
+    c.fillStyle = 'rgba(60,40,20,.18)';
+    c.fillRect(bx + Math.max(1, sc * 0.12), by + Math.max(1.5, sc * 0.16), bw, bh);
+    c.fillStyle = '#fbf4e0'; c.fillRect(bx, by, bw, bh);
+    c.fillStyle = b.accent || '#ffd166';
+    c.fillRect(bx, by, bw, Math.max(2.5, bh * 0.22));
+    c.strokeStyle = '#5a4a34'; c.lineWidth = Math.max(1, sc * 0.11);
+    c.strokeRect(bx + c.lineWidth / 2, by + c.lineWidth / 2, bw - c.lineWidth, bh - c.lineWidth);
+    const ifs = Math.max(5, Math.min(bw * 0.5, sc * 1.5));
+    c.font = Math.round(ifs) + 'px "Noto Color Emoji","Apple Color Emoji",sans-serif';
+    c.fillText(b.icon || '🏠', bx + bw / 2, by + bh * 0.60);
+    /* name tag under the block, as large as the block allows */
+    if (!o.noNames) {
+      let fs = Math.max(6, Math.round(Math.min(bw / 5.0, sc * 0.95)));
+      c.font = '900 ' + fs + 'px "Apple SD Gothic Neo",sans-serif';
+      while (fs > 5 && c.measureText(b.name).width > bw + Math.min(10, sc)) {
+        fs -= 1; c.font = '900 ' + fs + 'px "Apple SD Gothic Neo",sans-serif';
+      }
+      const tw2 = c.measureText(b.name).width + Math.max(6, sc * 0.5);
+      const th2 = fs + Math.max(3, sc * 0.28);
+      c.fillStyle = 'rgba(250,243,224,.94)';
+      c.fillRect(bx + bw / 2 - tw2 / 2, by + bh + 1, tw2, th2);
+      c.strokeStyle = 'rgba(90,74,52,.5)'; c.lineWidth = Math.max(0.6, sc * 0.06);
+      c.strokeRect(bx + bw / 2 - tw2 / 2 + 0.4, by + bh + 1.4, tw2 - 0.8, th2 - 1);
+      c.fillStyle = '#3b3328';
+      c.fillText(b.name, bx + bw / 2, by + bh + 1 + th2 * 0.62);
+    }
+  }
+
+  /* housing plots */
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const p of HOME_PLOTS) {
+    const px0 = X(p.tx), py0 = Y(p.ty), pw = p.w * sc, ph = p.h * sc;
+    if (p.mine) {
+      c.fillStyle = 'rgba(243,213,122,.55)';
+      c.fillRect(px0 - sc * 0.12, py0 - sc * 0.12, pw + sc * 0.24, ph + sc * 0.24);
+    }
+    c.fillStyle = p.mine ? '#fff6da' : '#e9dcba';
+    c.fillRect(px0, py0, pw, ph);
+    c.strokeStyle = p.mine ? '#c94a29' : '#9a8a68';
+    c.lineWidth = p.mine ? Math.max(1.2, sc * 0.16) : Math.max(0.8, sc * 0.09);
+    c.strokeRect(px0 + c.lineWidth / 2, py0 + c.lineWidth / 2, pw - c.lineWidth, ph - c.lineWidth);
+    if (p.mine && !o.noNames) {
+      c.fillStyle = '#c94a29';
+      c.font = '900 ' + Math.max(6, Math.round(Math.min(sc * 0.95, pw * 0.3))) + 'px "Apple SD Gothic Neo",sans-serif';
+      c.fillText('내 집', px0 + pw / 2, py0 + ph / 2);
+    }
+  }
+  c.textBaseline = 'alphabetic';
+  c.textAlign = 'left';
+}
+
+/* the whole plan at a chosen size, for the ⤢ world map */
+function paintVillagePlanInto(c, W, H, pad, top, bottom) {
+  const VW = VIL_W, VH = VIL_H;
+  const sc = Math.min((W - pad * 2) / VW, (H - top - bottom) / VH);
+  const ox = (W - VW * sc) / 2, oy = top + (H - top - bottom - VH * sc) / 2;
+  const X = tx => ox + tx * sc, Y = ty => oy + ty * sc;
+  paintVillagePlan(c, sc, X, Y, {});
 }
 
 /* ============================================================
@@ -5170,12 +5356,13 @@ const Shop = {
 };
 
 /* ============================================================
-   SHEETS — hidden score pieces in the pixel village + busking
-   · 8 sheets hidden around the plaza (behind trees, under benches,
-     in flower beds, at building corners…)
-   · picking one up puts the guitar in the character's hands and
-     plays that sheet's melody over the top of the world BGM
-   · found sheets go into the 도감 (persisted, replayable)
+   SHEETS — score pieces in the pixel village + busking (v13)
+   · 12 sheets, one for each Builder's Grooves track (@buildersgrooves).
+   · picking one up puts the guitar in the character's hands and plays
+     THAT sheet's real Builder's Grooves song over the YouTube player,
+     with the synth melody of the same sheet only as an offline fallback.
+   · found sheets go into the 도감 (persisted, replayable — the replay
+     plays the real song too).
    Data is deliberately pure so a Supabase layer can sync it later.
    ============================================================ */
 'use strict';
@@ -5204,12 +5391,14 @@ function parseSeq(str) {
 }
 
 /* ------------------------------------------------------------
-   the eight sheets: hidden spot + melody
+   the twelve sheets — each one is a Builder's Grooves track
+   tr = index into MUSIC_TRACKS (0..11, 1:1, no repeats)
    ------------------------------------------------------------ */
 const SHEETS = [
   {
     id: 's_dawn', name: '새벽 광장', mood: '잔잔한 아르페지오', ic: '🎼', col: '#ffe08a',
-    place: '분수대 물가', hint: '광장 분수대 옆, 물이 튀는 자리', tx: 26.4, ty: 18.6,
+    tr: 0, song: 'GLEN NA MARA',
+    place: '분수대 물가', hint: '광장 분수대 옆, 물이 튀는 자리',
     bpm: 76, wave: 'triangle', vol: 0.030,
     mel: 'G4/0.5 B4/0.5 D5/0.5 B4/0.5 C5/0.5 E5/0.5 G5/1 A4/0.5 C5/0.5 E5/0.5 C5/0.5 D5/0.5 F5/0.5 A5/1',
     bass: 'G2/4 C3/2 D3/2',
@@ -5217,7 +5406,8 @@ const SHEETS = [
   },
   {
     id: 's_punk', name: '픽셀 펑크', mood: '신나는 펑크 리프', ic: '🎸', col: '#ff9c6a',
-    place: '공연장 뒤편', hint: '공연장 서쪽 담장 그늘', tx: 12.2, ty: 6.4,
+    tr: 1, song: 'UNBREAKERBLE',
+    place: '공연장 뒤편', hint: '공연장 서쪽 담장 그늘',
     bpm: 132, wave: 'square', vol: 0.024,
     mel: 'E4/0.5 E4/0.5 G4/0.5 A4/0.5 B4/0.5 A4/0.5 G4/0.5 E4/0.5 D4/0.5 D4/0.5 G4/0.5 A4/0.5 C5/0.5 B4/0.5 A4/1',
     bass: 'E2/1 E2/1 D2/1 D2/1 A2/1 A2/1 B2/1 B2/1',
@@ -5225,55 +5415,108 @@ const SHEETS = [
   },
   {
     id: 's_waltz', name: '분수 왈츠', mood: '세 박자 왈츠', ic: '🎶', col: '#a6d8ff',
-    place: '벤치 아래', hint: '광장 서쪽 벤치 밑', tx: 20.6, ty: 18.4,
+    tr: 2, song: 'Clowd',
+    place: '벤치 아래', hint: '광장 서쪽 벤치 밑',
     bpm: 96, wave: 'sine', vol: 0.032,
     mel: 'A4/1 C5/1 E5/1 D5/2 B4/1 C5/1 E5/1 A5/1 G5/2 E5/1 F5/1 A5/1 C6/1 B5/3',
     bass: 'A2/3 D3/3 E3/3 A2/3',
     chord: 'A3/3 D3/3 E3/3 A3/3',
   },
   {
-    id: 's_starlit', name: '별빛 아르페지오', mood: '몽환적인 밤', ic: '🌙', col: '#cbb6ff',
-    place: '나무 뒤', hint: '집터 구역 입구 큰 나무 아래', tx: 21.4, ty: 31.4,
-    bpm: 68, wave: 'sine', vol: 0.030,
-    mel: 'D4/1 F#4/1 A4/1 C#5/1 E5/2 A4/1 F#4/1 D4/1 A4/1 C#5/1 E5/1 F#5/2',
-    bass: 'D2/4 A2/4',
-    chord: 'D4/4 A4/4',
-  },
-  {
-    id: 's_afternoon', name: '오후의 동요', mood: '동요풍 멜로디', ic: '☀️', col: '#ffd166',
-    place: '화단 속', hint: '아케이드 앞 화단 속', tx: 41.6, ty: 12.4,
-    bpm: 108, wave: 'triangle', vol: 0.030,
-    mel: 'F4/0.5 F4/0.5 G4/0.5 A4/0.5 A4/0.5 G4/0.5 F4/0.5 E4/0.5 D4/1 F4/0.5 G4/0.5 A4/0.5 A4/0.5 G4/1 F4/1',
-    bass: 'F2/2 C3/2 D3/2 Bb2/2',
-    chord: 'F4/2 C4/2 D4/2 Bb3/2',
-  },
-  {
     id: 's_neon', name: '네온 로드', mood: '시티팝 리듬', ic: '🌃', col: '#8ef0c4',
-    place: '등불 아래', hint: '집터 골목 가로등 발치', tx: 24.9, ty: 39.9,
+    tr: 3, song: 'Night City',
+    place: '등불 아래', hint: '집터 골목 가로등 발치',
     bpm: 104, wave: 'sawtooth', vol: 0.020,
     mel: 'B4/0.5 D5/0.5 F#5/0.5 A5/1 F#5/0.5 E5/0.5 D5/0.5 B4/0.5 C#5/0.5 E5/0.5 A5/0.5 G5/1 F#5/0.5 E5/0.5',
     bass: 'B2/2 G2/2 A2/2 F#2/2',
     chord: 'B4/2 G4/2 A4/2 F#4/2',
   },
   {
+    id: 's_afternoon', name: '오후의 동요', mood: '동요풍 멜로디', ic: '☀️', col: '#ffd166',
+    tr: 4, song: 'Sweet Pumpkin',
+    place: '화단 속', hint: '아케이드 앞 화단 속',
+    bpm: 108, wave: 'triangle', vol: 0.030,
+    mel: 'F4/0.5 F4/0.5 G4/0.5 A4/0.5 A4/0.5 G4/0.5 F4/0.5 E4/0.5 D4/1 F4/0.5 G4/0.5 A4/0.5 A4/0.5 G4/1 F4/1',
+    bass: 'F2/2 C3/2 D3/2 Bb2/2',
+    chord: 'F4/2 C4/2 D4/2 Bb3/2',
+  },
+  {
+    id: 's_oldstory', name: '오래된 이야기', mood: '잔잔한 발라드', ic: '📖', col: '#d9b48f',
+    tr: 5, song: 'Old Story',
+    place: '집터 북쪽 담장', hint: '집터 구역 북쪽 오래된 담장 아래',
+    bpm: 72, wave: 'triangle', vol: 0.030,
+    mel: 'A3/1 C4/1 E4/1 D4/2 C4/1 E4/1 A4/1 G4/2 E4/1 D4/1 C4/2',
+    bass: 'A2/4 F2/4 C3/4 G2/4',
+    chord: 'A3/4 F3/4 C4/4 G3/4',
+  },
+  {
+    id: 's_starlit', name: '별빛 아르페지오', mood: '몽환적인 밤', ic: '🌙', col: '#cbb6ff',
+    tr: 6, song: 'Neev',
+    place: '나무 뒤', hint: '집터 구역 입구 큰 나무 아래',
+    bpm: 68, wave: 'sine', vol: 0.030,
+    mel: 'D4/1 F#4/1 A4/1 C#5/1 E5/2 A4/1 F#4/1 D4/1 A4/1 C#5/1 E5/1 F#5/2',
+    bass: 'D2/4 A2/4',
+    chord: 'D4/4 A4/4',
+  },
+  {
     id: 's_lullaby', name: '뜨개 자장가', mood: '포근한 자장가', ic: '🧶', col: '#f4c8cc',
-    place: '안내판 뒤', hint: '광장 게시판 뒤편', tx: 33.2, ty: 15.9,
+    tr: 7, song: 'By the hearth',
+    place: '안내판 뒤', hint: '광장 게시판 뒤편',
     bpm: 64, wave: 'sine', vol: 0.032,
     mel: 'G4/1.5 B4/0.5 D5/1 E5/1 D5/1.5 B4/0.5 A4/1 G4/1 B4/1 D5/1 C5/2 G4/2',
     bass: 'G2/4 E2/4 C3/4 D3/4',
     chord: 'G4/4 E4/4 C4/4 D4/4',
   },
   {
+    id: 's_morning', name: '아침 산책', mood: '맑은 아침 멜로디', ic: '🌤️', col: '#bfe3a8',
+    tr: 8, song: 'Walking on the Snow',
+    place: '아케이드 뒤 골목', hint: '아케이드 동쪽 골목길',
+    bpm: 112, wave: 'triangle', vol: 0.029,
+    mel: 'C5/0.5 D5/0.5 E5/0.5 G5/1 E5/0.5 D5/0.5 C5/0.5 D5/1 A4/0.5 C5/0.5 D5/0.5 E5/1',
+    bass: 'C3/2 G2/2 A2/2 F2/2',
+    chord: 'C4/2 G3/2 A3/2 F3/2',
+  },
+  {
+    id: 's_cafe', name: '카페 그린', mood: '따뜻한 보사노바', ic: '☕', col: '#a8d8c0',
+    tr: 9, song: 'Cafe Green',
+    place: '잡화점 앞 화분', hint: '잡화점 문 앞 화분 옆',
+    bpm: 92, wave: 'sine', vol: 0.031,
+    mel: 'E4/1 G4/0.5 A4/0.5 B4/1 A4/0.5 G4/0.5 E4/1 D4/1 E4/0.5 G4/0.5 A4/1 G4/2',
+    bass: 'E2/2 A2/2 D3/2 G2/2',
+    chord: 'E3/2 A3/2 D3/2 G3/2',
+  },
+  {
     id: 's_encore', name: '앵콜!', mood: '빠른 셔플 락', ic: '🔥', col: '#ff7ab6',
-    place: '담장 아래', hint: '집터 구역 남쪽 담장 아래', tx: 17.4, ty: 45.2,
+    tr: 10, song: 'Magic dice',
+    place: '담장 아래', hint: '집터 구역 남쪽 담장 아래',
     bpm: 144, wave: 'square', vol: 0.022,
     mel: 'A4/0.5 A4/0.5 C#5/0.5 E5/0.5 A5/0.5 E5/0.5 C#5/0.5 A4/0.5 D5/0.5 F#5/0.5 A5/0.5 F#5/0.5 E5/0.5 C#5/0.5 A4/1',
     bass: 'A2/1 A2/1 D2/1 D2/1 E2/1 E2/1 A2/1 A2/1',
     chord: 'A4/2 D4/2 E4/2 A4/2',
   },
+  {
+    id: 's_dreamwalk', name: '꿈길 산책', mood: '몽롱한 꿈결', ic: '💫', col: '#c9b6ff',
+    tr: 11, song: 'Dream Walk',
+    place: '분수대 동쪽 길', hint: '광장 동쪽 길가 돌담',
+    bpm: 66, wave: 'sine', vol: 0.030,
+    mel: 'F4/1.5 A4/0.5 C5/1.5 E5/0.5 D5/1 C5/1 A4/2 F4/1 A4/1 C5/2',
+    bass: 'F2/4 D2/4 Bb2/4 C3/4',
+    chord: 'F4/4 D4/4 Bb3/4 C4/4',
+  },
 ];
 const SHEET_BY_ID = {};
 SHEETS.forEach(s => SHEET_BY_ID[s.id] = s);
+
+/* the Builder's Grooves track a sheet plays */
+function sheetTrack(sheet) {
+  if (!sheet || typeof MUSIC_TRACKS === 'undefined') return null;
+  const i = (typeof sheet.tr === 'number') ? sheet.tr : 0;
+  return MUSIC_TRACKS[((i % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length];
+}
+function sheetSongTitle(sheet) {
+  const t = sheetTrack(sheet);
+  return (sheet && sheet.song) || (t ? t.title : '');
+}
 
 /* ------------------------------------------------------------
    collection (persisted)
@@ -5300,7 +5543,7 @@ const Sheets = {
 };
 
 /* ------------------------------------------------------------
-   melody sequencer (WebAudio, sample-accurate scheduling)
+   melody sequencer (WebAudio) — offline fallback for a sheet song
    ------------------------------------------------------------ */
 const Song = {
   sheet: null, timer: null, loopStart: 0, loopLen: 0, beats: 0,
@@ -5334,7 +5577,6 @@ const Song = {
     this.stop();
     if (!sheet || !state.sound) return;
     const a = ac(); if (!a) return;
-    if (bgm.timer) { /* keep the timer running, it just checks Song.active */ }
     const seq = this.seqOf(sheet);
     this.sheet = sheet; this.ev = seq.ev; this.loopLen = seq.len;
     this.loopStart = a.currentTime + 0.15;
@@ -5368,28 +5610,46 @@ const Song = {
 };
 
 /* ------------------------------------------------------------
-   busking performance state (visuals + BGM hand-off)
+   busking performance state (visuals + the sheet's real song)
    ------------------------------------------------------------ */
 const Busk = {
-  sheet: null, t: 0, noteT: 0, frame: 0, dur: 0,
+  sheet: null, t: 0, noteT: 0, frame: 0, dur: 0, live: false,
 
   start(sheet) {
     if (!sheet) return;
     this.sheet = sheet; this.t = 0; this.noteT = 0; this.dur = 0; this.frame = 0;
-    Song.start(sheet);
+    this.live = false;
+    const self = this;
+    let attempted = false;
+    /* v13: the sheet's own Builder's Grooves track first; the synth melody of
+       the same sheet only when the stream cannot start */
+    try {
+      if (typeof BuskVideo !== 'undefined') {
+        attempted = BuskVideo.play(sheet,
+          () => { if (self.sheet === sheet) { self.live = true; Song.stop(); if (typeof paintBuskPill === 'function') paintBuskPill(); } },
+          () => { if (self.sheet === sheet) Song.start(sheet); });
+      }
+    } catch (e) { attempted = false; }
+    if (!attempted) Song.start(sheet);
     try { if (typeof Music !== 'undefined') Music.duck(true); } catch (e) { }
     addSparkle(player.x, player.y - 16);
     addBubble('player', '🎶', 2.4);
-    toast('🎼 「' + sheet.name + '」 연주 시작 · 이동하면 멈춰요', 2600);
+    toast('🎼 「' + sheet.name + '」 연주 · ♪ ' + sheetSongTitle(sheet) + ' · 이동하면 멈춰요', 2900);
+    if (typeof paintBuskPill === 'function') paintBuskPill();
     /* kept for a future multiplayer server */
-    window.dispatchEvent(new CustomEvent('net', { detail: { type: 'busking', from: state.name, sheet: sheet.id, x: player.x, y: player.y } }));
+    window.dispatchEvent(new CustomEvent('net', { detail: { type: 'busking', from: state.name, sheet: sheet.id, track: sheetSongTitle(sheet), x: player.x, y: player.y } }));
   },
 
   stop(silent) {
-    if (!this.sheet) return;
-    this.sheet = null; Song.stop(); this.frame = 0;
+    if (!this.sheet) {
+      try { if (typeof BuskVideo !== 'undefined') BuskVideo.stop(); } catch (e) { }
+      return;
+    }
+    this.sheet = null; this.live = false; Song.stop();
+    try { if (typeof BuskVideo !== 'undefined') BuskVideo.stop(); } catch (e) { }
     try { if (typeof Music !== 'undefined') Music.duck(false); } catch (e) { }
-    if (!silent) toast('🎵 연주를 멈췄어요 · 원래 음악으로 돌아왔어요', 1800);
+    if (typeof paintBuskPill === 'function') paintBuskPill();
+    if (!silent) toast('🎵 연주를 멈췄어요 · 마을 음악으로 돌아왔어요', 1800);
   },
 
   update(dt) {
@@ -5411,11 +5671,15 @@ const Busk = {
 };
 
 /* ============================================================
-   MUSIC — the village radio and the concert play-along (v12)
+   MUSIC — village radio, score-sheet busking, concert play-along (v13)
    · @buildersgrooves 채널의 실제 공개 영상을 YouTube IFrame Player
      API 로 재생한다 (곡 제목 HUD · 다음 곡 · 음소거).
-   · 공연장 4파트 게임은 「괴인 - In My Pocket」 (1Bu-RP3qdF4) 에 맞춰
-     진행하고, 차단/오프라인일 때는 내장 130BPM 신스 트랙으로 넘어간다.
+   · 악보를 주우면 그 악보에 1:1 로 연결된 Builder's Grooves 곡이
+     연주 모션과 함께 흐른다 (차단/오프라인일 때만 신스 폴백).
+   · v13 재생 버그 수정: 한 영상을 시작한 뒤에는 같은 ID 로
+     loadVideoById / seekTo(0) 을 다시 부르지 않는다. 플레이어 생성도
+     한 번만 (v12 는 같은 host 에 YT.Player 를 두 번 만들어 첫 소절이
+     끊기고 처음부터 다시 나왔다).
    · 어떤 실패도 게임 입력을 막지 않는다 (모든 호출 try/catch).
    ============================================================ */
 'use strict';
@@ -5437,6 +5701,14 @@ const MUSIC_TRACKS = [
 ];
 const MUSIC_CHANNEL = 'https://www.youtube.com/@buildersgrooves';
 const CONCERT_VIDEO = { id: '1Bu-RP3qdF4', title: '괴인 - In My Pocket' };
+
+/* call counters — the v13 regression test reads these to prove a started
+   video is never re-loaded / re-seeked inside one playback */
+const YT_STATS = { loads: 0, plays: 0, seeks: 0, players: 0, log: [] };
+function ytNote(kind, id) {
+  YT_STATS.log.push({ kind: kind, id: id || '', at: Math.round(performance.now()) });
+  if (YT_STATS.log.length > 200) YT_STATS.log.shift();
+}
 
 /* ---------- IFrame API loader ---------- */
 let ytApiState = 0;           /* 0 idle · 1 loading · 2 ready · 3 failed */
@@ -5474,18 +5746,36 @@ function loadYTApi(cb) {
 
 function makeYtPlayer(hostId, opts) {
   const P = {
-    player: null, ready: false, failed: false, playing: false, videoId: null,
+    player: null, ready: false, failed: false, playing: false,
+    videoId: null, ytState: -1, errorCode: 0,
+    creating: false, pending: null, lastPlay: 0, seekT: null, seekAt: 0,
     onState: opts.onState || function () { },
     onError: opts.onError || function () { },
+
+    /* build / load once. Same videoId → never reloads (v13). */
     build(videoId, autoplay) {
       if (this.failed) { this.onError('api'); return; }
-      this.videoId = videoId;
+      if (this.creating) { this.pending = { videoId: videoId, autoplay: !!autoplay }; return; }
       if (this.player) {
-        try { this.player.loadVideoById(videoId); if (!autoplay) this.player.pauseVideo(); } catch (e) { }
+        if (this.videoId === videoId) {          /* already loaded — resume, never restart */
+          if (autoplay) this.play();
+          return;
+        }
+        this.videoId = videoId; this.seekT = null; this.playing = false;
+        try {
+          this.player.loadVideoById(videoId);
+          YT_STATS.loads++; ytNote('load', videoId);
+          if (!autoplay) setTimeout(() => { try { this.player && this.player.pauseVideo(); } catch (e) { } }, 260);
+        } catch (e) { }
         return;
       }
+      this.videoId = videoId;
+      this.creating = true;
       loadYTApi((ok) => {
+        this.creating = false;
         if (ok === false) { this.failed = true; this.onError('api'); return; }
+        const pend = this.pending; this.pending = null;
+        if (this.player) { if (pend || autoplay) this.play(); return; }
         try {
           this.player = new window.YT.Player(hostId, {
             height: '180', width: '320', videoId: videoId,
@@ -5497,15 +5787,22 @@ function makeYtPlayer(hostId, opts) {
             events: {
               onReady: (e) => {
                 this.ready = true;
-                try { if (autoplay) e.target.playVideo(); } catch (er) { }
+                YT_STATS.players++; ytNote('player', videoId);
+                if (autoplay) this.play();
                 this.onState('ready');
+                if (pend) { this.build(pend.videoId, pend.autoplay); }
               },
               onStateChange: (e) => {
                 const st = e.data;
+                this.ytState = st;
                 this.playing = (st === 1);
                 this.onState(st === 1 ? 'playing' : st === 2 ? 'paused' : st === 0 ? 'ended' : st === 3 ? 'buffering' : 'cued');
               },
-              onError: () => { this.failed = true; this.playing = false; this.onError('player'); },
+              onError: (e) => {
+                this.failed = true; this.playing = false;
+                this.errorCode = (e && e.data) || 0;
+                this.onError('player');
+              },
             },
           });
         } catch (e) {
@@ -5513,11 +5810,28 @@ function makeYtPlayer(hostId, opts) {
         }
       });
     },
-    play() { try { this.player && this.player.playVideo(); } catch (e) { } },
-    pause() { try { this.player && this.player.pauseVideo(); } catch (e) { } },
-    stop() { try { this.player && this.player.stopVideo(); } catch (e) { } },
+
+    play() {
+      if (!this.player || !this.ready) return;
+      /* already running (or buffering the start) — issuing playVideo again
+         would cut the first bar and restart it */
+      if (this.playing || this.ytState === 3) return;
+      const now = performance.now();
+      if (now - this.lastPlay < 450) return;
+      this.lastPlay = now;
+      try { this.player.playVideo(); YT_STATS.plays++; ytNote('play', this.videoId); } catch (e) { }
+    },
+    pause() { try { this.player && this.player.pauseVideo(); } catch (e) { } this.playing = false; },
+    stop() { try { this.player && this.player.stopVideo(); } catch (e) { } this.playing = false; this.ytState = -1; },
     mute(on) { try { this.player && (on ? this.player.mute() : this.player.unMute()); } catch (e) { } },
-    seek(t) { try { this.player && this.player.seekTo(t, true); } catch (e) { } },
+    seek(t) {
+      if (!this.player || !this.ready) return;
+      const now = performance.now();
+      if (this.seekT !== null && Math.abs(this.seekT - t) < 0.05 && now - this.seekAt < 1600) return;
+      this.seekT = t; this.seekAt = now;
+      try { this.player.seekTo(t, true); YT_STATS.seeks++; ytNote('seek', this.videoId); } catch (e) { }
+    },
+    get time() { try { return this.player ? this.player.getCurrentTime() : 0; } catch (e) { return 0; } },
     kill() { try { this.player && this.player.destroy(); } catch (e) { } this.player = null; this.ready = false; },
   };
   return P;
@@ -5563,8 +5877,7 @@ const Music = {
     if (!this.started) { this.start(); return; }
     if (!this.player) this.init();
     if (this.player.failed) { this.failed = true; this.paint(); return; }
-    if (!this.player.player) this.player.build(this.track().id, true);
-    else this.player.play();
+    this.player.build(this.track().id, true);
     this.paint();
   },
 
@@ -5573,8 +5886,7 @@ const Music = {
   next() {
     this.idx = (this.idx + 1) % MUSIC_TRACKS.length;
     this.init();
-    if (this.player.player) this.player.build(this.track().id, true);
-    else if (this.started) this.player.build(this.track().id, true);
+    this.player.build(this.track().id, true);
     this.paint();
   },
 
@@ -5616,28 +5928,109 @@ const Music = {
   },
 };
 
+/* ---------- busking: the sheet's own Builder's Grooves track ----------
+   Own hidden player (#ytFrame3) so the radio and the sheet never fight
+   over one player's load state. If the track never starts (blocked /
+   offline / autoplay refused) the caller falls back to the synth melody. */
+const BuskVideo = {
+  player: null, playing: false, failed: false, songId: null,
+  onPlay: null, onFail: null, watch: 0,
+
+  init() {
+    if (this.player) return;
+    this.player = makeYtPlayer('ytFrame3', {
+      onState: (st) => {
+        if (st === 'playing') {
+          this.playing = true; this.failed = false;
+          clearTimeout(this.watch);
+          if (this.onPlay) { try { this.onPlay(); } catch (e) { } }
+        } else if (st === 'paused' || st === 'ended' || st === 'cued') {
+          this.playing = false;
+        }
+      },
+      onError: () => {
+        this.failed = true; this.playing = false;
+        clearTimeout(this.watch);
+        if (this.onFail) { try { this.onFail(); } catch (e) { } }
+      },
+    });
+  },
+
+  trackOf(sheet) {
+    const i = (sheet && typeof sheet.tr === 'number') ? sheet.tr : -1;
+    return MUSIC_TRACKS[((i % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length];
+  },
+
+  /* returns true when a YouTube attempt started (the caller keeps the synth
+     silent and waits for onPlay), false when it cannot even try */
+  play(sheet, onPlay, onFail) {
+    this.init();
+    this.onPlay = onPlay || null;
+    this.onFail = onFail || null;
+    this.playing = false;
+    const track = this.trackOf(sheet);
+    this.songId = track.id;
+    if (!this.player || this.player.failed) { return false; }
+    clearTimeout(this.watch);
+    if (this.player.videoId === track.id && this.player.ready && this.player.player) {
+      /* the same track is already loaded from an earlier performance:
+         rewind it once (a new performance starts at the top) and play —
+         never reload the video, never seek while it is playing */
+      if (!this.player.playing) { this.player.seek(0); this.player.play(); }
+    } else {
+      this.player.build(track.id, true);
+    }
+    /* the stream may take a moment; if it is not audible in 2 s the
+       caller's synth fallback takes over */
+    this.watch = setTimeout(() => {
+      if (!this.playing && this.onFail) { try { this.onFail(); } catch (e) { } }
+    }, 2000);
+    return true;
+  },
+
+  stop() {
+    clearTimeout(this.watch);
+    this.onPlay = null; this.onFail = null;
+    if (this.player) this.player.pause();
+    this.playing = false;
+  },
+
+  state() {
+    return {
+      playing: this.playing, failed: this.failed, songId: this.songId,
+      ready: !!(this.player && this.player.ready),
+    };
+  },
+};
+
 /* ---------- concert play-along ---------- */
 const RhythmVideo = {
-  player: null, started: false, failed: false, ready: false,
+  player: null, started: false, failed: false, ready: false, everPlayed: false,
 
   init() {
     if (this.player) return;
     this.player = makeYtPlayer('ytFrame2', {
-      onState: (st) => { if (st === 'paused') this.player.pause(); },
+      onState: (st) => { this.ready = !!(this.player && this.player.ready); },
       onError: () => { this.failed = true; },
     });
+  },
+
+  /* cue it paused while the countdown runs; the first note's moment starts it */
+  prepare() {
+    this.started = true;
+    this.init();
+    this.failed = false;
+    this.everPlayed = false;
     this.player.build(CONCERT_VIDEO.id, false);
   },
 
+  /* called exactly once per performance, at t >= 0 — play, never seek(0) */
   start() {
-    this.started = true;
     this.init();
     if (!this.player.player) return;       /* still loading — rhUpdate retries */
-    try {
-      if (this.player.videoId !== CONCERT_VIDEO.id) this.player.build(CONCERT_VIDEO.id, true);
-      this.player.seek(0);
-      this.player.play();
-    } catch (e) { this.failed = true; }
+    if (this.everPlayed) return;
+    this.everPlayed = true;
+    try { this.player.play(); } catch (e) { this.failed = true; }
   },
 
   stop() {
@@ -5645,7 +6038,14 @@ const RhythmVideo = {
     this.player.pause();
   },
 
-  state() { return { started: this.started, failed: this.failed, ready: !!(this.player && this.player.ready), video: CONCERT_VIDEO.id }; },
+  state() {
+    return {
+      started: this.started, failed: this.failed,
+      ready: !!(this.player && this.player.ready),
+      playing: !!(this.player && this.player.playing),
+      video: CONCERT_VIDEO.id,
+    };
+  },
 };
 
 /* ============================================================
@@ -5682,7 +6082,13 @@ const INSTRUMENTS = {
   },
 };
 const INST_ORDER = ['bass', 'guitar', 'drums', 'mic'];
-const RH_BPM = 130, RH_BEAT = 60 / RH_BPM, RH_APPROACH = 1.9;
+const RH_BPM = 130, RH_BEAT = 60 / RH_BPM;
+/* v13: much slower fall so a thumb has time to react (v12 was 1.9 s) */
+const RH_APPROACH_SHOW = 2.45;
+const RH_APPROACH_PRACTICE = 2.95;
+let RH_APPROACH = RH_APPROACH_SHOW;
+/* v13: generous mobile judgement windows (was PERFECT 70ms · hit 160ms) */
+const RH_PERFECT = 0.11, RH_GOOD = 0.23, RH_MISS = 0.25;
 const SEED = { bass: 23, guitar: 11, drums: 37, mic: 51 };
 
 /* ---------- charts ---------- */
@@ -5697,70 +6103,55 @@ function seeded(seed) {
   };
 }
 
-function buildChart(inst) {
+function buildChart(inst, mode) {
   const rng = seeded(SEED[inst] || 7);
   const notes = [];
+  const practice = mode === 'practice';
   const push = (beat, o) => notes.push(Object.assign({
     t: Math.round(beat * RH_BEAT * 1000) / 1000, lane: 0, kind: 0, dur: 0, x: 0.5,
     hit: false, judged: false, holding: false, big: false,
   }, o));
-  const BAR0 = 2, BAR1 = 34;
+  const BAR0 = 2, BAR1 = practice ? 18 : 34;
+  const step = practice ? 2 : 1;         /* practice: one note per two beats */
+  const bars = BAR1 - BAR0;
 
   if (inst === 'bass') {
-    /* 4 piano-tile lanes, eighths with chorus sixteenths */
+    /* piano tiles, one tap per beat, the lane walks up and down the four
+       columns so the next tile is always next door (no 16th-note runs) */
     for (let bar = BAR0; bar < BAR1; bar++) {
-      const chorus = (bar % 8) >= 4;
-      const run = [0, 2, 1, 3, 2, 1, 3, 0];
-      for (let s = 0; s < 8; s++) {
-        const beat = bar * 4 + s * 0.5;
-        if (s % 2 === 0 || chorus || rng() < 0.22) push(beat, { lane: run[s] });
+      const seq = (bar % 2 === 0) ? [0, 1, 2, 3] : [3, 2, 1, 0];
+      for (let b = 0; b < 4; b += step) {
+        push(bar * 4 + b, { lane: seq[b % 4] });
       }
-      if (bar % 4 === 3) for (let s = 0; s < 2; s++) push(bar * 4 + 3.5 + s * 0.25, { lane: s ? 3 : 2 });
+      /* one easy extra tap at the end of every eighth bar */
+      if (!practice && bar % 8 === 7) push(bar * 4 + 3.5, { lane: 2 });
     }
   } else if (inst === 'guitar') {
-    /* 6 fret lanes: runs up and down the neck */
-    const up = [0, 1, 2, 3, 4, 5], dn = [5, 4, 3, 2, 1, 0];
+    /* six frets, but the chart keeps to the middle four so a hand covers it */
     for (let bar = BAR0; bar < BAR1; bar++) {
-      const chorus = (bar % 8) >= 4;
-      const seq = (bar % 2) ? up : dn;
-      for (let s = 0; s < 8; s++) {
-        const beat = bar * 4 + s * 0.5;
-        if (s % 2 === 0) push(beat, { lane: seq[(s / 2) % 6] });
-        else if (chorus && rng() < 0.5) push(beat, { lane: seq[(s + 2) % 6] });
+      const seq = (bar % 4 < 2) ? [1, 2, 3, 2] : [4, 3, 2, 3];
+      for (let b = 0; b < 4; b += step) {
+        push(bar * 4 + b, { lane: seq[b % 4], big: (!practice && b === 0 && bar % 4 === 0) });
       }
-      if (chorus) {
-        for (let s = 0; s < 4; s++) push(bar * 4 + 2 + s * 0.25, { lane: [0, 2, 4, 5][s] });
-      }
-      if (bar % 4 === 0) push(bar * 4, { lane: 5, big: true });
     }
   } else if (inst === 'drums') {
-    /* taiko: kind 0 = 동(빨강), kind 1 = 카(파랑) */
+    /* taiko: 동(빨강) on 1·3, 카(파랑) on 2·4 — one hit at a time */
     for (let bar = BAR0; bar < BAR1; bar++) {
-      const chorus = (bar % 8) >= 4;
-      for (let s = 0; s < 8; s++) {
-        const beat = bar * 4 + s * 0.5;
-        if (s === 0 || s === 4) push(beat, { lane: 0, kind: 0, big: s === 0 && bar % 4 === 0 });
-        if (s === 2 || s === 6) push(beat, { lane: 0, kind: 0 });
-        if (s % 2 === 1) push(beat, { lane: 1, kind: 1 });
-        else if (chorus && s % 4 === 0) push(beat, { lane: 1, kind: 1 });
+      for (let b = 0; b < 4; b += step) {
+        push(bar * 4 + b, { lane: b % 2, kind: b % 2, big: !practice && b === 0 && bar % 4 === 0 });
       }
-      if (bar % 8 === 7) for (let s = 0; s < 6; s++) push(bar * 4 + 2 + s * 0.25, { lane: s % 2, kind: s % 2 });
+      if (!practice && bar % 8 === 7) push(bar * 4 + 3.5, { lane: 0, kind: 0 });
     }
   } else {
-    /* mic: tap notes + long/slide notes bending across the middle track */
-    /* the singer's line wanders across the middle of the stage in a slow wave */
+    /* mic: one or two notes a bar, the line drifts slowly across the stage;
+       a long hold every fourth bar (held until its tail) */
     for (let bar = BAR0; bar < BAR1; bar++) {
-      const chorus = (bar % 8) >= 4;
-      const steps = chorus ? 8 : 4;
-      for (let s = 0; s < steps; s++) {
-        const beat = bar * 4 + s * (4 / steps);
-        const x = Math.max(0.12, Math.min(0.88,
-          0.5 + 0.36 * Math.sin(beat * 0.62 + 0.7) + (rng() - 0.5) * 0.10));
-        if (s === 0 && bar % 4 === 1) {
-          push(beat, { x, dur: chorus ? 2 : 1.5, lane: 0 });
-        } else {
-          push(beat, { x, lane: 0 });
-        }
+      const steps = practice ? 1 : 2;
+      for (let s2 = 0; s2 < steps; s2++) {
+        const beat = bar * 4 + s2 * (4 / steps);
+        const x = Math.max(0.2, Math.min(0.8, 0.5 + 0.28 * Math.sin(beat * 0.45 + 0.6)));
+        if (!practice && bar % 4 === 1 && s2 === 0) push(beat, { x: x, dur: 2, lane: 0 });
+        else push(beat, { x: x, lane: 0 });
       }
     }
   }
@@ -5769,7 +6160,7 @@ function buildChart(inst) {
   /* drop notes that would stack on the same lane too closely */
   const out = [];
   for (const n of notes) {
-    const clash = out.some(o => o.lane === n.lane && Math.abs(o.t - n.t) < (n.dur ? 0.3 : 0.11) && (o.dur || 0) < 0.01 && n.dur < 0.01);
+    const clash = out.some(o => o.lane === n.lane && Math.abs(o.t - n.t) < (n.dur ? 0.3 : 0.2) && (o.dur || 0) < 0.01 && n.dur < 0.01);
     if (!clash) out.push(n);
   }
   return out;
@@ -5967,7 +6358,8 @@ function rhResize() {
 function rhStart(inst, mode) {
   RH.inst = INSTRUMENTS[inst] ? inst : 'bass';
   RH.mode = mode || 'show';
-  RH.notes = buildChart(RH.inst);
+  RH_APPROACH = (RH.mode === 'practice') ? RH_APPROACH_PRACTICE : RH_APPROACH_SHOW;
+  RH.notes = buildChart(RH.inst, RH.mode);
   RH.len = (RH.notes.length ? RH.notes[RH.notes.length - 1].t : 30) + RH_BEAT * 4;
   RH.open = true;
   RH.running = false; RH.ended = false;
@@ -6004,9 +6396,10 @@ function rhStart(inst, mode) {
   cancelAnimationFrame(RH.raf);
   RH.raf = requestAnimationFrame(rhLoop);
   stopBacking();
-  /* the village radio steps aside, the concert film rolls */
+  /* the village radio steps aside, the concert film is cued (paused)
+     during the countdown and plays from its first note at t=0 */
   try { Music.pause(); } catch (e) { }
-  try { RhythmVideo.stop(); RhythmVideo.start(); } catch (e) { }
+  try { RhythmVideo.stop(); RhythmVideo.prepare(); } catch (e) { }
   if (state.sound) tone(660, 0.1, 'square', 0.03, 0);
 }
 
@@ -6029,7 +6422,7 @@ function rhSongTime(now) { return (now - RH.t0) / 1000; }
 function judgeNote(n, d) {
   n.hit = true; n.judged = true;
   RH.judged++;
-  const perfect = d <= 0.07;
+  const perfect = d <= RH_PERFECT;
   if (perfect) RH.perfect++; else RH.good++;
   RH.combo++;
   RH.maxCombo = Math.max(RH.maxCombo, RH.combo);
@@ -6058,7 +6451,7 @@ function rhHit(lane) {
     if (d < bestD) { bestD = d; best = n; }
     if (n.t > now + 0.5) break;
   }
-  if (!best || bestD > 0.16) { playInst(RH.inst, lane); return; }   /* ghost tap, no penalty */
+  if (!best || bestD > RH_GOOD) { playInst(RH.inst, lane); return; }   /* ghost tap, no penalty */
   judgeNote(best, bestD);
 }
 
@@ -6075,7 +6468,7 @@ function rhPress(ev) {
     if (d < bestD) { bestD = d; best = n; }
     if (n.t > now + 0.5) break;
   }
-  if (!best || bestD > 0.18) { playInst('mic', 0); return; }
+  if (!best || bestD > RH_GOOD + 0.02) { playInst('mic', 0); return; }
   if (best.dur > 0.08) {
     best.holding = true;
     RH.hold = { n: best, start: now };
@@ -6105,7 +6498,7 @@ function rhRelease() {
   const n = RH.hold.n;
   const now = rhSongTime(performance.now());
   RH.hold = null;
-  if (now < n.t + n.dur - 0.22) {
+  if (now < n.t + n.dur - 0.32) {
     n.judged = true; n.holding = false;
     RH.judged++; RH.miss++; RH.combo = 0;
     rhEls.combo.textContent = '';
@@ -6136,21 +6529,25 @@ function rhUpdate(now) {
     rhEls.count.classList.remove('show');
   }
 
-  /* the song: YouTube if it loads, the 130BPM synth if it does not */
+  /* the song: YouTube if it loads, the 130BPM synth if it does not.
+     v13: the player is cued during the countdown and started exactly once
+     at t=0 — the old two seeks to 0 made the first bar play, cut, and
+     start over from the beginning. */
   if (t > 0 && !RH.videoTried) {
     RH.videoTried = true;
     try { RhythmVideo.start(); } catch (e) { }
   }
-  if (!RH.fallback && t > 0.7) {
-    let vs = { failed: true, ready: false };
-    try { vs = RhythmVideo.state(); } catch (e) { }
-    if (vs.failed || !vs.ready) { RH.fallback = true; startBacking(); }
+  let vs0 = { failed: true, ready: false, playing: false };
+  try { vs0 = RhythmVideo.state(); } catch (e) { }
+  if (!RH.fallback && t > 1.4 && !vs0.playing) {
+    RH.fallback = true; startBacking();
   }
+  if (RH.fallback && vs0.playing) { stopBacking(); RH.fallback = false; }
 
   /* misses */
   for (const n of RH.notes) {
     if (n.judged || n.holding) continue;
-    if (t - n.t > 0.17) {
+    if (t - n.t > RH_MISS) {
       n.judged = true; RH.judged++; RH.miss++; RH.combo = 0;
       rhEls.combo.textContent = '';
       if (RH.mode === 'show') showJudge('MISS', 'm');
@@ -6176,7 +6573,7 @@ function rhUpdate(now) {
     if (el) {
       let vs = { ready: false, failed: true };
       try { vs = RhythmVideo.state(); } catch (e) { }
-      const ytOn = vs.ready && !vs.failed;
+      const ytOn = !!vs.playing;
       el.textContent = ytOn ? '🎬 YouTube · ' + CONCERT_VIDEO.title : '🎹 내장 130BPM 트랙 · ' + CONCERT_VIDEO.title;
       el.classList.toggle('on', !!ytOn);
     }
@@ -7081,6 +7478,17 @@ function enterScene(id, spawn) {
   updateZoneHud();
   updateDecoButton();
   document.body.classList.remove('deco');
+  /* v13: entering the cinema opens the 🎬 video window by itself, so the
+     little screen on the back wall no longer has to be found first */
+  if (state.entered && id === 'cinema') {
+    clearTimeout(state.cineOpenT);
+    state.cineOpenT = setTimeout(() => {
+      if (state.scene === 'cinema' && state.entered && !state.modal && !state.traveling) {
+        try { openCinema(); } catch (e) { }
+        toast('🎬 기타토리 영화관 · 영상을 골라 바로 감상해요', 2600);
+      }
+    }, 900);
+  }
   const db = document.getElementById('decoBar'); if (db) db.classList.remove('show');
   state.doorLock = performance.now() + 550;
   if (state.entered) announceZone(S);
@@ -7115,6 +7523,12 @@ function updateZoneHud() {
     const show = state.entered && S.id !== 'plaza';
     ex.classList.toggle('show', show);
     ex.style.display = show ? 'inline-flex' : 'none';
+  }
+  /* v13: in the cinema a 🎬 button always opens the video window */
+  const cb = document.getElementById('cinemaBtn');
+  if (cb) {
+    const show = state.entered && S.id === 'cinema';
+    cb.style.display = show ? 'inline-flex' : 'none';
   }
 }
 
@@ -7233,7 +7647,8 @@ function nearestInteract() {
     const d = Math.hypot(player.x - cx, (player.y - 4) - cy);
     /* small hidden score sheets win ties against the furniture they hide behind */
     const rank = d * (it.act === 'sheet' ? 0.7 : 1);
-    if (d < 20 && rank < bestD) { best = { kind: 'obj', it }; bestD = rank; }
+    const reach = it.act === 'screen' ? 40 : 20;
+    if (d < reach && rank < bestD) { best = { kind: 'obj', it }; bestD = rank; }
   }
   if (state.scene === 'plaza') {
     for (const sp of SPAWNS) {
@@ -7495,7 +7910,7 @@ function pickSheet(spawn) {
   addSparkle(player.x, player.y - 14);
   sfxCheer();
   toast('🎼 악보를 찾았어요 — 「' + sheet.name + '」 (' + n + '/' + Sheets.total() + ')', 2800);
-  setTimeout(() => { if (state.entered && !state.modal) Busk.start(sheet); }, 420);
+  setTimeout(() => { if (state.entered && !state.modal) Busk.start(sheet); }, 120);
   /* a new sheet shows up somewhere else a moment later */
   setTimeout(() => { if (state.entered) ensureSheetSpawns(); }, 1500);
 }
@@ -7541,6 +7956,16 @@ function worldTapAt(clientX, clientY) {
     if (near) { pickSheet(sp); return true; }
     startTapMove(cx, cy + 6, () => { const cur = SPAWNS.indexOf(sp) >= 0 ? sp : sheetAtWorld(cx, cy, 34); if (cur) pickSheet(cur); });
     return true;
+  }
+
+  if (state.scene === 'cinema') {
+    /* the back-wall screen opens the video window even from the front row */
+    const scr = sceneOf().interacts.find(it => it.act === 'screen');
+    if (scr) {
+      const x0 = (scr.x - 1) * T, y0 = (scr.y - 1) * T;
+      const x1 = (scr.x + scr.w + 1) * T, y1 = (scr.y + scr.h + 1) * T;
+      if (wx >= x0 && wx <= x1 && wy >= y0 && wy <= y1) { openCinema(); return true; }
+    }
   }
 
   if (state.scene === 'plaza') {
@@ -7939,17 +8364,32 @@ function drawDecoOverlay() {
 const miniCanvas = document.getElementById('minimap');
 let miniBase = document.createElement('canvas');
 let miniScene = null;
-const MINI_TILE = 2;                 /* px per tile in miniBase */
+/* v13: the base used to be 2 px per tile and was blown up ~4× — that is what
+   made the window look like a dark blur. It now keeps the scene's own full
+   resolution, so zooming in only crops it (crisp, like the world map). */
+const MINI_TILE = 8;                 /* px per tile in miniBase */
 const MINI_ZOOM = 4.4;               /* css px per tile on screen */
 
 function buildMiniBase() {
   const S = sceneOf();
-  miniBase.width = S.w * MINI_TILE;
-  miniBase.height = S.h * MINI_TILE;
   const c = miniBase.getContext('2d');
   c.imageSmoothingEnabled = true;
-  c.clearRect(0, 0, miniBase.width, miniBase.height);
-  c.drawImage(S.canvas, 0, 0, miniBase.width, miniBase.height);
+  c.imageSmoothingQuality = 'high';
+  if (S.id === 'plaza' && typeof paintVillagePlan === 'function') {
+    /* v13: the little map is the same drawing as the ⤢ world map, cropped
+       around the player — bright cream buildings, roads, plaza, fountain */
+    miniBase.width = S.w * MINI_TILE;
+    miniBase.height = S.h * MINI_TILE;
+    c.clearRect(0, 0, miniBase.width, miniBase.height);
+    paintVillagePlan(c, MINI_TILE, (tx) => tx * MINI_TILE, (ty) => ty * MINI_TILE,
+      { noNames: true, dots: 620 });
+  } else {
+    /* interiors have no plan: use their own floor at full resolution */
+    miniBase.width = S.canvas.width;
+    miniBase.height = S.canvas.height;
+    c.clearRect(0, 0, miniBase.width, miniBase.height);
+    c.drawImage(S.canvas, 0, 0);
+  }
   miniScene = S.id;
   drawMini();
 }
@@ -8002,21 +8442,29 @@ function drawMini() {
   c.drawImage(miniBase, 0, 0);
   c.restore();
 
-  /* landmark pips, north-up like the map */
-  if (typeof BUILDINGS !== 'undefined') {
+  /* landmarks, north-up like the world map: a small icon on each building
+     (interior scenes only — the plaza plan already draws its own icons) */
+  if (typeof BUILDINGS !== 'undefined' && k >= 5 && S.id !== 'plaza') {
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
     for (const b of BUILDINGS) {
+      if (b.kind === 'home') continue;
       const bx = ox + (b.x + b.w / 2) * k, by = oy + (b.y + b.h / 2) * k;
-      if (bx < -6 || by < -6 || bx > W + 6 || by > H + 6) continue;
-      c.globalAlpha = 0.9;
-      c.fillStyle = b.kind === 'home' ? '#ffd166' : (b.accent || '#ffffff');
-      c.beginPath(); c.arc(bx, by, 2.6, 0, Math.PI * 2); c.fill();
-      c.globalAlpha = 1;
+      if (bx < -10 || by < -10 || bx > W + 10 || by > H + 10) continue;
+      const rr = k * 0.78;
+      c.fillStyle = 'rgba(255,0,255,.95)';
+      c.beginPath(); c.arc(bx, by, rr, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(90,74,52,.4)'; c.lineWidth = Math.max(1, W * 0.007); c.stroke();
+      c.font = Math.round(k * 1.16) + 'px "Noto Color Emoji","Apple Color Emoji",sans-serif';
+      c.fillStyle = '#3b3328';
+      c.fillText(b.icon || '🏠', bx, by + k * 0.06);
     }
+    c.textBaseline = 'alphabetic';
   }
 
   /* the character marker: only this turns */
   const mx = clamp(ox + px, 6, W - 6), my = clamp(oy + py, 6, H - 6);
-  const ar = W * 0.072;
+  const ar = W * 0.043;
   c.save();
   c.translate(mx, my);
   c.rotate(faceAngle());
@@ -8025,25 +8473,24 @@ function drawMini() {
   c.closePath();
   c.fillStyle = '#ffffff';
   c.strokeStyle = '#3b3328';
-  c.lineWidth = Math.max(1.5, W * 0.018);
+  c.lineWidth = Math.max(1.2, W * 0.012);
   c.fill(); c.stroke();
   c.restore();
 
-  /* soft vignette */
-  const vg = c.createRadialGradient(cx, cy, W * 0.22, cx, cy, W * 0.62);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,16,10,.42)');
-  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  /* v13: no dark vignette — the little map stays as bright and clean as the
+     world map it is cut from */
   c.restore();
 
-  /* north is always up now, so the compass letter just sits at the top */
-  c.fillStyle = 'rgba(59,51,40,.62)';
-  c.font = '900 ' + Math.round(W * 0.085) + 'px "Apple SD Gothic Neo",sans-serif';
-  c.textAlign = 'center';
-  c.fillText('N', W / 2, W * 0.135);
-  c.beginPath();
-  c.moveTo(W / 2, W * 0.045); c.lineTo(W / 2 + W * 0.035, W * 0.075); c.lineTo(W / 2 - W * 0.035, W * 0.075);
-  c.closePath(); c.fill();
-  c.textAlign = 'left';
+  /* north is always up: a small clean N badge in the corner */
+  const nr = W * 0.068;
+  c.beginPath(); c.arc(W - nr - W * 0.03, nr + W * 0.03, nr, 0, Math.PI * 2);
+  c.fillStyle = 'rgba(253,250,240,.82)'; c.fill();
+  c.strokeStyle = 'rgba(90,74,52,.35)'; c.lineWidth = Math.max(1, W * 0.007); c.stroke();
+  c.fillStyle = 'rgba(59,51,40,.85)';
+  c.font = '900 ' + Math.round(W * 0.075) + 'px "Apple SD Gothic Neo",sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('N', W - nr - W * 0.03, nr + W * 0.036);
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left';
 }
 
 /* ---------- main loop ---------- */
@@ -8573,83 +9020,10 @@ function drawWorldDiagram() {
   const sc = Math.min((W - pad * 2) / VW, (H - top - bottom) / VH);
   const ox = (W - VW * sc) / 2, oy = top + (H - top - bottom - VH * sc) / 2;
   const X = tx => ox + tx * sc, Y = ty => oy + ty * sc;
-  const R = (tx, ty, tw, th, col) => { c.fillStyle = col; c.fillRect(X(tx), Y(ty), tw * sc, th * sc); };
 
-  /* parchment board */
+  /* parchment board + the shared village plan painter (v13) */
   c.fillStyle = '#efe6cb'; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#8fbb6c'; c.fillRect(X(0), Y(0), VW * sc, VH * sc);
-
-  /* grass texture */
-  for (let i = 0; i < 220; i++) {
-    const gx = X((i * 37 % VW)), gy = Y((i * 61 % VH));
-    c.fillStyle = i % 3 ? 'rgba(70,120,60,.10)' : 'rgba(150,200,120,.16)';
-    c.fillRect(gx, gy, sc * 0.6, sc * 0.6);
-  }
-  /* zone halves */
-  c.fillStyle = 'rgba(255,255,255,.06)';
-  c.fillRect(X(0), Y(0), VW * sc, VILLAGE_PLAN.zoneSplit * sc);
-  c.fillStyle = 'rgba(120,90,60,.10)';
-  c.fillRect(X(0), Y(VILLAGE_PLAN.zoneSplit), VW * sc, (VH - VILLAGE_PLAN.zoneSplit) * sc);
-
-  /* roads + paved square */
-  for (const [rx, ry, rw, rh] of VILLAGE_PLAN.roads) R(rx, ry, rw, rh, '#d9c79b');
-  for (const [px0, py0, pw, ph] of VILLAGE_PLAN.paved) R(px0, py0, pw, ph, '#c3bcd0');
-
-  /* fountain */
-  const F = VILLAGE_PLAN.fountain;
-  c.fillStyle = '#8fb9d8';
-  c.beginPath();
-  c.ellipse(X(F.tx + F.tw / 2), Y(F.ty + F.th / 2), F.tw * sc * 0.55, F.th * sc * 0.55, 0, 0, Math.PI * 2);
-  c.fill();
-
-  /* activity buildings */
-  for (const b of BUILDINGS) {
-    if (b.kind === 'home') continue;
-    const bx = X(b.x), by = Y(b.y), bw = b.w * sc, bh = b.h * sc;
-    c.fillStyle = 'rgba(60,40,20,.18)';
-    c.fillRect(bx + 1.5, by + 2, bw, bh);
-    c.fillStyle = '#fbf4e0'; c.fillRect(bx, by, bw, bh);
-    c.fillStyle = b.accent || '#ffd166';
-    c.fillRect(bx, by, bw, Math.max(3, bh * 0.22));
-    c.strokeStyle = '#5a4a34'; c.lineWidth = 1.4;
-    c.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-    c.textAlign = 'center';
-    c.font = Math.round(Math.min(bw * 0.52, 16)) + 'px sans-serif';
-    c.fillText(b.icon, bx + bw / 2, by + bh * 0.62);
-    /* name on a little tag hanging under the block */
-    let fs = Math.max(7, Math.round(Math.min(bw / 5.0, 9.5)));
-    c.font = '900 ' + fs + 'px "Apple SD Gothic Neo",sans-serif';
-    while (fs > 6 && c.measureText(b.name).width > bw + 10) {
-      fs -= 1; c.font = '900 ' + fs + 'px "Apple SD Gothic Neo",sans-serif';
-    }
-    const tw2 = c.measureText(b.name).width + 8;
-    c.fillStyle = 'rgba(250,243,224,.94)';
-    c.fillRect(bx + bw / 2 - tw2 / 2, by + bh + 1, tw2, fs + 4);
-    c.strokeStyle = 'rgba(90,74,52,.5)'; c.lineWidth = 0.8;
-    c.strokeRect(bx + bw / 2 - tw2 / 2 + 0.4, by + bh + 1.4, tw2 - 0.8, fs + 3.2);
-    c.fillStyle = '#3b3328';
-    c.fillText(b.name, bx + bw / 2, by + bh + fs + 2);
-  }
-
-  /* housing plots */
-  for (const p of HOME_PLOTS) {
-    const px0 = X(p.tx), py0 = Y(p.ty), pw = p.w * sc, ph = p.h * sc;
-    if (p.mine) {
-      c.fillStyle = 'rgba(243,213,122,.55)';
-      c.fillRect(px0 - 2, py0 - 2, pw + 4, ph + 4);
-    }
-    c.fillStyle = p.mine ? '#fff6da' : '#e9dcba';
-    c.fillRect(px0, py0, pw, ph);
-    c.strokeStyle = p.mine ? '#c94a29' : '#9a8a68';
-    c.lineWidth = p.mine ? 2 : 1;
-    c.strokeRect(px0 + 0.5, py0 + 0.5, pw - 1, ph - 1);
-    if (p.mine) {
-      c.fillStyle = '#c94a29';
-      c.font = '900 ' + Math.max(7, Math.round(sc * 1.1)) + 'px "Apple SD Gothic Neo",sans-serif';
-      c.textAlign = 'center';
-      c.fillText('내 집', px0 + pw / 2, py0 + ph / 2 + 3);
-    }
-  }
+  paintVillagePlan(c, sc, X, Y, {});
 
   /* zone labels */
   c.textAlign = 'left';
@@ -8748,12 +9122,39 @@ function startRhythmFromModal(mode) {
   setTimeout(() => rhStart(inst, mode), 60);
 }
 
-/* ---------- shop ---------- */
+/* ---------- shop: preview first, pay only on [구매하기] ---------- */
 let shopCat = 'all';
+let shopSel = null;           /* the item currently being previewed (not bought yet) */
 function openShop() {
   shopCat = 'all';
+  shopSel = null;
   renderShop();
   openModal('shopModal');
+}
+/* the character wearing the previewed item, without touching the save */
+function lookWithItem(it) {
+  const base = charLook();
+  if (!it) return base;
+  if (it.cat === 'hair') base.hairColor = it.hairColor;
+  else if (it.cat === 'outfit') base.outfit = it.outfit;
+  else if (it.cat === 'acc') base.acc = it.acc;
+  else if (it.cat === 'back') base.back = it.back;
+  return base;
+}
+function drawShopChar(cv, it, emo) {
+  if (!cv) return;
+  const c = cv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, cv.width, cv.height);
+  const g = c.createRadialGradient(cv.width / 2, cv.height * 0.7, 5, cv.width / 2, cv.height * 0.7, cv.width * 0.85);
+  const warm = it && (it.cat === 'hair' || it.cat === 'acc');
+  g.addColorStop(0, warm ? 'rgba(255,209,102,.30)' : 'rgba(142,240,196,.22)');
+  g.addColorStop(1, 'rgba(243,234,210,0)');
+  c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
+  const s = cv.width / 58;
+  c.setTransform(s, 0, 0, s, 0, 0);
+  const W = cv.width / s, H = cv.height / s;
+  drawChar(c, W / 2, H * 0.955, Object.assign({ dir: 'down', frame: 0, scale: 1.72 }, lookWithItem(it), { emo: emo || 'smile' }));
 }
 function renderShop() {
   const grid = $('shopGrid'), cats = $('shopCats'), bal = $('shopBal');
@@ -8764,7 +9165,7 @@ function renderShop() {
     const b = document.createElement('button');
     b.className = 'shop-cat' + (c.id === shopCat ? ' sel' : '');
     b.textContent = c.name;
-    bindTap(b, () => { shopCat = c.id; renderShop(); sfxBlip(); });
+    bindTap(b, () => { shopCat = c.id; if (shopSel && SHOP_ITEMS[shopSel].cat !== shopCat && shopCat !== 'all') shopSel = null; renderShop(); sfxBlip(); });
     cats.appendChild(b);
   });
   grid.innerHTML = '';
@@ -8772,46 +9173,60 @@ function renderShop() {
   Object.values(SHOP_ITEMS).filter(it => shopCat === 'all' || it.cat === shopCat).forEach(it => {
     const owned = Shop.has(it.id);
     const on = eq[it.cat] === it.id;
+    const sel = shopSel === it.id;
     const div = document.createElement('div');
-    div.className = 'shop-item' + (on ? ' on' : '');
+    div.className = 'shop-item' + (on ? ' on' : '') + (sel ? ' sel' : '');
     div.innerHTML =
-      (on ? '<div class="badge">착용중</div>' : '') +
+      (on ? '<div class="badge">착용중</div>' : (owned ? '<div class="si-prev" style="background:#e3ecce">보유</div>' : '<div class="si-prev">미리보기</div>')) +
       '<div class="si-ic">' + it.ic + '</div>' +
       '<div class="si-n">' + escapeHtml(it.name) + '</div>' +
       '<div class="si-d">' + escapeHtml(it.desc) + '</div>' +
       '<div class="si-b"><span class="price">🎵 ' + it.price + '</span><span class="bwrap"></span></div>';
-    const wrap = div.querySelector('.bwrap');
-    if (!owned) {
-      const buy = document.createElement('button');
-      buy.className = 'shop-btn' + (state.riff < it.price ? ' off' : '');
-      buy.textContent = state.riff < it.price ? '리프 부족' : '구매';
-      buy.onclick = () => {
-        const r = Shop.buy(it.id);
-        if (!r.ok) { toast('⚠ ' + r.msg); sfxBlip(); return; }
-        Shop.equip(it.id);
-        addSparkle(player.x, player.y - 20);
-        toast('🛍 ' + it.name + ' 구매 완료! 바로 착용했어요');
-        renderShop(); renderPreviewSmall();
-      };
-      wrap.appendChild(buy);
-    } else {
-      if (on) {
-        const off = document.createElement('button');
-        off.className = 'shop-btn ghost';
-        off.textContent = '해제';
-        off.onclick = () => { Shop.unequip(it.cat); toast(it.name + '을(를) 해제했어요'); renderShop(); renderPreviewSmall(); };
-        wrap.appendChild(off);
-      } else {
-        const eqb = document.createElement('button');
-        eqb.className = 'shop-btn';
-        eqb.textContent = '착용';
-        eqb.onclick = () => { Shop.equip(it.id); toast('✔ ' + it.name + ' 착용!'); renderShop(); renderPreviewSmall(); sfxBlip(); };
-        wrap.appendChild(eqb);
-      }
-    }
+    div.onclick = () => { shopSel = it.id; renderShop(); sfxBlip(); };
     grid.appendChild(div);
   });
+  renderShopDetail();
   renderPreviewSmall();
+}
+function renderShopDetail() {
+  const panel = $('shopDetail');
+  if (!panel) return;
+  const it = shopSel ? SHOP_ITEMS[shopSel] : null;
+  panel.classList.toggle('show', !!it);
+  if (!it) return;
+  const owned = Shop.has(it.id);
+  const on = Shop.equipped()[it.cat] === it.id;
+  const ic = $('sdIc'), nm = $('sdName'), d = $('sdDesc'), pr = $('sdPrice');
+  if (ic) ic.textContent = it.ic;
+  if (nm) nm.textContent = it.name;
+  if (d) d.textContent = it.desc;
+  if (pr) pr.textContent = owned ? '✔ 보유 중' : ('🎵 ' + it.price + ' 리프');
+  const buy = $('sdBuy'), eqb = $('sdEquip'), off = $('sdTakeOff'), note = $('sdNote');
+  const poor = state.riff < it.price;
+  if (buy) {
+    buy.style.display = owned ? 'none' : '';
+    buy.textContent = poor ? ('리프 부족 · ' + it.price) : ('구매하기 (' + it.price + ' 리프)');
+    buy.classList.toggle('off', poor);
+  }
+  if (eqb) { eqb.style.display = (owned && !on) ? '' : 'none'; eqb.textContent = '착용하기'; }
+  if (off) { off.style.display = (owned && on) ? '' : 'none'; off.textContent = '벗기'; }
+  if (note) note.textContent = owned
+    ? (on ? '지금 착용 중이에요. [벗기]로 원래 모습으로 돌아가요.' : '보유한 아이템이에요. [착용하기]를 누르면 입어요.')
+    : '결제는 [구매하기]를 눌렀을 때만 이루어져요. 지금은 미리보기만 보는 중이에요.';
+  drawShopChar($('shopPrevBig'), it, 'smile');
+  const cap = $('shopPrevCap');
+  if (cap) cap.textContent = '내 캐릭터';
+}
+function shopBuySel() {
+  const it = shopSel ? SHOP_ITEMS[shopSel] : null;
+  if (!it) return null;
+  const r = Shop.buy(it.id);
+  if (!r.ok) { toast('⚠ ' + r.msg); sfxBlip(); return null; }
+  Shop.equip(it.id);
+  addSparkle(player.x, player.y - 20);
+  toast('🛍 ' + it.name + ' 구매 완료! ' + it.price + ' 리프를 썼어요');
+  sfxCheer();
+  return it;
 }
 function renderPreviewSmall() {
   const cv = $('shopPrev');
@@ -8845,7 +9260,7 @@ function renderSheetBook() {
     div.innerHTML =
       '<div class="sc-ic">' + (got ? s.ic : '🎼') + '</div>' +
       '<div class="sc-n">' + (got ? escapeHtml(s.name) : '???') + '</div>' +
-      '<div class="sc-m">' + (got ? escapeHtml(s.mood) : '아직 찾지 못한 악보') + '</div>' +
+      '<div class="sc-m">' + (got ? ('♪ ' + escapeHtml(sheetSongTitle(s)) + ' · ' + escapeHtml(s.mood)) : '아직 찾지 못한 악보') + '</div>' +
       '<div class="sc-p">' + (got ? '📍 찾음 · ' + escapeHtml(s.place) : '💡 마을 어딘가에 랜덤으로 등장') + '</div>';
     if (got) {
       const b = document.createElement('button');
@@ -8888,19 +9303,35 @@ function buildCinema() {
     grid.appendChild(b);
   });
 }
-function playVideo(i) {
+let cinemaIdx = -1;
+function playVideo(i, force) {
   const v = VIDEOS[i];
+  if (!v) return;
+  cinemaIdx = i;
   const fr = $('cinemaFrame');
-  fr.src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&modestbranding=1&playsinline=1';
+  const src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&modestbranding=1&playsinline=1';
+  /* v13: closing the modal blanks the frame. Coming back must reload the
+     chosen video, not keep the blank page (that was "창은 떠도 영상이 안 나와") */
+  if (fr && (force || fr.dataset.vid !== v.id || (fr.getAttribute('src') || '').indexOf('about:blank') >= 0)) {
+    fr.src = src;
+    fr.dataset.vid = v.id;
+  }
   const poster = $('cinemaPoster');
   if (poster) poster.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg';
-  [...$('videoGrid').children].forEach((c2, j) => c2.classList.toggle('sel', j === i));
+  const now = $('cineNow');
+  if (now) now.textContent = '▶ ' + v.title + ' · ' + v.dur;
+  const openYt = $('cineOpenYt');
+  if (openYt) openYt.href = 'https://www.youtube.com/watch?v=' + v.id;
+  const grid = $('videoGrid');
+  if (grid) [...grid.children].forEach((c2, j) => c2.classList.toggle('sel', j === i));
 }
 function openCinema() {
   buildCinema();
   openModal('cinemaModal');
   const fr = $('cinemaFrame');
-  if (!fr.getAttribute('src')) playVideo(0);
+  if (!fr) return;
+  if (cinemaIdx < 0) playVideo(0);
+  else playVideo(cinemaIdx, true);
 }
 function openArcade() {
   openModal('arcadeModal');
@@ -9405,6 +9836,25 @@ bindTap($('decoClear'), () => {
   state.deco = []; saveDeco(); toast('방을 비웠어요 · 자동 저장됨');
 });
 
+/* busking pill — the score sheet's own Builder's Grooves track */
+function paintBuskPill() {
+  const pill = $('buskPill'), t = $('buskTitle'), sub = $('buskSub'), mp = $('musicPill');
+  if (!pill) return;
+  const sheet = (typeof Busk !== 'undefined') ? Busk.sheet : null;
+  if (sheet) {
+    if (t) t.textContent = sheetSongTitle(sheet);
+    if (sub) {
+      const live = (typeof BuskVideo !== 'undefined') && BuskVideo.state().playing;
+      sub.textContent = '「' + sheet.name + '」 연주 중' + (live ? '' : ' · 신스');
+    }
+    pill.classList.add('show');
+    if (mp) mp.style.display = 'none';
+  } else {
+    pill.classList.remove('show');
+    if (mp) mp.style.display = '';
+  }
+}
+
 /* village radio */
 bindTap($('musicPlay'), () => { if (Music.playing) Music.pause(); else Music.play(); });
 bindTap($('musicNext'), () => Music.next());
@@ -9478,6 +9928,19 @@ function wireUi() {
   bindTap($('shopClose'), closeModal);
   bindTap($('sheetClose'), closeModal);
   bindTap($('sheetPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openSheetBook(); });
+  bindTap($('buskStop'), () => { Busk.stop(); sfxBlip(); });
+  bindTap($('cinemaBtn'), () => { if (state.scene === 'cinema') openCinema(); });
+  /* shop: every purchase goes through the preview panel's [구매하기] */
+  bindTap($('sdBuy'), () => { const it = shopBuySel(); if (it) renderShop(); });
+  bindTap($('sdEquip'), () => {
+    const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
+    Shop.equip(it.id); toast('✔ ' + it.name + ' 착용!'); renderShop(); renderPreview(); sfxBlip();
+  });
+  bindTap($('sdTakeOff'), () => {
+    const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
+    Shop.unequip(it.cat); toast(it.name + '을(를) 벗었어요'); renderShop(); renderPreview(); sfxBlip();
+  });
+  bindTap($('sdClose'), () => { shopSel = null; renderShop(); sfxBlip(); });
   bindTap($('lbClose'), closeModal);
   bindTap($('csClose'), closeModal);
   bindTap($('helpClose'), closeModal);
@@ -9541,6 +10004,19 @@ window.__pxw = {
   doorSpawn: (sceneId) => buildingDoorSpawn(sceneId || state.scene),
   freeTile: (tx, ty) => findFreeTile(tx, ty),
   music: () => (typeof Music !== 'undefined' ? Music.state() : null),
+  buskVideo: () => (typeof BuskVideo !== 'undefined' ? BuskVideo.state() : null),
+  ytStats: () => YT_STATS,
+  tracks: () => MUSIC_TRACKS,
+  shopSel: () => shopSel,
+  shopSelect: (id) => { shopSel = id; renderShop(); },
+  shopDetail: () => {
+    const it = shopSel ? SHOP_ITEMS[shopSel] : null;
+    return it ? { id: it.id, name: it.name, price: it.price, owned: Shop.has(it.id),
+      buyLabel: ($('sdBuy') || {}).textContent || '', buyVisible: !!($('sdBuy') && $('sdBuy').style.display !== 'none'),
+      shown: !!($('shopDetail') && $('shopDetail').classList.contains('show')) } : null;
+  },
+  cinema: { open: openCinema, play: playVideo, idx: () => cinemaIdx, videos: VIDEOS, build: buildCinema },
+  paintBuskPill,
   musicNext: () => Music.next(), musicPlay: () => Music.play(), musicPause: () => Music.pause(),
   rhythmVideo: () => (typeof RhythmVideo !== 'undefined' ? RhythmVideo.state() : null),
   plots: HOME_PLOTS, plan: VILLAGE_PLAN,
