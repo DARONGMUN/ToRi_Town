@@ -1072,7 +1072,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   background:linear-gradient(90deg,#efe3c8,#cbb894);border-right:2px solid #1b120a;}
 .si-fbw{position:absolute;left:0;right:0;transform:translateY(-50%);
   background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(220,210,190,.35));}
-.si-fbname{position:absolute;left:11px;transform:translateY(-50%);font-size:8px;font-weight:900;color:#6a5236;z-index:3;}
+.si-fbname{position:absolute;right:7px;transform:translateY(-50%);font-size:8px;font-weight:900;color:#ffe9c0;
+  background:rgba(24,14,6,.55);border-radius:4px;padding:0 4px;z-index:3;letter-spacing:.4px;}
 .si-fretwire{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(90deg,#e8dcc0,#b9a887);}
 .si-fretnum{position:absolute;bottom:3px;transform:translateX(-50%);font-size:7.5px;font-weight:900;color:rgba(255,235,200,.45);}
 .si-inlay{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;margin-left:-3.5px;border-radius:50%;
@@ -2404,7 +2405,7 @@ function outfitThumb(key, px, emoKey) {
   c.imageSmoothingEnabled = false;
   /* only the character: the expression marks beside the head (the "..." puff,
      the anger cross) have no place on a shop card */
-  const halfArt = 40;
+  const halfArt = 30;
   const sx = Math.max(0, g.ax + OUTFIT_PAD - halfArt);
   const sw = Math.min(pv.width - sx, halfArt * 2);
   const sy = Math.max(0, g.ay + OUTFIT_PAD - 118);
@@ -8716,13 +8717,19 @@ function rhDrawMic(c, w, h) {
     }
     /* the part already held glows gold from the head down */
     if (held > 0) {
-      c.strokeStyle = 'rgba(255,232,150,.85)';
-      c.lineWidth = ribW(y0) * 0.9;
-      const yHeld = y0 + (y1 - y0) * held;
-      c.beginPath();
-      c.moveTo(xAt(n.x, y0), y0);
-      c.lineTo(xAt(n.x, Math.min(yHeld, lineY)), Math.min(yHeld, lineY));
-      c.stroke();
+      /* the gold "already held" part runs from the head to the point the hold
+         has reached — both ends clamped to the judge line, so it never paints
+         under it once the head has passed */
+      const yA = Math.min(y0, lineY);
+      const yHeld = Math.min(lineY, y0 + (y1 - y0) * held);
+      if (yHeld > yA + 1) {
+        c.strokeStyle = 'rgba(255,232,150,.85)';
+        c.lineWidth = ribW(yA) * 0.9;
+        c.beginPath();
+        c.moveTo(xAt(n.x, yA), yA);
+        c.lineTo(xAt(n.x, yHeld), yHeld);
+        c.stroke();
+      }
     }
     c.restore();
   }
@@ -8730,7 +8737,10 @@ function rhDrawMic(c, w, h) {
   /* ---- notes: round gems ---- */
   for (const n of RH.notes) {
     if (n.judged) continue;
-    const y = headY(n.t);
+    /* a note being held sticks to the judge line (SUPERSTAR), it does not
+       keep sliding under it while the finger stays down */
+    const yRaw = headY(n.t);
+    const y = n.holding ? Math.min(yRaw, lineY) : yRaw;
     if (y < -34 || y > lineY + 24) continue;
     const x = xAt(n.x, y);
     const dep = depth(y);
