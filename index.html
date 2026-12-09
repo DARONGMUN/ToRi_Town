@@ -845,7 +845,7 @@ canvas#game { touch-action: none; }
   font-size:10px;font-weight:900;padding:6px 9px;cursor:pointer;white-space:nowrap;touch-action:manipulation;flex:0 0 auto;}
 .si-tab.sel{background:linear-gradient(180deg,#ffd98a,#f0b74f);border-color:#8a6a2a;color:#3a2c10;
   box-shadow:0 2px 0 rgba(0,0,0,.35);}
-.si-close{background:var(--cream);border:2px solid var(--brown);border-radius:999px;box-shadow:var(--shadow);
+.si-close{white-space:nowrap;background:var(--cream);border:2px solid var(--brown);border-radius:999px;box-shadow:var(--shadow);
   color:var(--brown);font:inherit;font-size:11.5px;font-weight:900;min-height:44px;min-width:64px;padding:0 13px;
   cursor:pointer;touch-action:manipulation;}
 .si-stage{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;
@@ -960,6 +960,15 @@ canvas#game { touch-action: none; }
 body.inst-open #hud, body.inst-open #decoBar { display:none; }
 body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) brightness(.7); }
 #studioInst .si-stage.for-drums{ align-items:center; }
+
+/* phones: the four instrument tabs must all fit without scrolling */
+@media (max-width:430px){
+  .si-title{font-size:11px;}
+  .si-sub{display:none;}
+  .si-tab{font-size:9px;padding:5px 7px;}
+  .si-close{min-width:52px;font-size:10.5px;padding:0 9px;}
+  .si-titles{max-width:96px;overflow:hidden;}
+}
 
 </style>
 </head>
@@ -6361,6 +6370,10 @@ const RH_APPROACH_PRACTICE = 2.95;
 let RH_APPROACH = RH_APPROACH_SHOW;
 /* v13: generous mobile judgement windows (was PERFECT 70ms · hit 160ms) */
 const RH_PERFECT = 0.11, RH_GOOD = 0.23, RH_MISS = 0.25;
+/* v14: the concert film starts inside the [공연모드] tap (iOS needs that), so
+   the chart is lined up with the video clock: the notes begin once the film
+   has played this many seconds — the song's intro becomes the countdown. */
+const RH_VIDEO_OFFSET = 2.2;
 const SEED = { bass: 23, guitar: 11, drums: 37, mic: 51 };
 
 /* ---------- charts ---------- */
@@ -6830,12 +6843,13 @@ function rhUpdate(now) {
   try { vs0 = RhythmVideo.state(); } catch (e) { }
   if (!RH.aligned && vs0.playing) {
     const vt = RhythmVideo.time;
-    if (vt > 0.02 && vt < 4) {
+    if (vt >= 0 && vt < 4) {
       RH.aligned = true;
-      const want = performance.now() - vt * 1000;
-      /* never rewind the chart: only catch up to the video */
-      if (want > RH.t0) RH.t0 = want;
+      /* chart t=0 must fall on video time RH_VIDEO_OFFSET, so the first note
+         lands with the music and the film's intro still gives a countdown */
+      RH.t0 = performance.now() - (vt - RH_VIDEO_OFFSET) * 1000;
       paintRhVideo();
+      if (typeof paintBuskCard === 'function') paintBuskCard();
     }
   }
   if (!RH.fallback && t > 1.4 && !vs0.playing) {
