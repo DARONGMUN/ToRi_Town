@@ -470,11 +470,6 @@ body.entry #hud,body.entry #decoBar{display:none;}
 /* rhythm */
 #rhythm{position:absolute;inset:0;z-index:70;display:none;flex-direction:column;
   background:radial-gradient(ellipse at 50% 0%,rgba(70,36,110,.80),rgba(12,7,22,.98) 74%);color:#f3ecff;}
-/* v21 — the four parts share one neon stage, so the bar above them is neon too */
-.rh-top{border-bottom:1px solid rgba(120,244,255,.14);
-  background:linear-gradient(90deg,rgba(255,95,210,.10),rgba(95,240,255,.08));}
-.rh-song .s{color:#a8e8ff;}
-.rh-score{color:#ff7ad9;}
 #rhythm.show{display:flex;}
 .rh-top{display:flex;align-items:center;gap:8px;padding:9px 10px 6px;flex-wrap:wrap;}
 .rh-song .t{font-size:12.5px;font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -482,6 +477,12 @@ body.entry #hud,body.entry #decoBar{display:none;}
 .rh-stats{margin-left:auto;display:flex;align-items:center;gap:8px;}
 .rh-score{font-size:15px;font-weight:900;color:var(--yellow);font-variant-numeric:tabular-nums;}
 .rh-combo{font-size:10px;color:#ffcaa0;font-weight:900;min-width:44px;text-align:right;}
+/* v21 — the four parts share one neon stage, so the bar above them is neon too */
+.rh-top{border-bottom:1px solid rgba(120,244,255,.14);
+  background:linear-gradient(90deg,rgba(255,95,210,.10),rgba(95,240,255,.08));}
+.rh-song .s{color:#a8e8ff;}
+.rh-score{color:#ff7ad9;}
+
 #rhQuit{background:var(--cream);border:2px solid var(--brown);border-radius:999px;box-shadow:var(--shadow);
   color:var(--brown);font:inherit;font-size:10.5px;font-weight:900;padding:5px 10px;cursor:pointer;}
 .rh-area{position:relative;flex:1;min-height:0;display:flex;justify-content:center;}
