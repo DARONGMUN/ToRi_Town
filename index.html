@@ -8904,6 +8904,10 @@ function rhStart(inst, mode) {
   if (!RH.stems && typeof RhythmAudio !== 'undefined') {
     try { RhythmAudio.prime(); } catch (e) { }
   }
+  /* v19.3 — RhythmAudio ducks the village BGM, but with the stems we never call
+     RhythmAudio, so the village music played *under* the concert song (she
+     heard the song twice).  Duck once the source is chosen, release on exit. */
+  try { if (typeof VillageBgm !== 'undefined') VillageBgm.duck('rhythm', true); } catch (e) { }
   paintRhTools();
   paintRhTools();
   if (state.sound) tone(660, 0.1, 'square', 0.03, 0);
@@ -9242,6 +9246,9 @@ function rhUpdate(now) {
     if (RH.stems && typeof RhythmAudio !== 'undefined') {
       try { RhythmAudio.stop(true); } catch (e) { }
     }
+    /* RhythmAudio.stop() releases the village-BGM duck; with stems the BGM
+       must stay quiet for the whole song, so duck it again here */
+    try { if (typeof VillageBgm !== 'undefined') VillageBgm.duck('rhythm', true); } catch (e) { }
   }
   let as0 = { failed: false, ready: false, playing: false, time: 0 };
   try { as0 = RhythmAudio.state(); } catch (e) { }
@@ -9323,6 +9330,7 @@ function rhFinish() {
   /* 1:54 — the song fades out and the result screen comes up */
   try { if (typeof RhythmAudio !== 'undefined') RhythmAudio.stop(); } catch (e) { }
   try { if (typeof StemAudio !== 'undefined') StemAudio.stop(); } catch (e) { }
+  try { if (typeof VillageBgm !== 'undefined') VillageBgm.release('rhythm'); } catch (e) { }
   const total = RH.notes.length;
   const acc = total ? (RH.perfect + RH.good * 0.55) / total : 0;
   let rank = 'D';
@@ -9387,6 +9395,7 @@ function rhClose() {
   try { if (typeof StemAudio !== 'undefined') StemAudio.stop(); } catch (e) { }
   try { if (typeof RhythmAudio !== 'undefined') RhythmAudio.stop(true); } catch (e) { }
   cancelAnimationFrame(RH.raf);
+  try { if (typeof VillageBgm !== 'undefined') VillageBgm.release('rhythm'); } catch (e) { }
   rhEls.root.classList.remove('show');
   rhEls.root.classList.remove('mode-bass', 'mode-guitar', 'mode-drums', 'mode-mic');
   rhEls.result.classList.remove('show');
