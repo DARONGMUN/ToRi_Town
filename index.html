@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
-<title>ToRi_Town v19 · 픽셀 음악 마을</title>
+<title>ToRi_Town v21 · 픽셀 음악 마을</title>
 <meta name="description" content="ToRi_Town v14 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
 <style>
 /* ============================================================
@@ -469,7 +469,12 @@ body.entry #hud,body.entry #decoBar{display:none;}
 
 /* rhythm */
 #rhythm{position:absolute;inset:0;z-index:70;display:none;flex-direction:column;
-  background:radial-gradient(ellipse at 50% 0%,rgba(92,66,40,.72),rgba(26,28,20,.97) 72%);color:var(--cream);}
+  background:radial-gradient(ellipse at 50% 0%,rgba(70,36,110,.80),rgba(12,7,22,.98) 74%);color:#f3ecff;}
+/* v21 — the four parts share one neon stage, so the bar above them is neon too */
+.rh-top{border-bottom:1px solid rgba(120,244,255,.14);
+  background:linear-gradient(90deg,rgba(255,95,210,.10),rgba(95,240,255,.08));}
+.rh-song .s{color:#a8e8ff;}
+.rh-score{color:#ff7ad9;}
 #rhythm.show{display:flex;}
 .rh-top{display:flex;align-items:center;gap:8px;padding:9px 10px 6px;flex-wrap:wrap;}
 .rh-song .t{font-size:12.5px;font-weight:900;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
