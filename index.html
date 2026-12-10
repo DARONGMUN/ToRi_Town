@@ -1279,6 +1279,10 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .si-drumkit { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
 #siDrumCanvas { border-radius: 10px; }
 
+/* v20: the chart is written on the song's real 119 BPM grid — the tap-tempo
+   tool is not needed any more, and its button sat on the play field */
+#rhythm .rh-sync-open { display: none; }
+
 </style>
 </head>
 <body>
@@ -9682,11 +9686,6 @@ function rhDrawBass(c, w, h) {
     c.fillText('+' + pop.v, pop.x, pop.y - 24 - 26 * (1 - k));
     c.restore();
   }
-  c.fillStyle = 'rgba(60,90,130,.55)';
-  c.font = '900 10px system-ui,sans-serif';
-  c.textAlign = 'center';
-  for (let i = 0; i < 4; i++) c.fillText(INSTRUMENTS.bass.keys[i], (i + 0.5) * laneW, h - 8);
-  c.textAlign = 'left';
 }
 
 /* 🎸 guitar — six fret lanes with guide wires */
