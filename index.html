@@ -8960,13 +8960,13 @@ function buildChartFromOnsets(inst, mode) {
     for (const l of order) {
       const clash = placed.some(p2 => {
         const holdEnd = p2.t + (p2.dur || 0);
-        const near = (t > p2.t - 0.32 && t < holdEnd + 0.32) ||
-          (t <= p2.t && t + (dur || 0) > p2.t - 0.32);
+        const near = (t > p2.t - 0.36 && t < holdEnd + 0.36) ||
+          (t <= p2.t && t + (dur || 0) > p2.t - 0.36);
         return near && Math.abs(p2.lane - l) < 2;
       });
       if (!clash) return l;
     }
-    return want;
+    return null;                        /* no clean lane: skip the note */
   };
   let k = 0;
   for (const [a, b] of phrases) {
@@ -8974,6 +8974,7 @@ function buildChartFromOnsets(inst, mode) {
     const len = Math.min(3.2, Math.max(0.7, b - a));
     const want = Math.round(2 + 1.6 * Math.sin(k * 1.7));
     const lane = laneOf(a, Math.max(0, Math.min(MIC_LANES - 1, want)), len);
+    if (lane == null) { k++; continue; }
     placed.push({ t: a, lane: lane, dur: len });
     push(a, { x: 0.1 + lane * 0.2, dur: len, lane: lane });
     k++;
@@ -8986,6 +8987,7 @@ function buildChartFromOnsets(inst, mode) {
     const want = Math.round(2 + 1.9 * Math.sin(m.t * 0.9));
     const dur = m.s >= 0.95 ? 0.42 : 0;
     const lane = laneOf(m.t, Math.max(0, Math.min(MIC_LANES - 1, want)), dur);
+    if (lane == null) continue;
     placed.push({ t: m.t, lane: lane, dur: dur });
     push(m.t, { x: 0.1 + lane * 0.2, lane: lane, dur: dur });
   }
