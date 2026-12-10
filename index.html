@@ -1616,6 +1616,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <span class="am-tx"><b>경품 카운터</b><small id="amPrizeLeft">오늘 남은 횟수 3/3회</small></span>
           <span class="am-go">🎫</span>
         </button>
+        <div class="prize-msg" id="prizeMsg"></div>
       </div>
     </div>
   </div>
@@ -6960,7 +6961,7 @@ const SHEETS = [
   },
   {
     id: 's_punk', name: '픽셀 펑크', ic: '🎸', col: '#ff9c6a',
-    tr: 1, song: 'UNBREAKERBLE',
+    tr: 1, song: 'UNBREAKABLE',
     place: '공연장 뒤편', hint: '공연장 서쪽 담장 그늘',
     bpm: 132, wave: 'square', vol: 0.024,
     mel: 'E4/0.5 E4/0.5 G4/0.5 A4/0.5 B4/0.5 A4/0.5 G4/0.5 E4/0.5 D4/0.5 D4/0.5 G4/0.5 A4/0.5 C5/0.5 B4/0.5 A4/1',
@@ -7520,11 +7521,14 @@ const SheetNet = {
 'use strict';
 
 const AUDIO_DIR = 'assets/audio/';
+/* v19.3 — the songs' intros were trimmed (2026-12-10); the version in the URL
+   makes every phone fetch the new files instead of the cached old ones */
+const AUDIO_VER = '?v=19_3';
 
 /* the twelve Builder's Grooves sheets, in the same order as SHEETS.tr */
 const MUSIC_TRACKS = [
   { file: '01-glen-na-mara.mp3', title: 'GLEN NA MARA' },
-  { file: '02-unbreakable.mp3', title: 'UNBREAKERBLE' },
+  { file: '02-unbreakable.mp3', title: 'UNBREAKABLE' },
   { file: '03-clowd.mp3', title: 'Clowd' },
   { file: '04-night-city.mp3', title: 'Night City' },
   { file: '05-sweet-pumpkin.mp3', title: 'Sweet Pumpkin' },
@@ -7549,7 +7553,7 @@ const CONCERT_FADE = 1.2;           /* a short fade so 1:54 does not click */
 const AudioBank = {
   cache: {}, pending: {},
 
-  url(file) { return AUDIO_DIR + file; },
+  url(file) { return AUDIO_DIR + file + AUDIO_VER; },
 
   loaded(file) { return !!this.cache[file]; },
 
@@ -7558,7 +7562,7 @@ const AudioBank = {
     if (this.pending[file]) return this.pending[file];
     const self = this;
     const p = (async () => {
-      const res = await fetch(self.url(file), { cache: 'force-cache' });
+      const res = await fetch(self.url(file), { cache: 'no-cache' });
       if (!res.ok) throw new Error('audio ' + res.status + ' ' + file);
       const raw = await res.arrayBuffer();
       const a = ac();
@@ -8108,7 +8112,7 @@ const StemAudio = {
     if (!a) throw new Error('no audio');
     this.ctx = a;
     const jobs = STEM_NAMES.map(async (n) => {
-      const res = await fetch(this.base + 'stem-' + n + '.mp3', { cache: 'force-cache' });
+      const res = await fetch(this.base + 'stem-' + n + '.mp3?v=19_3', { cache: 'no-cache' });
       if (!res.ok) throw new Error('stem ' + n + ' ' + res.status);
       const raw = await res.arrayBuffer();
       const buf = await new Promise((ok, bad) => {
