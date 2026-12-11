@@ -15036,6 +15036,16 @@ const Fight = {
     }
     if (this.a && this.b) {
       if (this.b.ai) this.aiStep(this.b, this.a, dt);
+      /* bodies never stand inside each other — a soft push keeps the two
+         chibi fighters readable at punch range */
+      const dx = this.b.x - this.a.x;
+      const minD = 52;
+      if (Math.abs(dx) < minD) {
+        const push = (minD - Math.abs(dx)) / 2 * (dx >= 0 ? 1 : -1);
+        this.a.x -= push * 0.6; this.b.x += push * 0.6;
+        this.a.x = Math.max(30, Math.min(FW - 30, this.a.x));
+        this.b.x = Math.max(30, Math.min(FW - 30, this.b.x));
+      }
       if (this.a.x < this.b.x) { this.a.face = 1; this.b.face = -1; }
       else { this.a.face = -1; this.b.face = 1; }
       this.hitCheck(this.a, this.b);
