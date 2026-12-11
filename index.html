@@ -15146,7 +15146,10 @@ const Fight = {
     if (this.autoAt && performance.now() >= this.autoAt) {
       this.autoAt = 0;
       this.close();
-      try { toast('🥊 대결이 끝났어요 · 마을로 돌아왔어요', 1600); } catch (e) { }
+      /* v25.1 (다롱 님): a finished match comes back to the arcade — the game
+         list opens again instead of dropping her into the village */
+      try { if (typeof ArcadeMenu !== 'undefined') setTimeout(() => { try { ArcadeMenu.open(); } catch (e) { } }, 90); } catch (e) { }
+      try { toast('🥊 대결이 끝났어요 · 아케이드로 돌아왔어요', 1600); } catch (e) { }
       return;
     }
 
@@ -15572,9 +15575,22 @@ const Fight = {
       c.beginPath(); c.arc(x + f.face * 26, y - 96, 7 + (f.t - 0.14) * 60, 0, Math.PI * 2); c.fill();
     }
     if (f.state === 'dp' && f.t < 0.4) {
-      c.globalAlpha = 0.6; c.fillStyle = '#9fd8ff';
-      c.fillRect(x - f.face * 6, y - 20, f.face * 8, 40);
-      c.globalAlpha = 1;
+      /* v25.1 (다롱 님: "점프할 때 발 아래 파란 세로 선") — the old pale-blue
+         rectangle sat at the feet and read as a stray line.  The rising kick
+         now leaves short streaks BEHIND the body, above the ground, and
+         nothing is drawn under the shoes. */
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) {
+        const a = Math.max(0, 0.5 - f.t * 1.2) * (1 - i * 0.28);
+        if (a <= 0.02) continue;
+        c.globalAlpha = a;
+        c.fillStyle = '#9fd8ff';
+        const sx = x - f.face * (10 + i * 9);
+        const sy = y - 40 - i * 16 - f.t * 60;
+        c.fillRect(sx, sy, 3, 26);
+      }
+      c.restore();
     }
 
     /* name plate */
