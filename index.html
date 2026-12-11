@@ -9383,16 +9383,37 @@ function rhInit() {
   };
   const laneTap = (box) => {
     if (!box) return;
-    const fire = (ev) => {
+    /* v25.2 — 일렉(6칸)·베이스(4칸) 줄 버튼도 꾸욱 누르기(롱노트)를 지원한다:
+       누르면 그 줄의 노트를 판정하고(롱노트면 홀드 시작), 떼면 홀드가 끝난다.
+       한 손가락이 홀드를 잡고 있어도 다른 손가락의 짧은 노트는 따로 판정한다. */
+    const down = (ev) => {
       const b = ev.target.closest('[data-lane]');
       if (!b || !RH.open) return;
       if (ev.cancelable) ev.preventDefault();
       const lane = +b.dataset.lane;
-      rhHit(lane);
       b.classList.add('hit');
-      setTimeout(() => b.classList.remove('hit'), 90);
+      const pid = ev.pointerId === undefined ? 1 : ev.pointerId;
+      if (RH.hold && RH.holdPointer !== undefined && pid !== RH.holdPointer) { rhTapHit(lane); return; }
+      RH.holdPointer = pid;
+      rhPress(ev, lane);
     };
-    bindPress(box, fire);
+    const up = (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-lane]') : null;
+      if (b) setTimeout(() => b.classList.remove('hit'), 80);
+      const pid = ev && ev.pointerId !== undefined ? ev.pointerId : RH.holdPointer;
+      if (RH.hold && RH.holdPointer !== undefined && pid !== RH.holdPointer) return;
+      rhRelease();
+      RH.holdPointer = undefined;
+    };
+    if (hasPointer) {
+      box.addEventListener('pointerdown', down);
+      box.addEventListener('pointerup', up);
+      box.addEventListener('pointercancel', up);
+    } else {
+      box.addEventListener('touchstart', down, { passive: false });
+      box.addEventListener('touchend', up);
+      box.addEventListener('touchcancel', up);
+    }
   };
   laneTap(rhEls.keys4);
   laneTap(rhEls.keys6);
