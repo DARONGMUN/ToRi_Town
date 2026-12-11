@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
-<title>ToRi_Town v25.6 · 픽셀 음악 마을</title>
+<title>ToRi_Town v25.7 · 픽셀 음악 마을</title>
 <meta name="description" content="ToRi_Town v14 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
 <style>
 /* ============================================================
@@ -1149,7 +1149,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   display:flex;align-items:center;justify-content:center;touch-action:none;}
 #siDrumCanvas{width:100%;height:100%;display:block;touch-action:none;border-radius:14px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.35);}
-#recBar{display:flex;flex-direction:column;gap:5px;padding:2px 0;}
+#recBar{display:flex;flex-direction:column;gap:5px;padding:2px 0;position:relative;}
 .rec-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .rec-btn{background:#2b2738;border:1.5px solid #5a4f70;border-radius:999px;color:#e6ddff;
   font:inherit;font-size:10px;font-weight:900;padding:6px 10px;cursor:pointer;touch-action:manipulation;}
@@ -1164,6 +1164,61 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   padding:5px 8px;color:#efe8ff;font:inherit;cursor:pointer;touch-action:manipulation;}
 .rec-item .ri-name{font-size:10px;font-weight:900;}
 .rec-item .ri-sub{font-size:8.5px;color:#b7abd6;}
+
+/* ============================================================
+   v25.7 · 작업실 멀티트랙 — 트랙 쌓기 · 합치기 · WAV
+   녹음 줄 바로 아래 한 줄(🎚 멀티트랙 N)만 자리를 차지하고, 펼진 목록은
+   무대 위로 뜨는 팝오버라서 (가로로 돌린 폰에서도) 드럼 무대 높이를 먹지 않는다.
+   ============================================================ */
+.mt-panel{display:flex;flex-direction:column;gap:4px;}
+.mt-panel[hidden]{display:none;}
+.mt-fold{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  background:#2b2738;border:1.5px solid #7a6a96;border-radius:999px;color:#e6ddff;
+  font:inherit;font-size:9.5px;font-weight:900;padding:6px 10px;cursor:pointer;touch-action:manipulation;
+  white-space:nowrap;}
+.mt-fold[hidden]{display:none;}
+.mt-fold b{color:#ffd98a;}
+.mt-fold.open{border-color:#ffd98a;background:#3a3350;}
+.mt-fold .mt-dur{color:#b7abd6;font-weight:800;font-size:8.5px;}
+.mt-fold .mt-caret{margin-left:2px;font-style:normal;color:#ffd98a;}
+.mt-btn{background:#2b2738;border:1.5px solid #5a4f70;border-radius:999px;color:#e6ddff;
+  font:inherit;font-size:9.5px;font-weight:900;padding:5px 9px;cursor:pointer;touch-action:manipulation;
+  white-space:nowrap;}
+.mt-btn:disabled{opacity:.42;}
+.mt-btn[hidden]{display:none;}
+.mt-btn.pri{background:linear-gradient(180deg,#ffd98a,#f0b74f);border-color:#8a6a2a;color:#3a2c10;}
+.mt-btn.warn{background:#7a2430;border-color:#ff8a8a;color:#ffe4e4;}
+/* the track list opens as a small card in the middle of the studio — over the
+   instrument, not squeezing it (the turned phone has no room above the bar) */
+.mt-body{display:none;position:fixed;left:50%;top:calc(50% - 26px);transform:translate(-50%,-50%);z-index:40;
+  width:min(90%,470px);max-height:84%;overflow:auto;
+  flex-direction:column;gap:7px;padding:10px 11px;border-radius:15px;
+  background:linear-gradient(180deg,#312a46,#1b1626);border:2px solid #6a5c86;
+  box-shadow:0 18px 42px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);}
+.mt-bhead{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;color:#e6ddff;}
+.mt-bhead b{color:#ffd98a;}
+.mt-bhead .mt-dur2{color:#b7abd6;font-weight:800;font-size:9px;}
+.mt-x{margin-left:auto;background:#3a3350;border:1.5px solid #6a5c86;border-radius:999px;color:#e6ddff;
+  font:inherit;font-size:9.5px;font-weight:900;padding:4px 9px;cursor:pointer;touch-action:manipulation;}
+.mt-panel.open .mt-body{display:flex;}
+.mt-tracks{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:2px;}
+.mt-track{display:flex;align-items:center;gap:3px;flex:0 0 auto;max-width:100%;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;
+  padding:2px 4px 2px 2px;}
+.mt-track.mute{opacity:.45;}
+.mt-play,.mt-mini{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.10);color:#efe8ff;font:inherit;font-size:9.5px;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;padding:0;}
+.mt-play{background:linear-gradient(180deg,#ffd98a,#f0b74f);color:#3a2c10;border-color:#8a6a2a;}
+.mt-play:active,.mt-mini:active{transform:translateY(1px);}
+.mt-ico{font-size:10px;line-height:1;}
+.mt-name{font-size:9.5px;font-weight:900;color:#efe8ff;white-space:nowrap;display:inline-flex;align-items:baseline;gap:3px;}
+.mt-len{font-size:8.5px;font-weight:800;color:#b7abd6;font-style:normal;}
+.mt-row{display:flex;align-items:center;gap:5px;}
+#mtName{flex:1;min-width:0;background:#141020;border:1.5px solid #5a4f70;border-radius:999px;
+  color:#efe8ff;font:inherit;font-size:10px;font-weight:800;padding:5px 10px;outline:none;}
+#mtName::placeholder{color:#7a6f96;}
+.mt-hint{font-size:8.5px;font-weight:800;color:#a99ac4;line-height:1.35;}
 
 /* ============================================================
    v19 · 아케이드 메뉴 + ToRi FIGHT
@@ -1265,6 +1320,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .ac-ball.push{box-shadow:0 2px 0 #4a0906, 0 4px 6px rgba(0,0,0,.5), inset -4px -5px 8px rgba(0,0,0,.35), inset 4px 5px 8px rgba(255,255,255,.35);}
 .ac-cap{font-size:8px;font-weight:900;letter-spacing:.02em;color:#1b1f27;text-shadow:0 1px 0 rgba(255,255,255,.5);}
 .ac-deck{display:grid;grid-template-columns:1fr 1fr;gap:11px 12px;padding:2px 2px 0;}
+/* v25.7 — 가드 버튼이 없어져 세 버튼을 한 줄에 나란히 (약 · 강 · 필) */
+.ac-deck.ac-deck3{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 2px 0;}
 .ac-btn{position:relative;width:66px;height:66px;border-radius:50%;color:#fff;font:inherit;font-weight:900;
   display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
   cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
@@ -1287,6 +1344,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   .ac-btn{width:58px;height:58px;}
   .ac-btn span{font-size:14px;}
   .ac-deck{gap:9px 10px;}
+  .ac-deck.ac-deck3{gap:7px;}
+  .ac-deck.ac-deck3 .ac-btn{width:56px;height:56px;}
 }
 .fight-foot{display:flex;align-items:center;gap:6px;}.fight-tip{font-size:9px;color:#a99ac4;}
 .grow{flex:1;}
@@ -1531,7 +1590,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     <div class="entry-card">
       <div class="entry-inner">
         <div class="step step-1">
-          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.6</span></div>
+          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.7</span></div>
           <div class="subtitle">PIXEL MUSIC VILLAGE · BUSKING EDITION</div>
           <div class="tagline">마을을 걷다 보면 악보가 반짝하고 나타나요.<br>줍고, 연주하고, 공연장에서 4파트 무대에 올라 보세요.</div>
           <div class="entry-sec">
@@ -1865,17 +1924,16 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
             <i class="ac-notch n1"></i><i class="ac-notch n2"></i><i class="ac-notch n3"></i><i class="ac-notch n4"></i>
             <div class="ac-ball" id="acBall"></div>
           </div>
-          <div class="ac-cap">이동 · ↑점프 · ↓가드 · →→구르기</div>
+          <div class="ac-cap">이동 · 뒤로 = 가드 · ↑점프 · →→구르기</div>
         </div>
-        <div class="ac-deck">
+        <div class="ac-deck ac-deck3">
           <button class="ac-btn ac-red" data-pad="p"><span>약</span><small>약공격</small></button>
           <button class="ac-btn ac-blue" data-pad="k"><span>강</span><small>강공격</small></button>
           <button class="ac-btn ac-yellow" data-pad="s"><span>필</span><small>필살기</small></button>
-          <button class="ac-btn ac-green" data-pad="g"><span>방</span><small>가드</small></button>
         </div>
       </div>
       <div class="fight-foot">
-        <span class="fight-tip">PC · ←→ 이동 · ↑점프 · Z 약 · X 강 · C 필 · S 가드 · V 구르기</span>
+        <span class="fight-tip">PC · ←→ 이동 · 뒤로=가드 · ↑점프 · Z 약 · X 강 · C 필 · V 구르기</span>
         <div class="grow"></div>
         <button class="mini-pill" id="fightBack">◀ 메뉴</button>
         <button class="mini-pill" id="fightClose">닫기 ✕</button>
@@ -1957,7 +2015,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="helpModal">
     <div class="modal-card" style="width:min(460px,100%)">
       <div class="modal-head">
-        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.6</div></div>
+        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.7</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="helpClose">닫기 ✕</button>
       </div>
@@ -13543,17 +13601,23 @@ function siPoint(ev, el) {
 const SB_STATS = { hits: 0, last: '', ctx: 0 };
 
 function sbCtx() {
+  /* v25.7 — WAV로 내보낼 때는 이 그래프가 아니라 오프라인 그래프에 그린다
+     (SB.render 는 다중트랙 합치기의 내보내기에서만 잠깐 켜진다) */
+  if (SB.render) return SB.render.ctx;
   const a = ac();
   if (!a) return null;
   if (a.state === 'suspended') { try { a.resume(); } catch (e) { } }
   SB_STATS.ctx++;
   return a;
 }
+/* the note's start time: live it is "now", offline it is the note's own offset
+   from the top of the mix */
+function sbT0(a) { return a.currentTime + 0.001 + (SB.off || 0); }
 /* v15: every studio voice goes through ONE bus, so leaving the room or
    switching instrument can cut whatever is still ringing (a crash cymbal,
    a held bass note) in a single gesture. Nothing is ever started here by
    itself — a voice is only created from a finger's pointerdown. */
-const SB = { bus: null, ctx: null };
+const SB = { bus: null, ctx: null, render: null, off: 0 };
 function sbBus(a) {
   if (SB.bus && SB.ctx === a) return SB.bus;
   const g = a.createGain();
@@ -13563,6 +13627,7 @@ function sbBus(a) {
   return g;
 }
 function sbMaster(a) {
+  if (SB.render) return SB.render.master;
   const g = a.createGain();
   g.gain.value = 0.9 * (InstrumentStudio.vol === undefined ? 0.7 : InstrumentStudio.vol);
   g.connect(sbBus(a));
@@ -13600,7 +13665,7 @@ function sbNoise(a, dur) {
 const Voices = {
   piano(freq, vel) {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const v = (vel || 1) * 0.30;
     [[1, 1, 0.9], [2, 0.32, 0.55], [3, 0.14, 0.34], [4.01, 0.06, 0.22]].forEach(([mul, amp, len]) => {
       const o = a.createOscillator(), g = a.createGain();
@@ -13619,7 +13684,7 @@ const Voices = {
 
   guitar(freq, vel, drive) {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const v = (vel || 1) * 0.26;
     const shaper = a.createWaveShaper();
     const curve = new Float32Array(1024);
@@ -13646,7 +13711,7 @@ const Voices = {
 
   bass(freq, vel) {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const v = (vel || 1) * 0.34;
     const lp = a.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.setValueAtTime(1500, t0);
@@ -13669,7 +13734,7 @@ const Voices = {
 
   kick() {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const o = a.createOscillator(), g = a.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(150, t0);
     o.frequency.exponentialRampToValueAtTime(44, t0 + 0.13);
@@ -13678,7 +13743,7 @@ const Voices = {
   },
   snare() {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const nz = sbNoise(a, 0.16), f = a.createBiquadFilter(), g = a.createGain();
     f.type = 'highpass'; f.frequency.value = 1400;
     sbEnv(g, t0, 0.26, 0.002, 0.16);
@@ -13690,7 +13755,7 @@ const Voices = {
   },
   hat(open) {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const nz = sbNoise(a, open ? 0.42 : 0.08);
     const f = a.createBiquadFilter(), g = a.createGain();
     f.type = 'highpass'; f.frequency.value = 7800;
@@ -13699,7 +13764,7 @@ const Voices = {
   },
   tom(freq) {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const o = a.createOscillator(), g = a.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(freq, t0);
     o.frequency.exponentialRampToValueAtTime(freq * 0.62, t0 + 0.22);
@@ -13712,7 +13777,7 @@ const Voices = {
   /* a splash is a crash that gives up sooner: short, bright, high */
   splash() {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const nz = sbNoise(a, 0.34), f = a.createBiquadFilter(), g = a.createGain();
     f.type = 'highpass'; f.frequency.value = 6400;
     sbEnv(g, t0, 0.17, 0.001, 0.30);
@@ -13726,7 +13791,7 @@ const Voices = {
   },
   cymbal(kind) {
     const a = sbCtx(); if (!a) return;
-    const t0 = a.currentTime + 0.001, m = sbMaster(a);
+    const t0 = sbT0(a), m = sbMaster(a);
     const crash = kind === 'crash';
     const nz = sbNoise(a, crash ? 1.1 : 0.75);
     const f = a.createBiquadFilter(), g = a.createGain();
@@ -14711,12 +14776,323 @@ InstrumentStudio.render = function () {
 };
 
 /* ============================================================
-   RECORDING — 🔴 녹음 · ⏹ 정지 · ▶ 듣기 · 공유 목록
-   ============================================================ */
-const REC_KEY = 'pixelmusic.studio.rec.v1';
+   RECORDING v25.7 — 악기별로 쌓아 녹음(오버더빙) · 합치기 · WAV 내보내기
+   · ● 녹음 = 지금 고른 악기로 한 트랙. 이미 쌓아 둔 트랙이 있으면 그것들이
+     처음부터 함께 울리면서(모니터링) 그 위에 새 연주가 같은 시계에 얹힌다.
+   · 녹음을 멈추면 트랙 목록 — 트랙마다 ▶ · 🔊 · ✕.
+   · 🔀 합치기 = 쌓인 트랙을 한 곡으로 섞어 녹음 목록에 저장 (이름 · WAV 내보내기).
+   · 악기를 바꿔도(드럼 가로 ↔ 일렉·베이스·피아노 세로) 트랙과 시계는 그대로다:
+     모든 트랙의 시각은 그 세션을 시작한 순간부터의 밀리초 하나로 맞춰진다. */
+const REC_KEY = 'pixelmusic.studio.rec.v1';      /* 합쳐서 저장한 곡 목록 */
+const TRK_KEY = 'pixelmusic.studio.tracks.v1';   /* 아직 합치지 않은 트랙들 */
 
+const INST_ICON = { piano: '🎹', drums: '🥁', guitar: '🎸', bass: '🎵', mic: '🎤', mix: '🎚' };
+const INST_KO = { piano: '피아노', drums: '드럼', guitar: '일렉', bass: '베이스', mic: '마이크' };
+function instName(id) { return INST_KO[id] || '연주'; }
+function instIcon(id) { return INST_ICON[id] || '🎛'; }
+function secsTxt(ms) { return (Math.max(0, ms) / 1000).toFixed(1) + '초'; }
+
+/* a drum pad id → the voice the kit plays by hand (v18 pads and the v21 photo kit alike) */
+function drumVoice(id) {
+  const d = id || 'kick';
+  if (d === 'kick' || d === 'kick2') Voices.kick();
+  else if (d === 'snare') Voices.snare();
+  else if (d === 'hho' || d === 'hhped') Voices.hat(true);
+  else if (d === 'hhc' || d === 'hat') Voices.hat(false);
+  else if (d === 'crash' || d === 'crash2') Voices.cymbal('crash');
+  else if (d === 'ride') Voices.cymbal('ride');
+  else if (d === 'splash') Voices.splash();
+  else if (d === 'hitom') Voices.tom(300);
+  else if (d === 'midtom') Voices.tom(224);
+  else if (d === 'lotom') Voices.tom(196);
+  else if (d === 'floor') Voices.tom(150);
+  else Voices.tom(220);
+}
+
+/* one recorded note → the same voice a finger would have played */
+function playNote(n) {
+  if (!n) return;
+  try {
+    if (n.i === 'drums' || n.d) { drumVoice(n.d); return; }
+    if (!n.f) return;
+    if (n.i === 'piano') Voices.piano(n.f, 0.9);
+    else if (n.i === 'bass') Voices.bass(n.f, 0.95);
+    else if (n.i === 'guitar') Voices.guitar(n.f, 0.9, !!n.v);
+    else if (n.i === 'mic') Voices.piano(n.f, 0.75);
+  } catch (e) { }
+}
+
+/* ============================================================
+   MULTI — the tracks that are stacked but not yet one song
+   ============================================================ */
+const MULTI_MAX_MS = 120000;      /* 한 세션 2분이면 충분히 길다 */
+
+const Multi = {
+  tracks: [],            /* [{id, inst, dur, notes:[{t,i,f,d,v}], mute}] */
+  on: false, t0: 0, session: null,
+  mon: [], playing: null, tick: 0,
+  fold: true, nameTouched: false, askClear: 0, clearT: 0, busy: false,
+
+  load() {
+    const v = LS.get(TRK_KEY, null);
+    this.tracks = (Array.isArray(v) ? v : []).filter(t => t && t.notes && t.notes.length).slice(0, 6);
+    this.tracks.forEach(t => { t.mute = !!t.mute; });
+  },
+  save() { try { LS.set(TRK_KEY, this.tracks.slice(0, 6)); } catch (e) { } },
+
+  live() { return this.tracks.filter(t => !t.mute && t.notes && t.notes.length); },
+  total() { let d = 0; for (const t of this.tracks) if (t.dur > d) d = t.dur; return d; },
+
+  /* ---------- record ---------- */
+  start() {
+    if (this.on) return this.stop();
+    const inst = InstrumentStudio.inst || 'piano';
+    Rec.hush();
+    this.stopMon();
+    this.on = true; this.t0 = performance.now();
+    this.session = { inst: inst, parts: {}, order: [inst] };
+    this.session.parts[inst] = [];
+    Rec.on = true; Rec.t0 = this.t0;
+    this.fold = true;
+    this.monitor();
+    this.tickStart();
+    Rec.paint(); this.paintPanel();
+    sfxBlip();
+    const n = this.live().length;
+    toast(n ? '🔴 녹음 시작 · ' + n + '트랙이 함께 울려요 · 그 위에 ' + instName(inst) + '를 얹어요'
+            : '🔴 녹음 시작 · ' + instName(inst) + ' 첫 트랙', 2200);
+  },
+
+  capture(inst, o) {
+    const s = this.session; if (!this.on || !s) return;
+    const id = inst || s.inst;
+    if (!s.parts[id]) { s.parts[id] = []; s.order.push(id); }
+    const notes = s.parts[id];
+    if (notes.length >= 900) return;
+    notes.push({
+      t: Math.round(performance.now() - this.t0),
+      i: id, f: o.freq || 0, d: o.drum || '', v: o.drive ? 1 : 0,
+    });
+    /* the clock is shown as it runs */
+    if ((notes.length & 7) === 0) this.paintPanel();
+  },
+
+  stop() {
+    if (!this.on) return;
+    this.on = false;
+    Rec.on = false;
+    const dur = Math.round(performance.now() - this.t0);
+    const s = this.session;
+    this.session = null;
+    this.stopMon();
+    this.tickStop();
+    if (!s) { Rec.paint(); this.paintPanel(); return; }
+    let added = 0;
+    for (const id of s.order) {
+      const notes = s.parts[id] || [];
+      if (!notes.length) continue;
+      this.tracks.push({
+        id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        inst: id, dur: Math.max(dur, notes[notes.length - 1].t + 200),
+        notes: notes.slice(0, 900), mute: false, at: Date.now(),
+      });
+      added++;
+    }
+    this.nameTouched = false;
+    if (added) this.save();
+    this.fold = added ? false : this.fold;       /* 멈추면 쌓인 트랙을 바로 보여 준다 */
+    Rec.paint(); this.paintPanel();
+    if (added) toast('💾 트랙 ' + added + '개 담음 · ' + secsTxt(dur) + ' · [🔀 합치기]로 한 곡', 2400);
+    else toast('연주가 담기지 않았어요 · 조금 더 쳐 보세요', 1900);
+    return added;
+  },
+
+  /* the stacked tracks ring out from the top while a new one is recorded on top */
+  monitor() {
+    this.stopMon();
+    const timers = [];
+    for (const tr of this.tracks) {
+      if (tr.mute) continue;
+      for (const n of tr.notes) timers.push(setTimeout(() => playNote(n), Math.max(0, n.t)));
+    }
+    this.mon = timers;
+  },
+  stopMon() {
+    for (const t of this.mon) clearTimeout(t);
+    this.mon = [];
+  },
+
+  tickStart() {
+    this.tickStop();
+    this.tick = setInterval(() => {
+      if (!this.on) { this.tickStop(); return; }
+      if (performance.now() - this.t0 > MULTI_MAX_MS) { this.stop(); toast('⏹ 2분이 되어 녹음을 멈췄어요', 2200); return; }
+      Rec.stateTick();
+    }, 200);
+  },
+  tickStop() { if (this.tick) { clearInterval(this.tick); this.tick = 0; } },
+
+  /* ---------- track buttons ---------- */
+  playTrack(i) {
+    const t = this.tracks[i]; if (!t) return;
+    Rec.play({ notes: t.notes, dur: t.dur, name: instName(t.inst) + ' 트랙', nick: state.name || '나' }, state.name || '');
+  },
+  toggleMute(i) {
+    const t = this.tracks[i]; if (!t) return;
+    t.mute = !t.mute; this.save(); Rec.paint(); this.paintPanel(); sfxBlip();
+  },
+  del(i) {
+    const t = this.tracks[i]; if (!t) return;
+    this.tracks.splice(i, 1); this.save(); Rec.paint(); this.paintPanel();
+    toast('트랙 하나를 지웠어요', 1400);
+  },
+  clear() {
+    if (!this.tracks.length) return;
+    if (!this.askClear) {
+      this.askClear = 1;
+      clearTimeout(this.clearT);
+      this.clearT = setTimeout(() => { this.askClear = 0; this.paintPanel(); }, 3200);
+      this.paintPanel();
+      return;
+    }
+    clearTimeout(this.clearT); this.askClear = 0;
+    if (this.on) this.stop();
+    this.tracks = []; this.save(); this.nameTouched = false;
+    Rec.paint(); this.paintPanel();
+    toast('트랙을 모두 비웠어요', 1500);
+  },
+
+  toggleFold() { this.fold = !this.fold; this.paintPanel(); },
+
+  /* ---------- mixdown ---------- */
+  mixName() {
+    const names = [...new Set(this.live().map(t => instName(t.inst)))];
+    const n = Rec.list.filter(r => r.mix).length + 1;
+    return '합주 #' + n + (names.length ? ' (' + names.join('+') + ')' : '');
+  },
+
+  mix() {
+    const live = this.live();
+    if (!live.length) { toast('먼저 악기별로 녹음해 트랙을 쌓아 주세요', 1900); return; }
+    const notes = [];
+    let dur = 0;
+    for (const t of live) {
+      for (const n of t.notes) notes.push(n);
+      if (t.dur > dur) dur = t.dur;
+    }
+    notes.sort((a, b) => a.t - b.t);
+    const el = document.getElementById('mtName');
+    const typed = el && el.value ? el.value.trim() : '';
+    const name = typed || this.mixName();
+    const names = [...new Set(live.map(t => instName(t.inst)))];
+    const take = {
+      id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
+      name: name, nick: state.name || '나', inst: 'mix', dur: dur,
+      notes: notes.slice(0, 3000), at: Date.now(), mine: true,
+      mix: live.length, parts: names.join('+'),
+    };
+    Rec.list.unshift(take);
+    Rec.list = Rec.list.slice(0, 24);
+    Rec.save();
+    this.nameTouched = false;
+    Rec.paint(); this.paintPanel();
+    setTimeout(() => Rec.play(take, state.name || '나'), 150);
+    toast('🔀 합쳐서 저장 · ' + name, 2400);
+    return take;
+  },
+
+  /* ---------- WAV ---------- */
+  wav() {
+    const live = this.live();
+    if (!live.length) { toast('WAV로 담을 트랙이 없어요', 1800); return; }
+    const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!Off) { toast('이 브라우저에서는 WAV로 담을 수 없어요', 2200); return; }
+    if (this.busy) return;
+    const notes = [];
+    let dur = 0;
+    for (const t of live) {
+      for (const n of t.notes) notes.push(n);
+      if (t.dur > dur) dur = t.dur;
+    }
+    notes.sort((a, b) => a.t - b.t);
+    const sr = 44100;
+    const secsLen = Math.min(150, dur / 1000 + 1.6);
+    const len = Math.max(sr, Math.ceil(secsLen * sr));
+    let ctx = null;
+    try { ctx = new Off(2, len, sr); } catch (e) { try { ctx = new Off(1, len, sr); } catch (e2) { ctx = null; } }
+    if (!ctx) { toast('WAV를 만들지 못했어요', 2000); return; }
+    this.busy = true;
+    const master = ctx.createGain();
+    master.gain.value = 0.85 * (InstrumentStudio.vol === undefined ? 0.7 : InstrumentStudio.vol);
+    master.connect(ctx.destination);
+    SB.render = { ctx: ctx, master: master };
+    let fails = 0;
+    try {
+      for (const n of notes) {
+        SB.off = Math.max(0, (n.t || 0) / 1000);
+        try { playNote(n); } catch (e) { fails++; }
+      }
+    } catch (e) { }
+    SB.render = null; SB.off = 0;
+    const el = document.getElementById('mtName');
+    const typed = el && el.value ? el.value.trim() : '';
+    const fname = (typed || this.mixName()).replace(/[\\/:*?"<>|]+/g, ' ') + '.wav';
+    const done = (buf) => {
+      this.busy = false;
+      if (!buf) { toast('WAV를 만들지 못했어요', 2000); return; }
+      const blob = wavBlob(buf);
+      if (downloadBlob(blob, fname)) toast('⬇ WAV 내보내기 · ' + fname + ' · ' + (blob.size / 1048576).toFixed(1) + 'MB', 2600);
+      else toast('파일을 저장하지 못했어요 · 화면을 길게 눌러 저장해 보세요', 2400);
+    };
+    try {
+      const p = ctx.startRendering();
+      if (p && p.then) p.then(done).catch(() => { this.busy = false; toast('WAV를 만들지 못했어요', 2000); });
+      else { this.busy = false; }
+    } catch (e) { this.busy = false; toast('WAV를 만들지 못했어요', 2000); }
+  },
+
+  /* the small folded bar over the record row */
+  paintPanel() {
+    const panel = document.getElementById('mtPanel');
+    if (!panel) return;
+    const has = this.tracks.length > 0 || this.on;
+    panel.hidden = !has;
+    const fold = document.getElementById('mtFold');
+    const mixB = document.getElementById('mtMix');
+    if (fold) { fold.hidden = !has; fold.classList.toggle('open', !this.fold); }
+    if (mixB) { mixB.hidden = !has; mixB.disabled = !this.live().length; }
+    if (!has) { panel.classList.remove('open'); return; }
+    panel.classList.toggle('open', !this.fold);
+    const cnt = document.getElementById('mtCount');
+    if (cnt) cnt.textContent = String(this.tracks.length);
+    const dd = document.getElementById('mtDur');
+    if (dd) dd.textContent = secsTxt(this.total());
+    const bc = document.getElementById('mtBodyCount');
+    if (bc) bc.textContent = String(this.tracks.length);
+    const bd = document.getElementById('mtBodyDur');
+    if (bd) bd.textContent = secsTxt(this.total());
+    const caret = fold && fold.querySelector('.mt-caret');
+    if (caret) caret.textContent = this.fold ? '▸' : '▾';
+    const wav = document.getElementById('mtWav');
+    if (wav) wav.disabled = !this.live().length || this.busy;
+    const clr = document.getElementById('mtClear');
+    if (clr) { clr.textContent = this.askClear ? '정말 비울까요?' : '🗑 비우기'; clr.classList.toggle('warn', !!this.askClear); }
+    const name = document.getElementById('mtName');
+    if (name && !this.nameTouched && document.activeElement !== name) name.value = this.tracks.length ? this.mixName() : '';
+    const hint = document.getElementById('mtHint');
+    if (hint) {
+      hint.textContent = this.on
+        ? '● 녹음 중 · 악기를 바꿔도 이어서 담겨요'
+        : '겹쳐 쌓고 [🔀 합치기]로 한 곡 · ▶ 🔊 ✕';
+    }
+  },
+};
+
+/* ============================================================
+   REC — the saved list (a mixdown lands here) + the record bar
+   ============================================================ */
 const Rec = {
-  on: false, t0: 0, notes: [], inst: 'piano', playing: null, list: [],
+  on: false, t0: 0, list: [], playing: null,
 
   load() {
     const v = LS.get(REC_KEY, null);
@@ -14724,96 +15100,51 @@ const Rec = {
   },
   save() { LS.set(REC_KEY, this.list.slice(0, 24)); },
 
-  start(inst) {
-    this.on = true; this.t0 = performance.now(); this.notes = [];
-    this.inst = inst || (InstrumentStudio.inst || 'piano');
-    if (typeof sbSilence === 'function') { /* a fresh take keeps ringing tails */ }
-    this.paint();
-    sfxBlip();
-    toast('🔴 녹음 시작 · 연주를 마치면 [⏹ 정지]', 1800);
-  },
-
-  capture(inst, o) {
-    if (!this.on) return;
-    if (inst !== this.inst) this.inst = inst;
-    this.notes.push({ t: Math.round(performance.now() - this.t0), i: inst, f: o.freq || 0, d: o.drum || '', v: o.drive ? 1 : 0 });
-  },
-
-  stop() {
-    if (!this.on) return;
-    this.on = false;
-    const dur = Math.round(performance.now() - this.t0);
-    if (this.notes.length < 3) { toast('연주가 너무 짧아요 · 조금 더 쳐 보세요', 1800); this.paint(); return; }
-    const take = {
-      id: 'r' + Date.now().toString(36),
-      name: (state.name || '나') + '의 연주',
-      nick: state.name || '나',
-      inst: this.inst, dur: dur, notes: this.notes.slice(0, 900),
-      at: Date.now(), mine: true,
-    };
-    this.list.unshift(take);
-    this.list = this.list.slice(0, 24);
-    this.save();
-    toast('💾 녹음 저장 · ' + (dur / 1000).toFixed(1) + '초 · ' + this.notes.length + '노트', 2200);
-    this.paint();
-    return take;
-  },
+  capture(inst, o) { Multi.capture(inst, o); },
+  start() { return Multi.start(); },
+  stop() { return Multi.stop(); },
 
   play(take, by) {
-    if (!take || !take.notes) return;
+    if (!take || !take.notes || !take.notes.length) return;
     this.hush();
-    const t0 = performance.now();
-    const id = setTimeout(() => { }, 0); clearTimeout(id);
     const timers = [];
-    for (const n of take.notes) {
-      timers.push(setTimeout(() => {
-        try {
-          if (n.i === 'drums' || n.d) {
-            const d = n.d || 'kick';
-            if (d === 'kick') Voices.kick();
-            else if (d === 'snare') Voices.snare();
-            else if (d === 'hat') Voices.hat(false);
-            else if (d === 'hhped') Voices.hat(true);
-            else if (d === 'crash' || d === 'ride') Voices.cymbal(d);
-            else if (d === 'hitom') Voices.tom(300);
-            else if (d === 'midtom') Voices.tom(224);
-            else Voices.tom(150);
-          } else if (n.f) {
-            if (n.i === 'piano') Voices.piano(n.f, 0.9);
-            else if (n.i === 'bass') Voices.bass(n.f, 0.95);
-            else if (n.i === 'guitar') Voices.guitar(n.f, 0.9, !!n.v);
-            else if (n.i === 'mic') Voices.piano(n.f, 0.75);
-          }
-        } catch (e) { }
-      }, n.t));
-    }
-    this.playing = { take: take, t0: t0, timers: timers, by: by || '' };
+    for (const n of take.notes) timers.push(setTimeout(() => playNote(n), Math.max(0, n.t || 0)));
+    this.playing = { take: take, t0: performance.now(), timers: timers, by: by || '' };
     this.paint();
-    setTimeout(() => { if (this.playing && this.playing.take === take) { this.playing = null; this.paint(); } }, (take.dur || 0) + 250);
-    toast('▶ ' + (by || take.nick || '내') + ' 녹음 재생', 1500);
+    timers.push(setTimeout(() => {
+      if (this.playing && this.playing.take === take) { this.playing = null; this.paint(); }
+    }, (take.dur || 0) + 500));
+    toast('▶ ' + (by || take.nick || '내') + ' · ' + (take.name || '녹음') + ' 재생', 1600);
   },
 
   hush() {
-    if (!this.playing) return;
-    for (const t of this.playing.timers) clearTimeout(t);
-    this.playing = null;
+    if (this.playing) {
+      for (const t of this.playing.timers) clearTimeout(t);
+      this.playing = null;
+    }
     this.paint();
   },
 
   share() {
     const take = this.list.find(r => r.mine);
-    if (!take) { toast('먼저 [🔴 녹음]으로 한 곡 담아 주세요', 1900); return; }
+    if (!take) { toast('먼저 악기를 녹음하고 [🔀 합치기]로 한 곡 담아 주세요', 2100); return; }
     try {
       window.dispatchEvent(new CustomEvent('net', {
-        detail: { type: 'perf', local: true, kind: 'take', take: { name: take.name, nick: take.nick, inst: take.inst, dur: take.dur, notes: take.notes.slice(0, 900) } },
+        detail: {
+          type: 'perf', local: true, kind: 'take',
+          take: { name: take.name, nick: take.nick, inst: take.inst || 'mix', dur: take.dur, notes: (take.notes || []).slice(0, 900) },
+        },
       }));
-      toast('🎁 연주를 지금 접속한 친구들에게 보냈어요', 2200);
+      toast('🎁 「' + (take.name || '연주') + '」을 지금 접속한 친구들에게 보냈어요', 2400);
     } catch (e) { }
   },
 
   hear(take, nick) {
     if (!take || !take.notes) return;
-    const item = Object.assign({}, take, { id: 'x' + Date.now().toString(36), at: Date.now(), mine: false, nick: nick || take.nick || '친구' });
+    const item = Object.assign({}, take, {
+      id: 'x' + Date.now().toString(36), at: Date.now(), mine: false,
+      nick: nick || take.nick || '친구',
+    });
     this.list.unshift(item);
     this.list = this.list.slice(0, 24);
     this.save();
@@ -14821,61 +15152,182 @@ const Rec = {
     this.paint();
   },
 
+  stateText() {
+    if (Multi.on) {
+      const el = Math.round(performance.now() - Multi.t0);
+      const mon = Multi.live().length;
+      return '● 녹음 중 ' + secsTxt(el) + (mon ? ' · ' + mon + '트랙 함께 재생' : ' · 첫 트랙');
+    }
+    if (this.playing) return '▶ ' + ((this.playing.take && this.playing.take.name) || '재생 중');
+    if (Multi.tracks.length) return '🎚 트랙 ' + Multi.tracks.length + '개 · ' + secsTxt(Multi.total()) + ' · [합치기]로 한 곡';
+    if (this.list.length) return '담긴 곡 ' + this.list.length + '개';
+    return '아직 담긴 연주가 없어요';
+  },
+
+  stateTick() {
+    const st = document.getElementById('recState');
+    if (st) st.textContent = this.stateText();
+  },
+
   paint() {
     const box = document.getElementById('recBar');
     if (!box) return;
-    const rec = box.querySelector('#recStart');
-    const stop = box.querySelector('#recStop');
-    const play = box.querySelector('#recPlay');
-    const share = box.querySelector('#recShare');
-    const st = box.querySelector('#recState');
-    if (rec) rec.classList.toggle('on', this.on);
-    if (stop) stop.disabled = !this.on;
+    const q = (id) => box.querySelector('#' + id) || document.getElementById(id);
+    const rec = q('recStart'), stop = q('recStop'), play = q('recPlay'), share = q('recShare'), st = q('recState');
+    if (rec) { rec.classList.toggle('on', Multi.on); rec.textContent = Multi.on ? '● 녹음 중' : '🔴 녹음'; }
+    if (stop) stop.disabled = !Multi.on;
     if (play) play.disabled = !this.list.length;
     if (share) share.disabled = !this.list.some(r => r.mine);
-    if (st) {
-      if (this.on) st.textContent = '● 녹음 중 ' + this.notes.length + '노트';
-      else if (this.playing) st.textContent = '▶ ' + (this.playing.by || this.playing.take.nick) + ' 재생 중';
-      else st.textContent = this.list.length ? '담긴 연주 ' + this.list.length + '개' : '아직 담긴 연주가 없어요';
-    }
-    const list = box.querySelector('#recList');
+    if (st) st.textContent = this.stateText();
+
+    const list = q('recList');
     if (list) {
-      list.innerHTML = this.list.slice(0, 6).map((r, i) =>
+      list.innerHTML = this.list.slice(0, 8).map((r, i) =>
         '<button class="rec-item" data-i="' + i + '">' +
-        '<span class="ri-name">' + escapeHtml((r.mine ? '★ ' : '') + (r.nick || '친구')) + '</span>' +
-        '<span class="ri-sub">' + escapeHtml(instLabel(r.inst)) + ' · ' + (r.dur / 1000).toFixed(1) + '초 · ' + (r.notes || []).length + '노트</span>' +
+        '<span class="ri-name">' + escapeHtml((r.mine ? '★ ' : '') + (r.name || (r.nick || '친구') + '의 연주')) + '</span>' +
+        '<span class="ri-sub">' + escapeHtml(instLabel(r.inst)) +
+          (r.mix ? ' · ' + r.mix + '트랙' : '') + ' · ' + secsTxt(r.dur) + ' · ' + ((r.notes || []).length) + '노트</span>' +
         '</button>').join('');
       [...list.children].forEach(b => {
         b.onclick = () => { const r = this.list[+b.dataset.i]; if (r) this.play(r, r.nick); };
       });
     }
+
+    const tl = q('mtTracks');
+    if (tl) {
+      tl.innerHTML = Multi.tracks.map((t, i) =>
+        '<div class="mt-track' + (t.mute ? ' mute' : '') + '" data-i="' + i + '">' +
+          '<button class="mt-play" data-a="play" aria-label="이 트랙 듣기">▶</button>' +
+          '<span class="mt-ico">' + instIcon(t.inst) + '</span>' +
+          '<span class="mt-name">' + instName(t.inst) + '<i class="mt-len">' + secsTxt(t.dur) + '</i></span>' +
+          '<button class="mt-mini" data-a="mute" aria-label="음소거">' + (t.mute ? '🔇' : '🔊') + '</button>' +
+          '<button class="mt-mini" data-a="del" aria-label="트랙 지우기">✕</button>' +
+        '</div>').join('');
+    }
+    Multi.paintPanel();
   },
 };
 
 function instLabel(id) {
-  return { piano: '🎹 피아노', drums: '🥁 드럼', guitar: '🎸 일렉', bass: '🎵 베이스', mic: '🎤 마이크' }[id] || '🎛 연주';
+  return { piano: '🎹 피아노', drums: '🥁 드럼', guitar: '🎸 일렉', bass: '🎵 베이스', mic: '🎤 마이크', mix: '🎚 합주' }[id] || '🎛 연주';
 }
 
+/* ---------- WAV encoder + download ---------- */
+function wavBlob(buf) {
+  const ch = Math.max(1, Math.min(2, buf.numberOfChannels));
+  const n = buf.length;
+  const data = [];
+  for (let c = 0; c < ch; c++) data.push(buf.getChannelData(c));
+  /* a stack of three tracks can push past full scale — find the peak and pull
+     everything down together only when it would clip */
+  let peak = 1;
+  for (let c = 0; c < ch; c++) {
+    const d = data[c];
+    for (let i = 0; i < n; i += 3) { const v = Math.abs(d[i]); if (v > peak) peak = v; }
+  }
+  const gain = peak > 1 ? 1 / peak : 1;
+  const bytes = 44 + n * ch * 2;
+  const ab = new ArrayBuffer(bytes);
+  const v = new DataView(ab);
+  const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  wr(0, 'RIFF'); v.setUint32(4, bytes - 8, true); wr(8, 'WAVE');
+  wr(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * ch * 2, true);
+  v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
+  wr(36, 'data'); v.setUint32(40, n * ch * 2, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < ch; c++) {
+      let s = data[c][i] * gain;
+      s = s < -1 ? -1 : s > 1 ? 1 : s;
+      v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      o += 2;
+    }
+  }
+  return new Blob([ab], { type: 'audio/wav' });
+}
+
+function downloadBlob(blob, filename) {
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { a.remove(); URL.revokeObjectURL(url); } catch (e) { } }, 6000);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- the record bar under the stage ---------- */
 function recBarMount() {
   const root = document.getElementById('studioInst');
-  if (!root || document.getElementById('recBar')) return;
-  const foot = root.querySelector('.si-foot');
-  const bar = document.createElement('div');
-  bar.id = 'recBar';
-  bar.innerHTML = '<div class="rec-row">' +
-    '<button id="recStart" class="rec-btn rec-red">🔴 녹음</button>' +
-    '<button id="recStop" class="rec-btn" disabled>⏹ 정지</button>' +
-    '<button id="recPlay" class="rec-btn" disabled>▶ 듣기</button>' +
-    '<button id="recShare" class="rec-btn" disabled>🎁 공유</button>' +
-    '<span id="recState" class="rec-state">아직 담긴 연주가 없어요</span>' +
-    '</div><div class="rec-list" id="recList"></div>';
-  if (foot && foot.parentNode) foot.parentNode.insertBefore(bar, foot);
-  else root.querySelector('.si-wrap').appendChild(bar);
-  document.getElementById('recStart').onclick = () => { Rec.on ? Rec.stop() : Rec.start(InstrumentStudio.inst); };
-  document.getElementById('recStop').onclick = () => Rec.stop();
+  if (!root) return;
+  const bar = document.getElementById('recBar');
+  if (!bar) {
+    const foot = root.querySelector('.si-foot');
+    const el = document.createElement('div');
+    el.id = 'recBar';
+    el.innerHTML =
+      '<div class="rec-row">' +
+        '<button id="recStart" class="rec-btn rec-red">🔴 녹음</button>' +
+        '<button id="recStop" class="rec-btn" disabled>⏹ 정지</button>' +
+        '<button id="recPlay" class="rec-btn" disabled>▶ 듣기</button>' +
+        '<button id="recShare" class="rec-btn" disabled>🎁 공유</button>' +
+        '<button id="mtFold" class="mt-fold" hidden>🎚 <b id="mtCount">0</b>' +
+          '<span id="mtDur" class="mt-dur">0.0초</span><i class="mt-caret">▸</i></button>' +
+        '<button id="mtMix" class="mt-btn pri" hidden>🔀 합치기</button>' +
+        '<span id="recState" class="rec-state">아직 담긴 연주가 없어요</span>' +
+      '</div>' +
+      '<div class="mt-panel" id="mtPanel" hidden>' +
+        '<div class="mt-body" id="mtBody">' +
+          '<div class="mt-bhead"><span>🎚 쌓은 트랙 <b id="mtBodyCount">0</b>' +
+            '<span class="mt-dur2" id="mtBodyDur">0.0초</span></span>' +
+            '<button id="mtClose" class="mt-x">닫기 ✕</button></div>' +
+          '<div class="mt-tracks" id="mtTracks"></div>' +
+          '<div class="mt-row">' +
+            '<input id="mtName" maxlength="24" placeholder="합주 이름">' +
+            '<button id="mtWav" class="mt-btn" disabled>⬇ WAV</button>' +
+            '<button id="mtClear" class="mt-btn">🗑 비우기</button>' +
+          '</div>' +
+          '<div class="mt-hint" id="mtHint"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rec-list" id="recList"></div>';
+    if (foot && foot.parentNode) foot.parentNode.insertBefore(el, foot);
+    else root.querySelector('.si-wrap').appendChild(el);
+  }
+  const row = document.getElementById('recBar');
+  document.getElementById('recStart').onclick = () => { if (Multi.on) Multi.stop(); else Multi.start(); };
+  document.getElementById('recStop').onclick = () => Multi.stop();
   document.getElementById('recPlay').onclick = () => { if (Rec.list.length) Rec.play(Rec.list[0], Rec.list[0].nick); };
   document.getElementById('recShare').onclick = () => Rec.share();
+  document.getElementById('mtFold').onclick = () => Multi.toggleFold();
+  const mtx = document.getElementById('mtClose');
+  if (mtx) mtx.onclick = () => { Multi.fold = true; Multi.paintPanel(); };
+  document.getElementById('mtMix').onclick = () => Multi.mix();
+  document.getElementById('mtWav').onclick = () => Multi.wav();
+  document.getElementById('mtClear').onclick = () => Multi.clear();
+  const nm = document.getElementById('mtName');
+  if (nm) nm.oninput = () => { Multi.nameTouched = true; };
+  const tl = document.getElementById('mtTracks');
+  if (tl) {
+    tl.onclick = (ev) => {
+      const b = ev.target.closest('[data-a]');
+      const box = ev.target.closest('.mt-track');
+      if (!b || !box) return;
+      if (ev.cancelable) ev.preventDefault();
+      const i = +box.dataset.i;
+      if (b.dataset.a === 'play') Multi.playTrack(i);
+      else if (b.dataset.a === 'mute') Multi.toggleMute(i);
+      else if (b.dataset.a === 'del') Multi.del(i);
+    };
+  }
+  const foldHead = document.getElementById('mtFold');
+  if (foldHead && row) foldHead.setAttribute('aria-expanded', String(!Multi.fold));
   Rec.load();
+  Multi.load();
   Rec.paint();
 }
 
@@ -14887,8 +15339,10 @@ InstrumentStudio.open = function (inst) {
 };
 const _studioClose19 = InstrumentStudio.close;
 InstrumentStudio.close = function () {
-  if (Rec.on) Rec.stop();
+  if (Multi.on) Multi.stop();
+  Multi.stopMon();
   Rec.hush();
+  if (Multi.tick) Multi.tickStop();
   return _studioClose19.apply(this, arguments);
 };
 
@@ -14899,7 +15353,7 @@ Perf.remote = function (d) {
   return _perfRemote19.call(this, d);
 };
 
-try { Rec.load(); } catch (e) { }
+try { Rec.load(); Multi.load(); } catch (e) { }
 
 /* SPRITE DATA v25 — the four 정면 대각선 fight poses she chose
    (downloads/tori-fight-{guard,punch,kick,hit}-alpha.png), baked by
@@ -15175,9 +15629,13 @@ const Fight = {
     else if (code === 'k') this.doMove(me, 'kick');
     else if (code === 's') this.doMove(me, 'dash');
     else if (code === 'j' && me.y >= FGROUND) this.jump(me, 1);
-    else if (code === 'g') { me.blocking = true; }
     else if (code === 'roll') this.roll(me, -1);
   },
+
+  /* v25.7 (다롱 님: "가드 버튼 없애고 뒤로 가면 가드") — a step AWAY from the
+     opponent is the block, whichever way the fighter is facing: f.face is the
+     way the body looks (1 = the foe is to its right), so the sign is flipped. */
+  isBackStep(f, dir) { return !!f && !!dir && dir === -f.face; },
 
   jump(f, dir) {
     if (!f || f.y < FGROUND || f.state === 'ko' || f.state === 'hurt') return;
@@ -15378,10 +15836,14 @@ const Fight = {
     if (controlled) {
       if (this.keys['left'] || this.pads['left']) dir -= 1;
       if (this.keys['right'] || this.pads['right']) dir += 1;
-      f.blocking = !!(this.keys['guard'] || this.pads['guard']) && f.hurt <= 0 && f.state !== 'roll';
+      /* no guard button any more — walking back is the guard */
+      f.blocking = this.isBackStep(f, dir) && f.hurt <= 0 && f.state !== 'roll';
     } else {
       dir = f.moveDir || 0;
-      if (!f.aiBlock) f.blocking = false;
+      /* the other side's client sends its own back-step (fight_input.g) about
+         twelve times a second; the AI keeps the block it decided on */
+      if (f.aiBlock) f.blocking = true;
+      else f.blocking = !!f.remoteBlock && (performance.now() - (f.remoteBlockT || 0) < 240);
     }
     const M = FMOVE[f.state] || null;
     if (f.hurt > 0) { dir = 0; f.blocking = false; }
@@ -15830,7 +16292,7 @@ const Fight = {
         '<span><b>↓↘→</b> + 약/강 <em>장풍 · 돌진펀치</em></span>' +
         '<span><b>→↓↘</b> + 약/강 <em>승룡 발차기</em></span>' +
         '<span><b>←↙↓↘→</b> + 필 <em>초필살기</em></span>' +
-        '<span><b>↑</b> 점프 · <b>→→/←←</b> 구르기 · <b>↓+방</b> 뒤구르기</span>' +
+        '<span><b>↑</b> 점프 · <b>→→/←←</b> 구르기 · <b>←</b> 뒤로 가면 가드</span>' +
       '</div>' +
       '<div class="fl-row">' +
       '<button class="fl-btn pri" data-f="ai">🤖 컴퓨터와 대결</button>' +
@@ -15909,6 +16371,7 @@ const Fight = {
         else if (d.k) this.doMove(this.b, 'kick');
         else if (d.s) this.doMove(this.b, 'dash');
         this.b.blocking = !!d.g;
+        this.b.remoteBlock = !!d.g; this.b.remoteBlockT = performance.now();
       }
       return;
     }
@@ -15959,11 +16422,13 @@ const Fight = {
     if (this.role === 'guest' && (this.phase === 'fight' || this.phase === 'wait') && now - (this.inT || 0) > 50) {
       this.inT = now;
       const dir = (this.keys['left'] || this.pads['left'] ? -1 : 0) + (this.keys['right'] || this.pads['right'] ? 1 : 0);
+      /* v25.7 — the block is the back step, so what the room is told is the
+         local body's own guard state */
       this.send('fight_input', {
         room: this.room, dir: dir,
         jump: !!this.pendJump, p: !!this.pendP, k: !!this.pendK, s: !!this.pendS,
         mv: this.pendMv || '', roll: this.pendRoll || 0,
-        g: !!(this.keys['guard'] || this.pads['guard']),
+        g: !!(this.a && (this.a.blocking || this.isBackStep(this.a, dir))),
       });
       this.pendJump = this.pendP = this.pendK = this.pendS = false;
       this.pendMv = ''; this.pendRoll = 0;
@@ -16023,19 +16488,11 @@ const Fight = {
   /* ---------- pads (touch) ---------- */
   pad(name, on) {
     this.pads[name] = on;
-    if (name === 'g') this.pads['guard'] = on;
     if (!on) return;
     if (name === 'p') { if (this.role === 'guest') this.pendP = true; else this.tryMove('p'); }
     else if (name === 'k') { if (this.role === 'guest') this.pendK = true; else this.tryMove('k'); }
     else if (name === 's') { if (this.role === 'guest') this.pendS = true; else this.tryMove('s'); }
     else if (name === 'j') { if (this.role === 'guest') this.pendJump = true; else this.jump(this.a, 0); }
-    else if (name === 'g') {
-      if (this.a) {
-        this.a.blocking = true;
-        /* ↓ + 가드 = 뒤로 구르기 */
-        if (this.keys['down'] || this.pads['down']) this.roll(this.a, -this.a.face);
-      }
-    }
     else if (name === 'roll') { if (this.role === 'guest') this.pendRoll = -1; else this.roll(this.a, -this.a.face); }
   },
 };
@@ -16078,21 +16535,21 @@ function fightInit() {
     const l = document.getElementById('fhLobby'); if (l) l.style.display = '';
   };
 
-  /* the arcade stick: left / right walk, up jumps, down crouches (and guards),
+  /* the arcade stick: left / right walk (back = guard), up jumps, down crouches,
      a diagonal drag is what a ↓↘→ command is made of */
   const stick = document.getElementById('acStick');
   const ball = document.getElementById('acBall');
   if (stick && ball) {
     const R = 26;
     let drag = null;
-    let held = { left: false, right: false, g: false, up: false, down: false };
+    let held = { left: false, right: false, up: false, down: false };
     const setHeld = (name, on) => {
       if (held[name] === on) return;
       held[name] = on;
       Fight.pad(name, on);
     };
     const reset = () => {
-      ['left', 'right', 'g', 'up', 'down'].forEach(n => setHeld(n, false));
+      ['left', 'right', 'up', 'down'].forEach(n => setHeld(n, false));
       ball.style.transform = '';
       ball.classList.remove('push');
       drag = null;
@@ -16108,7 +16565,8 @@ function fightInit() {
       setHeld('left', live && dx < -11 && Math.abs(dy) < 18);
       setHeld('right', live && dx > 11 && Math.abs(dy) < 18);
       setHeld('down', live && dy > 14);
-      setHeld('g', live && dy > 16);
+      /* v25.7 — the stick no longer has a guard zone: pushing it AWAY from the
+         foe is the guard, and the fighters' facing decides which side that is */
       if (live && dy < -16 && !drag.jumped) {
         drag.jumped = true;
         Fight.pad('j', true);
@@ -16149,13 +16607,13 @@ function fightInit() {
     const k = e.key.toLowerCase();
     const map = {
       arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down',
-      ' ': 'p', z: 'p', x: 'k', c: 's', s: 'g', v: 'roll',
+      ' ': 'p', z: 'p', x: 'k', c: 's', v: 'roll',
     };
     if (k === 'escape') { Fight.close(); return; }
     const a = map[k];
     if (!a) return;
     e.preventDefault();
-    if (a === 'left' || a === 'right' || a === 'down' || a === 'g') { Fight.keys[a] = true; return; }
+    if (a === 'left' || a === 'right' || a === 'down') { Fight.keys[a] = true; return; }
     if (a === 'up') {
       if (Fight.role === 'guest') Fight.pendJump = true;
       else Fight.jump(Fight.a, (Fight.keys['right'] ? 1 : 0) - (Fight.keys['left'] ? 1 : 0));
@@ -16176,7 +16634,6 @@ function fightInit() {
     if (k === 'arrowleft') Fight.keys['left'] = false;
     if (k === 'arrowright') Fight.keys['right'] = false;
     if (k === 'arrowdown') Fight.keys['down'] = false;
-    if (k === 's') Fight.keys['guard'] = false;
   });
 
   window.addEventListener('net', (e) => {
