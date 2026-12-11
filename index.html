@@ -9510,9 +9510,8 @@ function rhInit() {
         rhTapHit(lane);
         return;
       }
-      if (cv.setPointerCapture && ev.pointerId !== undefined) {
-        try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
-      }
+      /* v25.2: 캔버스는 화면 전체라 굳이 포획하지 않는다 — lostpointercapture 가
+         곧바로 홀드를 끊는 경우가 있어, 손을 떼는 순간은 window 의 pointerup 이 잡는다 */
       RH.holdPointer = pid;
       rhPress(ev, lane);
     };
