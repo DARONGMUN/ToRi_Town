@@ -19940,10 +19940,177 @@ function arcadeMenuInit() {
      기기 시계(한국 시간)로 낮/밤만 맞춘 깔끔한 기본값을 쓴다.
    · 우측 위 배지: ☀️ 맑음 4°  /  ☁️ 흐림 4°  /  🌧️ 비 5°  /  ❄️ 눈 -1°
    · 마을 화면: 비·눈은 화면에 실제로 내리고, 비 오는 날은 하늘이 어둑해지고
-     구름 그림자가 천천히 지나가며, 밤에는 은은한 남색 톤이 깔린다.
+     구름 그림자가 천천히 지나가며, 밤에는 마을이 남색으로 가라앉는다 —
+     밤의 불빛(가로등·집 창문·벽등)은 아래 NIGHT 가 맡는다.
      (실내 — 공연장·영화관·아케이드·작업실·뜨개질방·잡화점·내 방 — 에서는
       비·눈을 뿌리지 않고 밤 톤만 옅게 남긴다)
    ============================================================ */
+
+/* ============================================================
+   NIGHT v26.2 — 밤의 불빛 (다롱 님: "밤이라면 뭔가 가로등도 좀더 티나게
+   켜지고 가로등 근처에 가면 캐릭터가 선명하게 보인다던지")
+   · 가로등: 밤이면 전등갓이 또렷하게 켜지고 따뜻한 빛무리가 번진다.
+   · 빛 아래 선명도: 남색 어둠을 오프스크린 캔버스에 깔고 가로등 자리만
+     destination-out 으로 뚫는다. 어두운 길을 걷던 캐릭터가 등 아래로 들어서면
+     어둠이 걷히고 얼굴과 옷이 낮처럼 또렷해진다.
+   · 집 창문과 가게 벽등에도 밤이면 따뜻한 불이 들어온다.
+   ============================================================ */
+const NIGHT = {
+  R_TILE: 3.6,                 /* 가로등 빛이 닿는 반경 (타일) */
+  ALPHA: 0.78,                 /* 밤 어둠의 짙기 (0~1) */
+  TINT: '12,10,40',            /* 밤 어둠의 색 — 살짝 푸른 남색 */
+  /* 어둠을 뚫는 세기: [반경 비율, 남기는 어둠의 비율(1=안 뚫림)] */
+  CUT: [[0, 0.0], [0.25, 0.05], [0.55, 0.5], [0.8, 0.9], [1, 1]],
+  /* 빛 웅덩이에 얹는 따뜻한 기운: [반경 비율, 알파] */
+  WARM: [[0, 0.24], [0.45, 0.11], [1, 0]],
+  LAMPS_TX: [
+    /* 광장 — 네 귀퉁이와 남쪽 두 기둥 (plaza.paint 의 sprLamp 자리) */
+    [17.2, 10.2], [34.6, 10.2], [17.2, 21.4], [34.6, 21.4], [24.4, 26.6], [29.6, 26.6],
+    /* 집터 골목 — fences + lamps along the housing streets */
+    [24.2, 34.4], [28.8, 34.4], [24.2, 39.4], [28.8, 39.4], [24.2, 44.6], [28.8, 44.6],
+    [46.2, 33.4], [10.2, 44.6],
+  ],
+  lamps: [],      /* {x,y} world px — 빛의 중심 */
+  windows: [],    /* {x,y,w,h} world px — 밤에 불이 들어오는 창 */
+  sconces: [],    /* {x,y} world px — 가게 벽등 */
+  built: false,
+  lit: 0,         /* 0 낮 ~ 1 밤 (서서히) */
+  mask: null, mctx: null,
+
+  build() {
+    if (this.built) return;
+    this.built = true;
+    this.lamps = this.LAMPS_TX.map(([lx, ly]) => ({ x: (lx + 0.5) * T, y: (ly + 0.4) * T }));
+    const win = [];
+    for (const p of HOME_PLOTS) {
+      if (p.mine) {
+        /* drawHouse(c, b.x*T+2, b.y*T+2, b.w*T-6, b.h*T-2) 의 창문 자리 */
+        const hx = p.tx * T + 2, hy = p.ty * T + 2, hw = p.w * T - 6, hh = p.h * T - 2;
+        for (const wx of [hx + 16, hx + hw - 34]) win.push({ x: wx, y: hy + 34 + 14, w: 18, h: 16 });
+        const dx = hx + hw / 2 - 10;
+        win.push({ x: dx + 4, y: hy + hh - 24, w: 12, h: 8 });
+      } else {
+        /* drawPlotHouse 의 창문 자리 */
+        const x = p.tx * T + 8, y = p.ty * T + 6, w = p.w * T - 16;
+        for (const wx of [x + 6, x + w - 20]) win.push({ x: wx, y: y + 23, w: 13, h: 10 });
+      }
+    }
+    this.windows = win;
+    const sc = [];
+    for (const b of BUILDINGS) {          /* 가게·공연장 정면의 벽등 */
+      if (b.kind === 'home') continue;
+      const bx = b.x * T, bw = b.w * T, by = b.y * T;
+      sc.push({ x: bx + 12, y: by + 40 }, { x: bx + bw - 12, y: by + 40 });
+    }
+    this.sconces = sc;
+  },
+
+  /* render() 끝, 화면 좌표계에서 부른다 */
+  draw(c, w, h, t, dt) {
+    const want = Weather.isDay ? 0 : 1;
+    /* 해가 지고 뜨는 사이에 확 끊기지 않도록 서서히 */
+    this.lit += (want - this.lit) * Math.min(1, (dt || 0.016) * 2.2);
+    if (Math.abs(want - this.lit) < 0.004) this.lit = want;
+    const A = this.lit;
+    if (A <= 0.01) return;
+    this.build();
+    const z = cam.zoom || 2;
+    const ox = Math.round(-cam.x * z), oy = Math.round(-cam.y * z);
+    const SX = wx => wx * z + ox, SY = wy => wy * z + oy;
+    const R = this.R_TILE * T * z;
+
+    /* ---------- 1. 어둠 레이어 (오프스크린) ---------- */
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = Math.max(1, Math.round(w * dpr)), chh = Math.max(1, Math.round(h * dpr));
+    if (!this.mask) { this.mask = document.createElement('canvas'); this.mctx = this.mask.getContext('2d'); }
+    if (this.mask.width !== cw || this.mask.height !== chh) { this.mask.width = cw; this.mask.height = chh; }
+    const m = this.mctx;
+    m.setTransform(1, 0, 0, 1, 0, 0);
+    m.globalCompositeOperation = 'source-over';
+    m.clearRect(0, 0, cw, chh);
+    m.setTransform(dpr, 0, 0, dpr, 0, 0);
+    m.fillStyle = 'rgba(' + this.TINT + ',' + (this.ALPHA * A).toFixed(3) + ')';
+    m.fillRect(0, 0, w, h);
+    /* 가로등 아래는 어둠을 걷어 낸다 — 가운데는 거의 낮, 가장자리로 갈수록 0 */
+    m.globalCompositeOperation = 'destination-out';
+    for (const L of this.lamps) {
+      const x = SX(L.x), y = SY(L.y);
+      if (x < -R || x > w + R || y < -R || y > h + R) continue;
+      const g = m.createRadialGradient(x, y, R * 0.08, x, y, R);
+      for (const [k, keep] of this.CUT) {
+        g.addColorStop(k, 'rgba(0,0,0,' + (A * (1 - keep)).toFixed(3) + ')');
+      }
+      m.fillStyle = g;
+      m.beginPath(); m.arc(x, y, R, 0, Math.PI * 2); m.fill();
+    }
+    m.globalCompositeOperation = 'source-over';
+    c.drawImage(this.mask, 0, 0, w, h);
+
+    /* ---------- 2. 불빛 ---------- */
+    c.save();
+    /* 2-1. 빛 웅덩이에 따뜻한 기운 — 초록 잔디도 등 아래에서는 노랗게 */
+    for (const L of this.lamps) {
+      const x = SX(L.x), y = SY(L.y);
+      const rr = R * 1.15;
+      if (x < -rr || x > w + rr || y < -rr || y > h + rr) continue;
+      const gw = c.createRadialGradient(x, y, R * 0.06, x, y, rr);
+      for (const [k, a] of this.WARM) {
+        gw.addColorStop(k, 'rgba(255,186,98,' + (a * A).toFixed(3) + ')');
+      }
+      c.fillStyle = gw;
+      c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
+    }
+    /* 2-2. 빛무리 — 전등에서 번지는 밝기 */
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < this.lamps.length; i++) {
+      const L = this.lamps[i];
+      const x = SX(L.x), y = SY(L.y);
+      const rr = R * 1.15;
+      if (x < -rr || x > w + rr || y < -rr || y > h + rr) continue;
+      const fl = 0.9 + 0.1 * Math.sin(t * 2.1 + i * 1.7);   /* 아주 살짝 일렁인다 */
+      const g = c.createRadialGradient(x, y, R * 0.05, x, y, rr);
+      g.addColorStop(0, 'rgba(255,198,112,' + (0.19 * A * fl).toFixed(3) + ')');
+      g.addColorStop(0.32, 'rgba(255,180,88,' + (0.10 * A * fl).toFixed(3) + ')');
+      g.addColorStop(0.68, 'rgba(255,166,76,' + (0.03 * A * fl).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,160,70,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
+      /* 전등갓 자체 — #ffe58a ~ #fff6cc 로 또렷하게 */
+      const lx = x, ly = y - 3 * z, lr = Math.max(4, 8 * z);
+      const gh = c.createRadialGradient(lx, ly, 1, lx, ly, lr);
+      gh.addColorStop(0, 'rgba(255,248,214,' + (0.62 * A * fl).toFixed(3) + ')');
+      gh.addColorStop(0.45, 'rgba(255,229,138,' + (0.3 * A * fl).toFixed(3) + ')');
+      gh.addColorStop(1, 'rgba(255,214,120,0)');
+      c.fillStyle = gh;
+      c.beginPath(); c.arc(lx, ly, lr, 0, Math.PI * 2); c.fill();
+    }
+    /* 집 창문 — 불이 들어오고 빛이 새어 나온다 */
+    for (const W of this.windows) {
+      const x = SX(W.x), y = SY(W.y), ww = W.w * z, wh = W.h * z;
+      if (x > w + 60 || x + ww < -60 || y > h + 60 || y + wh < -60) continue;
+      c.fillStyle = 'rgba(255,202,116,' + (0.42 * A).toFixed(3) + ')';
+      c.fillRect(x, y, ww, wh);
+      const gx = x + ww / 2, gy = y + wh / 2, gr = Math.max(ww, wh) * 2.8;
+      const g = c.createRadialGradient(gx, gy, wh * 0.2, gx, gy, gr);
+      g.addColorStop(0, 'rgba(255,198,110,' + (0.18 * A).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,190,100,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.arc(gx, gy, gr, 0, Math.PI * 2); c.fill();
+    }
+    /* 가게·공연장 벽등 */
+    for (const S of this.sconces) {
+      const x = SX(S.x), y = SY(S.y), gr = Math.max(6, 13 * z);
+      if (x < -gr || x > w + gr || y < -gr || y > h + gr) continue;
+      const g = c.createRadialGradient(x, y, 1, x, y, gr);
+      g.addColorStop(0, 'rgba(255,226,150,' + (0.34 * A).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,206,120,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.arc(x, y, gr, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  },
+};
+
 'use strict';
 
 const WX_URL = 'https://api.open-meteo.com/v1/forecast' +
@@ -20160,9 +20327,9 @@ const Weather = {
   /* render() 끝에서 화면 좌표계로 그린다 */
   draw(c, t, dt) {
     if (!this.outdoor()) {
-      /* 실내 — 밤 톤만 아주 옅게 */
+      /* 실내 — 밤 톤만 아주 옅게 (답답하지 않게) */
       if (!this.isDay) {
-        c.fillStyle = 'rgba(24,20,58,0.10)';
+        c.fillStyle = 'rgba(24,20,58,0.07)';
         c.fillRect(0, 0, cam.vw, cam.vh);
       }
       return;
@@ -20194,10 +20361,11 @@ const Weather = {
       }
       c.restore();
     }
-    /* 밤 톤 */
-    if (night) {
-      c.fillStyle = 'rgba(28,24,66,0.22)';
-      c.fillRect(0, 0, w, h);
+    /* 밤 — 어둠을 깔되 가로등 자리는 뚫어, 빛 아래가 낮처럼 선명해진다 */
+    if (night || NIGHT.lit > 0.01) {
+      c.save();
+      NIGHT.draw(c, w, h, t, dt);
+      c.restore();
     }
     /* 비·눈 */
     if (this.parts.length) {
