@@ -1798,7 +1798,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <div class="tagline">마을을 걷다 보면 악보가 반짝 나타나요.<br>줍고, 연주하고, 공연해 보세요.</div>
           <div class="entry-sec">
             <div class="lab">닉네임</div>
-            <input id="nick" maxlength="10" placeholder="닉네임을 입력하세요" value="다롱" autocomplete="off">
+            <input id="nick" maxlength="10" placeholder="닉네임을 입력하세요" value="" autocomplete="off">
             <div class="nick-hint">캐릭터 머리 위와 순위표에 이 이름이 보여요.</div>
           </div>
           <button id="nextBtn">다음 · 캐릭터 만들기 ▶</button>
@@ -12225,7 +12225,7 @@ const uctx = uiCanvas.getContext('2d');
 
 const state = {
   entered: false,
-  name: '다롱',
+  name: '',
   pal: 0,
   hair: 3,
   hairColor: '#f3d57a',
@@ -19668,7 +19668,7 @@ function showStep(n) {
 }
 function nextStep() {
   const n = ($('nick').value || '').trim().slice(0, 10);
-  state.name = n || '다롱';
+  state.name = n || '게스트';
   $('nick').value = state.name;
   saveProfile();
   showStep(2);
@@ -19700,7 +19700,7 @@ function buildEntry() {
 }
 function enterWorld() {
   const n = ($('nick').value || '').trim().slice(0, 10);
-  state.name = n || '다롱';
+  state.name = n || '게스트';
   saveProfile();
   state.entered = true;
   unlockAudio();
