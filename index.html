@@ -18943,18 +18943,14 @@ const MiniRoom = {
   /* ---------- 마을 집터 — 등록된 이웃의 집 ----------
      접속 중이 아닌 사람도 town_minirooms 에 방이 있으면 집과 문패가 보인다. */
   plotInteracts() {
-    const sig = (typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.sig : '';
-    if (this._piSig === sig && this._pi) return this._pi;
     const out = [];
     for (const p of HOME_PLOTS) {
-      if (!p.owner) continue;
+      if (!p.owner || p.mine || p.owner === 'me') continue;
       out.push({
         x: p.tx + p.w / 2 - 1.1, y: p.ty + 3.1, w: 2.2, h: 1.1,
         name: '🏠 ' + p.owner + ' 미니룸', act: 'visit', owner: p.owner, reach: 30,
       });
     }
-    this._pi = out;
-    this._piSig = sig;
     return out;
   },
 
@@ -18962,7 +18958,7 @@ const MiniRoom = {
   plotAtWorld(wx, wy) {
     if (typeof HOME_PLOTS === 'undefined') return null;
     for (const p of HOME_PLOTS) {
-      if (!p.owner) continue;
+      if (!p.owner || p.mine || p.owner === 'me') continue;
       const x = p.tx * T + 8, y = p.ty * T + 6, w = p.w * T - 16, h = p.h * T - 6;
       if (wx >= x - 6 && wx <= x + w + 6 && wy >= y - 6 && wy <= y + h + 14) {
         return { owner: p.owner, doorX: x + w / 2, doorY: y + h + 12 };
@@ -19190,7 +19186,7 @@ const MiniRoomNet = {
     }
     this.map = map;
     this.writeMap();
-    for (const p of HOME_PLOTS) { p.owner = null; p.ownerRoom = null; }
+    for (const p of HOME_PLOTS) { if (p.mine) continue; p.owner = null; p.ownerRoom = null; }
     for (const nick in map) {
       const p = HOME_PLOTS.find(q => q.id === map[nick]);
       if (p) { p.owner = nick; p.ownerRoom = this.byNick[nick] || null; }
@@ -22190,7 +22186,7 @@ window.__pxw = {
   miniroomNet: () => ({
     mode: MiniRoomNet.mode, ready: MiniRoomNet.ready,
     rooms: MiniRoomNet.rooms.map(r => r.nick),
-    neighbors: HOME_PLOTS.filter(p => p.owner).map(p => ({ id: p.id, nick: p.owner, style: p.ownerRoom ? p.ownerRoom.house_style : '', theme: p.ownerRoom ? p.ownerRoom.theme : '' })),
+    neighbors: HOME_PLOTS.filter(p => p.owner && !p.mine).map(p => ({ id: p.id, nick: p.owner, style: p.ownerRoom ? p.ownerRoom.house_style : '', theme: p.ownerRoom ? p.ownerRoom.theme : '' })),
     map: JSON.parse(JSON.stringify(MiniRoomNet.map)),
   }),
   miniroomRefresh: () => MiniRoomNet.refresh(),
