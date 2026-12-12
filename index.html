@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='24'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
-<title>ToRi_Town v25.12 · 픽셀 음악 마을</title>
+<title>ToRi_Town v25.13 · 픽셀 음악 마을</title>
 <meta name="description" content="ToRi_Town v14 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
 <style>
 /* ============================================================
@@ -333,6 +333,18 @@ body.entry #hud,body.entry #decoBar{display:none;}
 .xbtn:active{transform:translateY(2px);box-shadow:none;}
 .modal-body{padding:11px 12px 14px;}
 .help-body{font-size:11.5px;line-height:1.75;color:#4a4034;}
+/* v25.13 — help is five lines and one button, nothing else */
+.help-card{width:min(430px,100%);background:linear-gradient(180deg,#fdf7e6,#f7eed8);border-radius:22px;box-shadow:0 6px 0 rgba(59,51,40,.35);}
+.help-sheet{padding:20px 20px 18px;}
+.help-sheet h2{margin:0 0 12px;font-size:21px;font-weight:900;letter-spacing:.4px;color:var(--brown);}
+.help-sheet ul{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;}
+.help-sheet li{position:relative;padding-left:14px;font-size:12.5px;line-height:1.5;color:#4a4034;font-weight:600;}
+.help-sheet li:before{content:"·";position:absolute;left:2px;top:-1px;color:#8b7a63;font-weight:900;}
+.help-ok{background:linear-gradient(180deg,#e2683f,#cf4a28);color:#fff6ea;border:2.5px solid #7d2c14;
+  border-radius:999px;box-shadow:0 3px 0 rgba(125,44,20,.5);font:inherit;font-size:13.5px;font-weight:900;
+  padding:10px 26px;cursor:pointer;min-width:104px;}
+.help-ok:active{transform:translateY(2px);box-shadow:none;}
+@media (max-width:760px){ .help-sheet{padding:16px 16px 15px;} .help-sheet h2{font-size:19px;} .help-sheet li{font-size:12px;} }
 .help-body b{color:var(--coral);}
 
 /* video / cinema */
@@ -563,7 +575,7 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
 .knit-body{padding:11px 12px 14px;}
 .knit-main{display:grid;grid-template-columns:145px minmax(0,1fr) 225px;gap:12px;align-items:start;}
 .lab2{font-size:9.5px;letter-spacing:1.1px;color:var(--brown3);font-weight:900;margin-bottom:6px;}
-.pattern-list{display:flex;flex-direction:column;gap:6px;}
+.pattern-list{display:flex;flex-direction:column;gap:6px;max-height:368px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;}
 .pat{display:flex;align-items:center;gap:6px;background:#fdfaf0;border:2px solid #ded2b4;border-radius:10px;
   color:var(--brown2);font:inherit;font-size:10px;font-weight:700;padding:5px 6px;cursor:pointer;text-align:left;}
 .pat.sel{border-color:var(--brown);background:var(--yellow);color:var(--brown);}
@@ -671,8 +683,10 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
 @media (max-width:760px){
   .knit-main{grid-template-columns:1fr;}
   .knit-left{order:2;}
-  .pattern-list{flex-direction:row;overflow-x:auto;padding-bottom:2px;}
-  .pat{flex:0 0 auto;flex-direction:column;gap:2px;width:60px;font-size:8.5px;align-items:center;text-align:center;}
+  .pattern-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;
+    max-height:none;overflow:visible;padding-right:0;}
+  .pat{flex-direction:column;gap:3px;width:auto;font-size:8.5px;align-items:center;text-align:center;padding:5px 3px;}
+  .pat canvas{width:34px;height:34px;}
   .knit-right{order:3;}
   #knitCanvas{max-width:min(78vw,310px);}
   .knit-body{padding:8px 9px 11px;}
@@ -2227,28 +2241,17 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 
   <!-- help -->
   <div class="modal" id="helpModal">
-    <div class="modal-card" style="width:min(460px,100%)">
-      <div class="modal-head">
-        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.12</div></div>
-        <div class="grow"></div>
-        <button class="xbtn" id="helpClose">닫기 ✕</button>
-      </div>
-      <div class="modal-body help-body">
-        <b>이동</b> · PC WASD/방향키, 모바일 왼쪽 조이스틱<br>
-        <b>달리기</b> · Shift 누르고 있기 / R 토글 / 오른쪽 빨간 버튼<br>
-        <b>상호작용</b> · E / Space / 모바일 액션 버튼<br>
-        <b>채팅</b> · Enter 또는 입력창 탭 · [채팅 접기]로 로그를 접어요 (접으면 조이스틱·버튼이 아래로 내려와요)<br>
-        <b>광장 방명록</b> · 분수 앞 <b>📖 방명록</b>에 다가가 [액션] 또는 탭 — 남긴 글은 마을에 온 모든 사람에게 보여요<br>
-        <b>월드맵</b> · 왼쪽 위 미니맵 탭 (PC는 M)<br>
-        <b>감정표현</b> · 오른쪽 5개 표정 버튼 / 숫자 1~5 (코디를 입으면 그 코디의 표정 그림으로 바뀌어요)<br>
-        <b>공연장</b> · 무대 앞에서 <b>악기 파트</b>(베이스·일렉·드럼·마이크 중 어떤 노트를 칠지)와 <b>게임 스타일</b>(피아노타일 4레인·6프렛·터치믹스 패드·슈퍼스타 5레인 중 어떻게 칠지)을 따로 골라 16가지로 플레이해요. 노래는 언제나 <b>원곡 한 트랙</b>으로 나오고, 노트는 그 악기 소리에 맞춰 떨어져요.<br>
-        <b>잡화점</b> · 광장 동쪽 문. 코디 2종(무스탕·볼캡, 표정 6종)을 공연모드에서 모은 리프로 구매·착용.<br>
-        <b>내 집터</b> · [꾸미기]로 가구 16종 배치, 자동 저장.<br>
-        <b>악보</b> · 마을에 랜덤으로 나타나는 악보 12개. 직접 탭하거나 다가가서 [액션] · Tab 또는 🎼 버튼으로 도감에서 다시 연주. 찾은 악보마다 Builder's Grooves 곡이 1:1 로 흐릅니다.<br>
-        <b>작업실</b> · 🎹 피아노 · 🥁 드럼 · 🎸 일렉 · 🎵 베이스. [🔴 녹음]으로 악기별 트랙을 쌓으면 <b>DAW 타임라인</b>에 파형으로 쌓여요 — ♪ 트랙명 · ▶ 듣기 · <b>S</b> 단독 · 🔊 음소거 · ✕ · [🔀 합치기] · [⬇ WAV].<br>
-        <b>내 집</b> · 🏠 버튼으로 싸이월드 감성 미니룸(테마 4종 · 가구 배치 · 한마디 · 방명록)을 열 수 있어요.<br>
-        <b>아케이드</b> · ToRi's Pick! 과 <b>ToRi FIGHT</b>(컴퓨터 대결 · 멀티 대결 · 관전) 중 골라서 플레이!<br>
-        <b>격투 기술</b> · <b>필</b>=장풍(<b>→+필</b>·<b>↓+필</b>도 OK) · <b>↑+필</b>=승룡 · <b>←+필</b>=돌진 펀치 · <b>기 100</b>일 때 <b>필</b>=초필살기
+    <div class="modal-card help-card">
+      <div class="help-sheet">
+        <h2>조작법</h2>
+        <ul>
+          <li>왼쪽 아래 조이스틱으로 이동해요</li>
+          <li>오른쪽 버튼으로 점프·표정·기타 연주를 해요</li>
+          <li>건물이나 벤치·분수대 앞에서는 나오는 버튼을 탭하세요</li>
+          <li>앉아 있을 때 조이스틱을 움직이면 일어나요</li>
+          <li>왼쪽 위 미니맵을 누르면 큰 지도가 열려요</li>
+        </ul>
+        <button class="help-ok" id="helpClose">닫기</button>
       </div>
     </div>
   </div>
@@ -20477,52 +20480,329 @@ function toggleSound() {
 /* ============================================================
    KNITTING COLORING BOOK (v1 feature, kept intact)
    ============================================================ */
-const KNIT_N = 16;
+const KNIT_N = 24;
 const YARN_COLORS = ['#e0526f', '#f08fa8', '#f2b8c6', '#ffd166', '#f28c4b', '#8fbf6a',
   '#4f9a86', '#6fb6ef', '#4a63b0', '#a98bff', '#8a5a44', '#f4ecd8'];
-function normRows(rows) { return rows.map(r => (r + '................').slice(0, KNIT_N)).join(''); }
 const KNIT_PATTERNS = [
-  {
-    id: 'heart', name: '하트 목도리', rows: normRows([
-      '................', '................', '..####....####..', '.######..######.',
-      '.##############.', '.##############.', '.##############.', '..############..',
-      '...##########...', '....########....', '.....######.....', '......####......',
-      '.......##.......', '................', '................', '................'])
-  },
-  {
-    id: 'guitar', name: '미니 기타', rows: normRows([
-      '................', '........####....', '........####....', '.........###....',
-      '..........#.....', '..........#.....', '..........#.....', '.......######...',
-      '...###########..', '...####...####..', '...###.....##...', '...###.....##...',
-      '...####...####..', '....#########...', '.....#######....', '................'])
-  },
-  {
-    id: 'note', name: '음표', rows: normRows([
-      '................', '..........#####.', '..........#####.', '..........##..#.',
-      '..........#####.', '..........#####.', '.......####.....', '......######....',
-      '......######....', '.......####.....', '................', '....####........',
-      '...######.......', '...######.......', '....####........', '................'])
-  },
-  {
-    id: 'beanie', name: '비니 모자', rows: normRows([
-      '................', '......####......', '.....######.....', '....########....',
-      '...##########...', '..############..', '..############..', '..############..',
-      '..############..', '..############..', '..############..', '...##########...',
-      '................', '................', '................', '................'])
-  },
-  {
-    id: 'pick', name: '기타 픽', rows: normRows([
-      '................', '......####......', '.....######.....', '....########....',
-      '...##########...', '..############..', '..############..', '..############..',
-      '...##########...', '....########....', '.....######.....', '......####......',
-      '................', '................', '................', '................'])
-  },
+  { id: 'elec', name: '일렉기타', rows: [
+      '........................',
+      '..............OOOO......',
+      '.............O####O.....',
+      '............O####O......',
+      '...........OO###OO......',
+      '............O###O.......',
+      '............O##O........',
+      '...........O##O.........',
+      '...........O##O.........',
+      '..........O##O..........',
+      '..........O##O..........',
+      '.........O##O...........',
+      '.........O####O.........',
+      '........O######O........',
+      '.......O########O.......',
+      '......O##########O......',
+      '.....O###OOOO###O#O.....',
+      '....O####OOOO####O#O....',
+      '....O#############O.....',
+      '....O##OOOOOO######O....',
+      '.....O#############O....',
+      '......OO#########OO.....',
+      '........OOOOOOOOO.......',
+      '........................'
+    ] },
+  { id: 'cassette', name: '카세트', rows: [
+      '........................',
+      '........................',
+      '........................',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.O####################O.',
+      '.O####################O.',
+      '.O####################O.',
+      '.O###OOOO######OOOO###O.',
+      '.O##OO###O####O###OO##O.',
+      '.O##O####OOOOOO####O##O.',
+      '.O##O#OO##OOOO##OO#O##O.',
+      '.O##O####OOOOOO####O##O.',
+      '.O###O##OO####OO##O###O.',
+      '.O####OOO######OOO####O.',
+      '.O####################O.',
+      '.O#OOOOOOOOOOOOOOOOOO#O.',
+      '.O####################O.',
+      '.O####################O.',
+      '.O#OO##############OO#O.',
+      '.O####################O.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '........................',
+      '........................',
+      '........................'
+    ] },
+  { id: 'lp', name: 'LP 레코드', rows: [
+      '........................',
+      '...........OO...........',
+      '.......OOOOOOOOOO.......',
+      '......OO########OO......',
+      '.....OO###OOOO###OO.....',
+      '....OO##OO####OO##OO....',
+      '...OO#OO########OO#OO...',
+      '..OO##O##########O##OO..',
+      '..O##O####OOOO####O##O..',
+      '..O##O###O####O###O##O..',
+      '..O#O###O######O###O#O..',
+      '.OO#O###O##OO##O###O#OO.',
+      '.OO#O###O##OO##O###O#OO.',
+      '..O#O###O######O###O#O..',
+      '..O##O###O####O###O##O..',
+      '..O##O####OOOO####O##O..',
+      '..OO##O##########O##OO..',
+      '...OO#OO########OO#OO...',
+      '....OO##OO####OO##OO....',
+      '.....OO###OOOO###OO.....',
+      '......OO########OO......',
+      '.......OOOOOOOOOO.......',
+      '...........OO...........',
+      '........................'
+    ] },
+  { id: 'mic', name: '빈티지 마이크', rows: [
+      '........................',
+      '.......OOOOOOOOOO.......',
+      '......O##########O......',
+      '......O##########O......',
+      '......O#OOOOOOOO#O......',
+      '......O##########O......',
+      '......O#OOOOOOOO#O......',
+      '......O##########O......',
+      '......O##########O......',
+      '......OOOOOOOOOOOO......',
+      '......O##########O......',
+      '.......O########O.......',
+      '.......O########O.......',
+      '.......O########O.......',
+      '.......O########O.......',
+      '........O######O........',
+      '........O######O........',
+      '.........O####O.........',
+      '.........OOOOOO.........',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ] },
+  { id: 'headphones', name: '헤드폰', rows: [
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '.........OOOOOO.........',
+      '.......OOOOOOOOOO.......',
+      '......OOO......OOO......',
+      '.....OOO........OOO.....',
+      '....OOO..........OOO....',
+      '....OO............OO....',
+      '....OO............OO....',
+      '...OO..............OO...',
+      '..OOOOO..........OOOOO..',
+      '.OO###OO........OO###OO.',
+      '.O#####O........O#####O.',
+      '.OOOOOOO........OOOOOOO.',
+      '.O#####O........O#####O.',
+      '.O#####O........O#####O.',
+      '.O#####O........O#####O.',
+      '.O####OO........OO####O.',
+      '.OO##OO..........OO##OO.',
+      '..OOOO............OOOO..',
+      '........................',
+      '........................'
+    ] },
+  { id: 'drums', name: '드럼', rows: [
+      '........................',
+      '........................',
+      '........................',
+      '........OOOOOOOO........',
+      '......OO########OO......',
+      '.....O############O.....',
+      '....O##############O....',
+      '...O################O...',
+      '..O#OOOOOOOOOOOOOOOO#O..',
+      '..O##################O..',
+      '..O##################O..',
+      '..O##################O..',
+      '..O##################O..',
+      '..O##################O..',
+      '..O##################O..',
+      '..O#OOOOOOOOOOOOOOOO#O..',
+      '...O################O...',
+      '....O##############O....',
+      '.....OO##########OO.....',
+      '......OOOOOOOOOOOO......',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ] },
+  { id: 'keyboard', name: '미니 건반', rows: [
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.O####################O.',
+      '.O##O##O####O##O##O#O#O.',
+      '.O##O#OO#OO#OO#O##O#O#O.',
+      '.O##################O#O.',
+      '.O####################O.',
+      '.OOOO#O#OO#O#OOOO#O#OOO.',
+      '.OOOO#O#OO#O#OOOO#O#OOO.',
+      '.OOOO#O#OO#O#OOOO#O#OOO.',
+      '.OOOO#O#OO#O#OOOO#O#OOO.',
+      '.OO#O####O####O#O####OO.',
+      '.OO#O####O####O#O####OO.',
+      '.OO#O####O####O#O####OO.',
+      '.OO#O####O####O#O####OO.',
+      '.OO#O####O####O#O####OO.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '........................',
+      '........................',
+      '........................'
+    ] },
+  { id: 'amp', name: '기타 앰프', rows: [
+      '........................',
+      '.....OOOOOOOOOOOOOO.....',
+      '......O..........O......',
+      '......OO........OO......',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.O####################O.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.O##O##O##O##OO#OOOO##O.',
+      '.O##O##O##O##OO#######O.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.O####################O.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.OO##################OO.',
+      '.OO##################OO.',
+      '.OO##################OO.',
+      '.OO##################OO.',
+      '.OO##################OO.',
+      '.OO##################OO.',
+      '.OO##################OO.',
+      '.OO##################OO.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '........................',
+      '........................',
+      '........................'
+    ] },
+  { id: 'heart', name: '하트 피크', rows: [
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '.....OOOO......OOOO.....',
+      '....OO##OO....OO##OO....',
+      '...OO####OO..OO####OO...',
+      '...O######O..O######O...',
+      '...O######OOOO######O...',
+      '...O####O###O#######O...',
+      '...OO####O#O#######OO...',
+      '....OOO###O######OOO....',
+      '......O##O#O#####O......',
+      '......OO########OO......',
+      '.......O########O.......',
+      '.......OO######OO.......',
+      '........OO####OO........',
+      '.........O####O.........',
+      '.........OO##OO.........',
+      '..........OOOO..........',
+      '...........OO...........',
+      '...........OO...........',
+      '........................',
+      '........................'
+    ] },
+  { id: 'notes', name: '음표', rows: [
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '..O..............OO.....',
+      '.OOO....OOOOOOOOOOO.....',
+      'OOOOO...OOOOOOOOOOO.....',
+      '..O.....OO.......OO.....',
+      '........OO.......OO.....',
+      '........OO.......OO..O..',
+      '........OO.......OO..O..',
+      '........OO.......OOOOOOO',
+      '........OO.......OO..O..',
+      '........OO....OO.OO..O..',
+      '....OOOOOO..OOOOOOO.....',
+      '...OO####O.OO#####O.....',
+      '..OO####OO.OO####OO.....',
+      '..OO###OO...OOOOOO......',
+      '...OOOOO......OO........',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ] },
+  { id: 'radio', name: '카세트 라디오', rows: [
+      '........................',
+      '.....OOOOOOOOOOOOOO.....',
+      '.....OOOOOOOOOOOOOO.....',
+      '.....OO..........OO.....',
+      '......O..........O......',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.O####################O.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.O####################O.',
+      '.OOOOOOOOOOOOOOOOOOOOOO.',
+      '.O####################O.',
+      '.O####################O.',
+      '.O###OO##OOOOOO##OO###O.',
+      '.O#OO#OO#O####O#OO#OO#O.',
+      '.O#O####OO#OO#OO####O#O.',
+      '.OO#####OO#OO#OO#####OO.',
+      '.OOO####OO####OO####OOO.',
+      '.O#O###OOO####OOO###O#O.',
+      '.O##OOOO#O####O#OOOO##O.',
+      '.O####################O.',
+      '.OO##################OO.',
+      '..OOOOOOOOOOOOOOOOOOOO..',
+      '........................',
+      '........................'
+    ] },
+  { id: 'acoustic', name: '통기타', rows: [
+      '........................',
+      '..............OOOO......',
+      '.............O####O.....',
+      '............O####O......',
+      '...........OO###O.......',
+      '............O##O........',
+      '............O##O........',
+      '...........O##O.........',
+      '...........O##O.........',
+      '..........O##O..........',
+      '.........O####O.........',
+      '.......OO######OO.......',
+      '......O##########O......',
+      '.....O############O.....',
+      '....O##############O....',
+      '...O######OOOO######O...',
+      '...O#####OOOOOO#####O...',
+      '...O######OOOO######O...',
+      '...O################O...',
+      '...O#####OOOO#######O...',
+      '....O###############O...',
+      '.....OO##########OO.....',
+      '.......OOOOOOOOOO.......',
+      '........................'
+    ] }
 ];
-KNIT_PATTERNS.forEach(p => { p.mask = p.rows; });
+const KNIT_INK = '#2d221c';
+KNIT_PATTERNS.forEach(p => { p.mask = p.rows.join(''); });
 const KNIT_MAP = {};
 KNIT_PATTERNS.forEach(p => KNIT_MAP[p.id] = p);
-const KNIT_KEY = 'pxworld.knitGallery.v1';
-const KNIT = { pat: 'heart', cells: {}, color: 0, eraser: false, drag: false };
+const KNIT_KEY = 'pxworld.knitGallery.v2';
+const KNIT = { pat: 'elec', cells: {}, color: 0, eraser: false, drag: false };
 
 function knitCells(pid) {
   if (!KNIT.cells[pid]) KNIT.cells[pid] = new Array(KNIT_N * KNIT_N).fill(-1);
@@ -20541,12 +20821,14 @@ const KnitGallery = {
       return { id: 'seed-' + pat, nick, title, pat, cells, ts: Date.now() - ago };
     };
     this.save([
-      mk('heart', [0, 1, 2], '니트냥', '토리에게 보내는 하트 목도리', 1000 * 60 * 60 * 20),
-      mk('beanie', [7, 8, 7], '픽셀러버', '새벽 합주용 민트 비니', 1000 * 60 * 60 * 44),
-      mk('note', [3, 4], '기타토리팬', '무대 위의 노란 음표', 1000 * 60 * 60 * 96),
+      mk('elec', [2, 2, 11], '니트냥', '토리에게 보내는 일렉기타', 1000 * 60 * 60 * 20),
+      mk('cassette', [3, 4, 11], '픽셀러버', '새벽 합주 카세트 테이프', 1000 * 60 * 60 * 44),
+      mk('lp', [8, 8, 3], '기타토리팬', '무대 위의 LP 레코드', 1000 * 60 * 60 * 96),
     ]);
   }
 };
+/* v25.13 — the 12 music patterns use three cell kinds:
+   '.' empty · 'O' fixed dark outline/detail (never coloured) · '#' yarn cell */
 function knitDrawThumb(cv, cells, mask, withStitch) {
   const c = cv.getContext('2d');
   const n = KNIT_N, cell = cv.width / n;
@@ -20554,7 +20836,13 @@ function knitDrawThumb(cv, cells, mask, withStitch) {
   c.fillStyle = '#efe3cd'; c.fillRect(0, 0, cv.width, cv.height);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const i = y * n + x;
-    if (mask[i] !== '#') continue;
+    const k = mask[i];
+    if (k === 'O') {
+      c.fillStyle = KNIT_INK;
+      c.fillRect(x * cell, y * cell, cell + 0.6, cell + 0.6);
+      continue;
+    }
+    if (k !== '#') continue;
     const ci = cells[i];
     c.fillStyle = ci >= 0 ? YARN_COLORS[ci] : '#e5d9c1';
     c.fillRect(x * cell, y * cell, cell, cell);
@@ -20591,7 +20879,7 @@ function knitBuildPatterns() {
   KNIT_PATTERNS.forEach(p => {
     const b = document.createElement('button');
     b.className = 'pat' + (p.id === KNIT.pat ? ' sel' : '');
-    const cv = document.createElement('canvas'); cv.width = KNIT_N; cv.height = KNIT_N;
+    const cv = document.createElement('canvas'); cv.width = KNIT_N * 2; cv.height = KNIT_N * 2;
     const cells = knitCells(p.id);
     knitDrawThumb(cv, cells, p.mask, false);
     const span = document.createElement('span');
