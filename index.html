@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='24'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
-<title>ToRi_Town v25.10 · 픽셀 음악 마을</title>
+<title>ToRi_Town v25.11 · 픽셀 음악 마을</title>
 <meta name="description" content="ToRi_Town v14 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
 <style>
 /* ============================================================
@@ -19,6 +19,8 @@
   --ink:#2b2620; --muted:#7c6b50;
   --panel:rgba(32,37,28,.60); --panel2:rgba(26,30,23,.76); --panel-solid:#2b3126;
   --shadow:0 2px 0 rgba(59,51,40,.35);
+  /* v25.11: 채팅창이 열린 높이 — 조이스틱·버튼이 이만큼 위로 올라간다 */
+  --dock:0px;
 }
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#cfdcb4;color:var(--brown);
@@ -141,7 +143,7 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #prompt .key{background:var(--brown);color:var(--cream);font-weight:900;border-radius:999px;padding:1px 8px;font-size:10.5px;}
 
 /* ---------------- dialog ---------------- */
-#dialog{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);width:min(560px,90vw);
+#dialog{position:absolute;left:50%;bottom:calc(var(--dock) + 26px);transform:translateX(-50%);width:min(560px,90vw);
   background:var(--cream4);border:2.5px solid var(--brown);border-radius:14px;box-shadow:0 4px 0 rgba(59,51,40,.28);
   padding:9px 13px 10px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:7;}
 #dialog.show{opacity:1;}
@@ -155,7 +157,8 @@ body.deco #btnAction,body.deco #btnJump,body.deco #btnDecoToggle{display:none !i
 body.deco #chatBar{display:none;}
 body.entry #hud,body.entry #decoBar{display:none;}
 
-#joystick{position:absolute;left:14px;bottom:150px;width:108px;height:108px;pointer-events:auto;touch-action:none;z-index:5;}
+#joystick{position:absolute;left:14px;bottom:calc(var(--dock) + 46px);width:108px;height:108px;pointer-events:auto;touch-action:none;z-index:5;
+  transition:bottom .18s ease;}
 #stickBase{position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(circle at 50% 42%,rgba(58,74,52,.58),rgba(30,38,30,.66) 72%);
   border:2.5px solid rgba(246,240,220,.55);
@@ -166,7 +169,8 @@ body.entry #hud,body.entry #decoBar{display:none;}
   border:2.5px solid rgba(59,51,40,.45);box-shadow:0 3px 0 rgba(40,40,28,.28);
   transition:transform .05s linear;pointer-events:none;}
 
-#emotes{position:absolute;right:10px;bottom:272px;display:flex;flex-direction:column;gap:6px;pointer-events:auto;z-index:5;}
+#emotes{position:absolute;right:10px;bottom:calc(var(--dock) + 160px);display:flex;flex-direction:column;gap:6px;pointer-events:auto;z-index:5;
+  transition:bottom .18s ease;}
 .emote{width:44px;height:44px;background:var(--cream);border:2px solid var(--brown);border-radius:50%;
   box-shadow:var(--shadow);cursor:pointer;color:var(--brown);display:flex;align-items:center;justify-content:center;
   padding:0;line-height:1;font-size:23px;overflow:hidden;}
@@ -175,30 +179,30 @@ body.entry #hud,body.entry #decoBar{display:none;}
 .emote:active{transform:translateY(2px);box-shadow:none;}
 .emote.on{border-color:#c94a29;box-shadow:0 0 0 3px rgba(201,74,41,.22),var(--shadow);}
 
-#btnAction{position:absolute;right:92px;bottom:158px;width:68px;height:68px;border-radius:50%;
+#btnAction{position:absolute;right:92px;bottom:calc(var(--dock) + 54px);width:68px;height:68px;border-radius:50%;
   background:radial-gradient(circle at 38% 30%,#fffdf4,#f2e7cb 70%,#e3d5b2 100%);border:3px solid var(--brown);
   box-shadow:0 4px 0 rgba(59,51,40,.42);color:var(--brown);font-weight:900;font-size:12px;letter-spacing:.4px;
   pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:5;}
 #btnAction:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,51,40,.42);}
-#btnJump{position:absolute;right:12px;bottom:180px;width:66px;height:66px;border-radius:50%;
+#btnJump{position:absolute;right:12px;bottom:calc(var(--dock) + 76px);width:66px;height:66px;border-radius:50%;
   background:radial-gradient(circle at 38% 30%,#e2683f,#c94a29 68%,#a33a1d 100%);border:3px solid #7d2c14;
   box-shadow:0 4px 0 rgba(80,32,14,.45),0 0 0 3px rgba(246,240,220,.35);color:#fff5e2;
   font-weight:900;font-size:10.5px;line-height:1.15;letter-spacing:.2px;text-align:center;
   pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:5;padding:0 6px;}
 #btnJump.on{box-shadow:0 4px 0 rgba(80,32,14,.45),0 0 0 4px rgba(243,213,122,.55);}
 #btnJump:active{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 rgba(80,32,14,.45);}
-#btnDecoToggle{position:absolute;right:12px;bottom:254px;min-width:74px;height:30px;padding:0 10px;
+#btnDecoToggle{position:absolute;right:12px;bottom:calc(var(--dock) + 214px);min-width:74px;height:30px;padding:0 10px;
   background:var(--cream);border:2px solid var(--brown);border-radius:999px;box-shadow:var(--shadow);
   color:var(--brown);font:inherit;font-size:10px;font-weight:900;pointer-events:auto;display:none;z-index:5;}
 
 /* ---------------- chat ---------------- */
-#chatBar{position:absolute;left:8px;right:8px;bottom:8px;z-index:8;display:flex;flex-direction:column;gap:6px;
+#chatBar{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;flex-direction:column;gap:6px;
   pointer-events:auto;max-width:620px;margin:0 auto;transition:transform .18s ease;}
 #chatToggle{align-self:flex-start;background:var(--cream);border:2px solid var(--brown);border-radius:999px;
   padding:2px 10px;font:inherit;font-size:10px;font-weight:900;color:var(--brown);cursor:pointer;box-shadow:var(--shadow);
   display:inline-flex;align-items:center;gap:4px;}
 #chatLog{background:var(--panel2);border:1px solid rgba(246,240,220,.22);border-radius:12px;
-  padding:6px 9px;max-height:78px;overflow-y:auto;color:#f2ead4;font-size:11px;line-height:1.55;
+  padding:6px 9px;max-height:min(150px,26vh);overflow-y:auto;color:#f2ead4;font-size:11px;line-height:1.55;
   display:flex;flex-direction:column;gap:2px;backdrop-filter:blur(3px);scrollbar-width:thin;}
 #chatLog:empty{display:none;}
 #chatLog .cl{word-break:break-all;}
@@ -206,6 +210,8 @@ body.entry #hud,body.entry #decoBar{display:none;}
 #chatLog .cl-scene{display:inline-block;margin-right:4px;padding:0 4px;border-radius:6px;background:rgba(255,255,255,.14);color:#cfd8ff;font-style:normal;font-size:9px;font-weight:800;vertical-align:1px;}
 #chatLog .cl.mine b{color:#ffcf9e;}
 #chatBar.collapsed #chatLog{display:none;}
+/* v25.11: 접으면 입력창도 함께 숨기고 '채팅 펼치기' 하나만 남긴다 */
+#chatBar.collapsed .chat-row{display:none;}
 .chat-row{display:flex;gap:6px;align-items:center;}
 #chatInput{flex:1;min-width:0;background:var(--cream);border:2.5px solid var(--brown);border-radius:999px;
   padding:8px 14px;font:inherit;font-size:12px;color:var(--brown);outline:none;box-shadow:var(--shadow);}
@@ -609,12 +615,12 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
   #prompt{bottom:300px;font-size:11px;}
   #dialog{bottom:250px;left:8px;right:88px;width:auto;transform:none;padding:8px 11px 9px;}
   #dialog .d-text{font-size:11px;}
-  #emotes{right:8px;bottom:252px;gap:5px;}
+  #emotes{right:8px;bottom:calc(var(--dock) + 142px);gap:5px;}
   .emote{width:40px;height:40px;font-size:21px;}
-  #btnAction{width:62px;height:62px;font-size:11px;right:84px;bottom:152px;}
+  #btnAction{width:62px;height:62px;font-size:11px;right:84px;bottom:calc(var(--dock) + 50px);}
   #btnRun{width:60px;height:60px;font-size:9.5px;right:10px;bottom:174px;}
-  #btnDecoToggle{bottom:242px;}
-  #joystick{width:100px;height:100px;left:12px;bottom:146px;}
+  #btnDecoToggle{bottom:calc(var(--dock) + 200px);}
+  #joystick{width:100px;height:100px;left:12px;bottom:calc(var(--dock) + 44px);}
   #stickKnob{width:42px;height:42px;margin:-21px 0 0 -21px;}
   .title{font-size:21px;}
   .entry-card{padding:15px 14px 14px;}
@@ -642,10 +648,10 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
 }
 @media (min-width:760px) and (orientation:landscape){
   #enterCard{bottom:160px;}
-  #joystick{bottom:40px;left:24px;}
-  #btnAction{bottom:44px;right:120px;}
+  #joystick{bottom:calc(var(--dock) + 40px);left:24px;}
+  #btnAction{bottom:calc(var(--dock) + 44px);right:120px;}
   #btnRun{bottom:52px;right:40px;}
-  #emotes{bottom:150px;}
+  #emotes{bottom:calc(var(--dock) + 150px);}
   #chatBar{bottom:12px;left:170px;right:170px;}
   #prompt{bottom:150px;}
   #dialog{bottom:96px;}
@@ -1576,6 +1582,45 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .cs-row-style .cs-inst .sub{color:#7a6a9a;}
 .cs-row-style .cs-inst.sel{background:var(--yellow);border-color:var(--brown);}
 
+/* ============================================================
+   v25.11 — 광장 방명록 + 채팅창과 조이스틱 연동 배치
+   ============================================================ */
+.gb-body{padding:10px 11px 12px;}
+.gb-write{background:#fdfaf0;border:2.5px solid var(--brown3);border-radius:12px;padding:9px 10px 8px;}
+.gb-who{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--brown3);font-weight:800;margin-bottom:6px;}
+.gb-who b{color:var(--brown);font-size:11.5px;}
+.gb-who .gb-ic{font-size:13px;}
+#gbInput{width:100%;min-height:52px;max-height:110px;resize:none;background:#fffdf7;border:2px solid var(--brown3);
+  border-radius:10px;color:var(--brown);font:inherit;font-size:12.5px;line-height:1.5;padding:7px 9px;outline:none;
+  -webkit-user-select:text;user-select:text;}
+#gbInput:focus{border-color:var(--olive);box-shadow:0 0 0 2px rgba(184,199,154,.6);}
+#gbInput::placeholder{color:#a3906c;}
+.gb-send-row{display:flex;align-items:center;gap:8px;margin-top:7px;}
+.gb-left{flex:1;font-size:9.5px;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums;}
+.gb-left.full{color:var(--coral);}
+#gbSend{background:radial-gradient(circle at 38% 26%,#e2683f,#c94a29 70%,#a33a1d 100%);
+  border:2.5px solid #7d2c14;border-radius:999px;color:#fff5e2;font:inherit;font-size:11.5px;font-weight:900;
+  padding:8px 16px;cursor:pointer;box-shadow:0 3px 0 rgba(80,32,14,.4);white-space:nowrap;}
+#gbSend:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(80,32,14,.4);}
+#gbSend:disabled{opacity:.6;}
+.gb-list{display:flex;flex-direction:column;gap:7px;margin-top:10px;}
+.gb-card{position:relative;background:#fffdf6;border:2px solid var(--brown3);border-radius:12px;padding:7px 10px 8px;
+  box-shadow:0 2px 0 rgba(59,51,40,.16);}
+.gb-card.mine{background:#fff6e4;border-color:var(--yellow);}
+.gb-card.local{border-style:dashed;opacity:.92;}
+.gb-row{display:flex;align-items:baseline;gap:6px;margin-bottom:2px;}
+.gb-nick{font-size:11.5px;font-weight:900;color:var(--coral);letter-spacing:.1px;}
+.gb-card.mine .gb-nick{color:#b5731c;}
+.gb-when{margin-left:auto;font-size:9px;color:var(--brown3);font-weight:800;}
+.gb-text{font-size:12px;line-height:1.5;color:#4a4034;word-break:break-word;white-space:pre-wrap;}
+.gb-tag{font-size:8px;font-weight:900;border-radius:999px;padding:1px 6px;line-height:1.4;
+  background:var(--yellow);color:#5a4318;border:1.5px solid var(--brown3);white-space:nowrap;}
+.gb-tag.wait{background:#e9e4d4;color:#6b5b44;}
+.gb-empty{text-align:center;color:var(--brown3);font-size:11.5px;line-height:1.8;font-weight:800;
+  padding:20px 8px;border:2px dashed var(--brown3);border-radius:12px;background:rgba(255,255,255,.35);}
+.gb-note{margin-top:10px;font-size:9.5px;line-height:1.6;color:var(--brown3);font-weight:700;}
+.gb-note b{color:var(--coral);}
+
 </style>
 </head>
 <body>
@@ -1691,7 +1736,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     <div class="entry-card">
       <div class="entry-inner">
         <div class="step step-1">
-          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.10</span></div>
+          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.11</span></div>
           <div class="subtitle">PIXEL MUSIC VILLAGE · BUSKING EDITION</div>
           <div class="tagline">마을을 걷다 보면 악보가 반짝하고 나타나요.<br>줍고, 연주하고, 공연장에서 4파트 무대에 올라 보세요.</div>
           <div class="entry-sec">
@@ -1761,6 +1806,29 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="modal-body">
         <div class="sheet-hint">마을에 <b>악보 1장</b>이 가끔 반짝하며 나타나요. 직접 탭하거나 다가가서 <b>[액션]</b>으로 주우면 그 곡이 바로 흘러요. 악보는 <b>걸어서 갈 수 있는 자리</b>에만 생깁니다.</div>
         <div class="sheet-grid" id="sheetGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 광장 방명록 (v25.11) -->
+  <div class="modal" id="gbModal">
+    <div class="modal-card gb-card" style="width:min(520px,100%)">
+      <div class="modal-head">
+        <div><h2>📖 광장 방명록</h2><div class="sub">마을에 온 사람들이 한 줄씩 남기고 가요 · <b id="gbCount">0</b>개</div></div>
+        <div class="grow"></div>
+        <button class="xbtn" id="gbClose">닫기 ✕</button>
+      </div>
+      <div class="modal-body gb-body">
+        <div class="gb-write">
+          <div class="gb-who"><span class="gb-ic">✍️</span>내 닉네임 <b id="gbNick">배토리</b></div>
+          <textarea id="gbInput" maxlength="80" rows="2" placeholder="마을에 한 줄 인사를 남겨 보세요"></textarea>
+          <div class="gb-send-row">
+            <span class="gb-left" id="gbLeft">80자까지</span>
+            <button id="gbSend">📖 방명록 남기기</button>
+          </div>
+        </div>
+        <div class="gb-list" id="gbList"></div>
+        <div class="gb-note" id="gbNote"></div>
       </div>
     </div>
   </div>
@@ -2121,7 +2189,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="helpModal">
     <div class="modal-card" style="width:min(460px,100%)">
       <div class="modal-head">
-        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.10</div></div>
+        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.11</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="helpClose">닫기 ✕</button>
       </div>
@@ -2129,7 +2197,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <b>이동</b> · PC WASD/방향키, 모바일 왼쪽 조이스틱<br>
         <b>달리기</b> · Shift 누르고 있기 / R 토글 / 오른쪽 빨간 버튼<br>
         <b>상호작용</b> · E / Space / 모바일 액션 버튼<br>
-        <b>채팅</b> · Enter 또는 입력창 탭 · [채팅 접기]로 로그를 접어요<br>
+        <b>채팅</b> · Enter 또는 입력창 탭 · [채팅 접기]로 로그를 접어요 (접으면 조이스틱·버튼이 아래로 내려와요)<br>
+        <b>광장 방명록</b> · 분수 앞 <b>📖 방명록</b>에 다가가 [액션] 또는 탭 — 남긴 글은 마을에 온 모든 사람에게 보여요<br>
         <b>월드맵</b> · 왼쪽 위 미니맵 탭 (PC는 M)<br>
         <b>감정표현</b> · 오른쪽 5개 표정 버튼 / 숫자 1~5 (코디를 입으면 그 코디의 표정 그림으로 바뀌어요)<br>
         <b>공연장</b> · 무대 앞에서 <b>악기 파트</b>(베이스·일렉·드럼·마이크 중 어떤 노트를 칠지)와 <b>게임 스타일</b>(피아노타일 4레인·6프렛·터치믹스 패드·슈퍼스타 5레인 중 어떻게 칠지)을 따로 골라 16가지로 플레이해요. 노래는 언제나 <b>원곡 한 트랙</b>으로 나오고, 노트는 그 악기 소리에 맞춰 떨어져요.<br>
@@ -3745,6 +3814,43 @@ function sprSignpost(c, x, y) {
   px(c, x + 2, y + 7, 12, 4, '#b98d5c');
   px(c, x + 2, y + 7, 12, 1, '#d8ad7c');
   px(c, x + 4, y + 8, 7, 1, '#6b472c'.replace('6b472c', '6b452c'));
+}
+
+/* v25.11 — 광장 방명록 서가: 머리 위 나무 패 » 방명록 « + 펼친 방명록 + 기둥
+   (x, y = 왼쪽 위, 46 x 54 px, 발치가 y+54 = 타일 아래끝) */
+function sprGuestbook(c, x, y) {
+  /* 그림자 */
+  circ(c, x + 23, y + 51, 19, 'rgba(40,44,30,.18)');
+  /* 두 기둥 + 발 */
+  px(c, x + 8, y + 28, 4, 22, '#8a5a3a');
+  px(c, x + 34, y + 28, 4, 22, '#8a5a3a');
+  px(c, x + 8, y + 28, 1, 22, '#a97050');
+  px(c, x + 34, y + 28, 1, 22, '#a97050');
+  px(c, x + 5, y + 49, 10, 3, '#6b452c');
+  px(c, x + 31, y + 49, 10, 3, '#6b452c');
+  /* 나무 패 (제목) */
+  px(c, x + 5, y, 36, 14, '#6b452c');
+  px(c, x + 6, y + 1, 34, 12, '#b98d5c');
+  px(c, x + 6, y + 1, 34, 1, '#d8ad7c');
+  px(c, x + 7, y + 12, 32, 1, '#8a5a3a');
+  c.textAlign = 'center';
+  c.font = '900 8px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.fillStyle = '#4a2f1c';
+  c.fillText('방명록', x + 23, y + 10);
+  /* 펼친 방명록 (받침 + 두 페이지 + 책등) */
+  px(c, x + 1, y + 16, 44, 17, '#5d3a26');
+  px(c, x + 3, y + 18, 19, 13, '#fdfaf0');
+  px(c, x + 24, y + 18, 19, 13, '#fdfaf0');
+  px(c, x + 22, y + 18, 2, 13, '#dcc9a4');
+  for (let i = 0; i < 4; i++) {
+    px(c, x + 5, y + 20 + i * 3, 15, 1, '#cbb79a');
+    px(c, x + 26, y + 20 + i * 3, 15, 1, '#cbb79a');
+  }
+  /* 리본 */
+  px(c, x + 9, y + 33, 3, 6, '#e0708f');
+  px(c, x + 11, y + 33, 2, 4, '#c94a6f');
+  px(c, x + 34, y + 33, 3, 6, '#e0708f');
+  px(c, x + 36, y + 33, 2, 4, '#c94a6f');
 }
 
 function sprCabinet(c, x, y, cab) {
@@ -5390,6 +5496,9 @@ const plaza = makeScene({
 
     /* ---------- plaza furniture ---------- */
     sprSignpost(c, 20 * T + 2, 19 * T + 6); S.block(20, 19, 1, 1);
+    /* v25.11: 분수 바로 앞 광장 방명록 — 다롱 님 요청.
+       누구나 한 줄 남기고, 남긴 글은 마을에 온 모든 사람이 같은 책에서 본다. */
+    sprGuestbook(c, 27 * T - 2, 18 * T + 16 - 54); S.block(27, 18, 2, 1);
     /* v24.3: 광장의 마을게시판 구조물(판·기둥·충돌·상호작용)을 통째로 걷어냈다 —
        안내는 오른쪽 위 ? 버튼에 이미 있고, 다롱 님이 게시판 자체를 없애 달라고
        했다. 바닥은 광장 돌바닥이 그대로 남는다. */
@@ -5507,6 +5616,8 @@ const plaza = makeScene({
        표지판이 먼저 잡히던 문제 — 다롱 님 요청) */
     /* v16: the fountain is scenery — no [A] prompt floating over the water */
     /* v24.3: 마을게시판은 구조물 자체를 없앴다 (다롱 님 요청) */
+    /* v25.11: 광장 방명록 — 열면 다른 사람이 남긴 글까지 함께 보인다 */
+    { x: 27, y: 18, w: 2, h: 1, name: '방명록', act: 'guestbook', reach: 30 },
   ],
   /* v18: every plaza bench takes TWO — a left and a right place, so two
      players can sit side by side without overlapping (bench art is 44 px
@@ -7894,6 +8005,309 @@ const SheetNet = {
 };
 
 /* ============================================================
+   GUESTBOOK v25.11 — 광장 방명록 (다른 사람 글도 함께 보인다)
+   · 다롱 님: "광장에 들어오는 사람들이 방명록처럼 쓸 수 있게 하나 만들어줬으면
+     좋겠어. 방명록 쓰면 그거 눌렀을 때 다른사람들이 볼 수 있게!"
+   · 글이 사는 곳은 같은 Supabase 프로젝트의 public.town_guestbook 이다.
+     (RLS: 누구나 select / insert, 수정·삭제는 아무도 못 한다)
+     그래서 내 폰에서 남긴 글이 다른 사람 폰의 방명록에도 그대로 보인다.
+   · 서버에 닿지 않을 때는 기기에 먼저 담아 두고(pending), 다시 닿으면
+     자동으로 올린다. 그동안 '기기에만 저장됨' 이라고 정직하게 표시한다.
+   ============================================================ */
+'use strict';
+
+const GB_PATH = '/rest/v1/town_guestbook';
+const GB_LIST = 60;            /* 한 번에 보여 줄 글 수 */
+const GB_BODY_MAX = 80;
+const GB_POLL_MS = 9000;       /* 창이 열려 있는 동안 새 글 확인 간격 */
+const GB_GAP_MS = 5000;        /* 연속 등록 사이 최소 간격 */
+
+const Guestbook = {
+  entries: [],                 /* 서버에서 받은 글 (+ 기기에만 있는 글) */
+  pending: [],                 /* 아직 못 올린 글 */
+  mine: [],                    /* 내가 남긴 글 id (내 글 표시) */
+  mode: 'live',                /* live | offline */
+  busy: false,
+  lastPoll: 0,
+  lastPost: 0,
+  pollT: 0,
+  note: '',
+
+  mineKey: 'pixelmusic.guestbook.mine.v1',
+  pendingKey: 'pixelmusic.guestbook.pending.v1',
+  cacheKey: 'pixelmusic.guestbook.cache.v1',
+
+  headers() {
+    return { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+  },
+
+  async rest(path, opts) {
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { } }, 6000) : 0;
+    try {
+      const o = Object.assign({ headers: this.headers() }, opts || {});
+      if (ctl) o.signal = ctl.signal;
+      const r = await fetch(SB_URL + path, o);
+      if (!r.ok) {
+        let msg = 'sb ' + r.status;
+        try { const j = await r.json(); if (j && j.message) msg = j.message; } catch (e) { }
+        const err = new Error(msg); err.status = r.status; throw err;
+      }
+      const txt = await r.text();
+      return txt ? JSON.parse(txt) : null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  },
+
+  /* ---------- 이 기기에 남는 것 ---------- */
+  read(key, dflt) {
+    try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? dflt : v; } catch (e) { return dflt; }
+  },
+  write(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { }
+  },
+  loadLocal() {
+    this.mine = this.read(this.mineKey, []) || [];
+    this.pending = this.read(this.pendingKey, []) || [];
+    this.cache = this.read(this.cacheKey, []) || [];
+  },
+  addMine(id) {
+    if (!id) return;
+    const k = String(id);
+    if (this.mine.indexOf(k) >= 0) return;
+    this.mine.push(k);
+    if (this.mine.length > 200) this.mine = this.mine.slice(-200);
+    this.write(this.mineKey, this.mine);
+  },
+
+  /* ---------- 시간 표시 ---------- */
+  ago(iso) {
+    const t = Date.parse(iso);
+    if (!isFinite(t)) return '';
+    const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+    if (s < 60) return '방금';
+    if (s < 3600) return Math.floor(s / 60) + '분 전';
+    if (s < 86400) return Math.floor(s / 3600) + '시간 전';
+    if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
+    const d = new Date(t);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  },
+
+  nick() {
+    return String((typeof state !== 'undefined' && state.name) ? state.name : '나').slice(0, 12);
+  },
+
+  /* ---------- 서버 ---------- */
+  async fetchAll() {
+    const r = await this.rest(GB_PATH + '?select=id,nick,body,created_at&order=created_at.desc&limit=' + GB_LIST);
+    if (!Array.isArray(r)) throw new Error('unexpected answer');
+    return r;
+  },
+
+  async flushPending() {
+    if (!this.pending.length) return;
+    const left = [];
+    for (const p of this.pending) {
+      try {
+        const r = await this.rest(GB_PATH, {
+          method: 'POST',
+          headers: Object.assign({}, this.headers(), { Prefer: 'return=representation' }),
+          body: JSON.stringify([{ nick: p.nick, body: p.body }]),
+        });
+        const row = Array.isArray(r) ? r[0] : null;
+        if (row && row.id) this.addMine(row.id);
+        else left.push(p);
+      } catch (e) {
+        left.push(p);
+        if (e && e.status === 400) continue;      /* 잘못된 글은 계속 붙잡지 않는다 */
+      }
+    }
+    this.pending = left;
+    this.write(this.pendingKey, this.pending);
+  },
+
+  async load() {
+    this.loadLocal();
+    try {
+      await this.flushPending();
+      const rows = await this.fetchAll();
+      this.mode = 'live';
+      this.entries = rows;
+      this.cache = rows;
+      this.write(this.cacheKey, rows.slice(0, GB_LIST));
+    } catch (e) {
+      this.mode = 'offline';
+      this.entries = this.cache || [];
+    }
+    this.render();
+    return this.mode;
+  },
+
+  async post(nick, body) {
+    const r = await this.rest(GB_PATH, {
+      method: 'POST',
+      headers: Object.assign({}, this.headers(), { Prefer: 'return=representation' }),
+      body: JSON.stringify([{ nick: nick, body: body }]),
+    });
+    const row = Array.isArray(r) ? r[0] : null;
+    if (!row || !row.id) throw new Error('no row back');
+    return row;
+  },
+
+  keepLocal(nick, body) {
+    this.pending.push({ nick: nick, body: body, created_at: new Date().toISOString() });
+    if (this.pending.length > 10) this.pending = this.pending.slice(-10);
+    this.write(this.pendingKey, this.pending);
+  },
+
+  /* ---------- 화면 ---------- */
+  open() {
+    if (typeof openModal !== 'function') return;
+    this.loadLocal();
+    if (!this.entries.length) this.entries = (this.cache || []).slice();
+    const nick = document.getElementById('gbNick');
+    if (nick) nick.textContent = this.nick();
+    const inp = document.getElementById('gbInput');
+    if (inp) { inp.value = ''; this.updateLeft(); }
+    openModal('gbModal');
+    this.render();
+    this.load();
+    clearInterval(this.pollT);
+    this.lastPoll = Date.now();
+    this.pollT = setInterval(() => {
+      if (typeof state === 'undefined' || state.modal !== 'gbModal') { clearInterval(this.pollT); this.pollT = 0; return; }
+      if (this.busy) return;
+      if (Date.now() - this.lastPoll < GB_POLL_MS) return;
+      this.lastPoll = Date.now();
+      this.load();
+    }, 2500);
+  },
+
+  updateLeft() {
+    const inp = document.getElementById('gbInput');
+    const el = document.getElementById('gbLeft');
+    if (!inp || !el) return;
+    const n = (inp.value || '').length;
+    el.textContent = n ? (n + ' / ' + GB_BODY_MAX) : (GB_BODY_MAX + '자까지');
+    el.classList.toggle('full', n >= GB_BODY_MAX);
+  },
+
+  async send() {
+    const inp = document.getElementById('gbInput');
+    const btn = document.getElementById('gbSend');
+    if (!inp) return;
+    const body = String(inp.value || '').replace(/\s+/g, ' ').trim();
+    if (!body) { try { inp.focus(); } catch (e) { } return; }
+    if (body.length > GB_BODY_MAX) {
+      if (typeof toast === 'function') toast('📖 ' + GB_BODY_MAX + '자까지만 남길 수 있어요', 2200);
+      return;
+    }
+    if (this.busy) return;
+    const now = Date.now();
+    if (now - this.lastPost < GB_GAP_MS) {
+      if (typeof toast === 'function') toast('📖 조금 뒤에 다시 남겨 주세요', 1800);
+      return;
+    }
+    this.lastPost = now;
+    this.busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '남기는 중…'; }
+    const nick = this.nick();
+    let ok = false;
+    try {
+      const row = await this.post(nick, body);
+      this.addMine(row.id);
+      this.mode = 'live';
+      ok = true;
+    } catch (e) {
+      this.mode = 'offline';
+      this.keepLocal(nick, body);
+    }
+    this.busy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📖 방명록 남기기'; }
+    inp.value = '';
+    this.updateLeft();
+    if (ok) {
+      if (typeof sfxBlip === 'function') sfxBlip();
+      if (typeof addBubble === 'function') addBubble('player', '📖', 1.4);
+      if (typeof toast === 'function') toast('📖 방명록에 남겼어요', 1800);
+      await this.load();
+    } else {
+      this.entries = this.pendingRows().concat(this.cache || []);
+      this.render();
+      if (typeof toast === 'function') toast('📖 지금은 서버에 닿지 않아 기기에 담아 뒀어요 · 연결되면 올라가요', 3200);
+    }
+  },
+
+  pendingRows() {
+    return this.pending.map((p, i) => ({
+      id: 'local-' + i, nick: p.nick, body: p.body,
+      created_at: p.created_at || new Date().toISOString(), local: true,
+    }));
+  },
+
+  render() {
+    const box = document.getElementById('gbList');
+    if (!box) return;
+    /* 다시 그려도 읽고 있던 자리를 잃지 않게 (9초마다 새 글 확인) */
+    const scroller = box.closest('.modal-body');
+    const keepTop = scroller ? scroller.scrollTop : 0;
+    const firstId = this._firstId;
+    const rows = this.pendingRows().concat(this.entries || []);
+    const cnt = document.getElementById('gbCount');
+    if (cnt) cnt.textContent = String(rows.length);
+    if (!rows.length) {
+      box.innerHTML = '<div class="gb-empty">📖 아직 방명록이 비어 있어요.<br>마을에 온 첫 인사를 남겨 보세요!</div>';
+    } else {
+      const mine = this.mine.map(String);
+      box.innerHTML = rows.map((e) => {
+        const isMine = e.local || mine.indexOf(String(e.id)) >= 0;
+        const badge = e.local ? '<span class="gb-tag wait">기기에만 저장됨</span>'
+          : (isMine ? '<span class="gb-tag me">내 글</span>' : '');
+        return '<div class="gb-card' + (isMine ? ' mine' : '') + (e.local ? ' local' : '') + '">' +
+          '<div class="gb-row"><span class="gb-nick">' + escapeHtml(String(e.nick || '누군가')) + '</span>' + badge +
+          '<span class="gb-when">' + escapeHtml(this.ago(e.created_at)) + '</span></div>' +
+          '<div class="gb-text">' + escapeHtml(String(e.body || '')) + '</div></div>';
+      }).join('');
+    }
+    const note = document.getElementById('gbNote');
+    if (note) {
+      note.innerHTML = this.mode === 'offline'
+        ? '📴 지금은 서버에 닿지 않아 이 기기에 있던 글만 보여요. 새 글은 기기에 담아 두고 연결되면 올라가요.'
+        : '📖 여기 남긴 글은 <b>마을에 접속한 모든 사람</b>의 방명록에 그대로 보여요. 글은 최근 300개까지 남아요.';
+    }
+    if (scroller) {
+      const newFirst = rows.length ? String(rows[0].id) : '';
+      /* 새 글이 맨 위에 생겼을 때만 맨 위로, 아니면 읽던 자리 그대로 */
+      scroller.scrollTop = (firstId && newFirst !== firstId) ? 0 : keepTop;
+    }
+    this._firstId = rows.length ? String(rows[0].id) : '';
+  },
+
+  state() {
+    return { mode: this.mode, entries: (this.entries || []).length, pending: this.pending.length, mine: this.mine.length };
+  },
+};
+
+/* input helpers — ui.js 가 모두 정의된 뒤에 guestbookWire() 로 연결한다
+   ($ · overlayCloses 는 ui.js 의 것이라 이 파일 로드 시점에는 아직 없다) */
+function guestbookWire() {
+  const inp = document.getElementById('gbInput');
+  if (inp) {
+    inp.addEventListener('input', () => Guestbook.updateLeft());
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Guestbook.send(); }
+    });
+  }
+  const btn = document.getElementById('gbSend');
+  if (btn) btn.addEventListener('click', () => Guestbook.send());
+  const cl = document.getElementById('gbClose');
+  if (cl) cl.addEventListener('click', () => { if (typeof closeModal === 'function') closeModal(); });
+  if (typeof overlayCloses === 'function') overlayCloses('gbModal');
+  Guestbook.loadLocal();
+}
+
+/* ============================================================
    MUSIC v16 — real audio files, no YouTube player anywhere
    · Every song is a small MP3 in `assets/audio/` (mono, ~72 kbps),
      fetched once and decoded into an AudioBuffer. Playback is plain
@@ -9408,23 +9822,24 @@ function fitChartToStyle(src, inst, style) {
         const k = Math.log((+s.f) / fmin) / Math.log(fmax / fmin);
         r = 2 - Math.max(0, Math.min(2, Math.floor(k * 3)));
       } else r = p > 0.66 ? 0 : p > 0.33 ? 1 : 2;
-      /* 같은 줄의 옆 칸을 먼저, 그다음 위·아래 줄 — 가까운 패드부터 */
+      /* v25.11 — 같은 줄의 바로 옆 칸 → 같은 줄 두 칸 → 가까운 위·아래 줄
+         순서로만 옮긴다. 대각선 반대편으로 멀리 튀지 않게 (다롱 님:
+         "옆 패드로 분산할 때도 바로 옆 인접 패드로 자연스럽게") */
       let c = c0, rr = r;
       if (padAt[r * 4 + c0] != null && n.t - padAt[r * 4 + c0] < PAD_QUIET) {
-        let best = null, bestW = 99;
-        for (let dr = 0; dr <= 1; dr++) {
-          for (const row of (dr ? [r - 1, r + 1] : [r])) {
-            if (row < 0 || row > 2) continue;
-            for (const d of [1, -1, 2, -2, 3, -3]) {
-              const cc = c0 + d;
-              if (cc < 0 || cc > 3) continue;
-              const lane = row * 4 + cc;
-              if (!padFree(lane, n.t)) continue;
-              const w = Math.abs(d) + dr * 1.5;
-              if (w < bestW) { bestW = w; best = { c: cc, r: row }; }
-            }
-          }
-          if (best) break;
+        const ORDER = [
+          [0, 1], [0, -1], [0, 2], [0, -2],
+          [1, 1], [-1, 1], [1, -1], [-1, -1], [1, 2], [-1, 2], [1, -2], [-1, -2],
+          [0, 3], [1, 3], [-1, 3], [0, -3], [1, -3], [-1, -3],
+        ];
+        let best = null;
+        for (const [dr, d] of ORDER) {
+          const row = r + dr, cc = c0 + d;
+          if (row < 0 || row > 2 || cc < 0 || cc > 3) continue;
+          const lane = row * 4 + cc;
+          if (!padFree(lane, n.t)) continue;
+          best = { c: cc, r: row };
+          break;
         }
         if (best) { c = best.c; rr = best.r; }   /* 빈 패드가 없으면 그대로(아래 그리기에서 구분) */
       }
@@ -9491,7 +9906,52 @@ function buildStemChart(inst, mode) {
     if (inst === 'mic') n.x = 0.1 + n.lane * 0.2;
     notes.push(n);
   }
+  /* v25.11 — 드럼·일렉·보컬은 한 번 더 솎아 낸다.
+     다롱 님: "드럼노트가 너무 어려운데.. 살짝 난이도 조정 가능해?" ·
+              "갑자기 우르르 나올 때 급 당황하게 되ㅋㅋ" ·
+              "베이스는 괜찮은 것 같고 일렉, 보컬쪽도!"
+     스템에서 뽑은 노트는 잔 하이햇·고스트 노트까지 501개라 1초에 4~5개씩
+     몰리는 필인 구간이 있었다. 강한 메인 비트·멜로디·롱노트를 남기고
+     파트별 최소 간격을 지키게 고르면 1초에 3~4개 안쪽으로 고르게 흐른다.
+     (베이스는 그대로 — 다롱 님이 지금 난이도가 좋다고 했다) */
+  if (inst === 'drums' || inst === 'guitar' || inst === 'mic') {
+    return thinToComfort(notes, inst, practice);
+  }
   return notes;
+}
+
+/* 노트 솎기 — 한 번에 우르르 쏟아지지 않게
+   · 파트별 최소 간격(초) 안에 또 오는 노트는 버린다
+   · 뒤에 오는 노트가 롱노트이거나 훨씬 세면 약한 쪽을 덜어내고 그것을 남긴다
+   · 드럼은 같은 순간의 두 손 코드를 가끔(1.2초에 한 번까지) 남긴다 */
+function thinToComfort(src, inst, practice) {
+  const BASE = inst === 'drums' ? 0.22 : inst === 'guitar' ? 0.19 : 0.15;
+  const MIN_GAP = practice ? BASE * 1.2 : BASE;
+  const CHORD = 0.05;                    /* 같은 순간 두 패드 */
+  const CHORD_GAP = 1.2;                 /* 코드는 이 간격을 두고 한 번까지만 */
+  const out = [];
+  let lastChord = -9;
+  const strong = (n) => (n.vel || 0) >= 0.85 || (n.dur || 0) > 0.1;
+  for (const n of src) {
+    if (!out.length) { out.push(n); continue; }
+    const prev = out[out.length - 1];
+    const dt = n.t - prev.t;
+    if (dt >= MIN_GAP) { out.push(n); continue; }
+    if (dt < CHORD && inst === 'drums') {
+      /* 두 손으로 같이 치는 코드 — 둘 다 세고, 최근 코드가 없을 때만 */
+      if ((prev.vel || 0) >= 0.5 && (n.vel || 0) >= 0.5 && prev.t - lastChord >= CHORD_GAP) {
+        out.push(n); lastChord = n.t;
+      } else if ((n.vel || 0) > (prev.vel || 0)) { out.pop(); out.push(n); }
+      continue;
+    }
+    /* 너무 가까운 잔타 — 더 중요한 쪽만 남긴다 */
+    const better = strong(n) && !strong(prev) ? true : ((n.vel || 0) > (prev.vel || 0) + 0.12);
+    if (better) {
+      const before = out.length > 1 ? out[out.length - 2] : null;
+      if (!before || prev.t - before.t >= MIN_GAP) { out.pop(); out.push(n); }
+    }
+  }
+  return out;
 }
 
 function buildChart(inst, mode, style) {
@@ -12311,7 +12771,7 @@ function nearestInteract() {
     /* v18.1: a bench is solid, so the player can only come within about
        20-26 px of its middle — give seats a proper reach (v21: a hall chair
        is a single solid tile, so the reach is wider still) */
-    const reach = it.act === 'screen' ? 40 : (it.act === 'seat' ? (it.seat && it.seat.bench ? 34 : 46) : 20);
+    const reach = it.reach || (it.act === 'screen' ? 40 : (it.act === 'seat' ? (it.seat && it.seat.bench ? 34 : 46) : 20));
     if (d < reach && rank < bestD) { best = { kind: 'obj', it }; bestD = rank; }
   }
   if (state.scene === 'plaza') {
@@ -18674,6 +19134,7 @@ function enterWorld() {
   /* v18: join the online room (presence + broadcast); offline is fine */
   try { NetPlay.start(); setTimeout(() => NetPlay.paintHud(), 900); } catch (e) { }
   updateRunBtn();
+  updateChatDock();
   ac();
   /* v16: the cosy v1 village loop comes back, quiet, under everything */
   try { VillageBgm.start(); } catch (e) { }
@@ -18809,6 +19270,7 @@ function runInteract(it) {
     case 'yarn': showDialog('털실 선반', '로즈·민트·라일락… 오늘은 무슨 색으로 떠 볼까요? 작업대에서 도안을 골라 색칠해 보세요 🧶'); sfxBlip(); break;
     case 'shop': openShop(); break;
     case 'sheet': pickSheet(it.sheet); break;
+    case 'guestbook': if (typeof Guestbook !== 'undefined') Guestbook.open(); break;
     case 'seat': sitDown(it.seat); break;
     default: break;
   }
@@ -19694,6 +20156,8 @@ const Chat = {
         '<b>' + escapeHtml(l.name) + '</b> ' + escapeHtml(l.text) + '</div>';
     }).join('');
     box.scrollTop = box.scrollHeight;
+    /* v25.11: 로그가 길어지면 채팅창 키가 바뀌니 버튼 높이도 다시 잡는다 */
+    if (typeof updateChatDock === 'function') updateChatDock();
   },
   send() {
     const inp = $('chatInput');
@@ -19731,7 +20195,33 @@ function toggleChat(force) {
   bar.classList.toggle('collapsed', collapse);
   const t = $('chatToggle');
   if (t) t.innerHTML = collapse ? '채팅 펼치기 <span>▴</span>' : '채팅 접기 <span>▾</span>';
+  updateChatDock();
 }
+
+/* ---------- v25.11: 조이스틱·액션 버튼이 채팅창 위로 올라간다 ----------
+   다롱 님: "조이스틱 버튼 배치 이런형식으로 채팅창을 열면 위로 올라가고
+   접으면 내려가고" (개구락지마을 참고 화면)
+   채팅창이 열려 있으면 그 높이(--dock)만큼 조이스틱·점프·액션·표정 버튼을
+   통째로 올리고, 접으면 0 으로 되돌려 화면 아래로 내린다. */
+function updateChatDock() {
+  const bar = $('chatBar');
+  const root = document.documentElement;
+  if (!bar || !root) return;
+  const open = !bar.classList.contains('collapsed');
+  let dock = 0;
+  if (open && state.entered) {
+    const r = bar.getBoundingClientRect();
+    const vh = (cam && cam.vh) || window.innerHeight || 844;
+    dock = Math.max(0, Math.round(vh - r.top));
+  }
+  root.style.setProperty('--dock', dock + 'px');
+  if (document.body) document.body.classList.toggle('chat-open', open && state.entered);
+}
+if (typeof ResizeObserver !== 'undefined' && $('chatBar')) {
+  try { new ResizeObserver(() => updateChatDock()).observe($('chatBar')); } catch (e) { }
+}
+window.addEventListener('resize', () => updateChatDock());
+window.addEventListener('orientationchange', () => setTimeout(updateChatDock, 260));
 
 /* ---------- jump button (v21: the run toggle is gone — walking is already
    quick, so the button is a 🦘 폴짝) ---------- */
@@ -19894,6 +20384,7 @@ if ($('btnJump')) {
 }
 bindTap($('chatSend'), () => Chat.send());
 bindTap($('chatToggle'), () => toggleChat());
+if (typeof guestbookWire === 'function') guestbookWire();
 if ($('chatInput')) {
   $('chatInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); Chat.send(); }
