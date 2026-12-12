@@ -9640,10 +9640,12 @@ const RhythmBoard = {
     let moved = false;
     try { moved = !!localStorage.getItem(RH_MOVED_KEY); } catch (e) { }
     if (!moved) {
-      let old = null;
-      try { old = JSON.parse(localStorage.getItem(RH_KEY_OLD) || 'null'); } catch (e) { old = null; }
-      if (!old) { try { old = JSON.parse(localStorage.getItem(RH_KEY_OLDEST) || 'null'); } catch (e) { old = null; } }
-      if (old && typeof old === 'object') {
+      /* v2·v1 둘 다 있을 수 있다 (v25.9 는 v1 을 먼저 읽었다) — 둘 다 합치고 중복만 덜어낸다 */
+      let olds = [];
+      for (const key of [RH_KEY_OLD, RH_KEY_OLDEST]) {
+        try { const o = JSON.parse(localStorage.getItem(key) || 'null'); if (o && typeof o === 'object') olds.push(o); } catch (e) { }
+      }
+      for (const old of olds) {
         for (const inst in RH_NATIVE_STYLE) {
           const rows = Array.isArray(old[inst]) ? old[inst] : [];
           if (!rows.length) continue;
@@ -9652,6 +9654,7 @@ const RhythmBoard = {
             const c = this.clean(e);
             c.inst = inst; c.style = RH_NATIVE_STYLE[inst]; c.legacy = true;
             if (!c.ts) c.ts = Date.now();
+            if (base[k].some(x => x.ts === c.ts && x.name === c.name && x.score === c.score)) continue;
             base[k].push(c);
           }
           base[k] = this.sortRows(base[k]);
