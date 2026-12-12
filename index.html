@@ -12359,12 +12359,20 @@ function updatePrompt() {
    다롱 님: "앉기 같은 버튼이 캐릭터 바로 위에 있어서 캐릭터를 가려 발 아래로 둘 수 있어?"
    안내 버튼·일어나기 카드는 화면 가운데 고정 높이(캐릭터 머리 높이)에 떠 있었다.
    이제 매 프레임 캐릭터의 발 위치(w2s)에 붙여, 발끝 바로 아래에 놓는다. */
+const FOOT_CARD_SIZE = new WeakMap();
 function placeFootCard(el, gap) {
   if (!el) return;
   const pt = w2s(player.x, player.y);
   const vw = cam.vw || window.innerWidth || 390;
   const vh = cam.vh || window.innerHeight || 844;
-  const w = el.offsetWidth || 120, hh = el.offsetHeight || 30;
+  /* 크기는 0.25초에 한 번만 잰다 (매 프레임 offsetWidth 는 레이아웃을 다시 돌린다) */
+  const now = performance.now();
+  let sz = FOOT_CARD_SIZE.get(el);
+  if (!sz || now - sz.t > 250) {
+    sz = { w: el.offsetWidth || 120, h: el.offsetHeight || 30, t: now };
+    FOOT_CARD_SIZE.set(el, sz);
+  }
+  const w = sz.w, hh = sz.h;
   let x = pt.x;
   let y = pt.y + (gap == null ? 10 : gap);
   if (y + hh > vh - 8) y = Math.max(6, vh - 8 - hh);
