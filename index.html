@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='24'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
-<title>ToRi_Town v25.11 · 픽셀 음악 마을</title>
+<title>ToRi_Town v25.12 · 픽셀 음악 마을</title>
 <meta name="description" content="ToRi_Town v14 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
 <style>
 /* ============================================================
@@ -121,6 +121,18 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .mini-pill{display:none;align-items:center;gap:4px;background:var(--cream2);border:2px solid var(--brown);
   border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900;color:var(--brown);cursor:pointer;box-shadow:var(--shadow);}
 #exitBtn.show{display:inline-flex;}
+
+/* v25.12 — 우측 위 서울 날씨 배지 */
+#wxPill{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#fbf5e2,#f0e6c8);
+  border:2.5px solid var(--brown);border-radius:999px;padding:2px 10px 2px 8px;box-shadow:var(--shadow);
+  font-size:10.5px;font-weight:900;color:var(--brown);letter-spacing:.2px;cursor:pointer;
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+#wxPill:active{transform:translateY(2px);box-shadow:none;}
+#wxPill.wet{background:linear-gradient(180deg,#e6eef8,#cfe0f2);border-color:#3f5d8a;color:#2f4a72;}
+#wxPill.snow{background:linear-gradient(180deg,#f6fbff,#e2eefb);border-color:#5d7fa8;color:#3a5c84;}
+#wxPill.night{background:linear-gradient(180deg,#3a3560,#272244);border-color:#1a1730;color:#efe8ff;}
+#wxPill.night.wet{background:linear-gradient(180deg,#333a5e,#1f2440);}
+@media (max-width:430px){ #wxPill{font-size:10px;padding:2px 8px 2px 7px;} }
 
 /* ---------------- interaction prompt ---------------- */
 #prompt{position:absolute;left:50%;bottom:266px;transform:translate(-50%,8px);opacity:0;transition:opacity .12s,transform .12s;
@@ -1621,6 +1633,32 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .gb-note{margin-top:10px;font-size:9.5px;line-height:1.6;color:var(--brown3);font-weight:700;}
 .gb-note b{color:var(--coral);}
 
+/* ============================================================
+   v25.12 — 소원 분수의 동전 던지기 이펙트 (분수 물속으로 동전이 퐁당)
+   ============================================================ */
+#wishFx{position:fixed;inset:0;pointer-events:none;z-index:220;overflow:hidden;}
+.wish-coin{position:absolute;width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fffbe0,#ffd75e 42%,#e6a512 72%,#a06c00 100%);
+  border:2px solid #7d5400;box-shadow:0 0 14px rgba(255,208,70,.95),0 0 30px rgba(255,186,40,.55);
+  will-change:transform;}
+.wish-coin i{position:absolute;inset:3px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);}
+.wish-splash{position:absolute;border-radius:50%;
+  background:radial-gradient(circle,rgba(198,238,255,.9) 0%,rgba(160,214,246,.5) 45%,rgba(140,196,236,0) 72%);
+  animation:wishSplash .58s ease-out forwards;}
+@keyframes wishSplash{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.45);opacity:0}}
+.wish-ripple{position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(206,240,255,.95);
+  box-shadow:0 0 16px rgba(170,224,255,.75);animation:wishRipple .9s cubic-bezier(.2,.7,.3,1) forwards;}
+@keyframes wishRipple{0%{transform:scale(.35);opacity:.95}100%{transform:scale(6.4);opacity:0}}
+.wish-spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6c8;
+  box-shadow:0 0 10px #ffd54a,0 0 20px rgba(255,196,60,.7);animation:wishSpark .74s ease-out forwards;}
+@keyframes wishSpark{0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--dx,0),var(--dy,-30px)) scale(.25);opacity:0}}
+.wish-msg{position:absolute;transform:translate(-50%,0);font-size:13px;font-weight:900;color:#7a4a00;
+  text-shadow:0 1px 0 #fff8d8,0 0 12px rgba(255,214,90,.95);white-space:nowrap;animation:wishMsg 1s ease-out forwards;}
+@keyframes wishMsg{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}
+  22%{opacity:1;transform:translate(-50%,-8px) scale(1.06)}
+  100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
+
 </style>
 </head>
 <body>
@@ -1679,6 +1717,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <span class="zp-name" id="zoneName">픽셀 마을</span>
         <span class="zp-sub" id="zoneSub">PLAZA</span>
       </div>
+      <!-- v25.12 — 서울 실시간 날씨 (다롱 님: "날씨가 동기화되는게 가능할까?") -->
+      <button id="wxPill" class="wx-pill" title="서울 실시간 날씨">🌤️ 날씨 …</button>
       <button class="mini-pill" id="exitBtn">↩ 마을로</button>
     </div>
 
@@ -1736,7 +1776,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     <div class="entry-card">
       <div class="entry-inner">
         <div class="step step-1">
-          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.11</span></div>
+          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.12</span></div>
           <div class="subtitle">PIXEL MUSIC VILLAGE · BUSKING EDITION</div>
           <div class="tagline">마을을 걷다 보면 악보가 반짝하고 나타나요.<br>줍고, 연주하고, 공연장에서 4파트 무대에 올라 보세요.</div>
           <div class="entry-sec">
@@ -1810,21 +1850,21 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     </div>
   </div>
 
-  <!-- 광장 방명록 (v25.11) -->
+  <!-- v25.11 — 광장 방명록 / v25.12 — 소원 분수 (분수대에 동전을 던져 소원 빈다) -->
   <div class="modal" id="gbModal">
     <div class="modal-card gb-card" style="width:min(520px,100%)">
       <div class="modal-head">
-        <div><h2>📖 광장 방명록</h2><div class="sub">마을에 온 사람들이 한 줄씩 남기고 가요 · <b id="gbCount">0</b>개</div></div>
+        <div><h2>🪙 소원 분수 (방명록)</h2><div class="sub">분수대에 동전을 던지고 한 줄 소원을 빌어 보세요 · <b id="gbCount">0</b>개</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="gbClose">닫기 ✕</button>
       </div>
       <div class="modal-body gb-body">
         <div class="gb-write">
-          <div class="gb-who"><span class="gb-ic">✍️</span>내 닉네임 <b id="gbNick">배토리</b></div>
-          <textarea id="gbInput" maxlength="80" rows="2" placeholder="마을에 한 줄 인사를 남겨 보세요"></textarea>
+          <div class="gb-who"><span class="gb-ic">🪙</span>동전을 던지는 사람 <b id="gbNick">배토리</b></div>
+          <textarea id="gbInput" maxlength="80" rows="2" placeholder="분수대에 동전을 던지며 빌고 싶은 소원을 한 줄로"></textarea>
           <div class="gb-send-row">
             <span class="gb-left" id="gbLeft">80자까지</span>
-            <button id="gbSend">📖 방명록 남기기</button>
+            <button id="gbSend">🪙 동전 던져 소원 빌기</button>
           </div>
         </div>
         <div class="gb-list" id="gbList"></div>
@@ -2189,7 +2229,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="helpModal">
     <div class="modal-card" style="width:min(460px,100%)">
       <div class="modal-head">
-        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.11</div></div>
+        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.12</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="helpClose">닫기 ✕</button>
       </div>
@@ -5496,9 +5536,9 @@ const plaza = makeScene({
 
     /* ---------- plaza furniture ---------- */
     sprSignpost(c, 20 * T + 2, 19 * T + 6); S.block(20, 19, 1, 1);
-    /* v25.11: 분수 바로 앞 광장 방명록 — 다롱 님 요청.
-       누구나 한 줄 남기고, 남긴 글은 마을에 온 모든 사람이 같은 책에서 본다. */
-    sprGuestbook(c, 27 * T - 2, 18 * T + 16 - 54); S.block(27, 18, 2, 1);
+    /* v25.12 — 소원 분수: v25.11 의 나무 방명록 서가는 걷어냈다 (다롱 님:
+       "분수가 있으니까 분수대에 동전 넣어서 소원비는 컨셉으로 방명록을
+       표지판 대신"). 분수대 자체가 방명록이 된다. */
     /* v24.3: 광장의 마을게시판 구조물(판·기둥·충돌·상호작용)을 통째로 걷어냈다 —
        안내는 오른쪽 위 ? 버튼에 이미 있고, 다롱 님이 게시판 자체를 없애 달라고
        했다. 바닥은 광장 돌바닥이 그대로 남는다. */
@@ -5614,10 +5654,10 @@ const plaza = makeScene({
   interacts: [
     /* v20: 안내 표지판은 그림만 남기고 상호작용은 없앴다 (벤치를 누르려다
        표지판이 먼저 잡히던 문제 — 다롱 님 요청) */
-    /* v16: the fountain is scenery — no [A] prompt floating over the water */
     /* v24.3: 마을게시판은 구조물 자체를 없앴다 (다롱 님 요청) */
-    /* v25.11: 광장 방명록 — 열면 다른 사람이 남긴 글까지 함께 보인다 */
-    { x: 27, y: 18, w: 2, h: 1, name: '방명록', act: 'guestbook', reach: 30 },
+    /* v25.12 — 소원 분수: 분수대에 다가가면 발 아래 [A 🪙 소원 빌기],
+       분수대를 직접 눌러도 열린다. 열면 다른 사람의 소원까지 함께 보인다. */
+    { x: 23, y: 12, w: 6, h: 6, name: '🪙 소원 빌기', act: 'wish', reach: 34 },
   ],
   /* v18: every plaza bench takes TWO — a left and a right place, so two
      players can sit side by side without overlapping (bench art is 44 px
@@ -8005,12 +8045,17 @@ const SheetNet = {
 };
 
 /* ============================================================
-   GUESTBOOK v25.11 — 광장 방명록 (다른 사람 글도 함께 보인다)
+   GUESTBOOK v25.12 — 소원 분수 (광장 분수대가 방명록)
    · 다롱 님: "광장에 들어오는 사람들이 방명록처럼 쓸 수 있게 하나 만들어줬으면
      좋겠어. 방명록 쓰면 그거 눌렀을 때 다른사람들이 볼 수 있게!"
+   · v25.12 — 다롱 님: "분수가 있으니까 분수대에 동전 넣어서 소원비는 컨셉으로
+     방명록을 표지판 대신 동전 던지기나 동전 던져 소원빌기 이런느낌은 어때?"
+     그래서 광장 분수대 자체가 방명록이 됐다. 다가가면 [A 🪙 소원 빌기],
+     분수대를 직접 누르면 열리고, 소원을 던지면 황금 동전이 포물선을 그리며
+     분수 물속으로 퐁당 빠진다.
    · 글이 사는 곳은 같은 Supabase 프로젝트의 public.town_guestbook 이다.
      (RLS: 누구나 select / insert, 수정·삭제는 아무도 못 한다)
-     그래서 내 폰에서 남긴 글이 다른 사람 폰의 방명록에도 그대로 보인다.
+     그래서 내 폰에서 남긴 소원이 다른 사람 폰의 소원 분수에도 그대로 보인다.
    · 서버에 닿지 않을 때는 기기에 먼저 담아 두고(pending), 다시 닿으면
      자동으로 올린다. 그동안 '기기에만 저장됨' 이라고 정직하게 표시한다.
    ============================================================ */
@@ -8162,8 +8207,9 @@ const Guestbook = {
   },
 
   /* ---------- 화면 ---------- */
-  open() {
+  open(kind) {
     if (typeof openModal !== 'function') return;
+    this.theme = kind || 'fountain';
     this.loadLocal();
     if (!this.entries.length) this.entries = (this.cache || []).slice();
     const nick = document.getElementById('gbNick');
@@ -8200,18 +8246,18 @@ const Guestbook = {
     const body = String(inp.value || '').replace(/\s+/g, ' ').trim();
     if (!body) { try { inp.focus(); } catch (e) { } return; }
     if (body.length > GB_BODY_MAX) {
-      if (typeof toast === 'function') toast('📖 ' + GB_BODY_MAX + '자까지만 남길 수 있어요', 2200);
+      if (typeof toast === 'function') toast('🪙 소원은 ' + GB_BODY_MAX + '자까지만 적을 수 있어요', 2200);
       return;
     }
     if (this.busy) return;
     const now = Date.now();
     if (now - this.lastPost < GB_GAP_MS) {
-      if (typeof toast === 'function') toast('📖 조금 뒤에 다시 남겨 주세요', 1800);
+      if (typeof toast === 'function') toast('🪙 조금 뒤에 다시 던져 주세요', 1800);
       return;
     }
     this.lastPost = now;
     this.busy = true;
-    if (btn) { btn.disabled = true; btn.textContent = '남기는 중…'; }
+    if (btn) { btn.disabled = true; btn.textContent = '🪙 던지는 중…'; }
     const nick = this.nick();
     let ok = false;
     try {
@@ -8224,19 +8270,120 @@ const Guestbook = {
       this.keepLocal(nick, body);
     }
     this.busy = false;
-    if (btn) { btn.disabled = false; btn.textContent = '📖 방명록 남기기'; }
+    if (btn) { btn.disabled = false; btn.textContent = '🪙 동전 던져 소원 빌기'; }
     inp.value = '';
     this.updateLeft();
-    if (ok) {
-      if (typeof sfxBlip === 'function') sfxBlip();
-      if (typeof addBubble === 'function') addBubble('player', '📖', 1.4);
-      if (typeof toast === 'function') toast('📖 방명록에 남겼어요', 1800);
-      await this.load();
-    } else {
-      this.entries = this.pendingRows().concat(this.cache || []);
-      this.render();
-      if (typeof toast === 'function') toast('📖 지금은 서버에 닿지 않아 기기에 담아 뒀어요 · 연결되면 올라가요', 3200);
+    /* v25.12 — 소원을 빌면 창을 덮고 분수에 동전을 실제로 던지는 장면을 보여 준 뒤,
+       목록을 다시 연다 (다롱 님: "동전이 포물선을 그리며 분수대 물속으로 퐁당") */
+    this.finishWish(ok);
+  },
+
+  finishWish(posted) {
+    try { if (typeof closeModal === 'function') closeModal(); } catch (e) { }
+    const after = () => {
+      if (typeof addBubble === 'function') { try { addBubble('player', '🪙', 1.4); } catch (e) { } }
+      if (typeof toast === 'function') {
+        toast(posted ? '🪙 소원을 빌었어요 · 이뤄지길!' : '🪙 소원을 기기에 담아 뒀어요 · 연결되면 올라가요', posted ? 1900 : 3200);
+      }
+      if (posted) {
+        this.load().then(() => { try { this.open('fountain'); } catch (e) { } })
+          .catch(() => { try { this.open('fountain'); } catch (e) { } });
+      } else {
+        this.entries = this.pendingRows().concat(this.cache || []);
+        try { this.open('fountain'); } catch (e) { }
+      }
+    };
+    try { this.coinToss(after); } catch (e) { after(); }
+  },
+
+  /* ---------- 동전 던지기 이펙트 (v25.12) ----------
+     캐릭터 발에서 황금 동전이 포물선을 그리고, 분수 물속에 퐁당 빠져
+     물결·반짝임이 퍼진다. DOM 으로 그려서 모달이 닫혔든 열렸든 위에 뜬다. */
+  fxRoot() {
+    let fx = document.getElementById('wishFx');
+    if (!fx) {
+      fx = document.createElement('div');
+      fx.id = 'wishFx';
+      document.body.appendChild(fx);
     }
+    return fx;
+  },
+  coinToss(done) {
+    const fx = this.fxRoot();
+    fx.innerHTML = '';
+    const pt = (typeof fountainScreen === 'function') ? fountainScreen()
+      : { x: window.innerWidth / 2, y: window.innerHeight * 0.6, vw: window.innerWidth, vh: window.innerHeight };
+    let sx = pt.vw * 0.5, sy = pt.vh * 0.9;
+    try {
+      if (typeof state !== 'undefined' && state.entered && typeof w2s === 'function') {
+        const p = w2s(player.x, player.y - 6);
+        sx = p.x; sy = p.y - 8;
+      }
+    } catch (e) { }
+    sx = Math.max(22, Math.min(pt.vw - 22, sx));
+    sy = Math.max(60, Math.min(pt.vh - 30, sy));
+    const coin = document.createElement('div');
+    coin.className = 'wish-coin';
+    coin.innerHTML = '<i></i>';
+    coin.style.left = (sx - 10) + 'px';
+    coin.style.top = (sy - 10) + 'px';
+    fx.appendChild(coin);
+    const FLY = 760;
+    const apexH = Math.max(64, Math.min(180, Math.abs(sy - pt.y) * 0.45 + 74));
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const step = (now) => {
+      const k = Math.max(0, Math.min(1, (now - t0) / FLY));
+      const x = sx + (pt.x - sx) * k;
+      const y = sy + (pt.y - sy) * k - 4 * apexH * k * (1 - k);
+      coin.style.transform = 'translate(' + (x - sx).toFixed(1) + 'px,' + (y - sy).toFixed(1) + 'px) rotate(' +
+        Math.round(k * 900) + 'deg) scale(' + (1 - 0.24 * k).toFixed(2) + ') rotateY(' + Math.round(k * 720) + 'deg)';
+      if (k < 1) requestAnimationFrame(step);
+      else this.splash(pt, fx, done);
+    };
+    requestAnimationFrame(step);
+  },
+  splash(pt, fx, done) {
+    const glow = document.createElement('div');
+    glow.className = 'wish-splash';
+    glow.style.left = (pt.x - 62) + 'px';
+    glow.style.top = (pt.y - 28) + 'px';
+    glow.style.width = '124px';
+    glow.style.height = '56px';
+    fx.appendChild(glow);
+    for (let i = 0; i < 3; i++) {
+      const r = document.createElement('div');
+      r.className = 'wish-ripple';
+      r.style.left = (pt.x - 10) + 'px';
+      r.style.top = (pt.y - 10) + 'px';
+      r.style.animationDelay = (i * 150) + 'ms';
+      fx.appendChild(r);
+    }
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('div');
+      s.className = 'wish-spark';
+      const a = (-Math.PI / 2) + (Math.random() - 0.5) * 2.3;
+      const d = 24 + Math.random() * 42;
+      s.style.left = (pt.x - 2.5) + 'px';
+      s.style.top = (pt.y - 2.5) + 'px';
+      s.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px');
+      s.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
+      s.style.animationDelay = Math.round(Math.random() * 90) + 'ms';
+      fx.appendChild(s);
+    }
+    const msg = document.createElement('div');
+    msg.className = 'wish-msg';
+    msg.textContent = '🪙 퐁당!';
+    msg.style.left = pt.x + 'px';
+    msg.style.top = (pt.y - 44) + 'px';
+    fx.appendChild(msg);
+    if (typeof sfxBlip === 'function') { try { sfxBlip(); } catch (e) { } }
+    if (typeof tone === 'function') {
+      try { tone(1180, 0.08, 'sine', 0.05); setTimeout(() => { try { tone(720, 0.14, 'sine', 0.04); } catch (e) { } }, 95); } catch (e) { }
+    }
+    setTimeout(() => {
+      fx.innerHTML = '';
+      if (typeof done === 'function') done();
+    }, 1120);
   },
 
   pendingRows() {
@@ -8257,13 +8404,13 @@ const Guestbook = {
     const cnt = document.getElementById('gbCount');
     if (cnt) cnt.textContent = String(rows.length);
     if (!rows.length) {
-      box.innerHTML = '<div class="gb-empty">📖 아직 방명록이 비어 있어요.<br>마을에 온 첫 인사를 남겨 보세요!</div>';
+      box.innerHTML = '<div class="gb-empty">🪙 아직 아무도 소원을 빌지 않았어요.<br>분수대에 첫 번째 동전을 던져 보세요!</div>';
     } else {
       const mine = this.mine.map(String);
       box.innerHTML = rows.map((e) => {
         const isMine = e.local || mine.indexOf(String(e.id)) >= 0;
         const badge = e.local ? '<span class="gb-tag wait">기기에만 저장됨</span>'
-          : (isMine ? '<span class="gb-tag me">내 글</span>' : '');
+          : (isMine ? '<span class="gb-tag me">내 소원</span>' : '');
         return '<div class="gb-card' + (isMine ? ' mine' : '') + (e.local ? ' local' : '') + '">' +
           '<div class="gb-row"><span class="gb-nick">' + escapeHtml(String(e.nick || '누군가')) + '</span>' + badge +
           '<span class="gb-when">' + escapeHtml(this.ago(e.created_at)) + '</span></div>' +
@@ -8273,8 +8420,8 @@ const Guestbook = {
     const note = document.getElementById('gbNote');
     if (note) {
       note.innerHTML = this.mode === 'offline'
-        ? '📴 지금은 서버에 닿지 않아 이 기기에 있던 글만 보여요. 새 글은 기기에 담아 두고 연결되면 올라가요.'
-        : '📖 여기 남긴 글은 <b>마을에 접속한 모든 사람</b>의 방명록에 그대로 보여요. 글은 최근 300개까지 남아요.';
+        ? '📴 지금은 서버에 닿지 않아 이 기기에 있던 소원만 보여요. 새 소원은 기기에 담아 두고 연결되면 올라가요.'
+        : '🪙 여기 빈 소원은 <b>마을에 접속한 모든 사람</b>의 소원 분수에 그대로 보여요. 소원은 최근 300개까지 남아요.';
     }
     if (scroller) {
       const newFirst = rows.length ? String(rows[0].id) : '';
@@ -9809,37 +9956,83 @@ function fitChartToStyle(src, inst, style) {
   const padAt = {};                       /* 패드 번호 → 마지막으로 쓴 시각 */
   const PAD_QUIET = 0.8;                 /* 수렴 링(0.55초) + 여운(0.26초)이 겹치지 않는 간격 */
   const padFree = (lane, t) => (padAt[lane] == null || t - padAt[lane] >= PAD_QUIET);
+  const padUse = {};                      /* 패드 번호 → 지금까지 놓은 노트 수 (v25.12) */
+  /* v25.12 — 터치믹스 12패드 균등 분포.
+     다롱 님: "상대적으로 왼쪽 상단쪽에 노트가 많이 없네? 고루 분포하게 해줘!"
+     v25.11까지는 줄(row)과 칸(column)을 둘 다 음높이에서 뽑았다. 그래서 패드가
+     (낮은 음 = 왼쪽 아래) 대각선 한 줄로만 쓰였고, 높은 음이 드문 베이스·일렉은
+     왼쪽 위가 거의 비었다(베이스 공연모드: 위줄 2개, 왼쪽 위 칸 0개).
+     이제 두 축을 따로 균등하게 나눈다 —
+       · 줄: 음높이 순서를 지키면서 3등분 (높은 음 1/3 = 위줄 r0, 낮은 1/3 = 아래줄 r2)
+       · 칸: 그 줄 안에서 음높이 순서를 지키면서 4등분 (낮은 1/4 = 왼쪽 c0)
+     순서는 그대로라 "높은 음이 위·오른쪽" 결은 유지되고, 12칸이 같은 수의 노트를 받는다.
+     드럼 패드(stem 분석의 밴드 c·r)도 같은 방식으로 늘려 12칸을 모두 쓴다. */
+  let padPlan = null;                     /* src 인덱스 → { c, r } */
+  if (board === 'drums') {
+    const items = [];
+    for (let i = 0; i < src.length; i++) {
+      const s = src[i];
+      const p0 = Math.max(0, Math.min(1, rhNoteCol(inst, s)));
+      const f = +s.f || 0;
+      let rowKey, colKey;
+      if (s.pad) {
+        const pr = Math.max(0, Math.min(2, s.pad.r | 0));
+        const pc = Math.max(0, Math.min(3, s.pad.c | 0));
+        /* 아래줄(킥) = 0, 위줄(햇·심벌) = 1 — 같은 줄 안에서는 대역 주파수로 순서를 잡는다 */
+        rowKey = (2 - pr) / 2 + (f > 20 && fmax > fmin ? 0.0005 * (Math.log(f / fmin) / Math.log(fmax / fmin)) : 0);
+        colKey = (pc + 0.5) / 4 + 0.0005 * p0;
+      } else if (f > 20 && fmax > fmin) {
+        rowKey = Math.log(f / fmin) / Math.log(fmax / fmin);
+        colKey = p0;
+      } else {
+        rowKey = p0;
+        colKey = p0;
+      }
+      items.push({ i: i, t: +s.t || 0, rowKey: rowKey, colKey: colKey, r: 1, c: 0 });
+    }
+    const byRow = items.slice().sort((a, b) => (a.rowKey - b.rowKey) || (a.t - b.t) || (a.i - b.i));
+    const n3 = byRow.length / 3;
+    for (let k = 0; k < byRow.length; k++) {
+      const third = n3 > 0 ? Math.min(2, Math.floor(k / n3)) : 1;
+      byRow[k].r = 2 - third;             /* 낮은 1/3 → 아래줄 r2, 높은 1/3 → 위줄 r0 */
+    }
+    for (let r2 = 0; r2 < 3; r2++) {
+      const rowItems = byRow.filter(it => it.r === r2)
+        .sort((a, b) => (a.colKey - b.colKey) || (a.t - b.t) || (a.i - b.i));
+      const n4 = rowItems.length / 4;
+      for (let k = 0; k < rowItems.length; k++) {
+        rowItems[k].c = n4 > 0 ? Math.min(3, Math.floor(k / n4)) : 1;
+      }
+    }
+    padPlan = {};
+    for (const it of byRow) padPlan[it.i] = { c: it.c, r: it.r };
+  }
+  let srcIdx = -1;
   for (const s of src) {
+    srcIdx++;
     const n = Object.assign({}, s);
     if (s.pad) n.pad = { c: s.pad.c | 0, r: s.pad.r | 0 };
     const p = rhNoteCol(inst, n);
     let cell;
     if (board === 'drums') {
-      const c0 = Math.max(0, Math.min(3, Math.floor(p * 4)));
-      let r;
-      if (n.pad) r = Math.max(0, Math.min(2, n.pad.r | 0));
-      else if (fmax > fmin && (+s.f || 0) > 20) {
-        const k = Math.log((+s.f) / fmin) / Math.log(fmax / fmin);
-        r = 2 - Math.max(0, Math.min(2, Math.floor(k * 3)));
-      } else r = p > 0.66 ? 0 : p > 0.33 ? 1 : 2;
-      /* v25.11 — 같은 줄의 바로 옆 칸 → 같은 줄 두 칸 → 가까운 위·아래 줄
-         순서로만 옮긴다. 대각선 반대편으로 멀리 튀지 않게 (다롱 님:
-         "옆 패드로 분산할 때도 바로 옆 인접 패드로 자연스럽게") */
-      let c = c0, rr = r;
-      if (padAt[r * 4 + c0] != null && n.t - padAt[r * 4 + c0] < PAD_QUIET) {
-        const ORDER = [
-          [0, 1], [0, -1], [0, 2], [0, -2],
-          [1, 1], [-1, 1], [1, -1], [-1, -1], [1, 2], [-1, 2], [1, -2], [-1, -2],
-          [0, 3], [1, 3], [-1, 3], [0, -3], [1, -3], [-1, -3],
-        ];
-        let best = null;
-        for (const [dr, d] of ORDER) {
-          const row = r + dr, cc = c0 + d;
-          if (row < 0 || row > 2 || cc < 0 || cc > 3) continue;
-          const lane = row * 4 + cc;
-          if (!padFree(lane, n.t)) continue;
-          best = { c: cc, r: row };
-          break;
+      const plan = padPlan ? padPlan[srcIdx] : null;
+      const c0 = plan ? plan.c : Math.max(0, Math.min(3, Math.floor(p * 4)));
+      const r0 = plan ? plan.r : (p > 0.66 ? 0 : p > 0.33 ? 1 : 2);
+      let c = c0, rr = r0;
+      if (padAt[r0 * 4 + c0] != null && n.t - padAt[r0 * 4 + c0] < PAD_QUIET) {
+        /* v25.12 — 같은 패드를 0.8초 안에 또 칠 수 없으면, 빈 패드 중에서
+           (가까운 칸 + 아직 덜 쓴 칸) 을 점수로 골라 옮긴다. 12칸을 모두 후보로
+           두어 위/아래·왼/오른 어느 한쪽으로도 몰리지 않게 한다
+           (다롱 님: "옆 패드로 분산할 때도 바로 옆 인접 패드로 자연스럽게"). */
+        let best = null, bestScore = 1e9;
+        for (let r2 = 0; r2 < 3; r2++) {
+          for (let c2 = 0; c2 < 4; c2++) {
+            const lane2 = r2 * 4 + c2;
+            if (!padFree(lane2, n.t)) continue;
+            const d = Math.abs(c2 - c0) + 1.2 * Math.abs(r2 - r0);
+            const score = d + 0.08 * (padUse[lane2] || 0);
+            if (score < bestScore) { bestScore = score; best = { c: c2, r: r2 }; }
+          }
         }
         if (best) { c = best.c; rr = best.r; }   /* 빈 패드가 없으면 그대로(아래 그리기에서 구분) */
       }
@@ -9850,6 +10043,7 @@ function fitChartToStyle(src, inst, style) {
       const lane = n.lane;
       if (!padFree(lane, n.t)) continue;      /* 정말 자리가 없을 때만 덜어낸다 */
       padAt[lane] = n.t;
+      padUse[lane] = (padUse[lane] || 0) + 1;
       cell = lane;
     } else if (board === 'mic') {
       n.lane = Math.max(0, Math.min(MIC_LANES - 1, Math.floor(p * MIC_LANES)));
@@ -13372,8 +13566,19 @@ function worldTapAt(clientX, clientY) {
       return true;
     }
     const cx = (it.x + it.w / 2) * T, cy = (it.y + it.h / 2) * T;
-    if (Math.hypot(player.x - cx, player.y - cy) < 30) { runInteract(it); return true; }
-    startTapMove(cx, cy + 10, () => runInteract(it));
+    /* v25.12 — 분수대는 통행 불가한 구조물이다. 박스 가운데로 걸어가려다 물에
+       막혀 아무 일도 안 일어나지 않도록, 물 밖 가장 가까운 자리로 걸어간다. */
+    let gx = cx, gy = cy + 10;
+    if (it.act === 'wish') {
+      const bx0 = it.x * T, bx1 = (it.x + it.w) * T, by0 = it.y * T, by1 = (it.y + it.h) * T;
+      const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+      if (player.y > by1 - 6) { gx = cl(player.x, bx0 + 10, bx1 - 10); gy = by1 + 14; }
+      else if (player.y < by0 + 6) { gx = cl(player.x, bx0 + 10, bx1 - 10); gy = by0 - 12; }
+      else if (player.x > (bx0 + bx1) / 2) { gx = bx1 + 16; gy = cl(player.y, by0 + 10, by1 - 6); }
+      else { gx = bx0 - 16; gy = cl(player.y, by0 + 10, by1 - 6); }
+    }
+    if (Math.hypot(player.x - gx, player.y - gy) < 30) { runInteract(it); return true; }
+    startTapMove(gx, gy, () => runInteract(it));
     return true;
   }
 
@@ -13406,8 +13611,37 @@ function drawFountain(c, t) {
     const a = t * 1.6 + i * 1.05;
     px(c, cx + Math.cos(a) * 6, cy - R * 1.62 + Math.sin(a) * 4 - 1, 2, 2, 'rgba(224,246,255,.95)');
   }
+  /* v25.12 — 소원 분수: 물밑에서 반짝이는 황금 동전 몇 닢 (방명록이 여기 있다는 표시) */
+  for (let i = 0; i < 5; i++) {
+    const a = t * 0.7 + i * 1.26;
+    const gx = cx + Math.cos(a) * R * (0.55 + 0.12 * (i % 3));
+    const gy = cy + Math.sin(a) * R * 0.42 + R * 0.16;
+    const tw = 0.45 + 0.55 * Math.max(0, Math.sin(t * 2.4 + i * 1.7));
+    c.globalAlpha = tw;
+    px(c, gx, gy, 3, 3, '#ffd75e');
+    px(c, gx + 1, gy - 1, 1, 1, '#fff6c8');
+    c.globalAlpha = 1;
+  }
   c.fillStyle = 'rgba(160,210,240,.14)';
   c.beginPath(); c.ellipse(cx, cy + 4, R * 1.8, R * 1.15, 0, 0, Math.PI * 2); c.fill();
+}
+
+/* v25.12 — 분수의 화면 좌표 (동전을 던져 넣을 자리). 다른 화면이면 화면 가운데 아래쪽 */
+function fountainScreen() {
+  const vw = (cam && cam.vw) || window.innerWidth || 390;
+  const vh = (cam && cam.vh) || window.innerHeight || 844;
+  let x = vw * 0.5, y = vh * 0.60, onScreen = false;
+  try {
+    if (state.scene === 'plaza' && typeof sceneOf === 'function') {
+      const F = sceneOf().fountain;
+      if (F) {
+        const cx = (F.tx + F.tw / 2) * T, cy = (F.ty + F.th * 0.56) * T + 4;
+        const p = w2s(cx, cy);
+        x = p.x; y = p.y; onScreen = true;
+      }
+    }
+  } catch (e) { }
+  return { x: x, y: y, vw: vw, vh: vh, onScreen: onScreen };
 }
 
 /* gentle water murmur when you stand near the fountain */
@@ -13652,6 +13886,13 @@ function render(t, dt) {
 
   // reset for overlay
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  /* v25.12 — 서울 실시간 날씨가 마을에 그대로: 비·눈 입자, 구름 그림자, 밤 톤 */
+  if (typeof Weather !== 'undefined') {
+    try {
+      Weather.stepParts(dt || 0.016);
+      Weather.draw(ctx, t, dt || 0.016);
+    } catch (e) { }
+  }
   drawOverlay(t);
 }
 
@@ -17905,7 +18146,11 @@ try { fightInit(); } catch (e) { }
 
 const MR_KEY = 'pixelmusic.miniroom.v1';
 const MR_W = 560, MR_H = 440, MR_FLOOR = 292;
-const MR_S = 38;                      /* px per furniture "tile" */
+/* v25.12 — 다롱 님: "미니룸 아이템을 조금더 키워줘 화면에 비해 아이템이 너무 작아"
+   방(560x440)에 바치는 가구가 너무 작아서 화면 비율에 안 맞았다. 한 칸을
+   38 → 57 px (1.5배) 로 키우면 그리기·배치·끌기·선택 테두리가 모두 같은
+   값을 쓰므로 크기와 충돌 영역이 한꺼번에 맞는다. */
+const MR_S = 57;                      /* px per furniture "tile" (v25.12: 38 → 57) */
 
 const MR_THEMES = [
   {
@@ -18977,6 +19222,314 @@ function arcadeMenuInit() {
 }
 
 /* ============================================================
+   WEATHER v25.12 — 서울 실시간 날씨를 마을에 그대로
+   · 다롱 님: "그리고 날씨가 동기화되는게 가능할까? 가장 기본이 되는 건 서울날씨"
+   · Open-Meteo(무료·API 키 없음·CORS 허용)에서 서울(37.5665N, 126.978E)의
+     현재 기온·날씨 코드·낮/밤·구름 양을 받아 온다.
+   · 20분 캐시: 새로 접속해도 20분 안에는 서버를 다시 부르지 않고,
+     서버에 닿지 않으면 기기에 담아 둔 마지막 값 → 그것도 없으면
+     기기 시계(한국 시간)로 낮/밤만 맞춘 깔끔한 기본값을 쓴다.
+   · 우측 위 배지: ☀️ 맑음 4°  /  ☁️ 흐림 4°  /  🌧️ 비 5°  /  ❄️ 눈 -1°
+   · 마을 화면: 비·눈은 화면에 실제로 내리고, 비 오는 날은 하늘이 어둑해지고
+     구름 그림자가 천천히 지나가며, 밤에는 은은한 남색 톤이 깔린다.
+     (실내 — 공연장·영화관·아케이드·작업실·뜨개질방·잡화점·내 방 — 에서는
+      비·눈을 뿌리지 않고 밤 톤만 옅게 남긴다)
+   ============================================================ */
+'use strict';
+
+const WX_URL = 'https://api.open-meteo.com/v1/forecast' +
+  '?latitude=37.5665&longitude=126.9780' +
+  '&current=temperature_2m,weather_code,is_day,cloud_cover' +
+  '&timezone=Asia%2FSeoul';
+const WX_KEY = 'pixelmusic.weather.seoul.v1';
+const WX_FRESH_MS = 20 * 60 * 1000;        /* 20분 캐시 */
+const WX_RETRY_MS = 3 * 60 * 1000;         /* 실패하면 3분 뒤 다시 */
+const WX_PLACE = '서울';
+
+const Weather = {
+  code: 0,            /* WMO 날씨 코드 */
+  temp: null,         /* °C */
+  isDay: 1,
+  cloud: 0,           /* 0~100 */
+  at: 0,              /* 받아 온 시각 (ms) */
+  mode: 'idle',       /* idle | live | cache | fallback */
+  busy: false,
+  tried: 0,
+  parts: [],          /* 비·눈 입자 */
+  cloudT: 0,
+  lastKind: '',
+
+  /* ---------- 분류 ---------- */
+  kind() {
+    const c = this.code | 0;
+    if (c === 0) return 'clear';
+    if (c === 1 || c === 2) return 'partly';
+    if (c === 3) return 'cloudy';
+    if (c === 45 || c === 48) return 'fog';
+    if (c >= 51 && c <= 57) return 'drizzle';
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+    if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) return 'snow';
+    if (c >= 95) return 'storm';
+    return 'cloudy';
+  },
+  wet() { const k = this.kind(); return k === 'rain' || k === 'drizzle' || k === 'storm'; },
+  snowing() { return this.kind() === 'snow'; },
+  label() {
+    const k = this.kind();
+    const icon = k === 'clear' ? (this.isDay ? '☀️' : '🌙')
+      : k === 'partly' ? (this.isDay ? '🌤️' : '☁️')
+        : k === 'cloudy' ? '☁️'
+          : k === 'fog' ? '🌫️'
+            : k === 'drizzle' ? '🌦️'
+              : k === 'rain' ? '🌧️'
+                : k === 'snow' ? '❄️' : '⛈️';
+    const word = k === 'clear' ? (this.isDay ? '맑음' : '맑은 밤')
+      : k === 'partly' ? '구름 조금'
+        : k === 'cloudy' ? '흐림'
+          : k === 'fog' ? '안개'
+            : k === 'drizzle' ? '이슬비'
+              : k === 'rain' ? '비'
+                : k === 'snow' ? '눈' : '뇌우';
+    const t = (this.temp == null || !isFinite(this.temp)) ? '' : ' ' + Math.round(this.temp) + '°';
+    return icon + ' ' + word + t;
+  },
+  detail() {
+    const k = this.kind();
+    const bits = [];
+    bits.push('🌡 ' + (this.temp == null ? '—' : (Math.round(this.temp * 10) / 10) + '°C'));
+    bits.push(k === 'clear' ? (this.isDay ? '☀️ 맑음' : '🌙 맑은 밤')
+      : k === 'partly' ? '🌤️ 구름 조금' : k === 'cloudy' ? '☁️ 흐림' : k === 'fog' ? '🌫️ 안개'
+        : k === 'drizzle' ? '🌦️ 이슬비' : k === 'rain' ? '🌧️ 비' : k === 'snow' ? '❄️ 눈' : '⛈️ 뇌우');
+    if (this.cloud) bits.push('☁️ 구름 ' + Math.round(this.cloud) + '%');
+    if (this.mode === 'live') bits.push('🔄 Open-Meteo 실시간');
+    else if (this.mode === 'cache') bits.push('📦 ' + this.ago() + '에 받은 값');
+    else bits.push('📴 기본값(서버에 닿지 않음)');
+    return WX_PLACE + ' · ' + bits.join(' · ');
+  },
+  ago() {
+    if (!this.at) return '아까';
+    const m = Math.max(0, Math.round((Date.now() - this.at) / 60000));
+    return m < 1 ? '방금' : m + '분 전';
+  },
+
+  /* ---------- 받아 오기 ---------- */
+  loadLocal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(WX_KEY) || 'null');
+      if (d && isFinite(d.temp)) {
+        this.code = d.code | 0; this.temp = +d.temp; this.isDay = d.isDay ? 1 : 0;
+        this.cloud = +d.cloud || 0; this.at = +d.at || 0; this.mode = 'cache';
+      }
+    } catch (e) { }
+    if (this.temp == null) this.fallback();
+    return this;
+  },
+  save() {
+    try {
+      localStorage.setItem(WX_KEY, JSON.stringify({
+        code: this.code, temp: this.temp, isDay: this.isDay, cloud: this.cloud, at: this.at,
+      }));
+    } catch (e) { }
+  },
+  /* 서버에도 기기에 담긴 값도 없을 때 — 기기 시계(한국)로 낮/밤만 맞춘다 */
+  fallback() {
+    const kst = new Date(Date.now() + (new Date().getTimezoneOffset() + 540) * 60000);
+    const h = kst.getHours();
+    this.code = 0; this.temp = null; this.isDay = (h >= 7 && h < 18) ? 1 : 0;
+    this.cloud = 0; this.at = 0; this.mode = 'fallback';
+  },
+  async load(force) {
+    const fresh = this.busy || (!force && this.at && Date.now() - this.at < WX_FRESH_MS);
+    if (fresh) { this.paint(); return this.mode; }
+    if (!force && this.tried && Date.now() - this.tried < WX_RETRY_MS) { this.paint(); return this.mode; }
+    this.busy = true;
+    this.tried = Date.now();
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { } }, 6000) : 0;
+    try {
+      const o = { method: 'GET', cache: 'no-store' };
+      if (ctl) o.signal = ctl.signal;
+      const r = await fetch(WX_URL, o);
+      if (!r.ok) throw new Error('wx ' + r.status);
+      const j = await r.json();
+      const c = (j && j.current) || {};
+      if (!isFinite(c.temperature_2m)) throw new Error('wx no temp');
+      this.temp = +c.temperature_2m;
+      this.code = (+c.weather_code) | 0;
+      this.isDay = c.is_day ? 1 : 0;
+      this.cloud = +c.cloud_cover || 0;
+      this.at = Date.now();
+      this.mode = 'live';
+      this.save();
+    } catch (e) {
+      /* 서버에 닿지 않아도 마지막 값이 있으면 그대로 쓴다 */
+      if (this.temp == null) this.fallback();
+      if (this.mode === 'live') this.mode = 'cache';
+    } finally {
+      if (timer) clearTimeout(timer);
+      this.busy = false;
+    }
+    this.paint();
+    return this.mode;
+  },
+
+  /* ---------- 우측 위 배지 ---------- */
+  paint() {
+    const el = document.getElementById('wxPill');
+    if (!el) return;
+    const txt = this.label();
+    if (el.textContent !== txt) el.textContent = txt;
+    el.classList.toggle('night', !this.isDay);
+    el.classList.toggle('wet', this.wet());
+    el.classList.toggle('snow', this.snowing());
+    el.title = this.detail();
+  },
+  tap() {
+    if (typeof toast === 'function') toast('🌏 ' + this.detail(), 2600);
+    this.load(true);
+  },
+  wire() {
+    const el = document.getElementById('wxPill');
+    if (el && !el._wxWired) {
+      el._wxWired = true;
+      el.addEventListener('click', () => this.tap());
+    }
+    this.loadLocal();
+    this.paint();
+    this.load(false);
+    /* 10분마다 한 번씩 시계를 본다 — 20분이 지났으면 조용히 새로 받는다 */
+    if (!this._timer) {
+      this._timer = setInterval(() => {
+        this.paint();
+        if (this.at && Date.now() - this.at >= WX_FRESH_MS) this.load(true);
+      }, 600000);
+    }
+  },
+
+  /* ---------- 마을 화면 효과 ---------- */
+  outdoor() {
+    return typeof state === 'undefined' || state.scene === 'plaza';
+  },
+  resetParts() {
+    this.parts = [];
+    this.cloudT = 0;
+  },
+  stepParts(dt) {
+    const w = (cam && cam.vw) || window.innerWidth || 390;
+    const h = (cam && cam.vh) || window.innerHeight || 844;
+    const snow = this.snowing();
+    const k = this.kind();
+    const want = !this.outdoor() ? 0
+      : snow ? Math.round(w / 12)
+        : (k === 'rain' ? Math.round(w / 5) : k === 'drizzle' ? Math.round(w / 9)
+          : k === 'storm' ? Math.round(w / 4) : 0);
+    while (this.parts.length > want) this.parts.pop();
+    while (this.parts.length < want) {
+      const snow2 = snow;
+      this.parts.push({
+        x: Math.random() * w, y: Math.random() * h,
+        v: snow2 ? (18 + Math.random() * 26) : (k === 'storm' ? 900 : k === 'drizzle' ? 380 : 620) + Math.random() * 180,
+        d: snow2 ? (8 + Math.random() * 14) : (1.2 + Math.random() * 1.6),
+        ph: Math.random() * 6.28, sz: snow2 ? (Math.random() < 0.4 ? 2 : 1) : (Math.random() < 0.3 ? 2 : 1),
+        a: snow2 ? (0.55 + Math.random() * 0.45) : (0.35 + Math.random() * 0.4),
+      });
+    }
+    for (const p of this.parts) {
+      p.y += p.v * dt;
+      if (snow) {
+        p.ph += dt * 1.6;
+        p.x += Math.sin(p.ph) * 14 * dt;
+      } else {
+        p.x -= p.v * 0.16 * dt;           /* 바람에 살짝 비스듬히 */
+      }
+      if (p.y > h + 6) { p.y = -6; p.x = Math.random() * w; }
+      if (p.x < -8) p.x = w + 6;
+      if (p.x > w + 8) p.x = -6;
+    }
+    this.cloudT += dt;
+  },
+  /* render() 끝에서 화면 좌표계로 그린다 */
+  draw(c, t, dt) {
+    if (!this.outdoor()) {
+      /* 실내 — 밤 톤만 아주 옅게 */
+      if (!this.isDay) {
+        c.fillStyle = 'rgba(24,20,58,0.10)';
+        c.fillRect(0, 0, cam.vw, cam.vh);
+      }
+      return;
+    }
+    const w = cam.vw, h = cam.vh;
+    const k = this.kind();
+    const night = !this.isDay;
+    /* 하늘 기운 — 비/흐림이면 어둑하고 푸르게, 밤이면 남색 */
+    if (k === 'storm') { c.fillStyle = 'rgba(38,42,74,0.30)'; c.fillRect(0, 0, w, h); }
+    else if (k === 'rain') { c.fillStyle = 'rgba(52,66,96,0.20)'; c.fillRect(0, 0, w, h); }
+    else if (k === 'drizzle') { c.fillStyle = 'rgba(58,72,100,0.13)'; c.fillRect(0, 0, w, h); }
+    else if (k === 'snow') { c.fillStyle = 'rgba(196,214,238,0.14)'; c.fillRect(0, 0, w, h); }
+    else if (k === 'cloudy') { c.fillStyle = 'rgba(96,104,124,0.12)'; c.fillRect(0, 0, w, h); }
+    else if (k === 'fog') { c.fillStyle = 'rgba(206,210,216,0.22)'; c.fillRect(0, 0, w, h); }
+    else if (k === 'partly') { c.fillStyle = 'rgba(150,160,180,0.05)'; c.fillRect(0, 0, w, h); }
+    /* 구름 그림자 — 흐린 날엔 천천히 지나간다 */
+    if (k === 'cloudy' || k === 'partly' || k === 'rain' || k === 'storm' || k === 'drizzle') {
+      const n = (k === 'cloudy' || k === 'rain' || k === 'storm') ? 3 : 1;
+      c.save();
+      for (let i = 0; i < n; i++) {
+        const span = w + 260;
+        const x = ((this.cloudT * (9 + i * 4) + i * 170) % span) - 130;
+        const y = h * (0.10 + 0.06 * i) + Math.sin(this.cloudT * 0.25 + i) * 6;
+        const g = c.createRadialGradient(x, y, 8, x, y, 120 + i * 26);
+        g.addColorStop(0, 'rgba(60,68,90,0.14)');
+        g.addColorStop(1, 'rgba(60,68,90,0)');
+        c.fillStyle = g;
+        c.beginPath(); c.ellipse(x, y, 130 + i * 26, 62 + i * 14, 0, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    }
+    /* 밤 톤 */
+    if (night) {
+      c.fillStyle = 'rgba(28,24,66,0.22)';
+      c.fillRect(0, 0, w, h);
+    }
+    /* 비·눈 */
+    if (this.parts.length) {
+      const snow = this.snowing();
+      c.save();
+      if (snow) {
+        c.fillStyle = '#ffffff';
+        for (const p of this.parts) {
+          c.globalAlpha = p.a * 0.9;
+          c.fillRect(Math.round(p.x), Math.round(p.y), p.sz + 1, p.sz + 1);
+        }
+      } else {
+        c.strokeStyle = 'rgba(186,220,255,0.75)';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        for (const p of this.parts) {
+          c.globalAlpha = p.a;
+          c.moveTo(Math.round(p.x), Math.round(p.y));
+          c.lineTo(Math.round(p.x + p.d * 0.16 * 4), Math.round(p.y - p.d * 9));
+        }
+        c.stroke();
+      }
+      c.restore();
+      /* 바닥 물웅덩이 반짝임 — 비 오는 날만 */
+      if (!snow && (k === 'rain' || k === 'storm')) {
+        c.save();
+        c.globalAlpha = 0.10 + 0.04 * Math.sin(t * 2.2);
+        c.fillStyle = '#bcdcff';
+        c.fillRect(0, h * 0.86, w, h * 0.14);
+        c.restore();
+      }
+    }
+  },
+};
+
+/* ui.js 가 모두 정의된 뒤에 연결한다 */
+function weatherWire() {
+  try { Weather.wire(); } catch (e) { }
+}
+
+/* ============================================================
    UI — entry, deco, interactions, modals (shop / map / cinema /
    arcade / knitting / leaderboard / concert select), input
    ============================================================ */
@@ -19271,6 +19824,8 @@ function runInteract(it) {
     case 'shop': openShop(); break;
     case 'sheet': pickSheet(it.sheet); break;
     case 'guestbook': if (typeof Guestbook !== 'undefined') Guestbook.open(); break;
+    /* v25.12 — 분수대 = 소원 분수 (방명록) */
+    case 'wish': if (typeof Guestbook !== 'undefined') Guestbook.open('fountain'); break;
     case 'seat': sitDown(it.seat); break;
     default: break;
   }
@@ -20385,6 +20940,8 @@ if ($('btnJump')) {
 bindTap($('chatSend'), () => Chat.send());
 bindTap($('chatToggle'), () => toggleChat());
 if (typeof guestbookWire === 'function') guestbookWire();
+/* v25.12 — 서울 실시간 날씨 배지·마을 효과 연결 */
+if (typeof weatherWire === 'function') weatherWire();
 if ($('chatInput')) {
   $('chatInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); Chat.send(); }
