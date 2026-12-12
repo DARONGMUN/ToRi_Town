@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='24'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
-<title>ToRi_Town v25.9 · 픽셀 음악 마을</title>
+<title>ToRi_Town v25.10 · 픽셀 음악 마을</title>
 <meta name="description" content="ToRi_Town v14 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
 <style>
 /* ============================================================
@@ -395,6 +395,7 @@ body.entry #hud,body.entry #decoBar{display:none;}
 .cs-mode.perform{border-color:var(--coral);}
 .cs-mode:active{transform:translateY(1px);}
 .cs-best{font-size:9.5px;color:var(--coral);margin-top:5px;font-weight:800;}
+.cs-best .cs-top3{display:block;margin-top:2px;color:var(--brown3);font-weight:600;font-size:8.5px;}
 .cs-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;}
 
 /* leaderboard */
@@ -402,6 +403,16 @@ body.entry #hud,body.entry #decoBar{display:none;}
 .lb-tab{flex:1;min-width:64px;background:#fdfaf0;border:2px solid var(--brown3);border-radius:999px;color:var(--brown2);
   font:inherit;font-size:10.5px;font-weight:800;padding:6px 4px;cursor:pointer;}
 .lb-tab.sel{background:var(--yellow);border-color:var(--brown);color:var(--brown);}
+/* v25.10 — 16개 순위표: 파트 줄 · 스타일 줄 */
+.lb-lab{margin-bottom:4px;}
+.lb-lab:not(:first-child){margin-top:8px;}
+.lb-lab-hint{font-size:8px;letter-spacing:0;color:var(--brown3);font-weight:600;margin-left:4px;}
+.lb-tabs-style{margin-bottom:11px;}
+.lb-tabs-style .lb-tab{font-size:8.5px;padding:5px 2px;background:#f6f1e2;white-space:nowrap;letter-spacing:-.2px;}
+.lb-tabs-style .lb-tab i{display:inline-block;min-width:12px;margin-left:2px;padding:0 2px;border-radius:6px;
+  background:rgba(59,51,40,.10);color:var(--brown3);font-style:normal;font-size:7.5px;font-weight:900;line-height:11px;vertical-align:1px;}
+.lb-tabs-style .lb-tab.sel i{background:rgba(59,51,40,.18);color:var(--brown);}
+.lb-tabs-style .lb-tab.empty{opacity:.62;}
 .lb-list{display:flex;flex-direction:column;gap:4px;}
 .lb-row{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:6px;background:#fdfaf0;
   border:1px solid #ded2b4;border-radius:9px;padding:5px 8px;font-size:11px;}
@@ -1680,13 +1691,13 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     <div class="entry-card">
       <div class="entry-inner">
         <div class="step step-1">
-          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.9</span></div>
+          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.10</span></div>
           <div class="subtitle">PIXEL MUSIC VILLAGE · BUSKING EDITION</div>
           <div class="tagline">마을을 걷다 보면 악보가 반짝하고 나타나요.<br>줍고, 연주하고, 공연장에서 4파트 무대에 올라 보세요.</div>
           <div class="entry-sec">
             <div class="lab">닉네임</div>
             <input id="nick" maxlength="10" placeholder="닉네임을 입력하세요" value="다롱" autocomplete="off">
-            <div class="nick-hint">캐릭터 머리 위와 악기별 순위표에 이 이름이 보여요.</div>
+            <div class="nick-hint">캐릭터 머리 위와 16개 순위표에 이 이름이 보여요.</div>
           </div>
           <button id="nextBtn">다음 · 캐릭터 만들기 ▶</button>
         </div>
@@ -1758,14 +1769,17 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="lbModal">
     <div class="modal-card" style="width:min(560px,100%)">
       <div class="modal-head">
-        <div><h2>🏆 악기별 순위표</h2><div class="sub" id="lbSub">공연모드 기록</div></div>
+        <div><h2>🏆 16개 순위표</h2><div class="sub" id="lbSub">공연모드 기록</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="lbClose">닫기 ✕</button>
       </div>
       <div class="modal-body">
+        <div class="lab lb-lab">① 악기 파트</div>
         <div class="lb-tabs" id="lbTabs"></div>
+        <div class="lab lb-lab">② 게임 스타일 <span class="lb-lab-hint">숫자 = 그 조합의 기록 수</span></div>
+        <div class="lb-tabs lb-tabs-style" id="lbStyles"></div>
         <div class="lb-list" id="lbList"></div>
-        <div class="lb-note">공연모드에서 곡을 완주하면 악기별로 기록돼요.</div>
+        <div class="lb-note">공연모드에서 곡을 완주하면 <b>파트 × 스타일</b> 16개 순위표에 각각 따로 기록돼요. 연습(합주모드) 기록은 순위표에 올라가지 않아요.</div>
       </div>
     </div>
   </div>
@@ -1791,7 +1805,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           </button>
           <button class="cs-mode perform" data-mode="show">
             <div class="mt">🎤 공연모드 <span class="tag">점수</span></div>
-            <div class="ms">PERFECT/GOOD/MISS 판정과 콤보로 점수를 내고, 점수에 비례해 리프를 받아요. 노트가 천천히 내려오고 판정이 넉넉해요(±110ms PERFECT · ±230ms GOOD). 고른 파트의 순위표에 등록!</div>
+            <div class="ms">PERFECT/GOOD/MISS 판정과 콤보로 점수를 내고, 점수에 비례해 리프를 받아요. 노트가 천천히 내려오고 판정이 넉넉해요(±110ms PERFECT · ±230ms GOOD). 고른 파트 × 스타일 순위표에 등록!</div>
           </button>
         </div>
         <div class="cs-foot">
@@ -2007,7 +2021,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <canvas id="fightCanvas"></canvas>
         <div id="fhMsg" class="fh-msg"></div>
         <div id="fhCmd" class="fh-cmd"></div>
-        <div id="fhGuide" class="fh-guide"><span><b>필</b>장풍</span><span><b>↑+필</b>승룡</span><span><b>←+필</b>돌진</span><span><b>기가득</b>초필</span></div>
+        <div id="fhGuide" class="fh-guide"><span><b>필</b>장풍</span><span><b>↑+필</b>승룡</span><span><b>←+필</b>돌진</span><span><b>기 100</b>초필</span></div>
         <div id="fhLobby" class="fh-lobby"></div>
       </div>
       <div class="fight-pads arcade" id="fightPads">
@@ -2107,7 +2121,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="helpModal">
     <div class="modal-card" style="width:min(460px,100%)">
       <div class="modal-head">
-        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.9</div></div>
+        <div><h2>❔ 조작 방법</h2><div class="sub">PIXEL MUSIC WORLD v25.10</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="helpClose">닫기 ✕</button>
       </div>
@@ -2125,7 +2139,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <b>작업실</b> · 🎹 피아노 · 🥁 드럼 · 🎸 일렉 · 🎵 베이스. [🔴 녹음]으로 악기별 트랙을 쌓으면 <b>DAW 타임라인</b>에 파형으로 쌓여요 — ♪ 트랙명 · ▶ 듣기 · <b>S</b> 단독 · 🔊 음소거 · ✕ · [🔀 합치기] · [⬇ WAV].<br>
         <b>내 집</b> · 🏠 버튼으로 싸이월드 감성 미니룸(테마 4종 · 가구 배치 · 한마디 · 방명록)을 열 수 있어요.<br>
         <b>아케이드</b> · ToRi's Pick! 과 <b>ToRi FIGHT</b>(컴퓨터 대결 · 멀티 대결 · 관전) 중 골라서 플레이!<br>
-        <b>격투 기술</b> · <b>필</b>=장풍 · <b>↑+필</b>=승룡 · <b>←+필</b>=돌진 펀치 · 기 게이지 100이면 <b>필/→+필/↓+필</b>=초필살기
+        <b>격투 기술</b> · <b>필</b>=장풍(<b>→+필</b>·<b>↓+필</b>도 OK) · <b>↑+필</b>=승룡 · <b>←+필</b>=돌진 펀치 · <b>기 100</b>일 때 <b>필</b>=초필살기
       </div>
     </div>
   </div>
@@ -8967,6 +8981,8 @@ const RH_APPROACH_PRACTICE = 2.95;
 let RH_APPROACH = RH_APPROACH_SHOW;
 /* v13: generous mobile judgement windows (was PERFECT 70ms · hit 160ms) */
 const RH_PERFECT = 0.11, RH_GOOD = 0.23, RH_MISS = 0.25;
+/* v25.10 — 카운트다운은 정확히 3초: 곡 시작 3초 전에 3, 2, 1 만 센다 */
+const RH_CD_SEC = 3;
 /* v24.3: the song's own intro before the first note may fall
    v25.1: each board has its own lead.  The drum pads carry their own wait (the
    ring converges over 0.55 s), so the drum chart starts at once; the vocal
@@ -9373,24 +9389,53 @@ function fitChartToStyle(src, inst, style) {
   const kept = [];
   const lastAt = {};
   let lastT = -9;
+  /* v25.10 — 터치믹스: 같은 패드를 이만큼 안에 다시 치지 않게 옆 칸으로 번산한다.
+     (다롱 님: "같은 곳에 원이 보이니까 헷갈려") 수렴 링은 0.55초 동안 패드 위에
+     떠 있으므로, 같은 패드가 0.5초 안에 또 나오면 원 두 개가 한 자리에 겹쳤다. */
+  const padAt = {};                       /* 패드 번호 → 마지막으로 쓴 시각 */
+  const PAD_QUIET = 0.8;                 /* 수렴 링(0.55초) + 여운(0.26초)이 겹치지 않는 간격 */
+  const padFree = (lane, t) => (padAt[lane] == null || t - padAt[lane] >= PAD_QUIET);
   for (const s of src) {
     const n = Object.assign({}, s);
     if (s.pad) n.pad = { c: s.pad.c | 0, r: s.pad.r | 0 };
     const p = rhNoteCol(inst, n);
     let cell;
     if (board === 'drums') {
-      const c = Math.max(0, Math.min(3, Math.floor(p * 4)));
+      const c0 = Math.max(0, Math.min(3, Math.floor(p * 4)));
       let r;
       if (n.pad) r = Math.max(0, Math.min(2, n.pad.r | 0));
       else if (fmax > fmin && (+s.f || 0) > 20) {
         const k = Math.log((+s.f) / fmin) / Math.log(fmax / fmin);
         r = 2 - Math.max(0, Math.min(2, Math.floor(k * 3)));
       } else r = p > 0.66 ? 0 : p > 0.33 ? 1 : 2;
-      n.pad = { c: c, r: r };
-      n.lane = r * 4 + c;
-      n.kind = r === 2 ? 0 : 1;
+      /* 같은 줄의 옆 칸을 먼저, 그다음 위·아래 줄 — 가까운 패드부터 */
+      let c = c0, rr = r;
+      if (padAt[r * 4 + c0] != null && n.t - padAt[r * 4 + c0] < PAD_QUIET) {
+        let best = null, bestW = 99;
+        for (let dr = 0; dr <= 1; dr++) {
+          for (const row of (dr ? [r - 1, r + 1] : [r])) {
+            if (row < 0 || row > 2) continue;
+            for (const d of [1, -1, 2, -2, 3, -3]) {
+              const cc = c0 + d;
+              if (cc < 0 || cc > 3) continue;
+              const lane = row * 4 + cc;
+              if (!padFree(lane, n.t)) continue;
+              const w = Math.abs(d) + dr * 1.5;
+              if (w < bestW) { bestW = w; best = { c: cc, r: row }; }
+            }
+          }
+          if (best) break;
+        }
+        if (best) { c = best.c; rr = best.r; }   /* 빈 패드가 없으면 그대로(아래 그리기에서 구분) */
+      }
+      n.pad = { c: c, r: rr };
+      n.lane = rr * 4 + c;
+      n.kind = rr === 2 ? 0 : 1;
       n.dur = 0;
-      cell = n.lane;
+      const lane = n.lane;
+      if (!padFree(lane, n.t)) continue;      /* 정말 자리가 없을 때만 덜어낸다 */
+      padAt[lane] = n.t;
+      cell = lane;
     } else if (board === 'mic') {
       n.lane = Math.max(0, Math.min(MIC_LANES - 1, Math.floor(p * MIC_LANES)));
       n.x = Math.round((0.1 + n.lane * 0.2) * 1000) / 1000;
@@ -9544,35 +9589,99 @@ function buildChart(inst, mode, style) {
   return fitChartToStyle(out, inst, st);
 }
 
-/* ---------- leaderboard ---------- */
-const RH_KEY = 'pixelmusic.rhythm.v2';
+/* ---------- leaderboard (v25.10 — 파트 4 × 스타일 4 = 순위표 16개) ----------
+   다롱 님: "순위표 16개로 나눠줘!"
+   기록은 `pixelmusic.rhythm.v3` 에 `bass:tile` 같은 16개 조합 키로 따로 쌓인다.
+   예전(v1·v2) 기록은 파트별 하나봼이었으므로, 그 파트의 원래 스타일
+   (베이스=피아노타일 · 일렉=6프렛 · 드럼=터치믹스 · 마이크=슈퍼스타) 순위표로
+   한 번만 옮겨 놓고 원본은 지우지 않는다. */
+const RH_KEY = 'pixelmusic.rhythm.v3';
+const RH_KEY_OLD = 'pixelmusic.rhythm.v2';
+const RH_KEY_OLDEST = 'pixelmusic.rhythm.v1';
+const RH_MOVED_KEY = 'pixelmusic.rhythm.v3.moved';
+const RH_NATIVE_STYLE = { bass: 'tile', guitar: 'fret', drums: 'mix', mic: 'star' };
+function rhBoardKey(inst, style) {
+  const i = INSTRUMENTS[inst] ? inst : 'bass';
+  const s = RH_STYLES[style] ? style : RH_NATIVE_STYLE[i];
+  return i + ':' + s;
+}
+function rhBoardLabel(inst, style) {
+  const I = INSTRUMENTS[inst] || INSTRUMENTS.bass;
+  const S = RH_STYLES[style] || RH_STYLES[RH_NATIVE_STYLE[inst]] || RH_STYLES.tile;
+  return I.icon + ' ' + I.name + ' × ' + S.icon + ' ' + S.name;
+}
 const RhythmBoard = {
   KEY: RH_KEY,
+  key: rhBoardKey,
+  empty() {
+    const o = {};
+    for (const i of INST_ORDER) for (const s of RH_STYLE_ORDER) o[i + ':' + s] = [];
+    return o;
+  },
+  clean(e) {
+    return {
+      name: String(e && e.name || '토리'), score: Math.max(0, Math.round(+(e && e.score) || 0)),
+      acc: Math.max(0, Math.min(100, Math.round(+(e && e.acc) || 0))),
+      combo: Math.max(0, Math.round(+(e && e.combo) || 0)), ts: +(e && e.ts) || 0,
+      inst: (e && e.inst) || '', style: (e && e.style) || '', mode: (e && e.mode) || 'show',
+    };
+  },
+  sortRows(rows) {
+    return rows.sort((a, b) => b.score - a.score || b.acc - a.acc || a.ts - b.ts).slice(0, 20);
+  },
   all() {
+    const base = this.empty();
     let d = null;
-    try { d = JSON.parse(localStorage.getItem('pixelmusic.rhythm.v1') || 'null'); } catch (e) { d = null; }
-    if (!d) { try { d = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) { d = null; } }
-    const base = { bass: [], guitar: [], drums: [], mic: [] };
-    if (!d || typeof d !== 'object') return base;
-    for (const k in base) if (Array.isArray(d[k])) base[k] = d[k];
+    try { d = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) { d = null; }
+    if (d && typeof d === 'object') {
+      for (const k in base) if (Array.isArray(d[k])) base[k] = this.sortRows(d[k].map(e => this.clean(e)));
+    }
+    /* 예전 파트별 기록을 그 파트의 원래 스타일 순위표로 한 번만 옮긴다 */
+    let moved = false;
+    try { moved = !!localStorage.getItem(RH_MOVED_KEY); } catch (e) { }
+    if (!moved) {
+      let old = null;
+      try { old = JSON.parse(localStorage.getItem(RH_KEY_OLD) || 'null'); } catch (e) { old = null; }
+      if (!old) { try { old = JSON.parse(localStorage.getItem(RH_KEY_OLDEST) || 'null'); } catch (e) { old = null; } }
+      if (old && typeof old === 'object') {
+        for (const inst in RH_NATIVE_STYLE) {
+          const rows = Array.isArray(old[inst]) ? old[inst] : [];
+          if (!rows.length) continue;
+          const k = rhBoardKey(inst, RH_NATIVE_STYLE[inst]);
+          for (const e of rows) {
+            const c = this.clean(e);
+            c.inst = inst; c.style = RH_NATIVE_STYLE[inst]; c.legacy = true;
+            if (!c.ts) c.ts = Date.now();
+            base[k].push(c);
+          }
+          base[k] = this.sortRows(base[k]);
+        }
+      }
+      this.save(base);
+      try { localStorage.setItem(RH_MOVED_KEY, String(Date.now())); } catch (e) { }
+    }
     return base;
   },
   save(d) { try { localStorage.setItem(this.KEY, JSON.stringify(d)); } catch (e) { } },
-  top(inst, n) { return (this.all()[inst] || []).slice(0, n || 8); },
-  add(inst, entry) {
+  top(inst, style, n) { return (this.all()[rhBoardKey(inst, style)] || []).slice(0, n || 8); },
+  count(inst, style) { return (this.all()[rhBoardKey(inst, style)] || []).length; },
+  add(inst, style, entry) {
     const d = this.all();
-    if (!d[inst]) d[inst] = [];
-    d[inst].push(entry);
-    d[inst].sort((a, b) => b.score - a.score || b.acc - a.acc);
-    d[inst] = d[inst].slice(0, 20);
+    const k = rhBoardKey(inst, style);
+    if (!d[k]) d[k] = [];
+    const row = this.clean(entry);
+    row.inst = INSTRUMENTS[inst] ? inst : 'bass';
+    row.style = RH_STYLES[style] ? style : RH_NATIVE_STYLE[row.inst];
+    d[k].push(row);
+    d[k] = this.sortRows(d[k]);
     this.save(d);
-    return d[inst].indexOf(entry) + 1;
+    return d[k].indexOf(row) + 1;
   },
-  best(inst) { const t = this.top(inst, 1); return t.length ? t[0] : null; },
+  best(inst, style) { const t = this.top(inst, style, 1); return t.length ? t[0] : null; },
 };
 const RhythmCloud = {
-  async saveScore(inst, entry) { return RhythmBoard.add(inst, entry); },
-  async fetchScores(inst) { return RhythmBoard.top(inst); },
+  async saveScore(inst, style, entry) { return RhythmBoard.add(inst, style, entry); },
+  async fetchScores(inst, style) { return RhythmBoard.top(inst, style); },
 };
 
 /* ---------- audio ---------- */
@@ -9630,6 +9739,7 @@ const RH = {
   score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0,
   judged: 0, auto: false, flash: [0, 0, 0, 0, 0, 0],
   raf: 0, last: 0, result: null, song: '', backing: null,
+  cd: 0, cdDone: false, cdMin: 9,      /* v25.10 — 카운트다운(한 판에 한 번) */
   hold: null, fallback: false, videoTried: false, len: 60,
   touches: [0, 0, 0, 0, 0, 0],
   pops: [], bursts: [], drumPtr: {},
@@ -9964,9 +10074,12 @@ function rhStart(inst, mode, style) {
   [...(rhEls.keys6 ? rhEls.keys6.children : [])].forEach((b, i) => {
     const s = b.querySelector('small'); if (s) s.textContent = ['A', 'S', 'D', 'F', 'G', 'H'][i] || '';
   });
+  /* v25.10 — 카운트다운은 이 판의 몫.  여기서 3·2·1 상태를 처음부터 다시 잡고,
+     예전처럼 0.7초 뒤에 '♪' 를 지우는 타이머는 두지 않는다 (그 타이머가
+     내려가던 숫자를 중간에 꺼 버려 3 이 사라졌다 다시 뜨는 원인이었다). */
   rhEls.count.textContent = '♪';
   rhEls.count.classList.add('show');
-  setTimeout(() => { if (rhEls) rhEls.count.classList.remove('show'); }, 700);
+  RH.cd = 0; RH.cdDone = false; RH.cdMin = 9;
   rhResize();
   /* v25.9 — 차트 시계는 lead 초 전(음수)에서 출발한다.  이제 0.46초 노트도
      화면 맨 위에서 내려와 제때 판정선에 닿는다. */
@@ -10193,7 +10306,9 @@ function rhSongTime(now) {
   if (typeof RhythmAudio !== 'undefined') {
     const st = RhythmAudio.state();
     if (RH.useAudio && st.playing) return RhythmAudio.time - rhLatency();
-    if (RH.useAudio && !st.failed && (st.started || st.ready)) return -(RH.lead || 0);
+    /* v25.10 — 곡이 시작되기 전에만 −lead 로 붙잡아 둔다.  시작된 뒤에 음원이
+       잠깐 멈춰도 시계가 처음으로 되감기지 않게 한다. */
+    if (RH.useAudio && !st.failed && !RH.cdDone && (st.started || st.ready)) return -(RH.lead || 0);
   }
   return (now - RH.t0) / 1000;
 }
@@ -10394,16 +10509,27 @@ function showJudge(text, cls) {
 function rhUpdate(now) {
   const t = rhSongTime(now);
   RH.now = t;
-  /* countdown */
-  if (t < 0) {
-    const n = Math.min(9, Math.max(1, Math.ceil(-t)));
-    const val = String(n);
-    if (rhEls.count.textContent !== val) {
-      rhEls.count.textContent = val;
-      rhEls.count.classList.remove('show'); void rhEls.count.offsetWidth; rhEls.count.classList.add('show');
+  /* v25.10 카운트다운 — 어떤 파트·모드·다시하기에서도 딱 한 번, 3 · 2 · 1 만.
+     (다롱 님: "가끔 4,3,2,1 3,2,1 이런식으로 뜨는 것 같아!")
+     예전에는 Math.ceil(-t) 라 lead 가 3.4초인 연습모드에서 4 가 섞였고,
+     음원·차트 시계가 바뀌는 순간 값이 되돌아가면 같은 숫자가 다시 떴다.
+     이제는 곡 시작 3초 전부터만 세고, 한 번 지나간 숫자는 되돌아오지 않는다. */
+  if (!RH.cdDone) {
+    if (t >= 0) {
+      RH.cdDone = true; RH.cd = 0;
+      rhEls.count.classList.remove('show');
+    } else {
+      const left = Math.min(RH.cdMin, -t);   /* 시계가 잠깐 되돌아가도 숫자는 안 오른다 */
+      RH.cdMin = left;
+      let val;
+      if (left <= RH_CD_SEC) val = String(Math.min(RH_CD_SEC, Math.max(1, Math.ceil(left))));
+      else val = '♪';                     /* 곡 시작 전 여유 — 숫자는 아직 */
+      if (rhEls.count.textContent !== val) {
+        RH.cd = /^[0-9]$/.test(val) ? (+val) : 0;
+        rhEls.count.textContent = val;
+        rhEls.count.classList.remove('show'); void rhEls.count.offsetWidth; rhEls.count.classList.add('show');
+      }
     }
-  } else if (rhEls.count.classList.contains('show')) {
-    rhEls.count.classList.remove('show');
   }
 
   /* the song: the concert MP3 from assets/audio, the 130BPM synth only if
@@ -10507,8 +10633,8 @@ function rhFinish() {
   let riff = 0, place = 0;
   if (RH.mode === 'show') {
     riff = 20 + Math.round(RH.score / 220) + (acc >= 0.95 ? 30 : 0);
-    const entry = { name: state.name, score: RH.score, acc: Math.round(acc * 100), combo: RH.maxCombo, ts: Date.now() };
-    place = RhythmBoard.add(RH.inst, entry);
+    const entry = { name: state.name, score: RH.score, acc: Math.round(acc * 100), combo: RH.maxCombo, ts: Date.now(), inst: RH.inst, style: RH.style, mode: RH.mode };
+    place = RhythmBoard.add(RH.inst, RH.style, entry);
     addRiff(riff, true);
   }
   RH.result = { acc, rank, riff, place, total };
@@ -10519,20 +10645,21 @@ function showResult() {
   const r = RH.result, I = INSTRUMENTS[RH.inst];
   const accP = Math.round(r.acc * 100);
   const rankColor = { S: '#ffd166', A: '#8ef0c4', B: '#7fb4ff', C: '#c9a4d8', D: '#ff9c9c' }[r.rank];
-  const board = RhythmBoard.top(RH.inst, 3);
+  const board = RhythmBoard.top(RH.inst, RH.style, 3);
+  const S = RH_STYLES[RH.style] || RH_STYLES.tile;
   const boardRows = board.map((e, i) =>
     '<div class="lb-row' + (e.name === state.name && e.score === RH.score ? ' me' : '') + '">' +
     '<div class="rk">' + (i + 1) + '</div><div class="nm">' + escapeHtml(e.name) + '<div class="meta">' + e.combo + ' COMBO · ' + e.acc + '%</div></div>' +
     '<div class="sc">' + e.score.toLocaleString('ko-KR') + '</div></div>').join('');
   rhEls.result.innerHTML = '<div class="rh-card">' +
-    '<div class="rk-title">' + (RH.mode === 'practice' ? 'PRACTICE COMPLETE' : 'STAGE CLEAR') + ' · ' + I.icon + ' ' + I.name + '</div>' +
+    '<div class="rk-title">' + (RH.mode === 'practice' ? 'PRACTICE COMPLETE' : 'STAGE CLEAR') + ' · ' + I.icon + ' ' + I.name + ' · ' + S.name + '</div>' +
     '<div class="rk-rank" style="color:' + rankColor + '">' + r.rank + '</div>' +
     '<div class="rk-score">' + RH.score.toLocaleString('ko-KR') + '</div>' +
     '<div class="rk-line"><span>SUPER ' + (RH.superP || 0) + '</span><span>PERFECT ' + RH.perfect + '</span><span>GOOD ' + RH.good + '</span><span>MISS ' + RH.miss + '</span><span>MAX ' + RH.maxCombo + ' COMBO</span><span>정확도 ' + accP + '%</span></div>' +
     (RH.mode === 'show'
       ? '<div class="rk-riff">🎵 리프 +' + r.riff + (r.place ? '  ·  순위표 ' + r.place + '위 등록' : '') + '</div>'
       : '<div class="rk-riff" style="color:#cbbce6">연습 모드 — 리프와 순위표는 공연모드에서 쌓여요</div>') +
-    '<div class="rh-board show"><div class="bh">🏆 ' + I.name + ' TOP 3</div><div class="lb-list">' + (boardRows || '<div class="lb-empty">아직 기록이 없어요</div>') + '</div></div>' +
+    '<div class="rh-board show"><div class="bh">🏆 ' + I.name + ' × ' + S.name + ' TOP 3</div><div class="lb-list">' + (boardRows || '<div class="lb-empty">아직 기록이 없어요</div>') + '</div></div>' +
     '<div class="rk-btns"><button id="rhAgain" class="pri">다시 하기</button>' +
     '<button id="rhOther">다른 악기</button><button id="rhClose">나가기</button></div>' +
     '</div>';
@@ -10565,6 +10692,7 @@ function rhClose() {
   rhEls.root.classList.remove('show');
   rhEls.root.classList.remove('mode-bass', 'mode-guitar', 'mode-drums', 'mode-mic');
   rhEls.result.classList.remove('show');
+  rhEls.count.classList.remove('show');
   document.body.classList.remove('rhythm-open');
   state.perfT = 5;
   addSparkle(player.x, player.y - 18);
@@ -11028,27 +11156,56 @@ function rhDrawDrums(c, w, h) {
 
   /* the pads — v22: translucent neon discs, one look with the bass / guitar /
      mic boards (dark cyan or magenta inside, a bright neon rim, a translucent
-     converging ring) */
+     converging ring).
+     v25.10 — 같은 패드에 원이 둘 이상 걸릴 때는 순서가 보이게 나눠 그린다:
+     다음 타격(가장 먼저 칠 원)은 밝은 하이라이트 + 두꺼운 테두리,
+     뒤에 오는 원은 본체 없이 옅은 점선 예고만. */
+  const live = [];
+  const nextOn = {};
   for (const n of RH.notes) {
     if (n.judged) continue;
     const dt = n.t - RH.now;
     if (dt > 0.55 || dt < -0.26) continue;
+    const key = n.pad ? (n.pad.r * 4 + n.pad.c) : (n.lane | 0);
+    if (nextOn[key] == null) nextOn[key] = n;
+    live.push({ n: n, dt: dt, key: key });
+  }
+  /* 두 바퀴: 예고(뒤에 오는 원) 먼저, 그 위에 다음 타격을 밝게 */
+  for (let pass = 0; pass < 2; pass++) {
+  for (const it of live) {
+    const n = it.n, dt = it.dt;
+    const isNext = (nextOn[it.key] === n);
+    if (pass === 0 ? isNext : !isNext) continue;
     const p = drumPadXY(n);
     const k = Math.max(0, Math.min(1, dt / 0.55));      /* 1 = just spawned */
     const neon = n.kind ? '#7ff3ff' : '#ff7ce2';
     const neonDim = n.kind ? 'rgba(20,120,150,' : 'rgba(140,28,110,';
     c.save();
+    if (!isNext) {
+      /* 예고 — 옅은 점선 수렴 링 + 작은 점 (겹처도 "다음"과 확실히 구분) */
+      c.globalAlpha = 0.34;
+      c.strokeStyle = neon;
+      c.setLineDash([5, 6]);
+      c.lineWidth = 1.8;
+      c.beginPath(); c.arc(p.x, p.y, p.r * (1 + 0.72 * k), 0, Math.PI * 2); c.stroke();
+      c.setLineDash([]);
+      c.globalAlpha = 0.45;
+      c.fillStyle = neonDim + '0.5)';
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.22, 0, Math.PI * 2); c.fill();
+      c.restore();
+      continue;
+    }
     /* the outer bloom of the pad */
     const halo = c.createRadialGradient(p.x, p.y, p.r * 0.6, p.x, p.y, p.r * 1.9);
-    halo.addColorStop(0, n.kind ? 'rgba(90,235,255,.20)' : 'rgba(255,110,225,.18)');
+    halo.addColorStop(0, n.kind ? 'rgba(90,235,255,.26)' : 'rgba(255,110,225,.24)');
     halo.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = halo;
     c.beginPath(); c.arc(p.x, p.y, p.r * 1.9, 0, Math.PI * 2); c.fill();
 
     /* the converging timing ring — translucent neon */
-    c.globalAlpha = 0.35 + 0.55 * (1 - k);
+    c.globalAlpha = 0.45 + 0.55 * (1 - k);
     c.strokeStyle = neon;
-    c.lineWidth = 2.6;
+    c.lineWidth = 3.0;
     c.beginPath();
     c.arc(p.x, p.y, p.r * (1 + 0.72 * k), 0, Math.PI * 2);
     c.stroke();
@@ -11056,26 +11213,34 @@ function rhDrawDrums(c, w, h) {
 
     /* the pad body: a translucent dark disc (the stage shows through) */
     const fill = c.createRadialGradient(p.x - p.r * 0.28, p.y - p.r * 0.34, p.r * 0.12, p.x, p.y, p.r * 0.95);
-    fill.addColorStop(0, neonDim + '0.62)');
-    fill.addColorStop(0.72, neonDim + '0.34)');
-    fill.addColorStop(1, neonDim + '0.16)');
+    fill.addColorStop(0, neonDim + '0.68)');
+    fill.addColorStop(0.72, neonDim + '0.38)');
+    fill.addColorStop(1, neonDim + '0.18)');
     c.beginPath();
     c.arc(p.x, p.y, p.r * 0.94, 0, Math.PI * 2);
     c.fillStyle = fill;
     c.fill();
 
-    /* the neon rim: a glow pass, then a crisp inner line */
+    /* v25.10 — 다음 타격: 숨쉬는 흰 테두리로 "지금 이 원" 을 짚어 준다 */
+    const pulse = 0.5 + 0.5 * Math.sin(now / 150);
+    c.globalAlpha = 0.20 + 0.28 * pulse;
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 2.4;
+    c.beginPath(); c.arc(p.x, p.y, p.r * 0.99, 0, Math.PI * 2); c.stroke();
+    c.globalAlpha = 1;
+
+    /* the neon rim: a glow pass, then a crisp inner line (v25.10 — thicker) */
     c.shadowColor = neon;
-    c.shadowBlur = 16;
+    c.shadowBlur = 22;
     c.strokeStyle = neon;
-    c.globalAlpha = 0.92;
-    c.lineWidth = 3.2;
+    c.globalAlpha = 1;
+    c.lineWidth = 4.4;
     c.beginPath(); c.arc(p.x, p.y, p.r * 0.94, 0, Math.PI * 2); c.stroke();
     c.shadowBlur = 0;
-    c.globalAlpha = 0.55;
+    c.globalAlpha = 0.75;
     c.strokeStyle = '#ffffff';
-    c.lineWidth = 1.2;
-    c.beginPath(); c.arc(p.x, p.y, p.r * 0.94 - 1.6, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = 1.6;
+    c.beginPath(); c.arc(p.x, p.y, p.r * 0.94 - 2.0, 0, Math.PI * 2); c.stroke();
     c.globalAlpha = 1;
 
     /* centre: a small neon core instead of the old metal dot */
@@ -11086,6 +11251,7 @@ function rhDrawDrums(c, w, h) {
     c.fillStyle = core;
     c.beginPath(); c.arc(p.x, p.y, p.r * 0.30, 0, Math.PI * 2); c.fill();
     c.restore();
+  }
   }
 
   /* the burst of a hit pad */
@@ -12189,6 +12355,35 @@ function updatePrompt() {
   document.getElementById('promptKey').textContent = document.body.classList.contains('touch') ? 'A' : 'E';
   p.classList.add('show');
 }
+/* ---------- interaction cards ride under the feet (v25.10) ----------
+   다롱 님: "앉기 같은 버튼이 캐릭터 바로 위에 있어서 캐릭터를 가려 발 아래로 둘 수 있어?"
+   안내 버튼·일어나기 카드는 화면 가운데 고정 높이(캐릭터 머리 높이)에 떠 있었다.
+   이제 매 프레임 캐릭터의 발 위치(w2s)에 붙여, 발끝 바로 아래에 놓는다. */
+function placeFootCard(el, gap) {
+  if (!el) return;
+  const pt = w2s(player.x, player.y);
+  const vw = cam.vw || window.innerWidth || 390;
+  const vh = cam.vh || window.innerHeight || 844;
+  const w = el.offsetWidth || 120, hh = el.offsetHeight || 30;
+  let x = pt.x;
+  let y = pt.y + (gap == null ? 10 : gap);
+  if (y + hh > vh - 8) y = Math.max(6, vh - 8 - hh);
+  x = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, x));
+  el.style.left = Math.round(x) + 'px';
+  el.style.top = Math.round(y) + 'px';
+  el.style.bottom = 'auto';
+  el.style.transform = 'translate(-50%,0)';
+}
+function placeFootUi() {
+  if (!state.entered) return;
+  const p = document.getElementById('prompt');
+  if (p && p.classList.contains('show')) placeFootCard(p, 12);
+  const s = document.getElementById('sitCard');
+  if (s && s.classList.contains('show')) placeFootCard(s, 34);
+  const e = document.getElementById('enterCard');
+  if (e && e.classList.contains('show')) placeFootCard(e, 14);
+}
+
 function doAction() {
   if (state.modal || state.traveling || RH.open || !state.entered) return;
   if (state.decoMode) { toggleDeco(false); return; }
@@ -13308,6 +13503,7 @@ function loop(now) {
   render(elapsed, dt);
   drawMini();
   updatePrompt();
+  placeFootUi();
   updateDecoButton();
   requestAnimationFrame(loop);
 }
@@ -16101,8 +16297,7 @@ const Fight = {
   begin(mine, theirs, room, role) {
     const lob = document.getElementById('fhLobby');
     if (lob) { lob.style.display = 'none'; lob.innerHTML = ''; }
-    const guide = document.getElementById('fhGuide');
-    if (guide) guide.style.display = '';
+    this.hideFightChrome(false);
     if (Fight.fit) Fight.fit();
     this.phase = 'fight';
     this.a = this.mkFighter(FW * 0.30, 1, true, state.name || '나');
@@ -16827,19 +17022,36 @@ const Fight = {
   paintCmd() {
     const box = document.getElementById('fhCmd');
     if (!box) return;
+    /* v25.10 — 로비가 떠 있으면 커맨드·HIT! 칩을 그리지 않는다 */
+    const lob = document.getElementById('fhLobby');
+    if (lob && lob.style.display !== 'none') { box.innerHTML = ''; return; }
     const now = performance.now();
     const seq = this.buf.filter(e => now - e.t < 1400).slice(-6);
     box.innerHTML = seq.map(e => '<i>' + (DIR_GLYPH[e.d] || '·') + '</i>').join('') +
       '<b id="fhCmdName" class="' + (this.cmdName ? 'show' : '') + '">' + (this.cmdName || '') + '</b>';
   },
 
+  /* v25.10 — 로비·메뉴에서는 전투용 화면을 감춘다: 커맨드 칩("→ · → 9 HIT!")과
+     위쪽 기술 안내 칩이 로비 제목 위로 올라와 겹쳤다(다롱 님 스크린샷).
+     on=true 로 감추고, 대결이 시작되면 begin() 에서 다시 보인다. */
+  hideFightChrome(on) {
+    const cmd = document.getElementById('fhCmd');
+    if (cmd) {
+      cmd.style.display = on ? 'none' : '';
+      if (on) cmd.innerHTML = '';
+    }
+    const gg = document.getElementById('fhGuide');
+    if (gg) gg.style.display = on ? 'none' : '';
+    if (on) { this.cmdName = ''; this.cmdT = 0; }
+  },
+
   paintLobby() {
     const box = document.getElementById('fhLobby');
     if (!box) return;
     box.style.display = '';
-    /* 로비가 떠 있는 동안은 커맨드 칩을 감춘다 (버튼 위에 겹치지 않게) */
-    const gg = document.getElementById('fhGuide');
-    if (gg) gg.style.display = 'none';
+    /* 로비가 떠 있는 동안은 전투용 화면을 감춘다 — 커맨드 칩·HIT! 콤보가
+       로비 제목 위에 겹쳐 보이지 않게 (다롱 님 13:00 스크린샷) */
+    this.hideFightChrome(true);
     const rooms = Object.values(this.rooms).filter(r => performance.now() - r.at < 7000);
     box.innerHTML =
       '<div class="fl-title">🤜 ToRi FIGHT</div>' +
@@ -16850,9 +17062,9 @@ const Fight = {
           : '<br><span class="fl-have">지금 ' + (state.riff | 0) + ' 리프</span>') +
       '</div>' +
       '<div class="fl-cmds">' +
-        '<span><b>필</b> 장풍 · <b>→+필</b> 장풍 · <b>↑+필</b> <em>승룡</em> · <b>←+필</b> <em>돌진펀치</em></span>' +
-        '<span><b>↓+필</b> / 기 게이지 100에 <b>필·→+필</b> = <em>초필살기</em></span>' +
-        '<span><b>↑</b> 점프 · <b>→→/←←</b> 구르기 · <b>←</b> 뒤로 가면 가드 · 예전 커맨드도 OK</span>' +
+        '<span><b>필</b> = 장풍 <em>(→+필 · ↓+필 도 OK)</em> · <b>↑+필</b> = <em>승룡</em> · <b>←+필</b> = <em>돌진펀치</em></span>' +
+        '<span><b>기 100</b>일 때 <b>필</b> = <em>초필살기</em></span>' +
+        '<span><b>↑</b> 점프 · <b>→→ / ←←</b> 구르기 · <b>←</b> 뒤로 가면 가드</span>' +
       '</div>' +
       '<div class="fl-row">' +
       '<button class="fl-btn pri" data-f="ai">🤖 컴퓨터와 대결</button>' +
@@ -18557,7 +18769,7 @@ function runInteract(it) {
       addBubble('player', '💧', 1.4);
       showDialog('분수', '물소리가 시원해요. 동전을 던지면 오늘 공연이 잘 풀릴지도? 🪙'); break;
     case 'rhythm': openConcert(); break;
-    case 'leaderboard': openLeaderboard(RH.inst); break;
+    case 'leaderboard': openLeaderboard(RH.inst, RH.style); break;
     case 'spot':
       state.perfT = 4; sfxCheer(); addSparkle(player.x, player.y - 20);
       showDialog('스포트라이트', '무대 조명이 켜졌어요! 이제 리듬 스테이지에서 공연을 시작해 보세요. 🎤'); break;
@@ -18712,7 +18924,7 @@ function isModalOpen() { return !!state.modal; }
 /* ---------- world map ---------- */
 const SCENE_DESC = {
   plaza: '건물들이 모인 픽셀 마을 · 분수와 안내 표지판',
-  concert: '무대에서 리듬게임 · 악기별 순위표',
+  concert: '무대에서 리듬게임 · 파트 × 스타일 16개 순위표',
   studio: 'DAW · MIDI 건반 · 보컬 부스',
   cinema: '기타토리 유튜브 6편 상영관',
   arcade: "ToRi's Pick! 오락기와 댄스 패드",
@@ -18807,15 +19019,17 @@ function drawWorldDiagram() {
   c.textAlign = 'left';
 }
 
-/* ---------- leaderboard ---------- */
+/* ---------- leaderboard (v25.10 — 파트 × 스타일 16개 순위표) ---------- */
 let lbInst = 'guitar';
-function openLeaderboard(inst) {
+let lbStyle = 'fret';
+function openLeaderboard(inst, style) {
   lbInst = INSTRUMENTS[inst] ? inst : 'guitar';
+  lbStyle = RH_STYLES[style] ? style : RH_NATIVE_STYLE[lbInst];
   renderLeaderboard();
   openModal('lbModal');
 }
 function renderLeaderboard() {
-  const tabs = $('lbTabs'), list = $('lbList'), sub = $('lbSub');
+  const tabs = $('lbTabs'), styles = $('lbStyles'), list = $('lbList'), sub = $('lbSub');
   if (!tabs || !list) return;
   tabs.innerHTML = '';
   INST_ORDER.forEach(id => {
@@ -18825,10 +19039,24 @@ function renderLeaderboard() {
     bindTap(b, () => { lbInst = id; renderLeaderboard(); sfxBlip(); });
     tabs.appendChild(b);
   });
-  if (sub) sub.textContent = INSTRUMENTS[lbInst].song + ' · 최고 기록 TOP 8';
-  const rows = RhythmBoard.top(lbInst, 8);
+  if (styles) {
+    styles.innerHTML = '';
+    RH_STYLE_ORDER.forEach(id => {
+      const S = RH_STYLES[id];
+      const b = document.createElement('button');
+      const n = RhythmBoard.count(lbInst, id);
+      b.className = 'lb-tab lb-style' + (id === lbStyle ? ' sel' : '') + (n ? '' : ' empty');
+      b.innerHTML = S.icon + ' ' + S.name + '<i>' + n + '</i>';
+      bindTap(b, () => { lbStyle = id; renderLeaderboard(); sfxBlip(); });
+      styles.appendChild(b);
+    });
+  }
+  const S = RH_STYLES[lbStyle];
+  if (sub) sub.textContent = INSTRUMENTS[lbInst].song + ' · ' + S.icon + ' ' + S.name + ' (' + S.sub + ') · 최고 기록 TOP 8';
+  const rows = RhythmBoard.top(lbInst, lbStyle, 8);
   if (!rows.length) {
-    list.innerHTML = '<div class="lb-empty">아직 ' + INSTRUMENTS[lbInst].name + ' 기록이 없어요.<br>공연장에서 공연모드로 한 곡 완주하면 순위표에 올라가요! 🎤</div>';
+    list.innerHTML = '<div class="lb-empty">아직 ' + INSTRUMENTS[lbInst].icon + ' ' + INSTRUMENTS[lbInst].name +
+      ' × ' + S.icon + ' ' + S.name + ' 기록이 없어요.<br>공연장에서 이 조합으로 공연모드 한 곡을 완주하면 순위표에 올라가요! 🎤</div>';
     return;
   }
   list.innerHTML = rows.map((e, i) =>
@@ -18879,8 +19107,15 @@ function renderConcert() {
       srow.appendChild(b);
     });
   }
-  const top = RhythmBoard.best(csInst);
-  if (best) best.textContent = top ? ('🏆 최고 기록 ' + RhythmBoard.top(csInst, 1)[0].name + ' · ' + top.score.toLocaleString('ko-KR') + '점') : '아직 기록이 없어요 · 첫 공연의 주인공이 되어 보세요!';
+  const top = RhythmBoard.best(csInst, csStyle);
+  if (best) {
+    const rows = RhythmBoard.top(csInst, csStyle, 3);
+    const lab = rhBoardLabel(csInst, csStyle);
+    best.innerHTML = top
+      ? '🏆 ' + lab + ' 최고 ' + escapeHtml(rows[0].name) + ' · ' + top.score.toLocaleString('ko-KR') + '점' +
+        (rows.length > 1 ? '<span class="cs-top3">' + rows.map((e, i) => (i + 1) + '. ' + escapeHtml(e.name) + ' ' + e.score.toLocaleString('ko-KR')).join(' · ') + '</span>' : '')
+      : '🏆 ' + lab + ' — 아직 기록이 없어요 · 첫 공연의 주인공이 되어 보세요!';
+  }
 }
 function startRhythmFromModal(mode) {
   const inst = csInst;
@@ -19764,7 +19999,7 @@ function wireUi() {
   bindTap($('houseClose'), closeModal);
   bindTap($('openHouse'), () => openHouseModal());
   bindTap($('decoHouse'), () => openHouseModal());
-  bindTap($('csBoard'), () => { const i = csInst; closeModal(); setTimeout(() => openLeaderboard(i), 30); });
+  bindTap($('csBoard'), () => { const i = csInst, st = csStyle; closeModal(); setTimeout(() => openLeaderboard(i, st), 30); });
   document.querySelectorAll('.cs-mode').forEach(b => {
     bindTap(b, () => startRhythmFromModal(b.dataset.mode));
   });
