@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='24'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
-<title>ToRi_Town v25.14 · 픽셀 음악 마을</title>
+<title>ToRi_Town v25.15 · 픽셀 음악 마을</title>
 <meta name="description" content="ToRi_Town v14 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
 <style>
 /* ============================================================
@@ -1790,7 +1790,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     <div class="entry-card">
       <div class="entry-inner">
         <div class="step step-1">
-          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.14</span></div>
+          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.15</span></div>
           <div class="subtitle">PIXEL MUSIC VILLAGE · BUSKING EDITION</div>
           <div class="tagline">마을을 걷다 보면 악보가 반짝하고 나타나요.<br>줍고, 연주하고, 공연장에서 4파트 무대에 올라 보세요.</div>
           <div class="entry-sec">
@@ -12702,6 +12702,19 @@ function enterScene(id, spawn) {
       }
     }, 650);
   }
+  /* v25.15 — 다롱 님: "공연장도 들어가면 팝업창 바로 켜지게 해줘!" —
+     영화관·뜨개방·잡화점·아케이드처럼, 공연장에 들어서면 곡·파트를 고르는
+     창이 저절로 열린다. 닫아도 공연장 안에 그대로 있고, 무대 앞 [공연하기]나
+     오른쪽 위 버튼으로 다시 연다. */
+  if (state.entered && id === 'concert') {
+    clearTimeout(state.concertOpenT);
+    state.concertOpenT = setTimeout(() => {
+      if (state.scene === 'concert' && state.entered && !state.modal && !state.traveling) {
+        try { openConcert(); } catch (e) { }
+        try { toast('🎤 곡과 파트를 고르면 바로 시작해요 · 닫아도 공연장에 그대로', 2600); } catch (e) { }
+      }
+    }, 800);
+  }
   /* v14: the studio opens the instrument jam and the house opens the
      miniroom by themselves, the way the cinema opens its video window */
   if (state.entered && id === 'studio') {
@@ -20480,41 +20493,72 @@ function toggleSound() {
 /* ============================================================
    KNITTING COLORING BOOK (v1 feature, kept intact)
    ============================================================ */
-const KNIT_N = 28;
+/* v25.15 — 다롱 님이 가져온 그림은 도안마다 실제 도트 칸 수가 다르다.
+   그래서 판 크기를 상수 하나(KNIT_N)로 두지 않고 도안마다 p.w × p.h 로 가진다.
+   일렉기타 57×57 · 드럼 28×31 · 미니 건반 29×21 · 통기타 44×18 · 하트 30×24, 나머지 7종은 28×28.
+   캔버스는 정사각 그대로 두고 도안을 가운데 맞춰(레터박스) 가장 크게 그린다.
+   '.' 빈칸 · 'O' 고정 외곽선/디테일 · '#' 털실 칸 */
 const YARN_COLORS = ['#e0526f', '#f08fa8', '#f2b8c6', '#ffd166', '#f28c4b', '#8fbf6a',
   '#4f9a86', '#6fb6ef', '#4a63b0', '#a98bff', '#8a5a44', '#f4ecd8'];
-/* v25.14 — 28x28 판: 일렉기타(비스듬한 스트라토)·통기타(8자 허리+사운드홀)·드럼(스틱 두 자루+스네어)·미니 건반·뚱뚱한 하트를 새로 그리고,
-   나머지 7종은 24x24 그림을 가운데 2칸 여백으로 옮겼다. '.' 빈칸 · 'O' 고정 외곽선/디테일 · '#' 털실 칸 */
 const KNIT_PATTERNS = [
   { id: 'elec', name: '일렉기타', rows: [
-      '............................',
-      '............................',
-      '............................',
-      '.........................OOO',
-      '........................O##O',
-      '.......................O###O',
-      '......................O###O.',
-      '.....................O##OO..',
-      '.....................O#O....',
-      '....................O#O.....',
-      '...................O#O......',
-      '.........OOO......O#O.......',
-      '........O##O.....O#O........',
-      '.......O####O...O#O.........',
-      '.....OO######OOOOO..........',
-      '....O#########O.............',
-      '...O###########OO...........',
-      '..O##############OOO........',
-      '..O###OOOO#########O........',
-      '.O################O.........',
-      '.O##OOOO#########O..........',
-      '.O##############O...........',
-      '..OOOO########OO............',
-      '...OO#######OO..............',
-      '.....OOO###O................',
-      '........OOO.................',
-      '............................',
-      '............................'
+      '.....................................................OOO.',
+      '...................................................OOOOOO',
+      '..................................................OOO##OO',
+      '................................................OOO####OO',
+      '...............................................OO#####OO.',
+      '..............................................OO#####OO..',
+      '.............................................OO#####OO...',
+      '.............................................OO#####OO...',
+      '............................................OO#####OOO...',
+      '...........................................OOOO####OO....',
+      '..........................................OOOOOO#OOO.....',
+      '.........................................OOOOOOOOOO......',
+      '..........................OOOO..........OOOOOOOOO........',
+      '.........................OOOOOO........OOOOOOOOOO........',
+      '........................OOO###OO......OOOOOOOOOO.........',
+      '.......................OO#####OO.....OOOOOOOOOO..........',
+      '......................OOO#####OO....OOOOOOOOOO...........',
+      '.....................OOO#####OO....OOOOOOOOOO............',
+      '.....................OO#####OO....OOOOOOOOOO.............',
+      '....................OO#####OO....OOOOOOOOOO..............',
+      '....................O#####OO....OOOOOOOOOO...............',
+      '...................OO#####OO...OOOOOOOOOO................',
+      '...................O######OOO.OOOOOOOOOO.................',
+      '..................OO#######OOOOOOOOOOOO..................',
+      '.................OO#########OOOOOOOOOO...................',
+      '................OOO####OOOOOOOOOOOOOO....................',
+      '..............OOO#####OO.OOOOOOOOOOO.....................',
+      '..........OOOOOO#####OOOOOOOOOOOOOO......................',
+      '........OOOOOO######OO.OOOOOOOOOOO.......................',
+      '......OOOO#########OOO.OOOOOOOOOO........................',
+      '.....OOO#########OOO....OOOOOOOOO....OOOOO...............',
+      '...OOO########OOOO....O...OOOO#OO...OO###O...............',
+      '..OOO########OOO......OO...OOO##OOOOO####O...............',
+      '..OO########OO.........OO...OO###OOO####OO...............',
+      '.OO########OO......OO...OO...OO########OO................',
+      '.OO########O........OO........O######OOO.................',
+      'OO#########O.....O...OO......OO####OOOO..................',
+      'OO#########OOO...OO#..O.....OO###OOOO....................',
+      'OO########OOOOO...OO.......OO###OOO......................',
+      'OO#######OO...OO...OO.....OO###OO........................',
+      'OO######OO.....OO.........OO##OO.........................',
+      'OO######O...O...OO........O##OO..........................',
+      'OO######O...OO...OO......OO##OO..........................',
+      '.OO#####OO#..OO...OO.....OO##O...........................',
+      '..O######OO...OO..OO.....O##OO...........................',
+      '..OO######OO......OO....OO##OO...........................',
+      '...OO######OO....OOO....OO##OO...........................',
+      '....OO######OO..O##OO..OO##OO............................',
+      '.....OO#######OO###OO..OO##OO............................',
+      '......OO###########O...OO#OO.............................',
+      '.......OO##########O..OO##OO.............................',
+      '........OO#########OOOO##OO..............................',
+      '.........OO##############OO..............................',
+      '..........OO###########OOO...............................',
+      '...........OOO########OOO................................',
+      '.............OOOOOOOOOO..................................',
+      '...............OOOOOO....................................',
     ] },
   { id: 'cassette', name: '카세트', rows: [
       '............................',
@@ -20544,7 +20588,7 @@ const KNIT_PATTERNS = [
       '............................',
       '............................',
       '............................',
-      '............................'
+      '............................',
     ] },
   { id: 'lp', name: 'LP 레코드', rows: [
       '............................',
@@ -20574,7 +20618,7 @@ const KNIT_PATTERNS = [
       '.............OO.............',
       '............................',
       '............................',
-      '............................'
+      '............................',
     ] },
   { id: 'mic', name: '빈티지 마이크', rows: [
       '............................',
@@ -20604,7 +20648,7 @@ const KNIT_PATTERNS = [
       '............................',
       '............................',
       '............................',
-      '............................'
+      '............................',
     ] },
   { id: 'headphones', name: '헤드폰', rows: [
       '............................',
@@ -20634,67 +20678,63 @@ const KNIT_PATTERNS = [
       '............................',
       '............................',
       '............................',
-      '............................'
+      '............................',
     ] },
   { id: 'drums', name: '드럼', rows: [
+      '.O........................O.',
+      'O#O......................O#O',
+      '.O#O....................O#O.',
+      '..O#O..................O#O..',
+      '...O#O................O#O...',
+      '....O#O..............O#O....',
+      '.....O#O............O#O.....',
+      '......O#OOO......OOO#O......',
+      '.......O###O....O###O.......',
+      '.......O###O....O###O.......',
+      '.......O###O....O###O.......',
+      '........OOO......OOO........',
       '............................',
-      '....OO................OO....',
-      '.....OO..............OO.....',
-      '......OO............OO......',
-      '.......OO..........OO.......',
-      '........OO........OO........',
-      '.........OO......OO.........',
-      '.........OO......OO.........',
       '..OOOOOOOOOOOOOOOOOOOOOOOO..',
-      '..O######################O..',
+      '.O########################O.',
+      '.O########################O.',
       '..OOOOOOOOOOOOOOOOOOOOOOOO..',
-      '.....O################O.....',
-      '.....OOO##OO##OO##OO##O.....',
-      '.....O#O###O###O###O##O.....',
-      '.....O#O###O###O###O##O.....',
-      '.....OO###O###O###O###O.....',
-      '.....O################O.....',
-      '.....O################O.....',
-      '.....O################O.....',
-      '.....O################O.....',
-      '.....O################O.....',
+      '...OO##################OO...',
+      '...OO########OO########OO...',
+      '...O#O#######OO#######O#O...',
+      '...O#O######O##O######O#O...',
+      '...O##O#####O##O#####O##O...',
+      '...O##O####O####O####O##O...',
+      '...O###O###O####O###O###O...',
+      '...O###O###O####O###O###O...',
+      '...O####O#O######O#O####O...',
+      '...O####O#O######O#O####O...',
       '..OOOOOOOOOOOOOOOOOOOOOOOO..',
-      '..O######################O..',
+      '.O########################O.',
+      '.O########################O.',
       '..OOOOOOOOOOOOOOOOOOOOOOOO..',
-      '............................',
-      '............................',
-      '............................',
-      '............................'
     ] },
   { id: 'keyboard', name: '미니 건반', rows: [
-      '............................',
-      '............................',
-      '............................',
-      '.OOOOOOOOOOOOOOOOOOOOOOOOOO.',
-      '.O########################O.',
-      '.OOOOOOOOOOOOOOOOOOOOOOOOOO.',
-      '.O#OOOO##OOO#OOO#O##OOOO##O.',
-      '.O#O##O#############O##O##O.',
-      '.O#O##O##OOO#OOO#O##O##O##O.',
-      '.O#OOOO#############OOOO##O.',
-      '.O########################O.',
-      '.OOOOOOOOOOOOOOOOOOOOOOOOOO.',
-      '.OOOOOOOOOOOOOOOOOOOOOOOOOO.',
-      '.OOOOOOOOOOOOOOOOOOOOOOOOOO.',
-      '.O###OO#OO#O##OO#OO#OO####O.',
-      '.O###OO#OO#O##OO#OO#OO####O.',
-      '.O###OO#OO#O##OO#OO#OO####O.',
-      '.O###OO#OO#O##OO#OO#OO####O.',
-      '.O###O##O##O##O##O##O#####O.',
-      '.O###O##O##O##O##O##O#####O.',
-      '.O###O##O##O##O##O##O#####O.',
-      '.O###O##O##O##O##O##O#####O.',
-      '.O###O##O##O##O##O##O#####O.',
-      '.O########################O.',
-      '.OOOOOOOOOOOOOOOOOOOOOOOOOO.',
-      '............................',
-      '............................',
-      '............................'
+      '.OOOOOOOOOOOOOOOOOOOOOOOOOOO.',
+      'O###########################O',
+      'O###OOO###############OOO###O',
+      'O##O###O#OOO##OOO##O#O###O##O',
+      'O##O###O#############O###O##O',
+      'O##O###O#OOO##OOO##O#O###O##O',
+      'O###OOO###############OOO###O',
+      'O###########################O',
+      'O#OOOOOOOOOOOOOOOOOOOOOOOOO#O',
+      'O#O#OOO#OOO#OOO#O#OOO#OOO#O#O',
+      'O#O#OOO#OOO#OOO#O#OOO#OOO#O#O',
+      'O#O#OOO#OOO#OOO#O#OOO#OOO#O#O',
+      'O#O#OOO#OOO#OOO#O#OOO#OOO#O#O',
+      'O#O#OOO#OOO#OOO#O#OOO#OOO#O#O',
+      'O#O#OOO#OOO#OOO#O#OOO#OOO#O#O',
+      'O#O##O###O###O##O##O###O##O#O',
+      'O#O##O###O###O##O##O###O##O#O',
+      'O#O##O###O###O##O##O###O##O#O',
+      'O#O##O###O###O##O##O###O##O#O',
+      'O#O##O###O###O##O##O###O##O#O',
+      '.OOOOOOOOOOOOOOOOOOOOOOOOOOO.',
     ] },
   { id: 'amp', name: '기타 앰프', rows: [
       '............................',
@@ -20724,37 +20764,33 @@ const KNIT_PATTERNS = [
       '............................',
       '............................',
       '............................',
-      '............................'
+      '............................',
     ] },
   { id: 'heart', name: '하트', rows: [
-      '............................',
-      '............................',
-      '............................',
-      '........OOOO....OOOO........',
-      '......OO####O..O####OO......',
-      '....OO#######OO#######OO....',
-      '...O####################O...',
-      '..O######################O..',
-      '.O########################O.',
-      '.O########################O.',
-      '..O######################O..',
-      '..O######################O..',
-      '...O####################O...',
-      '....OO################OO....',
-      '......OO############OO......',
-      '........OO########OO........',
-      '..........OO####OO..........',
-      '............O##O............',
-      '.............OO.............',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................'
+      '..OOOOOOOOOO......OOOOOOOOOO..',
+      '..O########O......O########O..',
+      'OOO########OOO..OOO########OOO',
+      'O############O..O############O',
+      'O############OOOO############O',
+      'O############################O',
+      'O############################O',
+      'O############################O',
+      'O############################O',
+      'O############################O',
+      'O############################O',
+      'OOO########################OOO',
+      '..O########################O..',
+      '..OOO####################OOO..',
+      '....O####################O....',
+      '....OOO################OOO....',
+      '......O################O......',
+      '......OOO############OOO......',
+      '........O############O........',
+      '........OOO########OOO........',
+      '..........O########O..........',
+      '..........OOO####OOO..........',
+      '............O####O............',
+      '............OOOOOO............',
     ] },
   { id: 'notes', name: '음표', rows: [
       '............................',
@@ -20784,7 +20820,7 @@ const KNIT_PATTERNS = [
       '............................',
       '............................',
       '............................',
-      '............................'
+      '............................',
     ] },
   { id: 'radio', name: '카세트 라디오', rows: [
       '............................',
@@ -20814,49 +20850,46 @@ const KNIT_PATTERNS = [
       '............................',
       '............................',
       '............................',
-      '............................'
+      '............................',
     ] },
   { id: 'acoustic', name: '통기타', rows: [
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '...OOOOOO...................',
-      '..O######O.OOOOO............',
-      '.O########O#####O...........',
-      '.O#######OOO#####O....OOOOOO',
-      'O########O#O#####OOOOO#####O',
-      'O###O####O#O###############O',
-      'O###O####OOO######OOOO#####O',
-      '.O##O############O....OOOOOO',
-      '.O########OO###OO...........',
-      '..O######O..OOO.............',
-      '...OOOOOO...................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................',
-      '............................'
+      '...OOOOOOOO.................................',
+      '..O########OO...............................',
+      '.O###########O.OOOOOO.......................',
+      'O#############O######O......................',
+      'O#####################......................',
+      'O#######OO####OOO#####O...............O.O.O.',
+      'O#######OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO',
+      'O#######OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO',
+      'O#######OOO#OOOOOOOOOOOOOOOO#OOOOOOOOOOOOOOO',
+      'O#######OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO',
+      'O#######OO####OOO#####O...............O.....',
+      'O#####################......................',
+      'O#####################......................',
+      'O#############O######O......................',
+      'OO##########OOOOOOOOOO......................',
+      '.OOO#######OOO.OOOOOO.......................',
+      '..OOOOOOOOOOO...............................',
+      '...OOOOOOOO.................................',
     ] }
 ];
 const KNIT_INK = '#2d221c';
-KNIT_PATTERNS.forEach(p => { p.mask = p.rows.join(''); });
+KNIT_PATTERNS.forEach(p => { p.w = p.rows[0].length; p.h = p.rows.length; p.mask = p.rows.join(''); });
 const KNIT_MAP = {};
 KNIT_PATTERNS.forEach(p => KNIT_MAP[p.id] = p);
-const KNIT_KEY = 'pxworld.knitGallery.v3';   /* v25.14: 28칸 판 — 예전 24칸 작품과 섞이지 않게 키를 올린다 */
+const KNIT_KEY = 'pxworld.knitGallery.v4';   /* v25.15: 도안마다 칸 수가 달라져 예전 작품과 섞이지 않게 키를 올린다 */
 const KNIT = { pat: 'elec', cells: {}, color: 0, eraser: false, drag: false };
 
+function knitPat(pid) { return KNIT_MAP[pid] || KNIT_PATTERNS[0]; }
 function knitCells(pid) {
-  if (!KNIT.cells[pid]) KNIT.cells[pid] = new Array(KNIT_N * KNIT_N).fill(-1);
+  const p = knitPat(pid), n = p.w * p.h;
+  if (!KNIT.cells[pid] || KNIT.cells[pid].length !== n) KNIT.cells[pid] = new Array(n).fill(-1);
   return KNIT.cells[pid];
+}
+/* 정사각 캔버스 안에 도안을 가운데로 넣는 칸 크기·여백 */
+function knitLayout(p, w, h) {
+  const cell = Math.min(w / p.w, h / p.h);
+  return { cell: cell, ox: (w - p.w * cell) / 2, oy: (h - p.h * cell) / 2 };
 }
 const KnitGallery = {
   list() { const v = LS.get(KNIT_KEY, []); return Array.isArray(v) ? v : []; },
@@ -20865,51 +20898,51 @@ const KnitGallery = {
   seedIfEmpty() {
     if (localStorage.getItem(KNIT_KEY) !== null) return;
     const mk = (pat, colors, nick, title, ago) => {
-      const p = KNIT_MAP[pat];
-      const cells = new Array(KNIT_N * KNIT_N).fill(-1);
-      for (let i = 0; i < cells.length; i++) if (p.mask[i] === '#') cells[i] = colors[(i + Math.floor(i / KNIT_N)) % colors.length];
+      const p = knitPat(pat);
+      const cells = new Array(p.w * p.h).fill(-1);
+      for (let i = 0; i < cells.length; i++) if (p.mask[i] === '#') cells[i] = colors[(i + Math.floor(i / p.w)) % colors.length];
       return { id: 'seed-' + pat, nick, title, pat, cells, ts: Date.now() - ago };
     };
     this.save([
       mk('elec', [2, 2, 11], '니트냥', '토리에게 보내는 일렉기타', 1000 * 60 * 60 * 20),
-      mk('cassette', [3, 4, 11], '픽셀러버', '새벽 합주 카세트 테이프', 1000 * 60 * 60 * 44),
+      mk('heart', [0, 1, 2], '픽셀러버', '토리에게 보내는 하트 목도리', 1000 * 60 * 60 * 44),
       mk('lp', [8, 8, 3], '기타토리팬', '무대 위의 LP 레코드', 1000 * 60 * 60 * 96),
     ]);
   }
 };
-/* v25.13 — the 12 music patterns use three cell kinds:
-   '.' empty · 'O' fixed dark outline/detail (never coloured) · '#' yarn cell */
-function knitDrawThumb(cv, cells, mask, withStitch) {
+/* v25.15 — 도안마다 칸 수가 달라서 p 를 직접 받는다 */
+function knitDrawThumb(cv, cells, p, withStitch) {
   const c = cv.getContext('2d');
-  const n = KNIT_N, cell = cv.width / n;
   c.clearRect(0, 0, cv.width, cv.height);
   c.fillStyle = '#efe3cd'; c.fillRect(0, 0, cv.width, cv.height);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const i = y * n + x;
-    const k = mask[i];
+  const L = knitLayout(p, cv.width, cv.height), cell = L.cell, ox = L.ox, oy = L.oy;
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+    const i = y * p.w + x;
+    const k = p.mask[i];
+    const px = ox + x * cell, py = oy + y * cell;
     if (k === 'O') {
       c.fillStyle = KNIT_INK;
-      c.fillRect(x * cell, y * cell, cell + 0.6, cell + 0.6);
+      c.fillRect(px, py, cell + 0.6, cell + 0.6);
       continue;
     }
     if (k !== '#') continue;
     const ci = cells[i];
     c.fillStyle = ci >= 0 ? YARN_COLORS[ci] : '#e5d9c1';
-    c.fillRect(x * cell, y * cell, cell, cell);
+    c.fillRect(px, py, cell, cell);
     if (withStitch) {
       c.strokeStyle = ci >= 0 ? shade(YARN_COLORS[ci], -40) : '#cfc0a6';
       c.lineWidth = Math.max(1, cell * 0.16);
       c.beginPath();
-      c.moveTo(x * cell + cell * 0.25, y * cell + cell * 0.22);
-      c.lineTo(x * cell + cell * 0.5, y * cell + cell * 0.8);
-      c.lineTo(x * cell + cell * 0.75, y * cell + cell * 0.22);
+      c.moveTo(px + cell * 0.25, py + cell * 0.22);
+      c.lineTo(px + cell * 0.5, py + cell * 0.8);
+      c.lineTo(px + cell * 0.75, py + cell * 0.22);
       c.stroke();
     }
   }
 }
 function knitRender() {
   const cv = $('knitCanvas'); if (!cv) return;
-  knitDrawThumb(cv, knitCells(KNIT.pat), KNIT_MAP[KNIT.pat].mask, true);
+  knitDrawThumb(cv, knitCells(KNIT.pat), knitPat(KNIT.pat), true);
 }
 function knitBuildPalette() {
   const box = $('knitPalette'); if (!box) return;
@@ -20929,9 +20962,8 @@ function knitBuildPatterns() {
   KNIT_PATTERNS.forEach(p => {
     const b = document.createElement('button');
     b.className = 'pat' + (p.id === KNIT.pat ? ' sel' : '');
-    const cv = document.createElement('canvas'); cv.width = KNIT_N * 2; cv.height = KNIT_N * 2;
-    const cells = knitCells(p.id);
-    knitDrawThumb(cv, cells, p.mask, false);
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    knitDrawThumb(cv, knitCells(p.id), p, false);
     const span = document.createElement('span');
     span.textContent = p.name;
     b.appendChild(cv); b.appendChild(span);
@@ -20941,8 +20973,8 @@ function knitBuildPatterns() {
 }
 function syncEraser() { const b = $('knitEraser'); if (b) b.classList.toggle('on', KNIT.eraser); }
 function knitPaintCell(i) {
-  const mask = KNIT_MAP[KNIT.pat].mask;
-  if (mask[i] !== '#') return false;
+  const p = knitPat(KNIT.pat);
+  if (p.mask[i] !== '#') return false;
   const cells = knitCells(KNIT.pat);
   const val = KNIT.eraser ? -1 : KNIT.color;
   if (cells[i] === val) return false;
@@ -20952,10 +20984,12 @@ function knitPaintCell(i) {
 function knitPaintAt(clientX, clientY) {
   const cv = $('knitCanvas'); if (!cv) return;
   const r = cv.getBoundingClientRect();
-  const gx = Math.floor((clientX - r.left) / r.width * KNIT_N);
-  const gy = Math.floor((clientY - r.top) / r.height * KNIT_N);
-  if (gx < 0 || gy < 0 || gx >= KNIT_N || gy >= KNIT_N) return;
-  if (knitPaintCell(gy * KNIT_N + gx)) knitRender();
+  const p = knitPat(KNIT.pat);
+  const L = knitLayout(p, r.width, r.height);
+  const gx = Math.floor((clientX - r.left - L.ox) / L.cell);
+  const gy = Math.floor((clientY - r.top - L.oy) / L.cell);
+  if (gx < 0 || gy < 0 || gx >= p.w || gy >= p.h) return;
+  if (knitPaintCell(gy * p.w + gx)) knitRender();
 }
 function renderGallery() {
   const list = KnitGallery.list();
@@ -20967,9 +21001,9 @@ function renderGallery() {
     const card = document.createElement('div');
     card.className = 'work' + (w.nick === state.name ? ' mine' : '');
     const cv = document.createElement('canvas');
-    cv.width = KNIT_N; cv.height = KNIT_N;
-    const p = KNIT_MAP[w.pat] || KNIT_PATTERNS[0];
-    knitDrawThumb(cv, w.cells, p.mask, false);
+    cv.width = 96; cv.height = 96;
+    const p = knitPat(w.pat);
+    knitDrawThumb(cv, w.cells, p, false);
     const t = document.createElement('div'); t.className = 'wtitle'; t.textContent = w.title;
     const n = document.createElement('div'); n.className = 'wnick'; n.textContent = 'by ' + w.nick;
     const d = document.createElement('div'); d.className = 'wmeta';
@@ -20982,7 +21016,7 @@ function knitShare() {
   const cells = knitCells(KNIT.pat);
   if (!cells.some(v => v >= 0)) { toast('먼저 털실로 코를 색칠해 주세요!'); return; }
   const input = $('knitTitle');
-  const p = KNIT_MAP[KNIT.pat];
+  const p = knitPat(KNIT.pat);
   const title = (input.value || '').trim().slice(0, 24) || (p.name + ' 작품');
   KnitGallery.add({ id: 'k' + Date.now(), nick: state.name, title, pat: KNIT.pat, cells: cells.slice(), ts: Date.now() });
   renderGallery();
