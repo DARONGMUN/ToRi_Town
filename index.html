@@ -1057,6 +1057,22 @@ canvas#game { touch-action: none; }
 .mr-book-row{display:flex;gap:4px;margin-top:4px;}
 .mr-book-row input{flex:1;min-width:0;background:#fdfaf0;border:1.5px solid var(--brown3);border-radius:999px;
   color:var(--brown);font:inherit;font-size:10px;padding:5px 9px;outline:none;}
+/* v26 — 남의 미니룸 방문 · 방명록 · 🌊 파도타기 */
+#mrTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;}
+.mr-head-btn{background:var(--cream);border:1.5px solid var(--brown3);border-radius:999px;
+  color:var(--brown2);font:inherit;font-size:9.5px;font-weight:900;padding:6px 9px;cursor:pointer;
+  white-space:nowrap;touch-action:manipulation;}
+.mr-head-btn:active{transform:translateY(1px);}
+.mr-head-btn.wave{background:linear-gradient(180deg,#bfe8ff,#8bd3f2);border-color:#5aa9cf;color:#0d3a50;}
+.mr-note{font-size:8.5px;line-height:1.45;color:var(--brown3);font-weight:700;margin-top:2px;
+  white-space:normal;overflow-wrap:anywhere;word-break:keep-all;}
+.mr-book .mb .mb-who{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:9px;
+  font-weight:900;color:var(--coral);margin-right:3px;text-decoration:underline dotted rgba(201,74,41,.5);
+  text-underline-offset:2px;touch-action:manipulation;}
+.gb-nick.gb-visit{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:11.5px;
+  font-weight:900;color:var(--coral);letter-spacing:.1px;text-decoration:underline dotted rgba(201,74,41,.5);
+  text-underline-offset:2px;touch-action:manipulation;}
+.gb-card.mine .gb-nick.gb-visit{color:#b5731c;}
 @media (max-width:760px){
   .mr-body{grid-template-columns:1fr;padding:8px 9px 11px;gap:8px;}
   .mr-frame{max-height:38vh;display:flex;justify-content:center;background:#e8dcc0;}
@@ -2213,8 +2229,10 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="miniroomModal">
     <div class="modal-card mr-card">
       <div class="modal-head">
-        <div><h2>🏠 내 미니룸</h2><div class="sub">테마·가구·방명록으로 꾸미는 내 방</div></div>
+        <div><h2 id="mrTitle">🏠 내 미니룸</h2><div class="sub" id="mrSub">테마·가구·방명록으로 꾸미는 내 방</div></div>
         <div class="grow"></div>
+        <button class="mr-head-btn wave" id="mrWave">🌊 파도타기</button>
+        <button class="mr-head-btn" id="mrHome" style="display:none">🏠 내 방으로</button>
         <button class="xbtn" id="mrClose">닫기 ✕</button>
       </div>
       <div class="modal-body mr-body">
@@ -2226,16 +2244,19 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <div class="mr-under" id="mrUnder">가구를 골라 방을 탭해 놓아요 · 놓인 가구를 끌어 옮길 수 있어요</div>
         </div>
         <div class="mr-side">
-          <div class="lab2">테마</div>
-          <div class="mr-themes" id="mrThemes"></div>
-          <div class="lab2">가구 · 소품</div>
-          <div class="mr-items" id="mrItems"></div>
-          <div class="lab2">한마디</div>
-          <input id="mrMotto" maxlength="40" placeholder="방 한마디 (말풍선)를 적어 보세요">
-          <div class="mr-actions"><button id="mrMottoSave">말풍선 저장</button><button id="mrRotate">↻ 회전</button><button id="mrRemove">🗑 치우기</button><button id="mrReset">↺ 기본 배치</button></div>
-          <div class="lab2">방명록 · 일촌평</div>
+          <div id="mrEdit">
+            <div class="lab2">테마</div>
+            <div class="mr-themes" id="mrThemes"></div>
+            <div class="lab2">가구 · 소품</div>
+            <div class="mr-items" id="mrItems"></div>
+            <div class="lab2">한마디</div>
+            <input id="mrMotto" maxlength="40" placeholder="방 한마디 (말풍선)를 적어 보세요">
+            <div class="mr-actions"><button id="mrMottoSave">말풍선 저장</button><button id="mrRotate">↻ 회전</button><button id="mrRemove">🗑 치우기</button><button id="mrReset">↺ 기본 배치</button></div>
+          </div>
+          <div class="lab2" id="mrBookLab">방명록 · 일촌평</div>
           <div class="mr-book" id="mrBook"></div>
-          <div class="mr-book-row"><input id="mrGuest" maxlength="40" placeholder="방명록 한마디"><button id="mrGuestAdd">남기기</button></div>
+          <div class="mr-book-row"><input id="mrGuest" maxlength="80" placeholder="방명록 한마디"><button id="mrGuestAdd">남기기</button></div>
+          <div class="mr-note" id="mrNote"></div>
         </div>
       </div>
     </div>
@@ -4219,6 +4240,8 @@ const House = {
     if (!HOUSE_STYLE_MAP[id]) return false;
     this._id = id;
     try { localStorage.setItem(HOUSE_KEY, id); } catch (e) { }
+    /* v26 — 마을 집터에 보이는 내 집 외관도 바로 서버에 올린다 */
+    try { if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave(); } catch (e) { }
     return true;
   },
 };
@@ -4396,7 +4419,9 @@ function plotsOwnedBy(owner) { return HOME_PLOTS.filter(p => p.owner === owner);
 
 /* one small neighbour house inside its plot */
 function drawPlotHouse(c, p) {
-  const st = NEIGHBOR_STYLES[p.style % NEIGHBOR_STYLES.length];
+  /* v26 — town_minirooms 에 방을 올린 이웃은 그 사람이 고른 집 외관으로 */
+  const roomStyle = (p.ownerRoom && typeof HOUSE_STYLE_MAP !== 'undefined') ? HOUSE_STYLE_MAP[p.ownerRoom.house_style] : null;
+  const st = roomStyle || NEIGHBOR_STYLES[p.style % NEIGHBOR_STYLES.length];
   const x = p.tx * T + 8, y = p.ty * T + 6, w = p.w * T - 16, h = p.h * T - 6;
   const groundY = y + h;
   /* yard: light grass + stepping stones */
@@ -4452,6 +4477,28 @@ function drawPlotHouse(c, p) {
     px(c, x + 4 + i * 5, groundY + 5, 1, 2, '#4f9553');
   }
   /* v16: no "빈 집" plate — an empty plot is just grass */
+  /* v26 — 미니룸을 꾸민 이웃의 집에는 닉네임 문패(🏠 닉) */
+  if (p.owner) {
+    c.save();
+    c.font = '900 6.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    let label = '🏠 ' + String(p.owner).slice(0, 12);
+    /* 집 폭(64px)보다 훨씬 길면 줄임표 — 이웃 집 문패끼리 겹치지 않게 */
+    if (c.measureText(label).width > 92) {
+      let n = String(p.owner).slice(0, 12);
+      while (n.length > 1 && c.measureText('🏠 ' + n + '…').width > 92) n = n.slice(0, -1);
+      label = '🏠 ' + n + '…';
+    }
+    const tw = c.measureText(label).width;
+    const pw2 = Math.max(40, Math.ceil(tw) + 12);
+    const cx2 = x + w / 2;
+    px(c, cx2 - pw2 / 2, y + 5, pw2, 14, '#5b3d28');
+    px(c, cx2 - pw2 / 2 + 1, y + 6, pw2 - 2, 12, '#f7edd6');
+    c.fillStyle = '#5b3d28';
+    c.fillText(label, cx2, y + 12.5);
+    c.restore();
+  }
 }
 
 function buildingDoorX(b) { return (b.x + b.w / 2) * T; }
@@ -8419,7 +8466,7 @@ const Guestbook = {
         const badge = e.local ? '<span class="gb-tag wait">기기에만 저장됨</span>'
           : (isMine ? '<span class="gb-tag me">내 소원</span>' : '');
         return '<div class="gb-card' + (isMine ? ' mine' : '') + (e.local ? ' local' : '') + '">' +
-          '<div class="gb-row"><span class="gb-nick">' + escapeHtml(String(e.nick || '누군가')) + '</span>' + badge +
+          '<div class="gb-row"><button class="gb-nick gb-visit" data-nick="' + escapeHtml(String(e.nick || '누군가')) + '">' + escapeHtml(String(e.nick || '누군가')) + '</button>' + badge +
           '<span class="gb-when">' + escapeHtml(this.ago(e.created_at)) + '</span></div>' +
           '<div class="gb-text">' + escapeHtml(String(e.body || '')) + '</div></div>';
       }).join('');
@@ -8455,6 +8502,22 @@ function guestbookWire() {
   }
   const btn = document.getElementById('gbSend');
   if (btn) btn.addEventListener('click', () => Guestbook.send());
+  /* v26 — 소원 분수에 남긴 닉네임을 누르면 그 사람 미니룸 구경 */
+  const list = document.getElementById('gbList');
+  if (list && !list.dataset.visitWired) {
+    list.dataset.visitWired = '1';
+    list.addEventListener('click', (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const b = t.closest('.gb-visit');
+      if (!b) return;
+      const nick = b.dataset.nick || '';
+      if (!nick) return;
+      ev.preventDefault();
+      if (typeof closeModal === 'function') closeModal();
+      setTimeout(() => { try { MiniRoom.visit(nick); } catch (e) { } }, 60);
+    });
+  }
   const cl = document.getElementById('gbClose');
   if (cl) cl.addEventListener('click', () => { if (typeof closeModal === 'function') closeModal(); });
   if (typeof overlayCloses === 'function') overlayCloses('gbModal');
@@ -12976,6 +13039,10 @@ function nearestInteract() {
   const S = sceneOf();
   let best = null, bestD = 1e9;
   const all = S.interacts.concat(S.seats ? S.seats.map((s, i) => seatInteract(s, i)) : []);
+  /* v26 — 집터에 등록된 이웃 집 문 앞 (내 집은 '내 미니룸') */
+  if (S.id === 'plaza' && typeof MiniRoom !== 'undefined' && typeof MiniRoom.plotInteracts === 'function') {
+    try { const pl = MiniRoom.plotInteracts(); if (pl.length) all.push.apply(all, pl); } catch (e) { }
+  }
   for (const it of all) {
     const cx = Math.max(it.x * T, Math.min(player.x, (it.x + it.w) * T));
     const cy = Math.max(it.y * T, Math.min(player.y - 4, (it.y + it.h) * T));
@@ -13520,6 +13587,30 @@ function worldTapAt(clientX, clientY) {
     if (near) { pickSheet(sp); return true; }
     startTapMove(cx, cy + 6, () => { const cur = SPAWNS.indexOf(sp) >= 0 ? sp : sheetAtWorld(cx, cy, 40); if (cur) pickSheet(cur); });
     return true;
+  }
+
+  /* v26 — 이웃 집터의 집을 직접 눌러도 그 사람 미니룸으로 */
+  if (state.scene === 'plaza' && typeof MiniRoom !== 'undefined' && typeof MiniRoom.plotAtWorld === 'function') {
+    const ph = MiniRoom.plotAtWorld(wx, wy);
+    if (ph) {
+      const near = Math.hypot(player.x - ph.doorX, (player.y - 4) - ph.doorY) < 34;
+      if (near) MiniRoom.visit(ph.owner);
+      else startTapMove(ph.doorX, ph.doorY + 6, () => MiniRoom.visit(ph.owner), 60);
+      return true;
+    }
+  }
+
+  /* v26 — 마을에 보이는 다른 플레이어를 누르면 그 사람 미니룸 구경 */
+  if (typeof NetPlay !== 'undefined' && state.entered) {
+    for (const q of NetPlay.othersInScene()) {
+      if (!q || q.x == null) continue;
+      if (Math.abs(wx - q.x) < 16 && wy > q.y - 36 && wy < q.y + 10) {
+        const near = Math.hypot(player.x - q.x, player.y - q.y) < 42;
+        if (near) MiniRoom.visit(q.nick);
+        else startTapMove(q.x, q.y + 12, () => MiniRoom.visit(q.nick), 60);
+        return true;
+      }
+    }
   }
 
   if (state.scene === 'cinema') {
@@ -18245,6 +18336,10 @@ const MR_DEFAULT = {
 
 const MiniRoom = {
   data: null, sel: null, dragging: null, dragOff: null, chip: null, ready: false, open_: false,
+  /* v26 — 어느 방을 보고 있는지: 'mine' 이면 내 방(편집 가능),
+     아니면 그 닉네임의 방을 읽기 전용으로 구경한다. */
+  mode: 'mine', ownerNick: '', visitData: null,
+  gb: [], gbMode: 'idle', gbOwner: '', gbT: 0, gbLast: 0, migrated: false,
 
   load() {
     if (this.data) return this.data;
@@ -18258,9 +18353,49 @@ const MiniRoom = {
     this.data = d;
     return d;
   },
-  save() { try { localStorage.setItem(MR_KEY, JSON.stringify(this.data)); } catch (e) { } },
+  save() {
+    try { localStorage.setItem(MR_KEY, JSON.stringify(this.data)); } catch (e) { }
+    /* v26 — 꾸미는 순간마다 서버(town_minirooms)에도 내 방을 올려 둔다.
+       그래야 내가 접속을 끊어도 다른 사람이 내 방에 놀러 올 수 있다. */
+    if (this.mode === 'mine' && typeof MiniRoomNet !== 'undefined') {
+      try { MiniRoomNet.queueSave(); } catch (e) { }
+    }
+  },
 
-  theme() { return MR_THEMES.find(t => t.id === this.load().theme) || MR_THEMES[0]; },
+  /* 지금 보여 주는 방 — 내 방이면 내 것, 남의 방이면 그 사람의 것 */
+  room() { return this.visitData || this.load(); },
+  myNick() {
+    const n = String((typeof state !== 'undefined' && state.name) ? state.name : '').trim().slice(0, 12);
+    return n || '게스트';
+  },
+  /* 방 주인의 캐릭터 외형 (서버에 저장해 둔 색) — 모든 캐릭터는 같은
+     실루엣을 쓰고 색만 다르므로 색만 있으면 그 사람처럼 보인다. */
+  avatarLook() {
+    const mine = this.mode === 'mine';
+    if (mine) return Object.assign({ dir: 'down', frame: 0, scale: 3.2 }, charLook(), { emo: 'smile' });
+    const av = (this.visitData && this.visitData.avatar) || {};
+    return {
+      raster5: true, dir: 'down', frame: 0, scale: 3.2, emo: 'smile',
+      skin: av.skin || '#f9dcc0',
+      hair: (av.hair === 0 || av.hair) ? (av.hair | 0) : ((typeof SIGNATURE_HAIR === 'number') ? SIGNATURE_HAIR : 3),
+      hairColor: av.hairColor || '#3a2a22',
+      shirt: av.shirt || '#f8f7f2',
+      pants: av.pants || '#2a282e',
+      shoe: av.shoe || '#f4eddb',
+      glasses: av.glasses !== false,
+      outfit: 0, acc: 'none', back: 'none', coordi: null,
+    };
+  },
+  /* 서버 town_minirooms 에 올릴 내 캐릭터 색 */
+  avatar() {
+    const l = charLook();
+    return {
+      hair: l.hair | 0, hairColor: l.hairColor, shirt: l.shirt, pants: l.pants,
+      skin: l.skin, shoe: l.shoe, glasses: l.glasses !== false,
+    };
+  },
+
+  theme() { const R = this.room(); return MR_THEMES.find(t => t.id === R.theme) || MR_THEMES[0]; },
 
   open() {
     const m = document.getElementById('miniroomModal');
@@ -18270,22 +18405,108 @@ const MiniRoom = {
     if (performance.now() - (this.closedAt || 0) < 450) return;
     try { if (typeof Claw !== 'undefined') Claw.syncDolls(); } catch (e) { }
     this.load();
+    this.mode = 'mine';
+    this.ownerNick = this.myNick();
+    this.visitData = null;
     this.ready = true;
     this.open_ = true;
     if (typeof openModal === 'function') openModal('miniroomModal');
     else m.classList.add('show');
+    this.paintHeader();
     this.buildThemes();
     this.buildItems();
-    this.buildBook();
     const mot = document.getElementById('mrMotto');
     if (mot) mot.value = this.data.motto || '';
     this.paintBubble();
     this.draw();
+    this.gbOpen();
+    /* v26 — 내 방도 연결되는 즉시 서버에 등록한다. 그래야 내가 접속을
+       끊어도 다른 사람 집터에 내 집이 남고, 방에 놀러 올 수 있다. */
+    try {
+      if (typeof MiniRoomNet !== 'undefined') {
+        MiniRoomNet.queueSave();
+        MiniRoomNet.migrateLocalBook();
+      }
+    } catch (e) { }
+  },
+
+  /* 남의 방 구경 — town_minirooms 에 등록된 방이면 접속 중이든 아니든 열린다 */
+  visit(nick) {
+    const m = document.getElementById('miniroomModal');
+    if (!m) return false;
+    nick = String(nick || '').trim().slice(0, 12);
+    if (!nick) return false;
+    if (nick === this.myNick()) { this.open(); return true; }
+    const room = (typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.byNick[nick] : null;
+    if (!room) {
+      toast('🏠 ' + nick + ' 님은 아직 미니룸을 꾸미지 않았어요', 2400);
+      return false;
+    }
+    if (performance.now() - (this.closedAt || 0) < 450) return false;
+    this.mode = 'visit';
+    this.ownerNick = nick;
+    this.visitData = {
+      theme: room.theme, motto: room.motto,
+      items: room.items.map(it => ({ id: it.id, x: it.x, y: it.y, flip: it.flip })),
+      avatar: room.avatar, house_style: room.house_style,
+    };
+    this.sel = null; this.chip = null; this.dragging = null;
+    this.ready = true;
+    this.open_ = true;
+    if (typeof openModal === 'function') openModal('miniroomModal');
+    else m.classList.add('show');
+    this.paintHeader();
+    this.buildItems();
+    this.paintBubble();
+    this.draw();
+    this.gbOpen();
+    sfxBlip();
+    toast('🏠 ' + nick + ' 님의 미니룸에 놀러 왔어요', 2000);
+    return true;
+  },
+
+  /* 🌊 파도타기 — 등록된 다른 주민의 방으로 한 번에 이동 (접속 여부 무관) */
+  wave() {
+    const me = this.myNick();
+    const pool = ((typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.rooms : [])
+      .filter(r => r.nick !== me && r.nick !== this.ownerNick);
+    if (!pool.length) {
+      toast('🌊 아직 파도탈 이웃 방이 없어요 · 친구에게 토리타운을 알려 주세요', 2800);
+      sfxBlip();
+      return;
+    }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    this.visit(pick.nick);
+  },
+
+  /* 헤더·안내문을 지금 보고 있는 방에 맞춰 바꾼다 (편집 UI는 내 방에서만) */
+  paintHeader() {
+    const mine = this.mode === 'mine';
+    const nick = this.ownerNick || this.myNick();
+    const h = document.getElementById('mrTitle');
+    const s = document.getElementById('mrSub');
+    const home = document.getElementById('mrHome');
+    const edit = document.getElementById('mrEdit');
+    const lab = document.getElementById('mrBookLab');
+    const under = document.getElementById('mrUnder');
+    const g = document.getElementById('mrGuest');
+    const note = document.getElementById('mrNote');
+    if (h) h.textContent = mine ? '🏠 내 미니룸' : ('🏠 ' + nick + '의 미니룸');
+    if (s) s.textContent = mine ? '테마·가구·방명록으로 꾸미는 내 방' : '놀러 온 방 · 방명록에 한마디 남겨 보세요';
+    if (home) home.style.display = mine ? 'none' : '';
+    if (edit) edit.style.display = mine ? '' : 'none';
+    if (lab) lab.textContent = mine ? '방명록 · 일촌평' : ('방명록 · ' + nick + '의 방');
+    if (under) under.textContent = mine ? '가구를 골라 방을 탭해 놓아요 · 놓인 가구를 끌어 옮길 수 있어요' : ('이 방은 ' + nick + ' 님이 꾸며 둔 그대로예요');
+    if (g) g.placeholder = mine ? '방명록 한마디' : (nick + ' 님에게 한마디');
+    if (note) note.textContent = '';
   },
 
   close() {
     this.closedAt = performance.now();
     this.open_ = false;
+    this.visitData = null;
+    this.mode = 'mine';
+    if (this.gbT) { clearInterval(this.gbT); this.gbT = 0; }
     if (typeof closeModal === 'function') closeModal();
   },
 
@@ -18293,7 +18514,8 @@ const MiniRoom = {
 
   paintBubble() {
     const b = document.getElementById('mrBubble');
-    if (b) b.textContent = this.data.motto || '';
+    const R = this.room();
+    if (b) b.textContent = (R && R.motto) ? R.motto : '';
   },
 
   buildThemes() {
@@ -18343,28 +18565,120 @@ const MiniRoom = {
     });
   },
 
+  /* ---------- 방명록 (v26: Supabase town_miniroom_guestbook) ----------
+     방 주인(owner_nick)별로 저장되므로, 내 방명록은 내 방에만,
+     남의 방명록은 그 방에만 붙는다. 방문자는 어느 방에든 한마디를 남길 수 있다. */
+  gbOpen() {
+    const owner = this.ownerNick || this.myNick();
+    this.gbOwner = owner;
+    this.gb = [];
+    this.gbMode = 'load';
+    this.buildBook();
+    this.gbLoad(false);
+    if (this.gbT) clearInterval(this.gbT);
+    this.gbT = setInterval(() => {
+      if (!this.open_ || (typeof state !== 'undefined' && state.modal !== 'miniroomModal')) {
+        clearInterval(this.gbT); this.gbT = 0; return;
+      }
+      if (Date.now() - (this.gbAt || 0) < 9000) return;
+      this.gbLoad(true);
+    }, 2600);
+  },
+
+  async gbLoad(quiet) {
+    const owner = this.gbOwner || this.ownerNick || this.myNick();
+    if (typeof MiniRoomNet === 'undefined') { this.gbMode = 'offline'; this.buildBook(); return; }
+    if (!quiet) this.gbMode = 'load';
+    try {
+      await MiniRoomNet.gbFlush(owner);
+      const rows = await MiniRoomNet.gbFetch(owner);
+      if (!this.open_ || owner !== this.gbOwner) return;
+      this.gb = rows;
+      this.gbMode = 'live';
+      MiniRoomNet.gbCacheSet(owner, rows);
+    } catch (e) {
+      if (!this.open_ || owner !== this.gbOwner) return;
+      this.gb = (this.gb && this.gb.length) ? this.gb : MiniRoomNet.gbCacheGet(owner);
+      this.gbMode = 'offline';
+    }
+    this.gbAt = Date.now();
+    this.buildBook();
+  },
+
+  ago(iso) {
+    const t = Date.parse(iso);
+    if (!isFinite(t)) return '';
+    const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+    if (s < 60) return '방금';
+    if (s < 3600) return Math.floor(s / 60) + '분 전';
+    if (s < 86400) return Math.floor(s / 3600) + '시간 전';
+    if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
+    const d = new Date(t);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  },
+
   buildBook() {
     const box = document.getElementById('mrBook');
     if (!box) return;
-    const list = (this.data.book || []).slice(0, 30);
-    box.innerHTML = list.length ? list.map(e =>
-      '<div class="mb"><b>' + escapeHtml(e.nick || '친구') + '</b>' + escapeHtml(e.text || '') +
-      '<small>' + new Date(e.ts || Date.now()).toLocaleDateString('ko-KR') + '</small></div>').join('')
-      : '<div class="mb">아직 방명록이 비어 있어요 — 첫 한마디를 남겨 보세요!</div>';
+    const note = document.getElementById('mrNote');
+    const rows = this.gb || [];
+    if (this.gbMode === 'load' && !rows.length) {
+      box.innerHTML = '<div class="mb">방명록을 불러오는 중…</div>';
+    } else if (!rows.length) {
+      box.innerHTML = '<div class="mb">' + (this.mode === 'mine'
+        ? '아직 방명록이 비어 있어요 — 첫 한마디를 남겨 보세요!'
+        : (escapeHtml(this.ownerNick) + ' 님의 방명록이 아직 비어 있어요')) + '</div>';
+    } else {
+      const me = this.myNick();
+      box.innerHTML = rows.slice(0, 40).map(e => {
+        const who = String(e.author_nick || '누군가');
+        const wait = e.local ? '<small>기기에만</small>' : '';
+        const mineTag = who === me ? ' <small>내 글</small>' : '';
+        return '<div class="mb"><button class="mb-who" data-nick="' + escapeHtml(who) + '">' +
+          escapeHtml(who) + '</button> ' + escapeHtml(String(e.body || '')) +
+          '<small>' + escapeHtml(this.ago(e.created_at)) + '</small>' + mineTag + wait + '</div>';
+      }).join('');
+    }
+    if (note) {
+      const others = (typeof MiniRoomNet !== 'undefined')
+        ? MiniRoomNet.rooms.filter(r => r.nick !== this.myNick()).length : 0;
+      const base = this.gbMode === 'offline'
+        ? '📴 지금은 서버에 닿지 않아 이 기기에 있던 방명록만 보여요.'
+        : (this.mode === 'mine' ? '이 방명록은 다른 사람 폰에서도 똑같이 보여요.' : (this.ownerNick + ' 님의 방명록은 모든 방문자에게 보여요.'));
+      note.textContent = base + (others
+        ? (' · 🌊 이웃 ' + others + '곳')
+        : (this.mode === 'mine' ? ' · 아직 이웃이 없어요 — 친구가 방을 꾸미는 순간 집터에 집이 생겨요' : ''));
+    }
   },
 
   addGuest() {
     const inp = document.getElementById('mrGuest');
     if (!inp) return;
-    const text = (inp.value || '').trim().slice(0, 40);
-    if (!text) { toast('방명록에 남길 한마디를 적어 주세요'); return; }
-    this.data.book.unshift({ nick: state.name || '나', text: text, ts: Date.now() });
-    this.data.book = this.data.book.slice(0, 40);
-    this.save();
+    const body = String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!body) { toast('방명록에 남길 한마디를 적어 주세요'); try { inp.focus(); } catch (e) { } return; }
+    const now = Date.now();
+    if (now - (this.gbLast || 0) < 4000) { toast('📖 조금 뒤에 다시 남겨 주세요', 1800); return; }
+    this.gbLast = now;
+    const owner = this.ownerNick || this.myNick();
+    const who = this.myNick();
+    const row = { id: 'local-' + now, owner_nick: owner, author_nick: who, body: body, created_at: new Date().toISOString(), local: true };
+    this.gb = [row].concat(this.gb || []).slice(0, 40);
     inp.value = '';
     this.buildBook();
     sfxBlip();
-    toast('📖 방명록에 한마디를 남겼어요');
+    if (typeof MiniRoomNet === 'undefined') { toast('📖 연결이 없어 이 기기에만 남겼어요', 2200); return; }
+    MiniRoomNet.gbPost(owner, body).then(got => {
+      this.gb = (this.gb || []).map(r => (r === row && got) ? got : r);
+      this.gbMode = 'live';
+      this.buildBook();
+      MiniRoomNet.gbCacheSet(owner, this.gb);
+      toast(this.mode === 'mine' ? '📖 방명록에 한마디를 남겼어요' : ('📖 ' + this.ownerNick + ' 님 방에 한마디를 남겼어요'), 2000);
+    }).catch(() => {
+      this.gbMode = 'offline';
+      MiniRoomNet.gbKeep(owner, who, body);
+      this.buildBook();
+      toast('📖 연결이 약해서 기기에 담아 뒀어요 · 연결되면 올라가요', 3000);
+    });
   },
 
   /* ---------------- drawing ---------------- */
@@ -18469,7 +18783,7 @@ const MiniRoom = {
 
     /* --- furniture + character, sorted by the feet line --- */
     const list = [];
-    for (const it of this.data.items) {
+    for (const it of this.room().items) {
       const sz = mrItemSize(it.id);
       const def = DECO_MAP[it.id];
       if (!def) continue;
@@ -18497,7 +18811,7 @@ const MiniRoom = {
         c.fillStyle = 'rgba(20,14,30,.18)'; c.fill();
         c.restore();
         try {
-          drawChar(c, chX, chY, Object.assign({ dir: 'down', frame: 0, scale: 3.2 }, charLook(), { emo: 'smile' }));
+          drawChar(c, chX, chY, this.avatarLook());
         } catch (e) { }
       },
     });
@@ -18515,12 +18829,14 @@ const MiniRoom = {
     /* frame + nameplate, the mini-hompy touch */
     c.strokeStyle = T2.trim; c.lineWidth = 8; c.strokeRect(4, 4, MR_W - 8, MR_H - 8);
     c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.strokeRect(11, 11, MR_W - 22, MR_H - 22);
-    c.fillStyle = 'rgba(59,51,40,.72)';
-    c.fillRect(12, MR_H - 40, 168, 24);
-    c.fillStyle = '#fdf6e2';
     c.font = '900 12px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     c.textAlign = 'left';
-    c.fillText('🏠 ' + (state.name || '나') + '의 미니룸', 22, MR_H - 23);
+    const plate = '🏠 ' + (this.ownerNick || this.myNick()) + '의 미니룸';
+    const pw = Math.min(MR_W - 24, Math.ceil(c.measureText(plate).width) + 20);
+    c.fillStyle = 'rgba(59,51,40,.72)';
+    c.fillRect(12, MR_H - 40, pw, 24);
+    c.fillStyle = '#fdf6e2';
+    c.fillText(plate, 22, MR_H - 23);
   },
 
   /* ---------------- placement ---------------- */
@@ -18531,7 +18847,7 @@ const MiniRoom = {
   },
 
   hitTest(x, y) {
-    const items = this.data.items.slice().reverse();
+    const items = this.room().items.slice().reverse();
     for (const it of items) {
       const sz = mrItemSize(it.id);
       if (x >= it.x && x <= it.x + sz.w && y >= it.y && y <= it.y + sz.h) return it;
@@ -18548,6 +18864,7 @@ const MiniRoom = {
 
   pointerDown(ev) {
     if (!this.ready) return;
+    if (this.mode !== 'mine') return;      /* 남의 방은 구경만 */
     if (ev.cancelable) ev.preventDefault();
     const p = this.pointFromEvent(ev);
     const hit = this.hitTest(p.x, p.y);
@@ -18591,12 +18908,14 @@ const MiniRoom = {
   },
 
   rotateSel() {
+    if (this.mode !== 'mine') return;
     if (!this.sel) { toast('먼저 방 안의 가구를 탭해 골라 주세요'); return; }
     this.sel.flip = this.sel.flip ? 0 : 1;
     this.save(); this.draw(); sfxBlip();
   },
 
   removeSel() {
+    if (this.mode !== 'mine') return;
     if (!this.sel) { toast('치울 가구를 먼저 탭해 골라 주세요'); return; }
     this.data.items = this.data.items.filter(it => it !== this.sel);
     this.sel = null;
@@ -18605,6 +18924,7 @@ const MiniRoom = {
   },
 
   reset() {
+    if (this.mode !== 'mine') return;
     this.data.items = JSON.parse(JSON.stringify(MR_DEFAULT.items));
     this.sel = null; this.chip = null;
     this.save(); this.buildItems(); this.draw();
@@ -18612,12 +18932,43 @@ const MiniRoom = {
   },
 
   saveMotto() {
+    if (this.mode !== 'mine') return;
     const inp = document.getElementById('mrMotto');
     const text = ((inp && inp.value) || '').trim().slice(0, 40);
     this.data.motto = text;
     this.save(); this.paintBubble();
     toast('💬 한마디를 저장했어요');
     sfxBlip();
+  },
+  /* ---------- 마을 집터 — 등록된 이웃의 집 ----------
+     접속 중이 아닌 사람도 town_minirooms 에 방이 있으면 집과 문패가 보인다. */
+  plotInteracts() {
+    const sig = (typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.sig : '';
+    if (this._piSig === sig && this._pi) return this._pi;
+    const out = [];
+    for (const p of HOME_PLOTS) {
+      if (!p.owner) continue;
+      out.push({
+        x: p.tx + p.w / 2 - 1.1, y: p.ty + 3.1, w: 2.2, h: 1.1,
+        name: '🏠 ' + p.owner + ' 미니룸', act: 'visit', owner: p.owner, reach: 30,
+      });
+    }
+    this._pi = out;
+    this._piSig = sig;
+    return out;
+  },
+
+  /* 집 그림을 직접 눌렀을 때 — 그 집 주인의 미니룸으로 */
+  plotAtWorld(wx, wy) {
+    if (typeof HOME_PLOTS === 'undefined') return null;
+    for (const p of HOME_PLOTS) {
+      if (!p.owner) continue;
+      const x = p.tx * T + 8, y = p.ty * T + 6, w = p.w * T - 16, h = p.h * T - 6;
+      if (wx >= x - 6 && wx <= x + w + 6 && wy >= y - 6 && wy <= y + h + 14) {
+        return { owner: p.owner, doorX: x + w / 2, doorY: y + h + 12 };
+      }
+    }
+    return null;
   },
 };
 
@@ -18637,6 +18988,8 @@ function miniroomInit() {
   bindTap(document.getElementById('mrReset'), () => MiniRoom.reset());
   bindTap(document.getElementById('mrMottoSave'), () => MiniRoom.saveMotto());
   bindTap(document.getElementById('mrGuestAdd'), () => MiniRoom.addGuest());
+  bindTap(document.getElementById('mrWave'), () => MiniRoom.wave());
+  bindTap(document.getElementById('mrHome'), () => MiniRoom.open());
   const gi = document.getElementById('mrGuest');
   if (gi) gi.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); MiniRoom.addGuest(); }
@@ -18647,7 +19000,341 @@ function miniroomInit() {
     if (e.key === 'Enter') { e.preventDefault(); MiniRoom.saveMotto(); }
     e.stopPropagation();
   });
+  /* v26 — 방명록의 닉네임을 누르면 그 사람 미니룸으로 */
+  const bk = document.getElementById('mrBook');
+  if (bk && !bk.dataset.whoWired) {
+    bk.dataset.whoWired = '1';
+    bk.addEventListener('click', (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const b = t.closest('.mb-who');
+      if (!b) return;
+      ev.preventDefault();
+      MiniRoom.visit(b.dataset.nick || '');
+    });
+  }
 }
+
+/* ============================================================
+   MINIROOM NET v26 — 싸이월드식 미니룸 방문 · 방명록 · 🌊 파도타기
+   ------------------------------------------------------------
+   · 다롱 님(2026-12-12 18:03): "다른사람의 미니룸을 방문해서 싸이월드처럼!
+     그걸 원해!" → (18:07) "그래서 접속을 안 한 사람도 미니룸을 꾸몄다면
+     오프라인 집도 볼 수 있게!"
+   · 방은 Supabase public.town_minirooms 에 닉네임 하나당 한 줄로 저장한다.
+     접속 중이든 아니든, 한 번이라도 방을 꾸며 저장한 사람은 남쪽 집터에
+     집과 문패(🏠 닉)가 생기고 언제든 그 방에 들어가 볼 수 있다.
+   · 방명록은 public.town_miniroom_guestbook (방 주인별).
+     RLS: 누구나 select · insert, 수정·삭제는 아무도 못 한다.
+   · 서버가 안 닿으면 기기에 담아 두고 연결되면 올린다(가짜 공유 없음).
+   ============================================================ */
+'use strict';
+
+const MRR_PATH = '/rest/v1/town_minirooms';
+const MRG_PATH = '/rest/v1/town_miniroom_guestbook';
+const MRR_CACHE_KEY = 'pixelmusic.minirooms.cache.v1';
+const MRR_MAP_KEY = 'pixelmusic.minirooms.map.v1';
+const MR_NEIGHBOR_MAX = 11;            /* 집터 12채 중 내 집 하나를 뺼 나머지 */
+const MRR_LIST_LIMIT = 120;
+const MRR_REFRESH_MS = 25000;
+const MRG_PENDING_KEY = 'pixelmusic.miniroom.gb.pending.v1';
+const MRG_MIGRATED_KEY = 'pixelmusic.miniroom.migrated.v1';
+
+const MiniRoomNet = {
+  rooms: [], byNick: {}, map: {}, ready: false, mode: 'idle',
+  busy: null, lastAt: 0, timer: 0, saveT: 0, sig: '', started: false,
+
+  headers() {
+    return { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+  },
+
+  async rest(path, opts) {
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { } }, 6000) : 0;
+    try {
+      const o = Object.assign({ headers: this.headers() }, opts || {});
+      if (ctl) o.signal = ctl.signal;
+      const r = await fetch(SB_URL + path, o);
+      if (!r.ok) {
+        let msg = 'sb ' + r.status;
+        try { const j = await r.json(); if (j && j.message) msg = j.message; } catch (e) { }
+        const err = new Error(msg); err.status = r.status; throw err;
+      }
+      const txt = await r.text();
+      return txt ? JSON.parse(txt) : null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  },
+
+  myNick() {
+    const n = String((typeof state !== 'undefined' && state.name) ? state.name : '').trim().slice(0, 12);
+    return n || '게스트';
+  },
+
+  /* 서버 한 줄 → 게임이 쓰는 방 모양 (이상한 값은 버린다) */
+  norm(row) {
+    if (!row || typeof row !== 'object') return null;
+    const nick = String(row.nick == null ? '' : row.nick).trim().slice(0, 12);
+    if (!nick) return null;
+    const theme = MR_THEMES.some(t => t.id === row.theme) ? row.theme : 'cream';
+    const motto = String(row.motto == null ? '' : row.motto).slice(0, 40);
+    const items = Array.isArray(row.items) ? row.items
+      .filter(it => it && MR_ITEM_BY_ID[it.id])
+      .slice(0, 60)
+      .map(it => ({
+        id: it.id,
+        x: Math.max(0, Math.min(MR_W, +it.x || 0)),
+        y: Math.max(0, Math.min(MR_H, +it.y || 0)),
+        flip: it.flip ? 1 : 0,
+      })) : [];
+    const av = (row.avatar && typeof row.avatar === 'object') ? row.avatar : {};
+    const avatar = {
+      hair: (av.hair === 0 || av.hair) ? (av.hair | 0) : ((typeof SIGNATURE_HAIR === 'number') ? SIGNATURE_HAIR : 3),
+      hairColor: typeof av.hairColor === 'string' ? av.hairColor : '#3a2a22',
+      shirt: typeof av.shirt === 'string' ? av.shirt : '#f8f7f2',
+      pants: typeof av.pants === 'string' ? av.pants : '#2a282e',
+      skin: typeof av.skin === 'string' ? av.skin : '#f9dcc0',
+      shoe: typeof av.shoe === 'string' ? av.shoe : '#f4eddb',
+      glasses: av.glasses !== false,
+    };
+    const hs = String(row.house_style || '');
+    const house = (typeof HOUSE_STYLE_MAP !== 'undefined' && HOUSE_STYLE_MAP[hs]) ? hs : 'cream';
+    return { nick, theme, motto, items, avatar, house_style: house, updated_at: String(row.updated_at || '') };
+  },
+
+  async fetchRooms() {
+    const r = await this.rest(MRR_PATH + '?select=nick,theme,motto,items,avatar,house_style,updated_at&order=updated_at.desc&limit=' + MRR_LIST_LIMIT);
+    if (!Array.isArray(r)) throw new Error('unexpected answer');
+    return r;
+  },
+
+  apply(rows) {
+    this.rooms = (rows || []).map(x => this.norm(x)).filter(Boolean);
+    this.byNick = {};
+    for (const r of this.rooms) this.byNick[r.nick] = r;
+    this.ready = true;
+    this.mode = 'live';
+    try { localStorage.setItem(MRR_CACHE_KEY, JSON.stringify(this.rooms)); } catch (e) { }
+    this.assign();
+    this.changed();
+  },
+
+  loadCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(MRR_CACHE_KEY) || '[]');
+      if (!Array.isArray(c) || !c.length) return;
+      this.rooms = c.map(x => this.norm(x)).filter(Boolean);
+      this.byNick = {};
+      for (const r of this.rooms) this.byNick[r.nick] = r;
+      this.ready = true;
+      this.assign();
+      this.changed();
+    } catch (e) { }
+  },
+
+  async refresh() {
+    if (this.busy) return this.busy;
+    this.busy = (async () => {
+      let ok = false;
+      try { this.apply(await this.fetchRooms()); ok = true; }
+      catch (e) { this.mode = 'offline'; }
+      if (!ok && !this.rooms.length) this.loadCache();
+      this.lastAt = Date.now();
+      this.busy = null;
+      return ok;
+    })();
+    return this.busy;
+  },
+
+  start() {
+    this.loadCache();
+    this.refresh();
+    if (this.started) return;
+    this.started = true;
+    clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      this.refresh();
+    }, MRR_REFRESH_MS);
+  },
+
+  /* ---------- 집터 배정 ----------
+     한 번 배정된 집은 다시 들어와도 같은 자리다(닉 → 집터 기억).
+     새로 방을 꾸민 사람은 남은 빈 집터를 차례대로 받는다. */
+  readMap() {
+    try { const v = JSON.parse(localStorage.getItem(MRR_MAP_KEY) || '{}'); return (v && typeof v === 'object') ? v : {}; } catch (e) { return {}; }
+  },
+  writeMap() { try { localStorage.setItem(MRR_MAP_KEY, JSON.stringify(this.map)); } catch (e) { } },
+
+  assign() {
+    const me = this.myNick();
+    const plots = HOME_PLOTS.filter(p => !p.mine);
+    const prev = this.readMap();
+    const map = {}, used = {};
+    for (const r of this.rooms) {
+      if (r.nick === me) continue;
+      const pid = prev[r.nick];
+      if (pid && !used[pid] && plots.some(p => p.id === pid)) { map[r.nick] = pid; used[pid] = 1; }
+    }
+    const free = plots.filter(p => !used[p.id]).map(p => p.id);
+    /* 처음 배정되는 순서는 닉네임 순서로 고정 — 어느 폰에서 보아도
+       같은 이웃이 같은 집터에 선다 (이미 배정된 집은 위에서 그대로 유지) */
+    const fresh = this.rooms.filter(r => r.nick !== me && !map[r.nick]).slice()
+      .sort((a, b) => (a.nick < b.nick ? -1 : a.nick > b.nick ? 1 : 0));
+    for (const r of fresh) {
+      if (Object.keys(map).length >= MR_NEIGHBOR_MAX) break;
+      const pid = free.shift();
+      if (!pid) break;
+      map[r.nick] = pid; used[pid] = 1;
+    }
+    this.map = map;
+    this.writeMap();
+    for (const p of HOME_PLOTS) { p.owner = null; p.ownerRoom = null; }
+    for (const nick in map) {
+      const p = HOME_PLOTS.find(q => q.id === map[nick]);
+      if (p) { p.owner = nick; p.ownerRoom = this.byNick[nick] || null; }
+    }
+  },
+
+  /* 집 배치가 바뀌었을 때만 마을 그림을 다시 그린다 */
+  changed() {
+    const sig = HOME_PLOTS.filter(p => p.owner)
+      .map(p => p.id + ':' + p.owner + ':' + (p.ownerRoom ? p.ownerRoom.house_style : ''))
+      .join('|');
+    if (sig === this.sig) return;
+    this.sig = sig;
+    if (typeof rebuildScene === 'function' && typeof SCENES !== 'undefined' && SCENES.plaza && SCENES.plaza.built) {
+      try { rebuildScene('plaza'); } catch (e) { }
+    }
+  },
+
+  /* ---------- 내 방 올리기 (꾸미는 즉시, 0.7초 모아서) ---------- */
+  queueSave() {
+    if (this.saveT) return;
+    this.saveT = setTimeout(() => { this.saveT = 0; this.flushSave(); }, 700);
+  },
+
+  async flushSave() {
+    if (typeof MiniRoom === 'undefined' || !MiniRoom.data) return;
+    if (MiniRoom.mode !== 'mine') return;
+    const me = this.myNick();
+    const m = MiniRoom.data || MiniRoom.load();
+    const row = {
+      nick: me,
+      theme: m.theme || 'cream',
+      motto: String(m.motto || '').slice(0, 40),
+      items: (m.items || []).slice(0, 60),
+      avatar: MiniRoom.avatar(),
+      house_style: (typeof House !== 'undefined') ? House.load() : 'cream',
+      updated_at: new Date().toISOString(),
+    };
+    try {
+      const r = await this.rest(MRR_PATH, {
+        method: 'POST',
+        headers: Object.assign({}, this.headers(), { Prefer: 'return=representation,resolution=merge-duplicates' }),
+        body: JSON.stringify([row]),
+      });
+      const got = (Array.isArray(r) && r[0]) ? this.norm(r[0]) : null;
+      if (got) {
+        this.byNick[got.nick] = got;
+        const i = this.rooms.findIndex(x => x.nick === got.nick);
+        if (i >= 0) this.rooms[i] = got; else this.rooms.unshift(got);
+        try { localStorage.setItem(MRR_CACHE_KEY, JSON.stringify(this.rooms)); } catch (e) { }
+      }
+      this.mode = 'live';
+    } catch (e) {
+      this.mode = 'offline';
+    }
+  },
+
+  /* ---------- 방명록 ---------- */
+  gbCacheKey(owner) { return 'pixelmusic.miniroom.gb.' + encodeURIComponent(owner).slice(0, 60); },
+  gbCacheGet(owner) {
+    try { const v = JSON.parse(localStorage.getItem(this.gbCacheKey(owner)) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  },
+  gbCacheSet(owner, rows) {
+    try { localStorage.setItem(this.gbCacheKey(owner), JSON.stringify((rows || []).slice(0, 40))); } catch (e) { }
+  },
+
+  gbPending() {
+    try { const v = JSON.parse(localStorage.getItem(MRG_PENDING_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  },
+  gbSetPending(list) {
+    try { localStorage.setItem(MRG_PENDING_KEY, JSON.stringify((list || []).slice(-20))); } catch (e) { }
+  },
+  gbKeep(owner, author, body) {
+    const list = this.gbPending();
+    list.push({ owner_nick: owner, author_nick: author, body: body, created_at: new Date().toISOString() });
+    this.gbSetPending(list);
+  },
+
+  async gbFetch(owner) {
+    const r = await this.rest(MRG_PATH + '?owner_nick=eq.' + encodeURIComponent(owner) +
+      '&select=id,owner_nick,author_nick,body,created_at&order=created_at.desc&limit=40');
+    if (!Array.isArray(r)) throw new Error('unexpected answer');
+    return r;
+  },
+
+  async gbPost(owner, body) {
+    const r = await this.rest(MRG_PATH, {
+      method: 'POST',
+      headers: Object.assign({}, this.headers(), { Prefer: 'return=representation' }),
+      body: JSON.stringify([{ owner_nick: owner, author_nick: this.myNick(), body: String(body).slice(0, 80) }]),
+    });
+    const row = Array.isArray(r) ? r[0] : null;
+    if (!row || row.id == null) throw new Error('no row back');
+    return row;
+  },
+
+  /* 연결이 돌아왔을 때 기기에 담아 둔 방명록을 올린다 */
+  async gbFlush(owner) {
+    const all = this.gbPending();
+    if (!all.length) return;
+    const left = [];
+    for (const p of all) {
+      if (owner && p.owner_nick !== owner) { left.push(p); continue; }
+      try {
+        await this.rest(MRG_PATH, {
+          method: 'POST',
+          headers: Object.assign({}, this.headers(), { Prefer: 'return=representation' }),
+          body: JSON.stringify([{ owner_nick: p.owner_nick || '게스트', author_nick: p.author_nick || '게스트', body: p.body }]),
+        });
+      } catch (e) {
+        left.push(p);
+      }
+    }
+    this.gbSetPending(left);
+  },
+
+  /* v1 미니룸의 기기 방명록 중 '내가 쓴 글'만 새 공유 방명록으로 한 번 옮긴다
+     (남의 이름으로 지어낸 글은 옮기지 않는다 — 예전 샘플 글은 버린다) */
+  migrateLocalBook() {
+    if (this.migrated) return;
+    this.migrated = true;
+    let done = false;
+    try { done = localStorage.getItem(MRG_MIGRATED_KEY) === '1'; } catch (e) { }
+    if (done) return;
+    const me = this.myNick();
+    const book = (typeof MiniRoom !== 'undefined' && MiniRoom.data && Array.isArray(MiniRoom.data.book)) ? MiniRoom.data.book : [];
+    const mine = book.filter(e => e && e.nick === me && String(e.text || '').trim()).slice(0, 20);
+    try { localStorage.setItem(MRG_MIGRATED_KEY, '1'); } catch (e) { }
+    if (!mine.length) return;
+    (async () => {
+      for (const e of mine) {
+        try {
+          await this.rest(MRG_PATH, {
+            method: 'POST',
+            headers: Object.assign({}, this.headers(), { Prefer: 'return=representation' }),
+            body: JSON.stringify([{ owner_nick: me, author_nick: me, body: String(e.text || '').slice(0, 80) }]),
+          });
+        } catch (e2) { }
+      }
+      try { if (MiniRoom.open_ && MiniRoom.mode === 'mine') MiniRoom.gbLoad(true); } catch (e3) { }
+    })();
+  },
+};
+
 
 /* ============================================================
    v19.3 · 아케이드 — 게임 선택 팝업 · 경품 카운터 · 인형뽑기
@@ -19712,6 +20399,8 @@ function enterWorld() {
   if (ol) ol.innerHTML = '<div class="on-me">' + escapeHtml(state.name) + ' <i>(나)</i></div>';
   /* v18: join the online room (presence + broadcast); offline is fine */
   try { NetPlay.start(); setTimeout(() => NetPlay.paintHud(), 900); } catch (e) { }
+  /* v26 — 내 닉네임이 정해진 뒤 이웃 미니룸 목록을 한 번 더 받아 온다 */
+  try { MiniRoomNet.start(); } catch (e) { }
   updateRunBtn();
   updateChatDock();
   ac();
@@ -19852,6 +20541,8 @@ function runInteract(it) {
     case 'guestbook': if (typeof Guestbook !== 'undefined') Guestbook.open(); break;
     /* v25.12 — 분수대 = 소원 분수 (방명록) */
     case 'wish': if (typeof Guestbook !== 'undefined') Guestbook.open('fountain'); break;
+    /* v26 — 이웃 집터 문 앞: 그 사람의 미니룸으로 (접속 여부 무관) */
+    case 'visit': if (typeof MiniRoom !== 'undefined' && it.owner) MiniRoom.visit(it.owner); break;
     case 'seat': sitDown(it.seat); break;
     default: break;
   }
@@ -21437,6 +22128,8 @@ function startApp() {
   miniroomInit();
   document.body.classList.add('entry');
   boot();
+  /* v26 — 이웃 미니룸 목록을 받아 집터에 문패를 붙인다 (접속 안 한 사람도 포함) */
+  try { MiniRoomNet.start(); } catch (e) { }
 }
 
 startApp();
@@ -21484,12 +22177,23 @@ window.__pxw = {
   },
   miniroom: {
     open: () => MiniRoom.open(), close: () => MiniRoom.close(),
+    visit: (n) => MiniRoom.visit(n), wave: () => MiniRoom.wave(),
+    mode: () => MiniRoom.mode, owner: () => MiniRoom.ownerNick,
+    gb: () => (MiniRoom.gb || []).map(e => ({ id: e.id, who: e.author_nick, body: e.body, local: !!e.local })),
+    gbRefresh: () => MiniRoom.gbLoad(false),
     data: () => JSON.parse(JSON.stringify(MiniRoom.load())),
     theme: (id) => { MiniRoom.data.theme = id; MiniRoom.save(); MiniRoom.buildThemes(); MiniRoom.draw(); },
     place: (id, x, y) => { const sz = mrItemSize(id); MiniRoom.data.items.push(MiniRoom.clampItem({ id, x: x - sz.w / 2, y: y - sz.h / 2, flip: 0 })); MiniRoom.save(); MiniRoom.draw(); },
     guest: (t) => { const i = $('mrGuest'); if (i) i.value = t; MiniRoom.addGuest(); },
     motto: () => MiniRoom.data.motto,
   },
+  miniroomNet: () => ({
+    mode: MiniRoomNet.mode, ready: MiniRoomNet.ready,
+    rooms: MiniRoomNet.rooms.map(r => r.nick),
+    neighbors: HOME_PLOTS.filter(p => p.owner).map(p => ({ id: p.id, nick: p.owner, style: p.ownerRoom ? p.ownerRoom.house_style : '', theme: p.ownerRoom ? p.ownerRoom.theme : '' })),
+    map: JSON.parse(JSON.stringify(MiniRoomNet.map)),
+  }),
+  miniroomRefresh: () => MiniRoomNet.refresh(),
   planLabels: (sc) => villagePlanLabels(sc || 8),
   spawns: () => SPAWNS.map(sp => ({ id: sp.id, tx: sp.tx, ty: sp.ty, age: performance.now() - sp.born })),
   sheetNet: () => SheetNet.state(), ensureSheetSpawns, worldTap: worldTapAt, tapMove: () => state.tapMove,
