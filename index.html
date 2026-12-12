@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6f0dc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='25' font-size='24'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
-<title>ToRi_Town v25.17 · 픽셀 음악 마을</title>
-<meta name="description" content="ToRi_Town v14 픽셀 음악 마을 — 12개 악보를 찾으면 Builder's Grooves 12곡이 그대로 흐르는 버스킹, 악보 도감, 쉬워진 공연장 4파트 리듬게임, 미리보기 후 구매하는 잡화점, 기타토리 영화관, 미니맵/월드맵, 아케이드, 뜨개질방, 내 집터.">
+<title>ToRi_Town</title>
+<meta name="description" content="토리타운 — 마을을 걷고, 악보를 줍고, 공연장에서 연주하는 픽셀 리듬게임.">
 <style>
 /* ============================================================
    PIXEL MUSIC WORLD v3 — warm cream / olive / brown UI
@@ -1731,7 +1731,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       </div>
       <div id="zonePill">
         <span class="zp-ico" id="zoneIco">🎪</span>
-        <span class="zp-name" id="zoneName">픽셀 마을</span>
+        <span class="zp-name" id="zoneName">토리타운</span>
         <span class="zp-sub" id="zoneSub">PLAZA</span>
       </div>
       <!-- v25.12 — 서울 실시간 날씨 (다롱 님: "날씨가 동기화되는게 가능할까?") -->
@@ -1770,7 +1770,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <button id="chatToggle">채팅 접기 <span>▾</span></button>
       <div id="chatLog"></div>
       <div class="chat-row">
-        <input id="chatInput" maxlength="60" placeholder="Enter 눌러 채팅하기" autocomplete="off">
+        <input id="chatInput" maxlength="60" placeholder="채팅하기" autocomplete="off">
         <button id="chatSend">보내기</button>
       </div>
     </div>
@@ -1793,13 +1793,13 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     <div class="entry-card">
       <div class="entry-inner">
         <div class="step step-1">
-          <div class="title">ToRi<span class="pk">_Town</span> <span class="ver">v25.17</span></div>
-          <div class="subtitle">PIXEL MUSIC VILLAGE · BUSKING EDITION</div>
-          <div class="tagline">마을을 걷다 보면 악보가 반짝하고 나타나요.<br>줍고, 연주하고, 공연장에서 4파트 무대에 올라 보세요.</div>
+          <div class="title">ToRi<span class="pk">_Town</span></div>
+          <div class="subtitle">PIXEL MUSIC TOWN · BUSKING</div>
+          <div class="tagline">마을을 걷다 보면 악보가 반짝 나타나요.<br>줍고, 연주하고, 공연해 보세요.</div>
           <div class="entry-sec">
             <div class="lab">닉네임</div>
             <input id="nick" maxlength="10" placeholder="닉네임을 입력하세요" value="다롱" autocomplete="off">
-            <div class="nick-hint">캐릭터 머리 위와 16개 순위표에 이 이름이 보여요.</div>
+            <div class="nick-hint">캐릭터 머리 위와 순위표에 이 이름이 보여요.</div>
           </div>
           <button id="nextBtn">다음 · 캐릭터 만들기 ▶</button>
         </div>
@@ -1807,7 +1807,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <div class="step-title">나의 캐릭터</div>
           <div class="step-sub" id="welcomeName">반가워요!</div>
           <div class="entry-preview"><canvas id="preview" width="180" height="232"></canvas></div>
-          <div class="look-note">보내주신 그림 <b>그대로</b> — <b>색만</b> 골라요</div>
+          <div class="look-note">색만 골라 나만의 캐릭터를 만들어요</div>
           <div class="entry-sec">
             <div class="lab">머리색</div>
             <div class="swatches" id="hairColors"></div>
@@ -1827,9 +1827,9 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         </div>
       </div>
       <div class="entry-help">
-        <b>PC</b> WASD·방향키 이동 / Shift·R 달리기 / E·Space 상호작용 / M 월드맵 / Tab 악보 도감 / Enter 채팅<br>
-        <b>모바일</b> 조이스틱 이동 · 액션/달리기 버튼 · <b>화면을 직접 탭</b>해 악보 줍기·건물 입장 · 미니맵 탭 = 전체 지도<br>
-        첫 입장 선물 <b>500 리프</b> · 마을에 랜덤으로 나타나는 <b>악보 12개</b>를 모아 보세요 · 친구와 <b>같이 접속</b>하면 서로의 캐릭터가 보여요.
+        <b>PC</b> WASD 이동 / Shift 달리기 / E 상호작용 / M 지도 / Tab 악보 도감 / Enter 채팅<br>
+        <b>모바일</b> 조이스틱 이동 · 화면을 직접 탭해 악보 줍기·건물 입장<br>
+        첫 입장 선물 <b>500 리프</b> · 마을에 가끔 나타나는 <b>악보 12장</b>을 모아 보세요
       </div>
     </div>
   </div>
@@ -1838,16 +1838,16 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="worldmapModal">
     <div class="modal-card wm-card">
       <div class="modal-head">
-        <div><h2>🗺️ 전체 월드맵</h2><div class="sub">PIXEL MUSIC WORLD · 8 SCENES</div></div>
+        <div><h2>🗺️ 전체 지도</h2><div class="sub">토리타운 한눈에 보기</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="closeWorldmap">닫기 ✕</button>
       </div>
       <div class="modal-body wm-body">
         <canvas id="wmDiagram" width="720" height="470"></canvas>
         <div class="wm-now" id="wmNow">📍 현재 위치</div>
-        <div class="wm-hint">구역을 누르면 바로 이동해요. 마을 중앙 분수에서 모든 길이 이어져 있어요.</div>
+        <div class="wm-hint">구역을 누르면 바로 이동해요.</div>
         <div class="wm-grid" id="wmGrid"></div>
-        <div style="margin-top:10px;text-align:right"><button class="cs-board-btn" id="wmClose2">광장으로 계속 걷기</button></div>
+        <div style="margin-top:10px;text-align:right"><button class="cs-board-btn" id="wmClose2">광장으로 돌아가기</button></div>
       </div>
     </div>
   </div>
@@ -1856,12 +1856,12 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="sheetModal">
     <div class="modal-card" style="width:min(620px,100%)">
       <div class="modal-head">
-        <div><h2>🎼 악보 도감</h2><div class="sub">찾은 악보 <b id="sheetCount">0 / 12</b> · 골라서 다시 연주할 수 있어요</div></div>
+        <div><h2>🎼 악보 도감</h2><div class="sub">찾은 악보 <b id="sheetCount">0 / 12</b></div></div>
         <div class="grow"></div>
         <button class="xbtn" id="sheetClose">닫기 ✕</button>
       </div>
       <div class="modal-body">
-        <div class="sheet-hint">마을에 <b>악보 1장</b>이 가끔 반짝하며 나타나요. 직접 탭하거나 다가가서 <b>[액션]</b>으로 주우면 그 곡이 바로 흘러요. 악보는 <b>걸어서 갈 수 있는 자리</b>에만 생깁니다.</div>
+        <div class="sheet-hint">마을에 가끔 나타나는 악보 한 장 — 다가가서 <b>[액션]</b>으로 주우면 그 곡이 바로 흘러요.</div>
         <div class="sheet-grid" id="sheetGrid"></div>
       </div>
     </div>
@@ -1871,7 +1871,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="gbModal">
     <div class="modal-card gb-card" style="width:min(520px,100%)">
       <div class="modal-head">
-        <div><h2>🪙 소원 분수 (방명록)</h2><div class="sub">분수대에 동전을 던지고 한 줄 소원을 빌어 보세요 · <b id="gbCount">0</b>개</div></div>
+        <div><h2>🪙 소원 분수</h2><div class="sub">분수대에 동전을 던지고 소원을 빌어 보세요</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="gbClose">닫기 ✕</button>
       </div>
@@ -1894,17 +1894,17 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="lbModal">
     <div class="modal-card" style="width:min(560px,100%)">
       <div class="modal-head">
-        <div><h2>🏆 16개 순위표</h2><div class="sub" id="lbSub">공연모드 기록</div></div>
+        <div><h2>🏆 순위표</h2><div class="sub" id="lbSub">공연모드 기록</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="lbClose">닫기 ✕</button>
       </div>
       <div class="modal-body">
-        <div class="lab lb-lab">① 악기 파트</div>
+        <div class="lab lb-lab">악기</div>
         <div class="lb-tabs" id="lbTabs"></div>
-        <div class="lab lb-lab">② 게임 스타일 <span class="lb-lab-hint">숫자 = 그 조합의 기록 수</span></div>
+        <div class="lab lb-lab">스타일</div>
         <div class="lb-tabs lb-tabs-style" id="lbStyles"></div>
         <div class="lb-list" id="lbList"></div>
-        <div class="lb-note">공연모드에서 곡을 완주하면 <b>파트 × 스타일</b> 16개 순위표에 각각 따로 기록돼요. 연습(합주모드) 기록은 순위표에 올라가지 않아요.</div>
+        <div class="lb-note">공연모드에서 한 곡을 완주하면 이 순위표에 올라가요. 연습 기록은 올라가지 않아요.</div>
       </div>
     </div>
   </div>
@@ -1913,24 +1913,23 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="concertModal">
     <div class="modal-card" style="width:min(520px,100%)">
       <div class="modal-head">
-        <div><h2>🎤 공연장 · 4파트 × 4스타일</h2><div class="sub">악기 파트(노트) 따로 · 게임 스타일 따로 — 16가지로 즐겨요</div></div>
+        <div><h2>🎤 공연장</h2><div class="sub">악기와 스타일을 골라 합주해 보세요</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="csClose">닫기 ✕</button>
       </div>
       <div class="modal-body cs-body">
-        <div class="lab" style="margin-bottom:6px">① 악기 파트 — 어떤 노트를 칠까요</div>
+        <div class="lab" style="margin-bottom:6px">악기</div>
         <div class="cs-row" id="csInstruments"></div>
-        <div class="lab" style="margin-bottom:6px">② 게임 스타일 — 어떻게 칠까요</div>
+        <div class="lab" style="margin-bottom:6px">스타일</div>
         <div class="cs-row cs-row-style" id="csStyles"></div>
-        <div class="stem-badge" id="stemBadge">💿 노래는 원곡 한 트랙으로 나와요 — 파트를 골라도 노래는 그대로</div>
         <div class="cs-modes">
           <button class="cs-mode practice" data-mode="practice">
             <div class="mt">🥁 합주모드 <span class="tag">연습</span></div>
-            <div class="ms">실패 페널티 없이 자유롭게 노트를 치며 고른 파트를 익혀요. 노트가 더 적고 더 천천히 내려와요(2.95초). 「괴인 - In My Pocket」에 맞춰 연습!</div>
+            <div class="ms">실패 페널티 없이 자유롭게 연습해요. 노트가 느리게 내려와요.</div>
           </button>
           <button class="cs-mode perform" data-mode="show">
             <div class="mt">🎤 공연모드 <span class="tag">점수</span></div>
-            <div class="ms">PERFECT/GOOD/MISS 판정과 콤보로 점수를 내고, 점수에 비례해 리프를 받아요. 노트가 천천히 내려오고 판정이 넉넉해요(±110ms PERFECT · ±230ms GOOD). 고른 파트 × 스타일 순위표에 등록!</div>
+            <div class="ms">판정과 콤보로 점수를 내고, 점수만큼 리프를 받아요. 순위표에 기록돼요.</div>
           </button>
         </div>
         <div class="cs-foot">
@@ -1945,14 +1944,14 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="shopModal">
     <div class="modal-card shop-card">
       <div class="modal-head">
-        <div><h2>🛍️ 잡화점 · Riff Store</h2><div class="sub">코디 2종 · 눌러서 미리보기 → [구매하기]를 눌러야 리프가 줄어요</div></div>
+        <div><h2>🛍️ 잡화점</h2><div class="sub">코디를 리프로 사요</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="shopClose">닫기 ✕</button>
       </div>
       <div class="modal-body shop-body">
         <div class="shop-top">
           <div class="shop-bal">🎸 <span id="shopBal">500</span> 리프</div>
-          <div class="hint">코디를 누르면 <b>내 캐릭터가 그 코디를 입은 모습</b>이 먼저 보여요. 머리색은 내가 고른 색 그대로, 얼굴·팔·옷은 그림 그대로!</div>
+          <div class="hint">코디를 누르면 입은 모습을 먼저 볼 수 있어요.</div>
           <div class="shop-preview">
             <canvas id="shopPrev" width="180" height="230"></canvas>
             <div class="cap" id="shopPrevCap">내 캐릭터</div>
@@ -1962,7 +1961,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <canvas id="shopPrevBig" width="210" height="270"></canvas>
           <div class="sd-info">
             <div class="sd-top"><span class="sd-ic" id="sdIc">🎁</span><span class="sd-n" id="sdName">아이템을 골라 보세요</span></div>
-            <div class="sd-d" id="sdDesc">목록에서 아이템을 누르면 착용 미리보기가 나와요. 구매는 [구매하기] 버튼으로만 됩니다.</div>
+            <div class="sd-d" id="sdDesc">목록에서 아이템을 골라 보세요.</div>
             <div class="sd-price" id="sdPrice">🎵 가격</div>
             <div class="sd-btns">
               <button class="shop-btn big" id="sdBuy" style="display:none">구매하기</button>
@@ -1970,10 +1969,10 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
               <button class="shop-btn big ghost" id="sdTakeOff" style="display:none">벗기</button>
               <button class="shop-btn big ghost" id="sdClose">미리보기 닫기</button>
             </div>
-            <div class="sd-note" id="sdNote">결제는 [구매하기]를 눌렀을 때만 이루어져요.</div>
+            <div class="sd-note" id="sdNote">결제는 [구매하기]를 눌렀을 때만 돼요.</div>
           </div>
         </div>
-        <div class="shop-house-row"><button class="cs-board-btn" id="openHouse">🏠 내 집 외관 꾸미기</button><span>마을에 있는 내 집 지붕·벽 색을 바꿔요 (무료)</span></div>
+        <div class="shop-house-row"><button class="cs-board-btn" id="openHouse">🏠 내 집 외관 꾸미기</button><span>마을에 있는 내 집 지붕·벽 색을 바꿔요</span></div>
         <div class="shop-cats" id="shopCats"></div>
         <div class="shop-main">
           <div class="shop-grid" id="shopGrid"></div>
@@ -1996,11 +1995,11 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <div class="videoframe"><img id="cinemaPoster" alt="" class="vposter"><iframe id="cinemaFrame" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen title="기타토리 영상"></iframe></div>
         <div class="cine-actions">
           <a class="yt-link" id="cineOpenYt" href="https://www.youtube.com/@tori_guitar_p" target="_blank" rel="noopener">↗ 지금 영상 유튜브에서 열기</a>
-          <span class="cine-hint">영화관에 들어오면 이 창이 바로 열려요 · 🎬 버튼이나 스크린을 눌러도 열려요</span>
+          <span class="cine-hint">들어오면 이 창이 바로 열려요</span>
         </div>
         <div class="video-grid" id="videoGrid"></div>
         <div class="channel-row">
-          <span>영상은 실제 유튜브 채널 <b>기타토리(@tori_guitar_p)</b>의 공개 영상이에요.</span>
+          <span>영상은 기타토리(@tori_guitar_p) 유튜브 영상이에요.</span>
           <a class="yt-link" id="channelLink2" href="https://www.youtube.com/@tori_guitar_p" target="_blank" rel="noopener">기타토리 채널 열기</a>
         </div>
       </div>
@@ -2057,12 +2056,12 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="modal-body am-body">
         <button class="am-game" id="amPick2">
           <span class="am-ic">🎯</span>
-          <span class="am-tx"><b>ToRi's Pick!</b><small>피크 던지기 리듬 액션 · 25개 무대</small></span>
+          <span class="am-tx"><b>ToRi's Pick!</b><small>피크 던지기 리듬 액션</small></span>
           <span class="am-go">▶</span>
         </button>
         <button class="am-game" id="amFight2">
           <span class="am-ic">🤜</span>
-          <span class="am-tx"><b>ToRi FIGHT</b><small>2D 픽셀 격투 · 컴퓨터 대결 · 멀티 PvP · 관전</small></span>
+          <span class="am-tx"><b>ToRi FIGHT</b><small>2D 픽셀 격투</small></span>
           <span class="am-go">▶</span>
         </button>
         <button class="am-game" id="amClaw">
@@ -2095,7 +2094,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <button class="claw-btn drop" id="clawDrop">집게 내리기</button>
           <button class="claw-btn" id="clawRight">▶</button>
         </div>
-        <div class="claw-note">뽑은 인형·소품은 모두 <b>미니룸 가구</b>에 들어가요 · 내 집에서 꾸며 보세요</div>
+        <div class="claw-note">뽑은 인형·소품은 <b>미니룸 가구</b>로 들어가요</div>
       </div>
     </div>
   </div>
@@ -2104,7 +2103,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="arcadeModal">
     <div class="modal-card" style="width:min(520px,100%)">
       <div class="modal-head">
-        <div><h2>🕹️ ToRi's Pick! 아케이드</h2><div class="sub">픽을 던져 관객을 모으는 리듬 액션</div></div>
+        <div><h2>🕹️ ToRi's Pick!</h2><div class="sub">픽을 던져 관객을 모으는 리듬 액션</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="arcadeClose">닫기 ✕</button>
       </div>
@@ -2116,7 +2115,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         </div>
         <div class="arcadeframe"><iframe id="arcadeFrame" allow="autoplay;fullscreen" title="ToRi's Pick!"></iframe></div>
         <div class="arcade-actions">
-          <span class="arcade-note">모달 안에서 바로 플레이하거나 새 창에서 크게 즐길 수 있어요. 닫으면 마을로 돌아옵니다.</span>
+          <span class="arcade-note">여기서 바로 플레이하거나 새 창에서 크게 즐겨요.</span>
           <a class="yt-link" id="arcadeOpen" href="https://darongmun.github.io/tori-pick/" target="_blank" rel="noopener">↗ 새 창으로 열기</a>
         </div>
       </div>
@@ -2191,7 +2190,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div id="studioInst">
     <div class="si-wrap">
       <div class="si-head">
-        <div class="si-titles"><div class="si-title">🎛 작업실 · 악기 연주</div><div class="si-sub">STUDIO JAM · 직접 쳐 보세요</div></div>
+        <div class="si-titles"><div class="si-title">🎛 작업실</div><div class="si-sub">직접 쳐 보세요</div></div>
         <div class="si-tabs" id="siTabs">
           <button class="si-tab" data-inst="piano">🎹 피아노</button>
           <button class="si-tab" data-inst="drums">🥁 드럼</button>
@@ -2214,7 +2213,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="miniroomModal">
     <div class="modal-card mr-card">
       <div class="modal-head">
-        <div><h2>🏠 내 미니룸</h2><div class="sub">싸이월드 감성 미니룸 · 테마 · 가구 · 한마디 · 방명록</div></div>
+        <div><h2>🏠 내 미니룸</h2><div class="sub">테마·가구·방명록으로 꾸미는 내 방</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="mrClose">닫기 ✕</button>
       </div>
@@ -2277,7 +2276,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="rh-howto" id="rhHowto"></div>
       <button class="rh-sync-open" id="rhSyncOpen">🥁 박자 맞추기</button>
       <div class="rh-sync-panel" id="rhSyncPanel">
-        <div class="rsp-head">노래에 맞춰 <b>8~12번</b> 두드려 주세요</div>
+        <div class="rsp-head">노래에 맞춰 두드려 주세요</div>
         <button class="rsp-tap" id="rspTap"><span>TAP</span><small><b id="rspCount">0</b>/12</small></button>
         <div class="rsp-val"><b id="rspBpm">130</b> BPM · 오프셋 <b id="rspOff">0</b> ms</div>
         <div class="rsp-row">
@@ -5010,7 +5009,9 @@ let GAME_PROPS_PASS = false;   /* true while deriveSolids paints the props only 
 
 function makeScene(def) {
   const S = Object.assign({}, def);
-  S.sub = SUB;
+  /* v26 — 충돌 격자 한 칸 크기. 예전엔 S.sub 에 4 를 넣어 썼는데, 방 이름표
+     (sub: 'LIVE HALL')와 이름이 겹쳐 지도·구역 이름 아래에 "4"가 찍혔다. */
+  S.cellPx = SUB;
   S.cw = def.w * SUB;
   S.ch = def.h * SUB;
   S.solid = new Uint8Array(S.cw * S.ch);
@@ -5520,7 +5521,7 @@ function flowerBed(c, tx, ty, tw) {
 }
 
 const plaza = makeScene({
-  id: 'plaza', name: '픽셀 마을', sub: 'PIXEL VILLAGE', icon: '🏘️',
+  id: 'plaza', name: '토리타운', sub: 'TORI TOWN', icon: '🏘️',
   w: VIL_W, h: VIL_H,
   spawn: { tx: 26, ty: 21.6, dir: 'down' },
   fountain: VILLAGE_PLAN.fountain,
@@ -6515,7 +6516,7 @@ const home = makeScene({
    thing by construction — no invisible walls are possible. */
 function deriveSolids(S) {
   if (!S || !S.paint || S.noDerive) return;
-  const sub = S.sub, cw = S.cw, ch = S.ch;
+  const sub = S.cellPx, cw = S.cw, ch = S.ch;
   const pc = document.createElement('canvas');
   pc.width = S.canvas.width; pc.height = S.canvas.height;
   const pctx = pc.getContext('2d', { willReadFrequently: true });
@@ -7381,11 +7382,11 @@ function charLook() {
 const SHOP_ITEMS = {
   c1: {
     id: 'c1', cat: 'coordi', name: '무스탕 세트', price: 560, ic: '🧥', spr: 'm',
-    desc: '갈색 무스탕(크림 퍼) + 흰 티 + 검정 카고바지. 표정 6종 — 밴드 공연날 코디.',
+    desc: '갈색 무스탕 + 흰 티 + 검정 바지',
   },
   c2: {
     id: 'c2', cat: 'coordi', name: '볼캡 세트', price: 480, ic: '🧢', spr: 'b',
-    desc: '별 볼캡 + 별 티 + 크로스백 + 검정 카고바지. 표정 6종 — 작업실 코디.',
+    desc: '별 볼캡 + 별 티 + 크로스백',
   },
 };
 const SHOP_CATS = [
@@ -8427,7 +8428,7 @@ const Guestbook = {
     if (note) {
       note.innerHTML = this.mode === 'offline'
         ? '📴 지금은 서버에 닿지 않아 이 기기에 있던 소원만 보여요. 새 소원은 기기에 담아 두고 연결되면 올라가요.'
-        : '🪙 여기 빈 소원은 <b>마을에 접속한 모든 사람</b>의 소원 분수에 그대로 보여요. 소원은 최근 300개까지 남아요.';
+        : '빈 소원은 접속한 모든 사람에게 보여요.';
     }
     if (scroller) {
       const newFirst = rows.length ? String(rows[0].id) : '';
@@ -9503,19 +9504,19 @@ const INST_ORDER = ['bass', 'guitar', 'drums', 'mic'];
    board 는 그리는 판·입력 방식(기존 네 보드 그대로)이다. */
 const RH_STYLES = {
   tile: {
-    id: 'tile', name: '피아노타일', sub: '4레인', icon: '🎹', board: 'bass', lanes: 4,
+    id: 'tile', name: '피아노타일', sub: '떨어지는 타일', icon: '🎹', board: 'bass', lanes: 4,
     howto: '노트 타일이 아래 75% 밴드에 닿을 때 그 칸을 탭!',
   },
   fret: {
-    id: 'fret', name: '6프렛', sub: '6레인', icon: '🎛', board: 'guitar', lanes: 6,
+    id: 'fret', name: '6프렛', sub: '지판을 따라', icon: '🎛', board: 'guitar', lanes: 6,
     howto: '6줄 지판을 따라 내려오는 노트를 그 칸에서 탭!',
   },
   mix: {
-    id: 'mix', name: '터치믹스', sub: '패드 12칸', icon: '🥁', board: 'drums', lanes: 12,
+    id: 'mix', name: '터치믹스', sub: '원형 패드', icon: '🥁', board: 'drums', lanes: 12,
     howto: '패드가 나타나면 수렴 링이 닿는 순간 탭! 여러 패드를 한꺼번에!',
   },
   star: {
-    id: 'star', name: '슈퍼스타', sub: '5레인', icon: '⭐', board: 'mic', lanes: 5,
+    id: 'star', name: '슈퍼스타', sub: '곡선 트랙', icon: '⭐', board: 'mic', lanes: 5,
     howto: '노트가 판정선에 닿을 때 그 칸을 탭 · 길게 이어진 노트는 누른 채로!',
   },
 };
@@ -10724,7 +10725,7 @@ function rhStart(inst, mode, style) {
   const I = INSTRUMENTS[RH.inst];
   rhEls.title.textContent = I.song;
   rhEls.sub.textContent = (RH.mode === 'practice' ? '합주모드 · 연습' : '공연모드 · 점수') + '  |  ' +
-    I.name + ' 노트 · ' + S.name + ' ' + S.sub;
+    I.name + ' 노트 · ' + S.name;
   rhEls.score.textContent = '0';
   rhEls.combo.textContent = '';
   rhEls.prog.style.width = '0%';
@@ -12670,7 +12671,7 @@ function enterScene(id, spawn) {
     state.cineOpenT = setTimeout(() => {
       if (state.scene === 'cinema' && state.entered && !state.modal && !state.traveling) {
         try { openCinema(); } catch (e) { }
-        toast('🎬 기타토리 영화관 · 영상을 골라 바로 감상해요', 2600);
+        toast('🎬 영상을 골라 바로 감상해요', 2600);
       }
     }, 900);
   }
@@ -12690,7 +12691,7 @@ function enterScene(id, spawn) {
     state.shopOpenT = setTimeout(() => {
       if (state.scene === 'shop' && state.entered && !state.modal && !state.traveling) {
         try { openShop(); } catch (e) { }
-        toast('👕 코디 5종 · 미리보기 후 [구매하기]로 리프를 써요', 2600);
+        toast('👕 코디를 골라 입어 보세요', 2600);
       }
     }, 800);
   }
@@ -12701,7 +12702,7 @@ function enterScene(id, spawn) {
     state.arcadeOpenT = setTimeout(() => {
       if (state.scene === 'arcade' && state.entered && !state.modal && !state.traveling) {
         try { ArcadeMenu.open(); } catch (e) { }
-        try { toast('🕹️ 놀 게임을 골라 주세요 · 오른쪽 위 [🕹️ 게임 선택]으로 언제든 다시', 2600); } catch (e) { }
+        try { toast('🕹️ 놀 게임을 골라 주세요', 2600); } catch (e) { }
       }
     }, 650);
   }
@@ -12714,7 +12715,7 @@ function enterScene(id, spawn) {
     state.concertOpenT = setTimeout(() => {
       if (state.scene === 'concert' && state.entered && !state.modal && !state.traveling) {
         try { openConcert(); } catch (e) { }
-        try { toast('🎤 곡과 파트를 고르면 바로 시작해요 · 닫아도 공연장에 그대로', 2600); } catch (e) { }
+        try { toast('🎤 곡과 악기를 고르면 바로 시작해요', 2600); } catch (e) { }
       }
     }, 800);
   }
@@ -18923,11 +18924,17 @@ const Claw = {
     const props = CLAW_PROPS.map((_, i) => CLAW_DOLLS.length + i);
     const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const kinds = shuffle(dolls.slice()).slice(0, 5).concat(shuffle(props.slice()).slice(0, 3));
+    /* v26 — 왼쪽 출구 기둥(24~70px) 뒤로 인형이 끼지 않도록, 인형은 기둥
+       오른쪽 여백(79px)부터 두 줄로 늘어놓는다. 인형 폭 30px의 절반이 15px이라
+       가장 왼쪽 인형의 왼쪽 끝이 81px = 기둥(70px)보다 11px 오른쪽에 선다. */
+    const CLAW_ROW1 = [96, 148, 200, 252];   /* 앞줄 — 96-15 = 81px 부터 */
+    const CLAW_ROW2 = [122, 174, 226, 278];  /* 뒷줄 — 반 칸 엇갈리게, 오른쪽 끝 293px */
     kinds.forEach((k, i) => {
+      const back = i >= 4;
       this.pile.push({
         d: CLAW_PRIZES[k],
-        x: 64 + (i % 4) * 62 + ((i > 3) ? 30 : 0),
-        y: 268 + (i > 3 ? 26 : 0),
+        x: (back ? CLAW_ROW2 : CLAW_ROW1)[i % 4],
+        y: back ? 296 : 268,
         r: (i % 3 - 1) * 0.12,
       });
     });
@@ -19715,17 +19722,17 @@ function enterWorld() {
   sfxCheer();
   /* v14: no welcome popup in the middle of the screen — the chat line is
      enough, and the village is playable from the first second */
-  toast('🎸 ToRi_Town v20에 오신 걸 환영해요!', 2400);
-  Chat.add('안내', '픽셀 마을에 오신 걸 환영해요! 반짝이는 악보를 탭해서 주우면 그 곡이 바로 흘러요.', false);
+  toast('🎸 토리타운에 오신 걸 환영해요!', 2400);
+  Chat.add('안내', '토리타운에 오신 걸 환영해요! 반짝이는 악보를 탭해서 주우면 그 곡이 바로 흘러요.', false);
   if (maybeRestoreBaetoriRiff() || state.riffRestoreNotice) {
     state.riffRestoreNotice = false;
-    toast('🎸 배토리 님 리프 500 복구 완료!', 3200);
-    Chat.add('안내', '배토리 님 리프 500 복구 완료!', false);
+    toast('🎸 리프 500을 복구했어요!', 3200);
+    Chat.add('안내', '리프 500을 복구했어요!', false);
   }
   /* v20: 배토리 님에게 한 번만 600 리프 (무스탕 세트를 바로 사 볼 수 있게) */
   if (maybeGiftV20Riff()) {
-    toast('🎁 배토리 님, 리프 600 선물이 도착했어요!', 3600);
-    Chat.add('안내', '🎁 리프 600 선물이 도착했어요! 잡화점에서 무스탕 세트를 사 볼 수 있어요.', false);
+    toast('🎁 리프 600 선물이 도착했어요!', 3600);
+    Chat.add('안내', '🎁 리프 600 선물이 도착했어요! 잡화점에서 써 보세요.', false);
   }
   updateRiffHud(true);
 }
@@ -19803,10 +19810,10 @@ function playEmote(id) {
 function runInteract(it) {
   switch (it.act) {
     case 'sign':
-      showDialog('안내 표지판', '🎪 중앙 광장에서 모든 공간으로 갈 수 있어요. 왼쪽 위 미니맵을 누르면 전체 지도가 열립니다. 🎤 공연장 · 🎧 작업실 · 🎬 영화관 · 🕹️ 아케이드 · 🧶 뜨개질방 · 🛍️ 잡화점 · 🏠 내 집터', 7000);
+      showDialog('안내 표지판', '🎪 중앙 광장에서 모든 공간으로 갈 수 있어요. 왼쪽 위 미니맵을 누르면 전체 지도가 열려요.', 7000);
       addBubble('player', '📖', 1.2); break;
     case 'board':
-      showDialog('마을 게시판', '🎼 광장과 집터 골목곳곳에 악보가 숨겨져 있어요. 찾은 악보는 Tab(🎼 버튼) 도감에서 다시 연주할 수 있어요!', 7000);
+      showDialog('마을 게시판', '🎼 광장과 집터 골목에 악보가 숨겨져 있어요. 찾은 악보는 도감에서 다시 연주할 수 있어요.', 7000);
       addBubble('player', '📋', 1.2); break;
     case 'fountain':
       noiseHit(0.28, 0.04, 0, 900); tone(880, 0.25, 'sine', 0.03, 0, 1400);
@@ -19825,7 +19832,7 @@ function runInteract(it) {
       /* v19.3: 경품 카운터 — 하루 3번 랜덤 리프 */
       try { Prize.draw(); } catch (e) { showDialog('경품 카운터', '오늘의 경품을 뽑아 보세요! 🎁'); }
       break;
-    case 'monitor': showDialog('DAW 모니터', '새 트랙 12개가 떠 있어요. 오늘 만든 곡 제목은… 「픽셀 아지트 v2」? 🎚️'); break;
+    case 'monitor': showDialog('DAW 모니터', '새 트랙이 떠 있어요. 오늘 만든 곡 제목은… 「픽셀 아지트」? 🎚️'); break;
     case 'midi': if (typeof InstrumentStudio !== 'undefined') InstrumentStudio.open(); else { tone(523, 0.4, 'triangle', 0.03); } break;
     case 'lp': {
       const lps = ['Nell — Ocean of Light', 'Mrs. Green Apple — Antenna', 'SPYAIR — Samurai Heart', 'Daybreak — Sunny Sunny', '유다빈밴드 — 항해'];
@@ -19970,14 +19977,14 @@ function isModalOpen() { return !!state.modal; }
 
 /* ---------- world map ---------- */
 const SCENE_DESC = {
-  plaza: '건물들이 모인 픽셀 마을 · 분수와 안내 표지판',
-  concert: '무대에서 리듬게임 · 파트 × 스타일 16개 순위표',
+  plaza: '건물들이 모인 토리타운 광장',
+  concert: '무대에서 즐기는 리듬게임',
   studio: 'DAW · MIDI 건반 · 보컬 부스',
-  cinema: '기타토리 유튜브 6편 상영관',
+  cinema: '기타토리 유튜브 상영관',
   arcade: "ToRi's Pick! 오락기와 댄스 패드",
   knit: '뜨개 컬러링북 · 작품 전시판',
   shop: '리프로 염색 · 의상 · 악기 구매',
-  home: '가구 16종으로 내 방 꾸미기',
+  home: '가구로 내 방 꾸미기',
 };
 function openWorldMap() {
   const box = $('wmGrid');
@@ -20091,19 +20098,17 @@ function renderLeaderboard() {
     RH_STYLE_ORDER.forEach(id => {
       const S = RH_STYLES[id];
       const b = document.createElement('button');
-      const n = RhythmBoard.count(lbInst, id);
-      b.className = 'lb-tab lb-style' + (id === lbStyle ? ' sel' : '') + (n ? '' : ' empty');
-      b.innerHTML = S.icon + ' ' + S.name + '<i>' + n + '</i>';
+      b.className = 'lb-tab lb-style' + (id === lbStyle ? ' sel' : '');
+      b.innerHTML = S.icon + ' ' + S.name;
       bindTap(b, () => { lbStyle = id; renderLeaderboard(); sfxBlip(); });
       styles.appendChild(b);
     });
   }
   const S = RH_STYLES[lbStyle];
-  if (sub) sub.textContent = INSTRUMENTS[lbInst].song + ' · ' + S.icon + ' ' + S.name + ' (' + S.sub + ') · 최고 기록 TOP 8';
+  if (sub) sub.textContent = S.icon + ' ' + S.name + ' · 최고 기록';
   const rows = RhythmBoard.top(lbInst, lbStyle, 8);
   if (!rows.length) {
-    list.innerHTML = '<div class="lb-empty">아직 ' + INSTRUMENTS[lbInst].icon + ' ' + INSTRUMENTS[lbInst].name +
-      ' × ' + S.icon + ' ' + S.name + ' 기록이 없어요.<br>공연장에서 이 조합으로 공연모드 한 곡을 완주하면 순위표에 올라가요! 🎤</div>';
+    list.innerHTML = '<div class="lb-empty">아직 기록이 없어요</div>';
     return;
   }
   list.innerHTML = rows.map((e, i) =>
@@ -20134,11 +20139,8 @@ function renderConcert() {
     const I = INSTRUMENTS[id];
     const b = document.createElement('button');
     b.className = 'cs-inst' + (id === csInst ? ' sel' : '');
-    let cnt = 0;
-    try { cnt = (STEM_CHARTS[id] || []).length; } catch (e) { }
     b.innerHTML = '<span class="ic">' + I.icon + '</span><span class="nm">' + I.name + '</span>' +
-      '<span class="sub">' + ({ bass: '저음 리듬', guitar: '기타 리프·솔로', drums: '킥·스네어·햇', mic: '보컬 + 빈틈 기타' }[id] || I.name + ' 노트') + '</span>' +
-      '<span class="stem">🎵 ' + cnt + '노트</span>';
+      '<span class="sub">' + ({ bass: '저음 리듬', guitar: '기타 리프·솔로', drums: '킥·스네어·햇', mic: '보컬 + 기타' }[id] || '연주') + '</span>';
     bindTap(b, () => { csInst = id; renderConcert(); sfxBlip(); });
     row.appendChild(b);
   });
@@ -20161,7 +20163,7 @@ function renderConcert() {
     best.innerHTML = top
       ? '🏆 ' + lab + ' 최고 ' + escapeHtml(rows[0].name) + ' · ' + top.score.toLocaleString('ko-KR') + '점' +
         (rows.length > 1 ? '<span class="cs-top3">' + rows.map((e, i) => (i + 1) + '. ' + escapeHtml(e.name) + ' ' + e.score.toLocaleString('ko-KR')).join(' · ') + '</span>' : '')
-      : '🏆 ' + lab + ' — 아직 기록이 없어요 · 첫 공연의 주인공이 되어 보세요!';
+      : '🏆 ' + lab + ' — 아직 기록이 없어요';
   }
 }
 function startRhythmFromModal(mode) {
@@ -20284,8 +20286,8 @@ function renderShopDetail() {
   if (eqb) { eqb.style.display = (owned && !on) ? '' : 'none'; eqb.textContent = '입기'; }
   if (off) { off.style.display = (owned && on) ? '' : 'none'; off.textContent = '벗기'; }
   if (note) note.textContent = owned
-    ? (on ? '지금 이 코디를 입고 있어요. [벗기]를 누르면 원래 옷으로 돌아가요.' : '보유한 코디예요. [입기]를 누르면 한 벌 통째로 입어요.')
-    : '결제는 [구매하기]를 눌렀을 때만 이루어져요. 지금은 미리보기만 보는 중이에요.';
+    ? (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.')
+    : '미리보기 중이에요.';
   drawShopChar($('shopPrevBig'), it, 'smile');
   const cap = $('shopPrevCap');
   if (cap) cap.textContent = '내 캐릭터';
