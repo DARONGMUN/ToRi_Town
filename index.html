@@ -427,6 +427,9 @@ body.entry #hud,body.entry #decoBar{display:none;}
 .cs-best{font-size:9.5px;color:var(--coral);margin-top:5px;font-weight:800;}
 .cs-best .cs-top3{display:block;margin-top:2px;color:var(--brown3);font-weight:600;font-size:8.5px;}
 .cs-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;}
+/* v25.15 — 폰에서 안내문이 두 줄이 되면 [순위표] 글자가 줄바꿈되던 것 */
+.cs-foot .cs-board-btn{white-space:nowrap;flex:0 0 auto;}
+.cs-foot .cs-best{flex:1 1 auto;min-width:0;}
 
 /* leaderboard */
 .lb-tabs{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap;}
