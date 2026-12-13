@@ -1733,6 +1733,78 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .gb-fw button b{font-size:12px;}
 .gb-fw button:active{transform:translateY(1px);}
 .gb-fw small{font-size:9.5px;font-weight:700;color:#8a6a44;line-height:1.3;}
+
+/* ============================================================
+   v27.6 · 🔐 내 정보 지키기 — 설정 카드 아래 버튼 + 보관함 모달
+   ============================================================ */
+.sp-foot{display:flex;align-items:center;gap:6px;margin-top:1px;padding-top:8px;
+  border-top:1.5px dashed rgba(139,120,84,.45);}
+.sp-protect{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:#fffaf0;border:2px solid var(--brown);border-radius:999px;color:var(--brown);
+  font:inherit;font-size:10.5px;font-weight:900;padding:7px 9px;cursor:pointer;
+  box-shadow:0 1.5px 0 rgba(120,90,50,.25);touch-action:manipulation;}
+.sp-protect:active{transform:translateY(2px);box-shadow:none;}
+
+.pt-card .modal-body{padding:12px 13px 58px;display:flex;flex-direction:column;gap:8px;}
+.pt-who{display:flex;align-items:center;gap:8px;background:#fffaf0;border:2px solid var(--cream3);
+  border-radius:12px;padding:8px 11px;font-size:10.5px;font-weight:800;color:var(--brown3);}
+.pt-who b{font-size:14px;color:var(--brown);letter-spacing:-.2px;}
+.pt-note{margin:0;font-size:10.5px;line-height:1.62;color:#6b5b44;font-weight:700;}
+.pt-note b{color:var(--coral);}
+.pt-card .lab{margin:2px 0 0;}
+.pt-card input{width:100%;background:#fdfaf0;border:2.5px solid var(--brown3);border-radius:10px;
+  color:var(--brown);font:inherit;font-size:14px;font-weight:800;padding:9px 11px;outline:none;
+  -webkit-user-select:text;user-select:text;}
+.pt-card input:focus{border-color:var(--olive);}
+.pt-msg{font-size:10.5px;font-weight:900;color:var(--coral);min-height:14px;line-height:1.45;}
+.pt-msg.ok{color:var(--olive);}
+.pt-primary{width:100%;margin-top:2px;background:linear-gradient(180deg,#f7df9c,#f3d57a);color:#4a3a14;
+  border:3px solid var(--brown);border-radius:999px;box-shadow:0 4px 0 rgba(59,51,40,.4);
+  font:inherit;font-size:13.5px;font-weight:900;padding:10px;cursor:pointer;}
+.pt-primary:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,51,40,.4);}
+.pt-primary[disabled]{opacity:.55;}
+.pt-ghost{width:100%;background:#fffaf0;color:var(--brown);border:2.5px solid var(--brown);
+  border-radius:999px;font:inherit;font-size:12.5px;font-weight:900;padding:9px;cursor:pointer;
+  box-shadow:0 3px 0 rgba(59,51,40,.25);}
+.pt-ghost:active{transform:translateY(2px);box-shadow:none;}
+.pt-ghost[disabled]{opacity:.6;}
+.pt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;}
+.pt-badge{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;background:#dff3e2;
+  border:2px solid #5c9a6a;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:900;color:#2f6b40;}
+.pt-saved{font-size:11px;font-weight:800;color:var(--brown2);}
+.pt-saved b{color:var(--brown);font-variant-numeric:tabular-nums;}
+.pt-sub2{font-size:9.5px;line-height:1.55;color:var(--brown3);font-weight:700;}
+.pt-link{background:none;border:0;padding:3px 0;font:inherit;font-size:11px;font-weight:900;color:var(--coral);
+  text-decoration:underline dotted rgba(201,74,41,.55);text-underline-offset:2px;cursor:pointer;align-self:flex-start;
+  touch-action:manipulation;}
+.pt-sep{height:1px;background:rgba(139,120,84,.35);margin:2px 0;}
+#ptChange{display:flex;flex-direction:column;gap:6px;}
+#ptChange[hidden]{display:none;}
+
+/* 시작 화면 — 보호된 닉네임의 비밀번호 확인 */
+.entry-load{background:none;border:0;padding:0;margin-top:8px;font:inherit;font-size:10px;font-weight:900;
+  color:var(--coral);text-decoration:underline dotted rgba(201,74,41,.55);text-underline-offset:2px;
+  cursor:pointer;touch-action:manipulation;}
+.lock-panel{margin-top:12px;background:#fffaf0;border:2.5px solid var(--brown);border-radius:14px;
+  padding:11px 12px 12px;box-shadow:0 3px 0 rgba(59,51,40,.18);}
+.lock-panel[hidden]{display:none;}
+.lk-ico{font-size:18px;line-height:1;}
+.lk-t{font-size:12.5px;font-weight:900;color:var(--brown);margin-top:4px;}
+.lk-t b{color:var(--coral);}
+.lk-s{font-size:10px;line-height:1.55;color:#6b5b44;margin-top:5px;font-weight:700;}
+#lockPw{width:100%;margin-top:8px;background:#fdfaf0;border:2.5px solid var(--brown3);border-radius:10px;
+  color:var(--brown);font:inherit;font-size:15px;font-weight:800;padding:9px 11px;outline:none;
+  -webkit-user-select:text;user-select:text;}
+#lockPw:focus{border-color:var(--olive);}
+#lockGo{width:100%;margin-top:9px;background:linear-gradient(180deg,#e2683f,#c94a29);color:#fff5e2;
+  border:3px solid #7d2c14;border-radius:999px;box-shadow:0 4px 0 rgba(80,32,14,.4);font:inherit;
+  font-size:14px;font-weight:900;padding:10px;cursor:pointer;}
+#lockGo:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(80,32,14,.4);}
+#lockGo[disabled]{opacity:.6;}
+.lk-msg{font-size:10.5px;font-weight:900;color:var(--coral);min-height:14px;margin-top:6px;line-height:1.45;}
+.lk-msg.ok{color:var(--olive);}
+.lk-back{width:100%;margin-top:4px;background:none;border:0;font:inherit;font-size:10.5px;font-weight:900;
+  color:var(--brown3);cursor:pointer;touch-action:manipulation;}
 </style>
 </head>
 <body>
@@ -1785,6 +1857,10 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <input id="spPerfVol" class="sp-range" type="range" min="0" max="100" value="90" aria-label="공연 음악 볼륨">
         </div>
         <div class="sp-note">공연장·악기·아케이드 음악은 배경음악을 꺼도 나와요</div>
+        <!-- v27.6 — 다롱 님: "개구락지 마을이 내정보 지키기 버튼이 생겨서…" -->
+        <div class="sp-foot">
+          <button id="spProtect" class="sp-protect" type="button">🔐 내 정보 지키기</button>
+        </div>
       </div>
       <div id="zonePill">
         <span class="zp-ico" id="zoneIco">🎪</span>
@@ -1857,8 +1933,18 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
             <div class="lab">닉네임</div>
             <input id="nick" maxlength="10" placeholder="닉네임을 입력하세요" value="" autocomplete="off">
             <div class="nick-hint">캐릭터 머리 위와 순위표에 이 이름이 보여요.</div>
+            <button id="loadLink" class="entry-load" type="button">🔐 보호 중인 닉네임 불러오기</button>
           </div>
           <button id="nextBtn">다음 · 캐릭터 만들기 ▶</button>
+          <div id="lockPanel" class="lock-panel" hidden>
+            <div class="lk-ico">🔐</div>
+            <div class="lk-t">‘<b id="lockNick">배토리</b>’ 닉네임은 보호되어 있어요</div>
+            <div class="lk-s">비밀번호를 확인하면 서버에 저장된 캐릭터·리프·코디·미니룸을 그대로 불러옵니다.</div>
+            <input id="lockPw" type="password" maxlength="40" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
+            <div class="lk-msg" id="lockMsg"></div>
+            <button id="lockGo" type="button">불러오기 ▶</button>
+            <button id="lockCancel" class="lk-back" type="button">← 다른 닉네임으로 입장</button>
+          </div>
         </div>
         <div class="step step-2" hidden>
           <div class="step-title">나의 캐릭터</div>
@@ -1887,6 +1973,53 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <b>PC</b> WASD 이동 / Shift 달리기 / E 상호작용 / M 지도 / Tab 악보 도감 / Enter 채팅<br>
         <b>모바일</b> 조이스틱 이동 · 화면을 직접 탭해 악보 줍기·건물 입장<br>
         첫 입장 선물 <b>500 리프</b> · 마을에 가끔 나타나는 <b>악보 12장</b>을 모아 보세요
+      </div>
+    </div>
+  </div>
+
+  <!-- v27.6 · 🔐 내 정보 지키기 (설정 카드에서 열린다) -->
+  <div class="modal" id="protectModal">
+    <div class="modal-card pt-card" style="width:min(430px,100%)">
+      <div class="modal-head">
+        <div><h2>🔐 내 정보 지키기</h2><div class="sub" id="ptSub">지금은 이 기기에만 저장돼 있어요</div></div>
+        <div class="grow"></div>
+        <button class="xbtn" id="ptClose">닫기 ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pt-who"><span>닉네임</span><b id="ptNick">배토리</b></div>
+
+        <div id="ptNew">
+          <p class="pt-note">비밀번호를 정하면 지금 이 폰에 있는 <b>리프·코디·염색약·뱃지·집 외관·미니룸 가구·주크박스·말풍선·악보</b>가 서버에 그대로 저장되고, 그 뒤로는 바뀔 때마다 자동으로 저장돼요.</p>
+          <div class="lab">비밀번호 (4자 이상)</div>
+          <input id="ptPw" type="password" maxlength="40" placeholder="비밀번호를 정해 주세요" autocomplete="new-password">
+          <div class="lab">비밀번호 확인</div>
+          <input id="ptPw2" type="password" maxlength="40" placeholder="한 번 더 입력" autocomplete="new-password">
+          <div class="pt-msg" id="ptMsg"></div>
+          <button id="ptReg" class="pt-primary" type="button">🔐 등록하기</button>
+          <div class="pt-sub2">등록한 닉네임은 비밀번호를 아는 사람만 열 수 있어요. 비밀번호를 잊으면 찾을 수 없으니 메모해 두세요!</div>
+        </div>
+
+        <div id="ptOn" hidden>
+          <div class="pt-badge">✓ 보호 중 · 자동 저장 중</div>
+          <div class="pt-saved">마지막 저장 <b id="ptAt">—</b></div>
+          <div class="pt-row">
+            <button id="ptSave" class="pt-primary" type="button">지금 저장</button>
+            <button id="ptLoad" class="pt-ghost" type="button">불러오기</button>
+          </div>
+          <div class="pt-sub2">다른 폰이나 PC에서는 시작 화면에 같은 닉네임을 넣고 비밀번호를 입력하면 그대로 불러와져요.</div>
+          <div class="pt-sep"></div>
+          <button id="ptChangeOpen" class="pt-link" type="button">비밀번호 변경</button>
+          <div id="ptChange" hidden>
+            <div class="lab">지금 비밀번호</div>
+            <input id="ptOld" type="password" maxlength="40" placeholder="지금 비밀번호" autocomplete="current-password">
+            <div class="lab">새 비밀번호 (4자 이상)</div>
+            <input id="ptNewPw" type="password" maxlength="40" placeholder="새 비밀번호" autocomplete="new-password">
+            <div class="lab">새 비밀번호 확인</div>
+            <input id="ptNewPw2" type="password" maxlength="40" placeholder="한 번 더 입력" autocomplete="new-password">
+            <div class="pt-msg" id="ptMsg2"></div>
+            <button id="ptChangeGo" class="pt-primary" type="button">비밀번호 변경</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -20642,10 +20775,32 @@ function showStep(n) {
     renderPreview();
   }
 }
-function nextStep() {
+async function nextStep() {
   const n = ($('nick').value || '').trim().slice(0, 10);
-  state.name = n || '게스트';
-  $('nick').value = state.name;
+  if (!n) {
+    toast('닉네임을 입력해 주세요', 1800);
+    try { $('nick').focus(); } catch (e) { }
+    return;
+  }
+  /* 이 기기가 이미 보호된 계정의 주인이면 바로 다음으로 */
+  if (Account.me && Account.me.nick === n) {
+    state.name = n;
+    $('nick').value = n;
+    saveProfile();
+    showStep(2);
+    sfxBlip();
+    ac();
+    return;
+  }
+  /* 서버에 이 닉네임이 보호되어 있으면 비밀번호를 먼저 확인한다 */
+  const btn = $('nextBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+  let st = null;
+  try { st = await acctRpc('tori_account_status', { p_nick: n }); } catch (e) { }
+  if (btn) { btn.disabled = false; btn.textContent = '다음 · 캐릭터 만들기 ▶'; }
+  if (st && st.exists) { openLock(n); return; }
+  state.name = n;
+  $('nick').value = n;
   saveProfile();
   showStep(2);
   sfxBlip();
@@ -22379,6 +22534,27 @@ function wireUi() {
   bindTap($('nextBtn'), nextStep);
   bindTap($('backBtn'), () => { showStep(1); sfxBlip(); });
   bindTap($('enterBtn'), enterWorld);
+  if ($('nick')) $('nick').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if ($('lockPanel') && !$('lockPanel').hidden) return;
+    nextStep();
+  });
+  /* v27.6 · 🔐 내 정보 지키기 */
+  bindTap($('spProtect'), openProtect);
+  bindTap($('ptClose'), closeModal);
+  bindTap($('ptReg'), ptRegister);
+  bindTap($('ptSave'), ptSaveNow);
+  bindTap($('ptLoad'), ptLoadClick);
+  bindTap($('ptChangeOpen'), () => { const b = $('ptChange'); b.hidden = !b.hidden; sfxBlip(); });
+  bindTap($('ptChangeGo'), ptChangePw);
+  bindTap($('loadLink'), () => {
+    const n = ($('nick').value || '').trim().slice(0, 10);
+    if (!n) { toast('닉네임을 먼저 입력해 주세요', 1800); try { $('nick').focus(); } catch (e) { } return; }
+    openLock(n);
+  });
+  bindTap($('lockGo'), lockSubmit);
+  bindTap($('lockCancel'), closeLock);
+  if ($('lockPw')) $('lockPw').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lockSubmit(); } });
   if ($('nick')) $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') nextStep(); });
   bindTap($('soundBtn'), toggleSound);
   bindTap($('helpBtn'), showHelp);
@@ -22924,6 +23100,518 @@ function v27Init() {
   };
 }
 
+/* ============================================================
+   v27.6 · 🔐 내 정보 지키기 — 클라우드 계정 보관함
+   · 다롱 님: "개구락지 마을이 내정보 지키기 버튼이 생겨서 이름 비밀번호
+     등록해서 바로 저장했거든 그런형식으로!"
+   · 설정 ⚙️ 카드 맨 아래 [🔐 내 정보 지키기] → 비밀번호(4자 이상)를 정하면
+     지금 기기의 저장 상태(리프·코디·염색약·뱃지·집 외관·테마·가구·주크박스·
+     말풍선·미니룸·악보)를 통째로 Supabase `town_accounts` 에 올리고, 그 뒤로는
+     바뀔 때마다(3.5초마다 비교) 자동 저장한다.
+   · 시작 화면: 보호된 닉네임이면 비밀번호를 확인한 뒤 서버 저장본으로 입장한다
+     (남이 내 닉네임을 그냥 덮어쓰지 못하게).
+   · 비밀번호는 기기에서 SHA-256(닉네임:비밀번호:tori_town_v1) 로 바꿔 보내고,
+     서버는 그 해시를 SECURITY DEFINER 함수 안에서만 비교한다 (표는 anon 읽기 금지).
+   ============================================================ */
+'use strict';
+
+const ACCT_KEY = 'pixelmusic.account.v1';
+const ACCT_AUTO_KEY = 'pixelmusic.account.autologin';
+/* 서버에 올릴 저장 상태 — 이 목록만 백업·복원한다 */
+const ACCT_KEYS = [
+  'pixelmusic.profile.v3',    /* 닉네임 · 머리색 · 염색약 색 · 상의/하의 · 뱃지 */
+  'pixelmusic.riff.v1',       /* 리프 잔액 */
+  'pixelmusic.shop.v3',       /* 산 코디(owned) · 입은것(equipped) */
+  'pixelmusic.leaf.v27',      /* 염색약 · 뱃지 · 집 외관 · 테마 · 가구 · 주크박스 · 스티커 */
+  'pixelmusic.house.v1',      /* 내 집 외관 */
+  'pixelmusic.miniroom.v1',   /* 미니룸 가구 배치 · 말풍선 · 방 BGM */
+  'pixelmusic.arcade.v1',     /* 인형뽑기로 모은 인형·소품 */
+  'pixelmusic.deco.v2',       /* 방 꾸미기 도구 상태 */
+  'pixelmusic.sheets.v1',     /* 찾은 악보 */
+];
+
+function acctHex(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += ('0' + bytes[i].toString(16)).slice(-2);
+  return s;
+}
+
+/* crypto.subtle 이 없는 곳(예: file:// 로 열었을 때)에서도 같은 값을 내도록 하는 SHA-256 */
+function acctSha256(str) {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const bytes = [];
+  const s = unescape(encodeURIComponent(str));
+  for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i));
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+  bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+    (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+  const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
+  for (let off = 0; off < bytes.length; off += 64) {
+    const w = new Array(64);
+    for (let i = 0; i < 16; i++) {
+      w[i] = ((bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) |
+        (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3]) >>> 0;
+    }
+    for (let i = 16; i < 64; i++) {
+      const s0 = (rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3)) >>> 0;
+      const s1 = (rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10)) >>> 0;
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+      const ch = ((e & f) ^ (~e & g)) >>> 0;
+      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+      const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H = [(H[0] + a) >>> 0, (H[1] + b) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0,
+      (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0];
+  }
+  return H.map(x => ('00000000' + x.toString(16)).slice(-8)).join('');
+}
+
+async function acctHash(nick, pw) {
+  const msg = String(nick) + ':' + String(pw) + ':tori_town_v1';
+  try {
+    if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+      return acctHex(new Uint8Array(buf));
+    }
+  } catch (e) { }
+  return acctSha256(msg);
+}
+
+/* 서버(RPC) 한 번 호출 — 6초 뒤에는 그만 기다린다 */
+async function acctRpc(name, body) {
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { } }, 6000) : 0;
+  try {
+    const o = {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}),
+    };
+    if (ctl) o.signal = ctl.signal;
+    const r = await fetch(SB_URL + '/rest/v1/rpc/' + name, o);
+    if (!r.ok) throw new Error('sb ' + r.status);
+    const txt = await r.text();
+    const v = txt ? JSON.parse(txt) : null;
+    return Array.isArray(v) ? v[0] : v;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function acctSnapshot() {
+  const keys = {};
+  ACCT_KEYS.forEach(k => {
+    try { const v = localStorage.getItem(k); if (v !== null) keys[k] = v; } catch (e) { }
+  });
+  return { v: 1, name: state.name || '', riff: state.riff | 0, at: new Date().toISOString(), keys: keys };
+}
+
+/* 저장본을 이 기기에 그대로 쓴다 — 새로고침하면 모든 모듈이 이 값을 읽는다 */
+function acctApply(data) {
+  const keys = (data && data.keys) || {};
+  Object.keys(keys).forEach(k => {
+    if (ACCT_KEYS.indexOf(k) < 0) return;
+    try { localStorage.setItem(k, String(keys[k])); } catch (e) { }
+  });
+  /* 배토리 600리프 선물·500리프 복구가 다시 지급되지 않게 */
+  try { localStorage.setItem('pixelmusic.riff.v20gift', '1'); } catch (e) { }
+  try { localStorage.setItem('v14_baetori_riff_restored', '1'); } catch (e) { }
+}
+
+function acctWhen(iso) {
+  const t = Date.parse(iso || '');
+  if (!isFinite(t)) return '—';
+  const d = new Date(t);
+  const now = new Date();
+  const hm = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return '오늘 ' + hm;
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hm;
+}
+
+const Account = {
+  me: null,          /* { nick, hash, savedAt } — 이 기기가 보호된 계정의 주인 */
+  last: '',          /* 마지막으로 서버에 올린 스냅샷 문자열 */
+  pending: '',
+  timer: 0,
+  busy: false,
+  paused: false,
+  remoteAt: '',
+
+  load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null');
+      if (d && d.nick && d.hash) return { nick: String(d.nick).slice(0, 10), hash: String(d.hash), savedAt: d.savedAt || '' };
+    } catch (e) { }
+    return null;
+  },
+  keep() {
+    try {
+      if (this.me) localStorage.setItem(ACCT_KEY, JSON.stringify(this.me));
+      else localStorage.removeItem(ACCT_KEY);
+    } catch (e) { }
+  },
+  protectedNow() {
+    return !!(this.me && state.name && this.me.nick === state.name);
+  },
+
+  /* ---------- boot ---------- */
+  async start() {
+    this.me = this.load();
+    if (this.me && state.name && this.me.nick !== state.name) { this.me = null; this.keep(); }
+    setInterval(() => { try { this.tick(); } catch (e) { } }, 3500);
+    if (this.me && state.name && this.me.nick === state.name) await this.reconcile();
+  },
+
+  /* 이 기기 기록과 서버 기록 중 어느 쪽이 최신인지 한 번 확인한다 */
+  async reconcile() {
+    const me = this.me;
+    this.last = JSON.stringify(acctSnapshot());
+    let res = null;
+    try { res = await acctRpc('tori_login_account', { p_nick: me.nick, p_hash: me.hash }); } catch (e) { return; }
+    if (!res) return;
+    if (res.ok) {
+      const srv = Date.parse(res.updated_at || '') || 0;
+      const mine = Date.parse(me.savedAt || '') || 0;
+      if (srv > mine + 4000) {
+        this.paused = true;
+        this.remoteAt = res.updated_at || '';
+        toast('🔐 다른 기기에서 더 최근에 저장된 기록이 있어요 · 설정 → 🔐 내 정보 지키기 → [불러오기]', 4200);
+        try {
+          Chat.add('안내', '서버에 더 최근 저장본이 있어 이 기기의 자동 저장을 잠시 멈췄어요. ⚙️ 설정 → 🔐 내 정보 지키기 → [불러오기] 를 누르면 그 기록으로 바뀝니다.', false);
+        } catch (e) { }
+      }
+    } else if (res.error === 'bad_password') {
+      this.me = null;
+      this.keep();
+      toast('🔐 비밀번호가 바뀐 것 같아요 · 설정에서 다시 등록해 주세요', 3600);
+    }
+  },
+
+  /* ---------- 자동 저장 ---------- */
+  tick() {
+    if (!this.me || !this.me.hash || this.busy || this.paused) return;
+    if (!state.entered || !state.name || state.name !== this.me.nick) return;
+    const snap = JSON.stringify(acctSnapshot());
+    if (snap === this.last) return;
+    this.pending = snap;
+    if (!this.timer) {
+      this.timer = setTimeout(() => { this.timer = 0; this.flush(); }, 1500);
+    }
+  },
+  async flush() {
+    const snap = this.pending;
+    const me = this.me;
+    if (!snap || !me || this.busy) return;
+    this.busy = true;
+    try {
+      const res = await acctRpc('tori_save_account', { p_nick: me.nick, p_hash: me.hash, p_data: JSON.parse(snap) });
+      if (res && res.ok) {
+        this.last = snap;
+        me.savedAt = res.updated_at || new Date().toISOString();
+        this.keep();
+        this.refresh();
+      } else if (res && res.error === 'bad_password') {
+        this.me = null; this.paused = true; this.keep(); this.refresh();
+        toast('🔐 저장 권한이 없어졌어요 · 설정에서 다시 등록해 주세요', 3400);
+      }
+    } catch (e) { /* 연결이 없으면 다음 tick 에 다시 */ }
+    finally { this.busy = false; }
+  },
+  async pushNow() {
+    const me = this.me;
+    if (!me) return false;
+    const snap = JSON.stringify(acctSnapshot());
+    this.pending = snap;
+    this.busy = true;
+    try {
+      const res = await acctRpc('tori_save_account', { p_nick: me.nick, p_hash: me.hash, p_data: JSON.parse(snap) });
+      if (res && res.ok) {
+        this.last = snap;
+        me.savedAt = res.updated_at || new Date().toISOString();
+        this.keep(); this.paused = false; this.refresh();
+        return true;
+      }
+      return false;
+    } catch (e) { return false; }
+    finally { this.busy = false; }
+  },
+
+  /* ---------- 등록 ---------- */
+  async register(pw) {
+    const nick = state.name || '';
+    if (!nick) return { ok: false, error: 'bad_nickname' };
+    let hash = '';
+    try { hash = await acctHash(nick, pw); } catch (e) { return { ok: false, error: 'hash' }; }
+    const data = acctSnapshot();
+    let res = null;
+    try { res = await acctRpc('tori_register_account', { p_nick: nick, p_hash: hash, p_data: data }); } catch (e) { return { ok: false, error: 'net' }; }
+    if (res && res.ok) {
+      this.me = { nick: nick, hash: hash, savedAt: res.updated_at || new Date().toISOString() };
+      this.last = JSON.stringify(data);
+      this.paused = false;
+      this.keep();
+    }
+    return res || { ok: false, error: 'net' };
+  },
+
+  /* ---------- 불러오기 (비밀번호 확인 → 이 기기에 쓰고 새로고침) ---------- */
+  async login(nick, pw, opts) {
+    const n = String(nick || '').trim().slice(0, 10);
+    if (!n) return { ok: false, error: 'not_found' };
+    let hash = '';
+    try { hash = await acctHash(n, pw); } catch (e) { return { ok: false, error: 'hash' }; }
+    let res = null;
+    try { res = await acctRpc('tori_login_account', { p_nick: n, p_hash: hash }); } catch (e) { return { ok: false, error: 'net' }; }
+    if (!res || !res.ok) return res || { ok: false, error: 'net' };
+    acctApply(res.data);
+    this.me = { nick: n, hash: hash, savedAt: res.updated_at || new Date().toISOString() };
+    this.keep();
+    this.last = '';
+    this.paused = false;
+    try { sessionStorage.setItem(ACCT_AUTO_KEY, '1'); } catch (e) { }
+    if (!opts || opts.reload !== false) setTimeout(() => { try { location.reload(); } catch (e) { } }, 450);
+    return res;
+  },
+
+  /* 보호 중인 기기가 서버의 최신 저장본을 다시 받아 온다 */
+  async reloadFromServer() {
+    if (!this.me) return { ok: false, error: 'not_found' };
+    const me = this.me;
+    let res = null;
+    try { res = await acctRpc('tori_login_account', { p_nick: me.nick, p_hash: me.hash }); } catch (e) { return { ok: false, error: 'net' }; }
+    if (!res || !res.ok) return res || { ok: false, error: 'net' };
+    acctApply(res.data);
+    me.savedAt = res.updated_at || new Date().toISOString();
+    this.last = '';
+    this.paused = false;
+    this.keep();
+    try { sessionStorage.setItem(ACCT_AUTO_KEY, '1'); } catch (e) { }
+    setTimeout(() => { try { location.reload(); } catch (e) { } }, 450);
+    return res;
+  },
+
+  /* 비밀번호 변경 */
+  async changePassword(oldPw, newPw) {
+    const me = this.me;
+    if (!me) return { ok: false, error: 'not_found' };
+    let oldHash = '', newHash = '';
+    try {
+      oldHash = await acctHash(me.nick, oldPw);
+      newHash = await acctHash(me.nick, newPw);
+    } catch (e) { return { ok: false, error: 'hash' }; }
+    let res = null;
+    try { res = await acctRpc('tori_change_password', { p_nick: me.nick, p_old_hash: oldHash, p_new_hash: newHash }); } catch (e) { return { ok: false, error: 'net' }; }
+    if (res && res.ok) { me.hash = newHash; me.savedAt = res.updated_at || me.savedAt; this.keep(); }
+    return res || { ok: false, error: 'net' };
+  },
+
+  /* 잠금 화면 / 보관함 모달이 열려 있으면 시각을 새로 고친다 */
+  refresh() {
+    try {
+      if ($('protectModal') && $('protectModal').classList.contains('show')) paintProtect();
+    } catch (e) { }
+  },
+};
+
+/* ---------- 🔐 보관함 모달 ---------- */
+function paintProtect() {
+  const on = Account.protectedNow();
+  if ($('ptNick')) $('ptNick').textContent = state.name || '게스트';
+  if ($('ptSub')) $('ptSub').textContent = on ? '서버에 저장 중이에요' : '지금은 이 기기에만 저장돼 있어요';
+  if ($('ptNew')) $('ptNew').hidden = on;
+  if ($('ptOn')) $('ptOn').hidden = !on;
+  if (on) {
+    if ($('ptAt')) $('ptAt').textContent = acctWhen(Account.me.savedAt);
+    if ($('ptMsg2')) { $('ptMsg2').textContent = ''; $('ptMsg2').className = 'pt-msg'; }
+    if ($('ptChange')) $('ptChange').hidden = true;
+    if ($('ptLoad')) { $('ptLoad').textContent = '불러오기'; $('ptLoad').disabled = false; }
+    if ($('ptSave')) { $('ptSave').textContent = '지금 저장'; $('ptSave').disabled = false; }
+    protectArm = 0;
+  } else {
+    if ($('ptMsg')) { $('ptMsg').textContent = ''; $('ptMsg').className = 'pt-msg'; }
+    if ($('ptPw')) $('ptPw').value = '';
+    if ($('ptPw2')) $('ptPw2').value = '';
+    if ($('ptReg')) { $('ptReg').disabled = false; $('ptReg').textContent = '🔐 등록하기'; }
+  }
+}
+
+function openProtect() {
+  try { SoundSet.open(false); } catch (e) { }
+  paintProtect();
+  openModal('protectModal');
+}
+
+async function ptRegister() {
+  const pw = ($('ptPw').value || '');
+  const pw2 = ($('ptPw2').value || '');
+  const msg = $('ptMsg');
+  msg.className = 'pt-msg';
+  if (pw.length < 4) { msg.textContent = '비밀번호는 4자 이상으로 정해 주세요'; try { sfxBlip(); } catch (e) { } return; }
+  if (pw !== pw2) { msg.textContent = '두 비밀번호가 서로 달라요'; try { sfxBlip(); } catch (e) { } return; }
+  const btn = $('ptReg');
+  btn.disabled = true; btn.textContent = '저장하는 중…';
+  msg.textContent = '';
+  const res = await Account.register(pw);
+  btn.disabled = false; btn.textContent = '🔐 등록하기';
+  if (res && res.ok) {
+    $('ptPw').value = ''; $('ptPw2').value = '';
+    paintProtect();
+    const m2 = $('ptMsg');
+    m2.className = 'pt-msg ok';
+    m2.textContent = '보호 등록 완료!';
+    toast('🔐 내 정보를 지켰어요 · 이제 바뀔 때마다 자동 저장돼요', 2800);
+    try { sfxCheer(); } catch (e) { }
+  } else if (res && res.error === 'nickname_taken') {
+    msg.textContent = '이미 이 닉네임으로 보호된 계정이 있어요. 시작 화면에서 비밀번호로 불러온 뒤 등록해 주세요';
+    try { sfxBlip(); } catch (e) { }
+  } else {
+    msg.textContent = '저장하지 못했어요 · 연결을 확인하고 다시 시도해 주세요';
+    try { sfxBlip(); } catch (e) { }
+  }
+}
+
+async function ptSaveNow() {
+  if (!Account.protectedNow()) return;
+  const btn = $('ptSave');
+  btn.disabled = true; btn.textContent = '저장 중…';
+  const ok = await Account.pushNow();
+  btn.disabled = false; btn.textContent = '지금 저장';
+  if (ok) {
+    $('ptAt').textContent = acctWhen(Account.me.savedAt);
+    toast('✓ 서버에 저장했어요', 1800);
+    try { sfxBlip(); } catch (e) { }
+  } else {
+    toast('저장하지 못했어요 · 연결을 확인해 주세요', 2400);
+  }
+}
+
+let protectArm = 0;
+async function ptLoadClick() {
+  if (!Account.protectedNow()) return;
+  const b = $('ptLoad');
+  const now = performance.now();
+  if (!protectArm || now - protectArm > 5000) {
+    protectArm = now;
+    b.textContent = '정말 불러올까요?';
+    setTimeout(() => {
+      if (protectArm && performance.now() - protectArm > 4600) { protectArm = 0; if ($('ptLoad')) $('ptLoad').textContent = '불러오기'; }
+    }, 4800);
+    try { sfxBlip(); } catch (e) { }
+    return;
+  }
+  protectArm = 0;
+  b.disabled = true; b.textContent = '불러오는 중…';
+  const res = await Account.reloadFromServer();
+  if (!res || !res.ok) {
+    b.disabled = false; b.textContent = '불러오기';
+    toast('불러오지 못했어요 · 연결을 확인해 주세요', 2400);
+  }
+}
+
+async function ptChangePw() {
+  const oldPw = ($('ptOld').value || '');
+  const n1 = ($('ptNewPw').value || '');
+  const n2 = ($('ptNewPw2').value || '');
+  const msg = $('ptMsg2');
+  msg.className = 'pt-msg';
+  if (!oldPw) { msg.textContent = '지금 비밀번호를 넣어 주세요'; return; }
+  if (n1.length < 4) { msg.textContent = '새 비밀번호는 4자 이상으로 정해 주세요'; return; }
+  if (n1 !== n2) { msg.textContent = '새 비밀번호가 서로 달라요'; return; }
+  const btn = $('ptChangeGo');
+  btn.disabled = true; btn.textContent = '바꾸는 중…';
+  const res = await Account.changePassword(oldPw, n1);
+  btn.disabled = false; btn.textContent = '비밀번호 변경';
+  if (res && res.ok) {
+    $('ptOld').value = ''; $('ptNewPw').value = ''; $('ptNewPw2').value = '';
+    $('ptChange').hidden = true;
+    msg.textContent = '';
+    paintProtect();
+    toast('🔐 비밀번호를 바꿨어요', 2000);
+    try { sfxCheer(); } catch (e) { }
+  } else if (res && res.error === 'bad_password') {
+    msg.textContent = '지금 비밀번호가 맞지 않아요';
+    try { sfxBlip(); } catch (e) { }
+  } else {
+    msg.textContent = '바꾸지 못했어요 · 연결을 확인해 주세요';
+  }
+}
+
+/* ---------- 시작 화면: 보호된 닉네임의 비밀번호 확인 ---------- */
+function openLock(nick) {
+  if (!$('lockPanel')) return;
+  $('lockNick').textContent = nick;
+  $('lockPw').value = '';
+  const m = $('lockMsg'); m.className = 'lk-msg'; m.textContent = '';
+  $('lockPanel').hidden = false;
+  if ($('nextBtn')) $('nextBtn').hidden = true;
+  setTimeout(() => { try { $('lockPw').focus(); } catch (e) { } }, 40);
+  try { sfxBlip(); } catch (e) { }
+}
+function closeLock() {
+  if (!$('lockPanel')) return;
+  $('lockPanel').hidden = true;
+  if ($('nextBtn')) $('nextBtn').hidden = false;
+  try { sfxBlip(); } catch (e) { }
+}
+
+async function lockSubmit() {
+  const nick = ($('nick').value || '').trim().slice(0, 10);
+  const pw = ($('lockPw').value || '');
+  const msg = $('lockMsg');
+  if (!nick) { msg.className = 'lk-msg'; msg.textContent = '닉네임을 입력해 주세요'; return; }
+  if (!pw) { msg.className = 'lk-msg'; msg.textContent = '비밀번호를 입력해 주세요'; return; }
+  const btn = $('lockGo');
+  btn.disabled = true; btn.textContent = '확인 중…';
+  msg.className = 'lk-msg'; msg.textContent = '';
+  const res = await Account.login(nick, pw, { reload: true });
+  btn.disabled = false; btn.textContent = '불러오기 ▶';
+  if (res && res.ok) {
+    msg.className = 'lk-msg ok';
+    msg.textContent = '불러왔어요! 마을로 들어갑니다…';
+    return;
+  }
+  msg.className = 'lk-msg';
+  msg.textContent = (res && res.error === 'bad_password') ? '비밀번호가 맞지 않아요'
+    : (res && res.error === 'not_found') ? '이 닉네임은 아직 보호되어 있지 않아요'
+      : '불러오지 못했어요 · 연결을 확인해 주세요';
+  try { sfxBlip(); } catch (e) { }
+}
+
+/* 복원 뒤 새로고침 → 이 함수가 시작 화면을 건너뛰고 바로 마을로 들어간다 */
+function acctAutoEnter() {
+  let go = false;
+  try { go = sessionStorage.getItem(ACCT_AUTO_KEY) === '1'; if (go) sessionStorage.removeItem(ACCT_AUTO_KEY); } catch (e) { }
+  if (!go || !state.name) return;
+  try {
+    if ($('nick')) $('nick').value = state.name;
+    enterWorld();
+    toast('🔐 저장해 둔 내 정보를 불러왔어요!', 3000);
+    try {
+      Chat.add('안내', '🔐 서버에 저장해 둔 캐릭터·리프·코디·미니룸을 그대로 불러왔어요.', false);
+    } catch (e) { }
+  } catch (e) { }
+}
+
 /* ---------- boot ---------- */
 function startApp() {
   el.entry = $('entry');
@@ -22936,6 +23624,10 @@ function startApp() {
   try { v27Init(); } catch (e) { }
   document.body.classList.add('entry');
   boot();
+  /* v27.6 · 🔐 내 정보 지키기 — 이 기기의 보호 계정을 이어 쓰고 자동 저장을 건다 */
+  try { Account.start(); } catch (e) { }
+  /* 비밀번호로 불러온 직후에는 시작 화면을 건너뛰고 바로 마을로 */
+  try { acctAutoEnter(); } catch (e) { }
   /* v26 — 이웃 미니룸 목록을 받아 집터에 문패를 붙인다 (접속 안 한 사람도 포함) */
   try { MiniRoomNet.start(); } catch (e) { }
 }
