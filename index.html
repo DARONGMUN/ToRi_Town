@@ -4632,7 +4632,10 @@ BUILDINGS.forEach(b => BUILDING_BY_SCENE[b.scene] = b);
    ------------------------------------------------------------ */
 const PLOT_W = 5, PLOT_H = 4;
 const PLOT_ROWS = [31, 37, 43];
-const PLOT_COLS = [3, 10, 17, 30, 37, 44];
+/* v27.14 — 다롱 님(2026-12-13 21:54): "마이홈 하고 미니룸 거기 간격 벌려줘
+   거기 사이도 지나가고싶어".  오른쪽 두 줄을 37·44 → 39·45 로 옮겨
+   내 집(30~36)과 옆 미니룸 사이에 37·38 두 칸(40px) 통로를 비웠다. */
+const PLOT_COLS = [3, 10, 17, 30, 39, 45];
 const NEIGHBOR_STYLES = [
   { wall: '#e8d6b8', wall2: '#d4bf9c', roof: '#b4553f', roof2: '#8f3f30', trim: '#8a6a4a', door: '#7a4f34', window: '#a9d8ef', accent: '#ffd166' },
   { wall: '#cfe8dc', wall2: '#b3d6c6', roof: '#3f7a6a', roof2: '#2f5c50', trim: '#6b8f7f', door: '#5a4030', window: '#bfeaf5', accent: '#8ef0c4' },
@@ -5974,12 +5977,12 @@ const plaza = makeScene({
     /* fences + lamps along the housing streets */
     for (const tx of [2, 23]) fenceRun(c, tx, 31, 1, 4);
     for (const tx of [49]) fenceRun(c, tx, 31, 1, 4);
-    for (const [lx, ly] of [[24.2, 34.4], [28.8, 34.4], [24.2, 39.4], [28.8, 39.4], [24.2, 44.6], [28.8, 44.6], [46.2, 33.4], [10.2, 44.6]]) {
+    for (const [lx, ly] of [[24.2, 34.4], [28.8, 34.4], [24.2, 39.4], [28.8, 39.4], [24.2, 44.6], [28.8, 44.6], [44.2, 33.4], [10.2, 44.6]]) {
       sprLamp(c, lx * T, ly * T);
       circ(c, (lx + 0.5) * T, (ly + 0.4) * T, 26, 'rgba(255,214,120,.06)');
       S.block(lx | 0, ly | 0, 1, 1);
     }
-    for (const [tx, ty] of [[13.2, 30.4], [36.6, 30.4], [6.4, 35.6], [19.4, 40.4], [41.6, 40.4], [33.4, 45.2]]) {
+    for (const [tx, ty] of [[13.2, 30.4], [6.4, 35.6], [19.4, 40.4], [41.6, 40.4], [33.4, 45.2]]) {
       flowerBed(c, tx, ty, 1);
     }
     /* south meadow border */
@@ -14855,8 +14858,12 @@ function drawBubble(c, sx, sy, text, alpha) {
   let tw = 0;
   for (const l of lines) tw = Math.max(tw, c.measureText(l).width);
   const lineH = emoji ? 22 : 15;
+  /* v27.14 — 다롱 님: "그 채팅창 글씨 중앙에..!! 아래로 내려와있어".
+     알약 높이를 줄 수 × 줄높이 + 위아래 같은 여백(padV)으로 잡아,
+     1줄이든 여러 줄이든 글자 블록이 알약의 위아래 정중앙에 오게 한다. */
+  const padV = emoji ? 3 : 7;
   const w = Math.max(30, Math.min(maxW + 18, tw + 16));
-  const h = emoji ? 28 : Math.max(24, lines.length * lineH + 11);
+  const h = lines.length * lineH + padV * 2;
   /* 화면 밖으로 나가지 않게 가로만 밀어 넣는다 */
   const x = Math.max(5, Math.min(vw - w - 5, sx - w / 2));
   const y = sy - h - 8;
@@ -14871,7 +14878,22 @@ function drawBubble(c, sx, sy, text, alpha) {
   c.beginPath(); c.moveTo(tx - 5, y + h - 1); c.lineTo(tx, y + h + 5); c.lineTo(tx + 5, y + h - 1); c.fill();
   c.fillStyle = emoji ? '#3b3328' : '#4a4034';
   c.textAlign = 'center';
-  lines.forEach((l, i) => c.fillText(l, x + w / 2, y + (emoji ? 20 : 12 + fs + i * lineH)));
+  /* v27.14 — 예전에는 alphabetic 기준선을 y+12+fs(1줄) / y+12+fs+i*lineH 로 찍어
+     아래 테두리에 바짝 붙었다. 이제 글자의 *실제 잉크 박스*(actualBoundingBox)를
+     재서 줄 블록 전체의 위·아래를 알약 중심에 똑같이 띄운다.  'middle' 기준선은
+     폰트마다(아이폰 Apple SD Gothic Neo / 안드로이드 Noto) 조금씩 위로 뜨기 때문에
+     잉크를 직접 재는 쪽이 기기에서도 정확하다. */
+  c.textBaseline = 'alphabetic';
+  let asc = 0, desc = 0;
+  for (const l of lines) {
+    const mm = c.measureText(l);
+    if (mm.actualBoundingBoxAscent > asc) asc = mm.actualBoundingBoxAscent;
+    if (mm.actualBoundingBoxDescent > desc) desc = mm.actualBoundingBoxDescent;
+  }
+  if (!isFinite(asc) || !isFinite(desc) || (asc === 0 && desc === 0)) { asc = fs * 0.78; desc = fs * 0.18; }
+  const inkH = asc + desc + (lines.length - 1) * lineH;
+  const base0 = y + (h - inkH) / 2 + asc;
+  lines.forEach((l, i) => c.fillText(l, x + w / 2, base0 + i * lineH));
   c.textAlign = 'left';
   c.globalAlpha = 1;
 }
@@ -19895,6 +19917,13 @@ const MRG_PATH = '/rest/v1/town_miniroom_guestbook';
 const MRR_CACHE_KEY = 'pixelmusic.minirooms.cache.v1';
 const MRR_MAP_KEY = 'pixelmusic.minirooms.map.v1';
 const MR_NEIGHBOR_MAX = 11;            /* 집터 12채 중 내 집 하나를 뺼 나머지 */
+/* v27.14 — 다롱 님(2026-12-13 21:50): "진짜토리 미니룸을 내 옆에 놔줘!
+   지금 멀리 떨어져있어서 번거로워" · (21:58) "진짜토리 미니룸 옆에 배토리
+   미니룸 붙여줘!".  여기 적힌 이웃이 배정 기억(localStorage)보다 먼저 자리를
+   잡고, 내 집 문에서 가장 가까운 집터부터 차례로 받는다(첫 번째 = 내 집 바로
+   오른쪽 옆집).  지금 접속한 사람은 목록에서 건너뛰므로,
+   배토리로 들어오면 옆집이 진짜토리, 진짜토리로 들어오면 옆집이 배토리다. */
+const MRR_NEXT_DOOR = ['진짜토리', '배토리'];
 const MRR_LIST_LIMIT = 120;
 const MRR_REFRESH_MS = 25000;
 const MRG_PENDING_KEY = 'pixelmusic.miniroom.gb.pending.v1';
@@ -20036,13 +20065,41 @@ const MiniRoomNet = {
   },
   writeMap() { try { localStorage.setItem(MRR_MAP_KEY, JSON.stringify(this.map)); } catch (e) { } },
 
+  /* 내 집 문에서 가까운 순서의 이웃 집터 (같은 줄 바로 옆집이 0번) */
+  nextDoorOrder() {
+    const hp = HOME_PLOTS.find(p => p.mine);
+    const mx = hp ? hp.tx + hp.w / 2 : 0;
+    /* v27.14 — 바로 아래 칸(plot_1_30)이 직선거리로는 더 가까와서,
+       같은 줄(집터 골목)에 있는 집을 먼저 놓는다. */
+    const sameRow = (p) => (hp && Math.abs(p.ty - hp.ty) > 0.5) ? 1 : 0;
+    return HOME_PLOTS.filter(p => !p.mine).slice().sort((a, b) => {
+      const ra = sameRow(a), rb = sameRow(b);
+      if (ra !== rb) return ra - rb;
+      const da = Math.abs(a.tx + a.w / 2 - mx), db = Math.abs(b.tx + b.w / 2 - mx);
+      return (da - db) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    });
+  },
+
   assign() {
     const me = this.myNick();
     const plots = HOME_PLOTS.filter(p => !p.mine);
     const prev = this.readMap();
     const map = {}, used = {};
+    if (!this.rooms.length) return;      /* 아직 목록이 없으면 기존 배정을 건드리지 않는다 */
+    /* v27.14 — 옆집으로 지정한 이웃은 지난 배정 기억보다 먼저 자리를 잡는다.
+       (지난 배정을 먼저 읽으면 진짜토리가 예전 왼쪽 끝 집에 그대로 남는다)
+       시작 화면에서는 아직 닉네임이 없어('게스트') 누가 나인지 몰라므로,
+       마을에 들어온 뒤에만 옆집 지정을 적용한다. */
+    const known = (typeof state !== 'undefined' && !!state.entered && me !== '게스트');
+    const near = this.nextDoorOrder();
+    let nearSlot = 0;
+    for (const nick of (known ? MRR_NEXT_DOOR : [])) {
+      if (nick === me || !this.byNick[nick] || map[nick]) continue;
+      const p = near[nearSlot]; nearSlot++;
+      if (p && !used[p.id]) { map[nick] = p.id; used[p.id] = 1; }
+    }
     for (const r of this.rooms) {
-      if (r.nick === me) continue;
+      if (r.nick === me || map[r.nick]) continue;   /* 옆집 지정이 이미 자리를 잡았으면 건드리지 않는다 */
       const pid = prev[r.nick];
       if (pid && !used[pid] && plots.some(p => p.id === pid)) { map[r.nick] = pid; used[pid] = 1; }
     }
@@ -20849,7 +20906,7 @@ const NIGHT = {
     [17.2, 10.2], [34.6, 10.2], [17.2, 21.4], [34.6, 21.4], [24.4, 26.6], [29.6, 26.6],
     /* 집터 골목 — fences + lamps along the housing streets */
     [24.2, 34.4], [28.8, 34.4], [24.2, 39.4], [28.8, 39.4], [24.2, 44.6], [28.8, 44.6],
-    [46.2, 33.4], [10.2, 44.6],
+    [44.2, 33.4], [10.2, 44.6],
   ],
   lamps: [],      /* {x,y} world px — 빛의 중심 */
   windows: [],    /* {x,y,w,h} world px — 밤에 불이 들어오는 창 */
@@ -21468,6 +21525,10 @@ function enterWorld() {
   try { NetPlay.start(); setTimeout(() => NetPlay.paintHud(), 900); } catch (e) { }
   /* v26 — 내 닉네임이 정해진 뒤 이웃 미니룸 목록을 한 번 더 받아 온다 */
   try { MiniRoomNet.start(); } catch (e) { }
+  /* v27.14 — 닉네임이 정해졌으니 옆집 배정도 그 자리에서 한 번 다시 맞춘다.
+     (페이지를 열 때의 '게스트' 배정이 남아 있으면, 진짜토리로 들어와도
+      옆집이 배토리가 아니라 엉뚱한 이웃이 된다) */
+  try { if (MiniRoomNet.rooms.length) { MiniRoomNet.assign(); MiniRoomNet.changed(); } } catch (e) { }
   /* v27.13 — 예전 v11 의 달리기 버튼 함수(updateRunBtn)는 이미 없어졌는데
      여기서 계속 부르고 있어서 enterWorld 가 이 줄에서 멈췄다(ReferenceError).
      그 뒤의 환영 인사·마을 BGM·리프 HUD 가 통째로 건너뛰어지고 있었다. */
