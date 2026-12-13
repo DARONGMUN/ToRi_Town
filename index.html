@@ -19947,8 +19947,11 @@ function arcadeMenuInit() {
    ============================================================ */
 
 /* ============================================================
-   NIGHT v26.2 — 밤의 불빛 (다롱 님: "밤이라면 뭔가 가로등도 좀더 티나게
+   NIGHT v26.3 — 밤의 불빛 (다롱 님: "밤이라면 뭔가 가로등도 좀더 티나게
    켜지고 가로등 근처에 가면 캐릭터가 선명하게 보인다던지")
+   · v26.3 (다롱 님: "아 너무 어두워!! 어제 딱 그 밝기보다 아주 살짝 어두운거에
+     가로등만 밝게!") — 어둠 알파를 0.78 → 0.30 으로 낮춰 마을이 답답하지 않게
+     보이되, 가로등·창문·벽등 불빛은 오히려 조금 더 또렷하게. 아래 설명 그대로.
    · 가로등: 밤이면 전등갓이 또렷하게 켜지고 따뜻한 빛무리가 번진다.
    · 빛 아래 선명도: 남색 어둠을 오프스크린 캔버스에 깔고 가로등 자리만
      destination-out 으로 뚫는다. 어두운 길을 걷던 캐릭터가 등 아래로 들어서면
@@ -19957,12 +19960,12 @@ function arcadeMenuInit() {
    ============================================================ */
 const NIGHT = {
   R_TILE: 3.6,                 /* 가로등 빛이 닿는 반경 (타일) */
-  ALPHA: 0.78,                 /* 밤 어둠의 짙기 (0~1) */
-  TINT: '12,10,40',            /* 밤 어둠의 색 — 살짝 푸른 남색 */
+  ALPHA: 0.30,                 /* 밤 어둠의 짙기 (0~1) — v26.3: 0.78 → 0.30 (어젯밤 0.22 보다 아주 살짝만 짙게) */
+  TINT: '20,17,52',            /* 밤 어둠의 색 — 살짝 푸른 남색 */
   /* 어둠을 뚫는 세기: [반경 비율, 남기는 어둠의 비율(1=안 뚫림)] */
   CUT: [[0, 0.0], [0.25, 0.05], [0.55, 0.5], [0.8, 0.9], [1, 1]],
   /* 빛 웅덩이에 얹는 따뜻한 기운: [반경 비율, 알파] */
-  WARM: [[0, 0.24], [0.45, 0.11], [1, 0]],
+  WARM: [[0, 0.30], [0.45, 0.14], [1, 0]],
   LAMPS_TX: [
     /* 광장 — 네 귀퉁이와 남쪽 두 기둥 (plaza.paint 의 sprLamp 자리) */
     [17.2, 10.2], [34.6, 10.2], [17.2, 21.4], [34.6, 21.4], [24.4, 26.6], [29.6, 26.6],
@@ -20069,17 +20072,17 @@ const NIGHT = {
       if (x < -rr || x > w + rr || y < -rr || y > h + rr) continue;
       const fl = 0.9 + 0.1 * Math.sin(t * 2.1 + i * 1.7);   /* 아주 살짝 일렁인다 */
       const g = c.createRadialGradient(x, y, R * 0.05, x, y, rr);
-      g.addColorStop(0, 'rgba(255,198,112,' + (0.19 * A * fl).toFixed(3) + ')');
-      g.addColorStop(0.32, 'rgba(255,180,88,' + (0.10 * A * fl).toFixed(3) + ')');
-      g.addColorStop(0.68, 'rgba(255,166,76,' + (0.03 * A * fl).toFixed(3) + ')');
+      g.addColorStop(0, 'rgba(255,198,112,' + (0.25 * A * fl).toFixed(3) + ')');
+      g.addColorStop(0.32, 'rgba(255,180,88,' + (0.13 * A * fl).toFixed(3) + ')');
+      g.addColorStop(0.68, 'rgba(255,166,76,' + (0.04 * A * fl).toFixed(3) + ')');
       g.addColorStop(1, 'rgba(255,160,70,0)');
       c.fillStyle = g;
       c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
       /* 전등갓 자체 — #ffe58a ~ #fff6cc 로 또렷하게 */
       const lx = x, ly = y - 3 * z, lr = Math.max(4, 8 * z);
       const gh = c.createRadialGradient(lx, ly, 1, lx, ly, lr);
-      gh.addColorStop(0, 'rgba(255,248,214,' + (0.62 * A * fl).toFixed(3) + ')');
-      gh.addColorStop(0.45, 'rgba(255,229,138,' + (0.3 * A * fl).toFixed(3) + ')');
+      gh.addColorStop(0, 'rgba(255,248,214,' + (0.78 * A * fl).toFixed(3) + ')');
+      gh.addColorStop(0.45, 'rgba(255,229,138,' + (0.38 * A * fl).toFixed(3) + ')');
       gh.addColorStop(1, 'rgba(255,214,120,0)');
       c.fillStyle = gh;
       c.beginPath(); c.arc(lx, ly, lr, 0, Math.PI * 2); c.fill();
@@ -20088,7 +20091,7 @@ const NIGHT = {
     for (const W of this.windows) {
       const x = SX(W.x), y = SY(W.y), ww = W.w * z, wh = W.h * z;
       if (x > w + 60 || x + ww < -60 || y > h + 60 || y + wh < -60) continue;
-      c.fillStyle = 'rgba(255,202,116,' + (0.42 * A).toFixed(3) + ')';
+      c.fillStyle = 'rgba(255,202,116,' + (0.48 * A).toFixed(3) + ')';
       c.fillRect(x, y, ww, wh);
       const gx = x + ww / 2, gy = y + wh / 2, gr = Math.max(ww, wh) * 2.8;
       const g = c.createRadialGradient(gx, gy, wh * 0.2, gx, gy, gr);
@@ -20102,7 +20105,7 @@ const NIGHT = {
       const x = SX(S.x), y = SY(S.y), gr = Math.max(6, 13 * z);
       if (x < -gr || x > w + gr || y < -gr || y > h + gr) continue;
       const g = c.createRadialGradient(x, y, 1, x, y, gr);
-      g.addColorStop(0, 'rgba(255,226,150,' + (0.34 * A).toFixed(3) + ')');
+      g.addColorStop(0, 'rgba(255,226,150,' + (0.40 * A).toFixed(3) + ')');
       g.addColorStop(1, 'rgba(255,206,120,0)');
       c.fillStyle = g;
       c.beginPath(); c.arc(x, y, gr, 0, Math.PI * 2); c.fill();
