@@ -182,7 +182,9 @@ body.entry #hud,body.entry #decoBar{display:none;}
   transition:transform .05s linear;pointer-events:none;}
 
 #emotes{position:absolute;right:10px;bottom:calc(var(--dock) + 160px);display:flex;flex-direction:column;gap:6px;pointer-events:auto;z-index:5;
-  transition:bottom .18s ease;}
+  transition:bottom .18s ease, opacity .15s ease;}
+/* v27.9.2 — 키보드가 올라온 동안은 채팅 바가 이모트 줄 자리로 올라오므로 이모트는 숨긴다 */
+body.kb-open #emotes{opacity:0;pointer-events:none;}
 .emote{width:44px;height:44px;background:var(--cream);border:2px solid var(--brown);border-radius:50%;
   box-shadow:var(--shadow);cursor:pointer;color:var(--brown);display:flex;align-items:center;justify-content:center;
   padding:0;line-height:1;font-size:23px;overflow:hidden;}
@@ -208,7 +210,7 @@ body.entry #hud,body.entry #decoBar{display:none;}
   color:var(--brown);font:inherit;font-size:10px;font-weight:900;pointer-events:auto;display:none;z-index:5;}
 
 /* ---------------- chat ---------------- */
-#chatBar{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;flex-direction:column;gap:6px;
+#chatBar{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px) + var(--kb,0px));z-index:8;display:flex;flex-direction:column;gap:6px;
   pointer-events:auto;max-width:620px;margin:0 auto;transition:transform .18s ease;}
 #chatToggle{align-self:flex-start;background:var(--cream);border:2px solid var(--brown);border-radius:999px;
   padding:2px 10px;font:inherit;font-size:10px;font-weight:900;color:var(--brown);cursor:pointer;box-shadow:var(--shadow);
@@ -681,7 +683,7 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
   #btnAction{bottom:calc(var(--dock) + 44px);right:120px;}
   #btnRun{bottom:52px;right:40px;}
   #emotes{bottom:calc(var(--dock) + 150px);}
-  #chatBar{bottom:12px;left:170px;right:170px;}
+  #chatBar{bottom:calc(12px + var(--kb,0px));left:170px;right:170px;}
   #prompt{bottom:150px;}
   #dialog{bottom:96px;}
 }
@@ -22376,18 +22378,35 @@ function toggleChat(force) {
    접으면 내려가고" (개구락지마을 참고 화면)
    채팅창이 열려 있으면 그 높이(--dock)만큼 조이스틱·점프·액션·표정 버튼을
    통째로 올리고, 접으면 0 으로 되돌려 화면 아래로 내린다. */
+/* v27.9.2 — 아이폰 사파리 가상 키보드
+   vv.height 가 줄고 vv.offsetTop 만큼 밀리면 그 차이를 키보드 높이(kb)로 본다.
+   kb ≥ 80px 일 때만 키보드로 인정하고(주소창 미세 변화 무시), 입력 중일 때만 적용한다.
+   채팅 바는 `bottom: kb` 로 키보드 바로 위에 올려 `채팅하기`·`보내기`가 보이게 하고,
+   조이스틱·액션·점프는 kb 를 섞지 않고 채팅창 자체 높이만큼만 띄운다. */
+function chatKeyboardHeight() {
+  const vv = window.visualViewport;
+  if (!vv) return 0;
+  const lay = Math.max(window.innerHeight || 0, (document.documentElement && document.documentElement.clientHeight) || 0);
+  const kb = Math.round(lay - (vv.height || 0) - (vv.offsetTop || 0));
+  if (!isFinite(kb) || kb < 80) return 0;
+  return Math.min(kb, Math.round(lay * 0.62));
+}
 function updateChatDock() {
   const bar = $('chatBar');
   const root = document.documentElement;
   if (!bar || !root) return;
   const open = !bar.classList.contains('collapsed');
+  const kb = state.entered ? chatKeyboardHeight() : 0;
+  root.style.setProperty('--kb', kb + 'px');
+  if (document.body) document.body.classList.toggle('kb-open', kb > 0);
   let dock = 0;
   if (open && state.entered) {
     /* v27.9.1 — 채팅창이 실제로 차지하는 높이만큼만 올린다.
        예전엔 dock = vh - rect.top 이라, 아이폰 사파리가 입력창에 포커스를 주며 페이지를
        밀어 올리거나 키보드 때문에 page/layout viewport 가 줄면
        키보드 높이까지 --dock 에 섞여 조이스틱·점프가 화면 위로 날아갔다(닫아도 안 돌아옴).
-       offsetHeight 는 스크롤·visual viewport 와 무관해서 같은 상황이 생기지 않는다. */
+       offsetHeight 는 스크롤·visual viewport 와 무관해서 같은 상황이 생기지 않는다.
+       키보드 높이(kb)는 --kb 로만 쓰고 --dock 에는 절대 더하지 않는다. */
     const h = Math.round(bar.offsetHeight || (bar.getBoundingClientRect().height) || 0);
     const vh = (cam && cam.vh) || window.innerHeight || 844;
     /* 상한: 화면 위쪽 40%까지만 — 미니맵·리프·이모트 HUD 를 덮지 않는다 */
@@ -22398,8 +22417,8 @@ function updateChatDock() {
   if (document.body) document.body.classList.toggle('chat-open', open && state.entered);
 }
 
-/* v27.9.1 — 아이폰 사파리: 입력창 포커스/블러·전송 뒤에 페이지가 밀려 있으면 되돌리고
-   버튼 높이를 다시 잡는다. (scrollTo 즉시 + rAF + 120ms·350ms) */
+/* v27.9.1/2 — 아이폰 사파리: 입력창 포커스/블러·전송 뒤에 페이지가 밀려 있으면 되돌리고
+   버튼 높이를 다시 잡는다. (scrollTo 즉시 + rAF + 100ms·300ms) */
 function resetLayoutScroll() {
   const y = window.scrollY || window.pageYOffset || 0;
   const de = document.documentElement, bd = document.body;
@@ -22417,8 +22436,8 @@ function refreshChatDock() {
 function refreshChatDockSoon() {
   refreshChatDock();
   try { requestAnimationFrame(refreshChatDock); } catch (e) { }
-  setTimeout(refreshChatDock, 120);
-  setTimeout(refreshChatDock, 350);
+  setTimeout(refreshChatDock, 100);
+  setTimeout(refreshChatDock, 300);
 }
 if (typeof ResizeObserver !== 'undefined' && $('chatBar')) {
   try { new ResizeObserver(() => updateChatDock()).observe($('chatBar')); } catch (e) { }
