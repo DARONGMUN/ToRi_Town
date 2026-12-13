@@ -8118,12 +8118,14 @@ const Busk = {
     if (!attempted) Song.start(sheet);
     addSparkle(player.x, player.y - 16);
     /* v19.4: no speech bubble over the head while playing — it hid the face */
-    toast('🎼 「' + sheet.name + '」 연주 · ♪ ' + sheetSongTitle(sheet) + ' · 이동하면 멈춰요', 2900);
+    /* v27.11 — 다롱 님: 연주 중에는 안내 문구 없이 곡의 영어 원제목만.
+       ("「글렌 나 마라」 연주 · … · 이동하면 멈춰요" → "♪ GLEN NA MARA") */
+    toast('♪ ' + sheetSongTitle(sheet), 2900);
     if (typeof paintBuskCard === 'function') paintBuskCard();
     /* v19: the room hears the same song from the same moment */
     try {
       if (typeof Perf !== 'undefined') {
-        Perf.send({ kind: 'busk', track: BuskAudio.trackOf(sheet).file, title: sheet.name });
+        Perf.send({ kind: 'busk', track: BuskAudio.trackOf(sheet).file, title: sheetSongTitle(sheet) });
       }
     } catch (e) { }
     window.dispatchEvent(new CustomEvent('net', { detail: { type: 'busking', from: state.name, sheet: sheet.id, track: sheetSongTitle(sheet), x: player.x, y: player.y } }));
@@ -8140,7 +8142,7 @@ const Busk = {
     try { if (typeof BuskAudio !== 'undefined') BuskAudio.stop(true); } catch (e) { }
     if (typeof VillageBgm !== 'undefined') VillageBgm.release('busk');
     if (typeof paintBuskCard === 'function') paintBuskCard();
-    if (!silent) toast('🎵 연주를 멈췄어요', 1600);
+    /* v27.11 — 연주를 멈출 때도 안내 토스트를 띄우지 않는다 (다롱 님: 안내 문구 전부 제거) */
   },
 
   update(dt) {
@@ -16035,7 +16037,8 @@ const Perf = {
     try {
       const h = audioPlay(file, { gain: 0.42, fadeIn: 0.12, offset: elapsed });
       this.busk = { file: file, handle: h, nick: d.nick || '' };
-      if (typeof toast === 'function') toast('🎶 ' + (d.nick || '누군가') + ' 님이 「' + (d.title || '연주') + '」을 연주해요', 2200);
+      /* v27.11 — 이웃이 연주할 때도 곡 제목만 (영어 원제목), 안내 문구 없이 */
+      if (typeof toast === 'function') toast('🎶 ' + (d.nick || '누군가') + (d.title ? ' · ♪ ' + d.title : ''), 2200);
     } catch (e) { }
   },
 
