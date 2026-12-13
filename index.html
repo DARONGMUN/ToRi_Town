@@ -15255,7 +15255,7 @@ const NetPlay = {
     /* v27.13 — 연주 중인 이웃은 자리를 옮기지 않아도 계속 연주 모습이 보여야 한다.
        위치 패킷에 실린 연주 깃발로 상태를 유지한다. */
     if (d.busk !== undefined) {
-      if (d.busk) { if (!p.busk) p.busk = { at: performance.now(), title: p.buskTitle || '' }; }
+      if (d.busk) { if (!p.busk) p.busk = { at: performance.now(), title: p.buskTitle || '' }; p.buskSeen = performance.now(); }
       else p.busk = null;
     }
     if (d.emo && d.emo !== 'neutral') { p.emo = d.emo; p.emoT = 2.6; }
@@ -15281,6 +15281,7 @@ const NetPlay = {
        (예전에는 소리만 듣고 1.4초짜리 ♪ 표시만 있었다) */
     if (d.kind === 'busk') {
       p.busk = { at: performance.now(), title: d.title || '' };
+      p.buskSeen = performance.now();
       p.buskTitle = d.title || '';
     } else if (d.kind === 'buskstop') {
       p.busk = null;
@@ -15311,6 +15312,8 @@ const NetPlay = {
       p.z = (p.z || 0) + (((p.tz || 0) - (p.z || 0)) * Math.min(1, dt * 16));
       if (p.emoT > 0) { p.emoT -= dt; if (p.emoT <= 0) p.emo = 'neutral'; }
       if (p.perfT > 0) p.perfT = Math.max(0, p.perfT - dt);
+      /* v27.13 — 연주 깃발이 15초 넘게 안 오면 끝난 것으로 본다(앱을 끈 채 남은 경우) */
+      if (p.busk && now - (p.buskSeen || p.busk.at || 0) > 15000) p.busk = null;
       if (p.bubble) { p.bubble.t -= dt; if (p.bubble.t <= 0) p.bubble = null; }
       /* a peer who stopped talking for 90 s without a leave is dropped */
       if (p.last && now - p.last > 90000) { delete this.peers[id]; }
