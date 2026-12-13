@@ -18719,11 +18719,21 @@ const MR_DEFAULT = {
     { id: 'lamp', x: 372, y: 214, flip: 0 },
     { id: 'shelf', x: 486, y: 150, flip: 0 },
   ],
-  book: [
-    { nick: '니트냥', text: '룸 예쁘게 꾸몄네! 기타 스탠드 최고 🎸', ts: Date.now() - 86400000 * 2 },
-    { nick: '픽셀러버', text: '일촌 맺으러 왔어요~ 오늘 공연장 가요?', ts: Date.now() - 86400000 },
-  ],
+  /* v27.10 — v1 시절의 샘플 방명록(니트냥·픽셀러버)은 지웠다. 방명록은 이제
+     실제 유저가 남긴 글만 남는다(다롱 님: "방명록도 유저가 아닌 테스트용은 지워줘"). */
+  book: [],
 };
+/* 예전 기기(localStorage)에 남아 있던 그 샘플 두 건 — 닉네임과 내용이 둘 다
+   정확히 같을 때만 샘플로 보고 지운다(진짜 유저가 쓴 글은 건드리지 않는다). */
+const MR_SAMPLE_BOOK = [
+  { nick: '니트냥', text: '룸 예쁘게 꾸몄네! 기타 스탠드 최고 🎸' },
+  { nick: '픽셀러버', text: '일촌 맺으러 왔어요~ 오늘 공연장 가요?' },
+];
+function isSampleBookEntry(e) {
+  if (!e) return false;
+  const t = String(e.text || '').trim();
+  return MR_SAMPLE_BOOK.some(s => s.nick === String(e.nick || '').trim() && t === s.text);
+}
 
 const MiniRoom = {
   data: null, sel: null, dragging: null, dragOff: null, chip: null, ready: false, open_: false,
@@ -18739,6 +18749,14 @@ const MiniRoom = {
     if (!d || typeof d !== 'object') d = JSON.parse(JSON.stringify(MR_DEFAULT));
     if (!Array.isArray(d.items)) d.items = JSON.parse(JSON.stringify(MR_DEFAULT.items));
     if (!Array.isArray(d.book)) d.book = JSON.parse(JSON.stringify(MR_DEFAULT.book));
+    /* v27.10 — 이미 기기에 들어가 있던 샘플 방명록 정리 (실제 유저 글은 그대로) */
+    {
+      const kept = d.book.filter(e => !isSampleBookEntry(e));
+      if (kept.length !== d.book.length) {
+        d.book = kept;
+        try { localStorage.setItem(MR_KEY, JSON.stringify(d)); } catch (e) { }
+      }
+    }
     if (!MR_THEMES.some(t => t.id === d.theme)) d.theme = 'cream';
     d.items = d.items.filter(it => MR_ITEM_BY_ID[it.id]);
     this.data = d;
