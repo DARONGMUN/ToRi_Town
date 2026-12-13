@@ -7478,13 +7478,16 @@ const SHOP_ITEMS = {
     id: 'c2', cat: 'coordi', name: '볼캡 세트', price: 480, ic: '🧢', spr: 'b',
     desc: '별 볼캡 + 별 티 + 크로스백',
   },
-  /* v27 — 별 비니 & 헤드폰: her two new drawings, six expressions each */
+  /* v27 — 별 비니 & 헤드폰: her two new drawings, six expressions each.
+     v27.1 (12-13) — 다롱 님: "아 아직 커스텀은 잡화점에 넣지 말아줘!".
+     그림과 데이터는 그대로 두고 hide: 1 로 잡화점 목록에서만 뺀다 — 나중에
+     이 한 글자를 지우면 두 세트가 그 자리로 돌아온다. */
   c3: {
-    id: 'c3', cat: 'coordi', name: '별 비니 세트', price: 620, ic: '🧶', spr: 'n',
+    id: 'c3', cat: 'coordi', name: '별 비니 세트', price: 620, ic: '🧶', spr: 'n', hide: 1,
     desc: '별 비니 + 줄무늬 목도리 + 크림 스웨터',
   },
   c4: {
-    id: 'c4', cat: 'coordi', name: '헤드폰 세트', price: 640, ic: '🎧', spr: 'h',
+    id: 'c4', cat: 'coordi', name: '헤드폰 세트', price: 640, ic: '🎧', spr: 'h', hide: 1,
     desc: '헤드폰 + 화이트 후드티 + 트랙 팬츠',
   },
 };
@@ -7508,7 +7511,13 @@ const Shop = {
     if (!Array.isArray(d.owned)) d.owned = [];
     if (!d.equipped || typeof d.equipped !== 'object') d.equipped = {};
     d.owned = d.owned.filter(id => SHOP_ITEMS[id]);
-    for (const k of Object.keys(d.equipped)) if (!SHOP_ITEMS[d.equipped[k]]) delete d.equipped[k];
+    /* v27.1: a hidden item (a set not yet in the shop) must never stay worn —
+       a save left by a test build falls back to the player's own clothes,
+       silently and without an error.  Ownership is kept, only the slot goes. */
+    for (const k of Object.keys(d.equipped)) {
+      const it = SHOP_ITEMS[d.equipped[k]];
+      if (!it || it.hide) delete d.equipped[k];
+    }
     this._d = d;
     return d;
   },
@@ -7529,7 +7538,7 @@ const Shop = {
   },
   buy(id) {
     const it = SHOP_ITEMS[id];
-    if (!it) return { ok: false, msg: '없는 상품이에요' };
+    if (!it || it.hide) return { ok: false, msg: '없는 상품이에요' };
     if (this.has(id)) return { ok: false, msg: '이미 가지고 있어요' };
     if (state.riff < it.price) return { ok: false, msg: '리프가 부족해요 (필요 ' + it.price + ' 리프)' };
     addRiff(-it.price, true);
@@ -7539,7 +7548,7 @@ const Shop = {
   },
   equip(id) {
     const it = SHOP_ITEMS[id];
-    if (!it) return { ok: false, msg: '없는 상품이에요' };
+    if (!it || it.hide) return { ok: false, msg: '없는 상품이에요' };
     if (!this.has(id)) return { ok: false, msg: '먼저 구매해 주세요' };
     const d = this.load();
     d.equipped[it.cat] = id;
@@ -21209,7 +21218,7 @@ function renderShop() {
   });
   grid.innerHTML = '';
   const eq = Shop.equipped();
-  Object.values(SHOP_ITEMS).filter(it => shopCat === 'all' || it.cat === shopCat).forEach(it => {
+  Object.values(SHOP_ITEMS).filter(it => !it.hide && (shopCat === 'all' || it.cat === shopCat)).forEach(it => {
     const owned = Shop.has(it.id);
     const on = eq[it.cat] === it.id;
     const sel = shopSel === it.id;
