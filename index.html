@@ -5900,7 +5900,8 @@ const plaza = makeScene({
     px(c, tx0 - 7, ty0 + 6, 2, 8, '#6b472e'); px(c, tx0 + 13, ty0 + 6, 2, 8, '#6b472e');
     circ(c, tx0 + 2, ty0 - 2, 7, '#c9a06a'); circ(c, tx0 + 2, ty0 - 2, 5, '#e0c191');
     px(c, tx0 - 1, ty0 - 4, 4, 3, '#f7ecd6');
-    S.blockLowPx(tx0 - 10, ty0 - 5, 26, 20);   /* v27.10 — 카페 탁자도 낮은 소품 */
+    /* v27.10 — 카페 탁자도 낮은 소품 (그림 전체: 둥근 상판 ~ 발치) */
+    S.blockLowPx(tx0 - 11, ty0 - 10, 30, 26);
 
     /* balloons by the east lane */
     for (let i = 0; i < 3; i++) {
