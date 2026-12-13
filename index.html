@@ -4630,7 +4630,7 @@ BUILDINGS.forEach(b => BUILDING_BY_SCENE[b.scene] = b);
    house without touching the village painting code.
    ------------------------------------------------------------ */
 const PLOT_W = 5, PLOT_H = 4;
-const PLOT_ROWS = [32, 37, 42];
+const PLOT_ROWS = [31, 37, 43];
 const PLOT_COLS = [3, 10, 17, 30, 37, 44];
 const NEIGHBOR_STYLES = [
   { wall: '#e8d6b8', wall2: '#d4bf9c', roof: '#b4553f', roof2: '#8f3f30', trim: '#8a6a4a', door: '#7a4f34', window: '#a9d8ef', accent: '#ffd166' },
@@ -13146,6 +13146,10 @@ function enterScene(id, spawn) {
       }
     }, 700);
   }
+  /* v27.12 — 마을로 돌아올 때 이웃 미니룸 목록도 한 번 새로 받아 문패를 맞춘다 */
+  if (state.entered && id === 'plaza' && typeof MiniRoomNet !== 'undefined') {
+    try { MiniRoomNet.refresh(); } catch (e) { }
+  }
   const db = document.getElementById('decoBar'); if (db) db.classList.remove('show');
   state.doorLock = performance.now() + 550;
   if (state.entered) announceZone(S);
@@ -18821,13 +18825,17 @@ const MiniRoom = {
     if (performance.now() - (this.closedAt || 0) < 450) return;
     try { if (typeof Claw !== 'undefined') Claw.syncDolls(); } catch (e) { }
     this.load();
+    this.ready = true;
+    /* v27.12 — openModal() 은 지금 열려 있는 창을 먼저 닫고, 그게 미니룸이면
+       leaveRoom() 으로 mode='mine'·visitData=null·open_=false 로 되돌린다.
+       그래서 방 상태는 창을 연 뒤에 세운다(전에는 방명록이 '불러오는 중'에서
+       멈추고 다시 그리기가 꺼지는 원인이었다). */
+    if (typeof openModal === 'function') openModal('miniroomModal');
+    else m.classList.add('show');
     this.mode = 'mine';
     this.ownerNick = this.myNick();
     this.visitData = null;
-    this.ready = true;
     this.open_ = true;
-    if (typeof openModal === 'function') openModal('miniroomModal');
-    else m.classList.add('show');
     this.paintHeader();
     this.buildThemes();
     this.buildItems();
@@ -18843,6 +18851,7 @@ const MiniRoom = {
     try {
       if (typeof MiniRoomNet !== 'undefined') {
         MiniRoomNet.queueSave();
+        MiniRoomNet.refresh();
         MiniRoomNet.migrateLocalBook();
       }
     } catch (e) { }
@@ -18861,6 +18870,13 @@ const MiniRoom = {
       return false;
     }
     if (performance.now() - (this.closedAt || 0) < 450) return false;
+    /* v27.12 — 🌊 파도타기와 방명록 닉네임은 미니룸 창이 열린 채로 눌린다.
+       그때 openModal() 이 열려 있던 미니룸을 닫으면서 leaveRoom() 이
+       mode='mine'·visitData=null 로 되돌려, 남의 방이 아니라 내 방이 그려졌다
+       (다롱 님 2026-12-13 20:32 "파도타기로 들어가면 내꺼만 보이는 것 같은데").
+       창을 먼저 열고, 그 다음에 그 사람 방 상태를 세운다. */
+    if (typeof openModal === 'function') openModal('miniroomModal');
+    else m.classList.add('show');
     this.mode = 'visit';
     this.ownerNick = nick;
     this.visitData = {
@@ -18872,8 +18888,6 @@ const MiniRoom = {
     this.sel = null; this.chip = null; this.dragging = null;
     this.ready = true;
     this.open_ = true;
-    if (typeof openModal === 'function') openModal('miniroomModal');
-    else m.classList.add('show');
     this.paintHeader();
     this.buildItems();
     this.paintBubble();
@@ -18889,9 +18903,27 @@ const MiniRoom = {
   /* 🌊 파도타기 — 등록된 다른 주민의 방으로 한 번에 이동 (접속 여부 무관) */
   wave() {
     const me = this.myNick();
-    const pool = ((typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.rooms : [])
+    const poolNow = () => ((typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.rooms : [])
       .filter(r => r.nick !== me && r.nick !== this.ownerNick);
+    const pool = poolNow();
     if (!pool.length) {
+      /* v27.12 — 바로 전에 새 이웃이 방을 올렸는데 목록이 아직 낡아 있으면
+         '이웃 방이 없어요' 가 되므로, 한 번 새로 받아 보고 다시 고른다. */
+      if (typeof MiniRoomNet !== 'undefined') {
+        sfxBlip();
+        toast('🌊 이웃 방을 찾아보는 중…', 1400);
+        MiniRoomNet.refresh().then(() => {
+          const again = poolNow();
+          if (!again.length) {
+            toast('🌊 아직 파도탈 이웃 방이 없어요 · 친구에게 토리타운을 알려 주세요', 2800);
+            return;
+          }
+          this.visit(again[Math.floor(Math.random() * again.length)].nick);
+        }).catch(() => {
+          toast('🌊 아직 파도탈 이웃 방이 없어요 · 친구에게 토리타운을 알려 주세요', 2800);
+        });
+        return;
+      }
       toast('🌊 아직 파도탈 이웃 방이 없어요 · 친구에게 토리타운을 알려 주세요', 2800);
       sfxBlip();
       return;
@@ -19609,6 +19641,13 @@ const MiniRoomNet = {
     this.refresh();
     if (this.started) return;
     this.started = true;
+    /* v27.12 — 폰에서 앱을 다시 열었을 때도 이웃 목록을 바로 맞춘다.
+       (뒤로 다녀오면 iOS 가 타이머를 멈춰 25초 갱신이 밀려 있던 원인) */
+    try {
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) this.refresh();
+      });
+    } catch (e) { }
     clearInterval(this.timer);
     this.timer = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
@@ -19661,7 +19700,10 @@ const MiniRoomNet = {
       .join('|');
     if (sig === this.sig) return;
     this.sig = sig;
-    if (typeof rebuildScene === 'function' && typeof SCENES !== 'undefined' && SCENES.plaza && SCENES.plaza.built) {
+    /* v27.12 — 새 이웃의 집과 문패가 늦게 도착해도 광장 그림을 다시 굽는다
+       (전에는 SCENES.plaza.built 일 때만 다시 그려서, 이미 지나간 판에는
+        나중에 방을 올린 이웃의 집·문패가 영영 나타나지 않았다). */
+    if (typeof rebuildScene === 'function' && typeof SCENES !== 'undefined' && SCENES.plaza) {
       try { rebuildScene('plaza'); } catch (e) { }
     }
   },
