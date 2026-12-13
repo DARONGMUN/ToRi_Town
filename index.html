@@ -9693,9 +9693,14 @@ const AudioRevive = {
     try {
       if (typeof RhythmAudio !== 'undefined' && RhythmAudio.__wasPlaying) {
         RhythmAudio.__wasPlaying = false;
-        RhythmAudio.prime(Math.max(0.02, +RhythmAudio.__resumeAt || 0));
+        /* v27.13 — 리듬게임이 열려 있으면 그 판(rhResume)이 음원을 맡는다.
+           여기서 또 걸면 곡이 두 번 울리거나 처음부터 재생된다. */
+        const rhOwns = (typeof RH !== 'undefined' && RH.open && RH.running && !RH.ended);
+        if (!rhOwns) RhythmAudio.prime(Math.max(0.02, +RhythmAudio.__resumeAt || 0));
       }
     } catch (e) { }
+    /* v27.13 — 멈춰 둔 리듬게임 판을 그 자리에서 다시 잇는다 */
+    try { if (typeof rhResume === 'function' && typeof RH !== 'undefined' && RH.paused) rhResume(); } catch (e) { }
     if (woke) this.count++;
     return woke;
   },
@@ -9707,6 +9712,9 @@ const AudioRevive = {
     const nowT = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     if (this.lastHush && nowT - this.lastHush < 200) return;
     this.lastHush = nowT;
+    /* v27.13 — 공연장 리듬게임 중이면 판을 그 자리에 멈춰 둔다 (RH.now 를 잡아 두고
+       돌아올 때 그 자리에서 음원·노트를 함께 이어 붙인다) */
+    try { if (typeof rhPause === 'function') rhPause(); } catch (e) { }
     try {
       if (typeof VillageBgm !== 'undefined') {
         this.wasBgm = !!(VillageBgm.mediaPlaying() || VillageBgm.elWanted);
@@ -11050,14 +11058,30 @@ function rhInit() {
     if ((RH.board || RhythmStyle.board()) === 'mic' && (k === ' ' || k === 'Spacebar' || k === 'Enter')) rhRelease();
   });
   window.addEventListener('resize', () => { if (RH.open) rhResize(); });
+  /* v27.13 — 가로/세로 전환·사파리 주소창 변화는 resize 가 늦게 오거나 안 온다 */
+  window.addEventListener('orientationchange', () => { if (RH.open) setTimeout(() => { try { rhResize(); } catch (e) { } }, 220); });
+  if (typeof window !== 'undefined' && window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => { if (RH.open) rhResize(); });
+  }
+  window.addEventListener('pageshow', () => { if (RH.open) rhResize(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && RH.open) setTimeout(() => { try { rhResize(); } catch (e) { } }, 60); });
 }
 
 function rhResize() {
-  const cv = rhEls.canvas;
+  const cv = rhEls && rhEls.canvas;
+  if (!cv) return;
   const r = cv.getBoundingClientRect();
+  /* v27.13 — 화면을 재는 순간 아직 높이가 0 이면(아직 그리기 전· 회전 중· 백그라운드 복귀)
+     1px 짜리 캔버스를 만들지 말고 다음 프레임에 다시 재다 */
+  if (!RH.open || r.width < 2 || r.height < 2) {
+    if (RH.open) requestAnimationFrame(() => { try { rhResize(); } catch (e) { } });
+    return;
+  }
   const dpr2 = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.max(1, Math.round(r.width * dpr2));
-  cv.height = Math.max(1, Math.round(r.height * dpr2));
+  const bw = Math.max(1, Math.round(r.width * dpr2));
+  const bh = Math.max(1, Math.round(r.height * dpr2));
+  if (cv.width !== bw) cv.width = bw;
+  if (cv.height !== bh) cv.height = bh;
   RH.dpr = dpr2; RH.cw = r.width; RH.ch = r.height;
   RH.ctx = cv.getContext('2d');
   RH.ctx.imageSmoothingEnabled = false;
@@ -11091,6 +11115,9 @@ function rhStart(inst, mode, style) {
   RH.flash = [0, 0, 0, 0, 0, 0];
   RH.auto = false; RH.hold = null; RH.fallback = false; RH.audioTried = false;
   RH.useAudio = true;
+  RH.paused = false; RH.pauseT = 0;
+  RH.lastT = null; RH.clkPrev = null; RH.clkT = 0; RH.stalls = 0;
+  RH.deadline = false; RH.waitT0 = performance.now();
   RH.result = null;
   rhEls.root.classList.add('show');
   rhEls.root.classList.remove('mode-bass', 'mode-guitar', 'mode-drums', 'mode-mic');
@@ -11346,8 +11373,13 @@ function rhSongTime(now) {
     const st = RhythmAudio.state();
     if (RH.useAudio && st.playing) return RhythmAudio.time - rhLatency();
     /* v25.10 — 곡이 시작되기 전에만 −lead 로 붙잡아 둔다.  시작된 뒤에 음원이
-       잠깐 멈춰도 시계가 처음으로 되감기지 않게 한다. */
-    if (RH.useAudio && !st.failed && !RH.cdDone && (st.started || st.ready)) return -(RH.lead || 0);
+       잠깐 멈춰도 시계가 처음으로 되감기지 않게 한다.
+       v27.13 — 무한정 기다리지 않는다.  음원이 2.6초 안에 붙지 않으면(디코드가
+       멈췄거나 오디오 세션이 잠겨 있으면) 내 시계로 노트를 내려 보낸다. */
+    if (RH.useAudio && !st.failed && !RH.cdDone && !RH.deadline && (st.started || st.ready)) {
+      if (!RH.waitT0 || performance.now() - RH.waitT0 < 2600) return -(RH.lead || 0);
+      RH.deadline = true;
+    }
   }
   return (now - RH.t0) / 1000;
 }
@@ -11546,7 +11578,10 @@ function showJudge(text, cls) {
 }
 
 function rhUpdate(now) {
-  const t = rhSongTime(now);
+  /* v27.13 — 앱을 떠나 있는 동안에는 판을 그 자리에 세워 둔다 (노트가 계속
+     내려가며 놓친 노트가 쌓이는 것을 막는다) */
+  if (RH.paused) return;
+  let t = rhSongTime(now);
   RH.now = t;
   /* v25.10 카운트다운 — 어떤 파트·모드·다시하기에서도 딱 한 번, 3 · 2 · 1 만.
      (다롱 님: "가끔 4,3,2,1 3,2,1 이런식으로 뜨는 것 같아!")
@@ -11584,6 +11619,28 @@ function rhUpdate(now) {
   }
   let as0 = { failed: false, ready: false, playing: false, time: 0 };
   try { as0 = RhythmAudio.state(); } catch (e) { }
+  /* v27.13 — 오디오 시계 감시.  화면이 잠기거나 다른 앱이 오디오 세션을 가져가
+     AudioContext 가 멈추면 currentTime 이 얼어붙어 노트가 영원히 멈춘다.
+     한 번은 오디오를 깨워 보고, 그래도 멈춰 있으면 내 시계로 이어 간다. */
+  if (RH.useAudio && as0.playing) {
+    const aNow = RhythmaudioTime();
+    if (RH.clkPrev == null || Math.abs(aNow - RH.clkPrev) > 0.004) {
+      RH.clkPrev = aNow; RH.clkT = now; RH.stalls = 0;
+    } else if (now - (RH.clkT || 0) > 900) {
+      RH.clkT = now; RH.stalls = (RH.stalls || 0) + 1;
+      if (RH.stalls < 2) {
+        try { if (typeof AudioRevive !== 'undefined') AudioRevive.revive(true); } catch (e) { }
+      } else {
+        /* 두 번 깨워도 안 되면 음악 없이 노트만 계속 (게임이 멈추지 않게) */
+        t = Math.max(-RH.lead, RH.now || 0);
+        RH.t0 = now - t * 1000;
+        RH.useAudio = false;
+        RH.now = t;
+        if (!RH.fallback) { RH.fallback = true; startBacking(); }
+        RH.stalls = 0;
+      }
+    }
+  }
   if (!RH.aligned && as0.playing) {
     RH.aligned = true;
     RH.t0 = performance.now() - RhythmaudioTime() * 1000;
@@ -11592,8 +11649,18 @@ function rhUpdate(now) {
     RH.fallback = true; startBacking();
   }
   if (RH.fallback && as0.playing) { stopBacking(); RH.fallback = false; }
+  /* v27.13 — 곡이 재시작되는 등 시계가 뒤로 되감기면(예전에는 포커스가 돌아올
+     때 __resumeAt 이 0이 되어 곡이 처음부터 울렸다) 두 시계를 그 자리에 다시
+     맞춘다.  놓친 노트가 우르르 쌓이는 것을 막는 마지막 안전장치다. */
+  if (RH.lastT != null && t < RH.lastT - 0.45) {
+    const at = Math.max(-RH.lead, RH.lastT);
+    RH.t0 = now - at * 1000;
+    if (RH.useAudio) { try { RhythmAudio.prime(Math.max(0, at + rhLatency())); } catch (e) { } }
+    t = at; RH.now = t;
+  }
+  RH.lastT = t;
   /* v21 — where the chart is, so a source the OS stopped can start again here */
-  try { if (typeof RhythmAudio !== 'undefined') RhythmAudio.__resumeAt = Math.max(0, RhythmAudio.time || 0); } catch (e) { }
+  try { if (typeof RhythmAudio !== 'undefined' && RhythmAudio.state().playing) RhythmAudio.__resumeAt = Math.max(0, RhythmAudio.time || 0); } catch (e) { }
   if (!RH.toolsT || now - RH.toolsT > 350) { RH.toolsT = now; paintRhTools(); }
 
   /* misses */
@@ -11722,7 +11789,7 @@ function rhQuit() {
   rhClose();
 }
 function rhClose() {
-  RH.open = false; RH.running = false; RH.ended = true;
+  RH.open = false; RH.running = false; RH.ended = true; RH.paused = false;
   stopBacking();
   try { if (typeof StemAudio !== 'undefined') StemAudio.stop(); } catch (e) { }
   try { if (typeof RhythmAudio !== 'undefined') RhythmAudio.stop(true); } catch (e) { }
@@ -11736,6 +11803,47 @@ function rhClose() {
   state.perfT = 5;
   addSparkle(player.x, player.y - 18);
   paintRhVideo();
+}
+
+/* ============================================================
+   v27.13 — 잠깐 앱을 떠날 때(홈 버튼 · 다른 앱 · 화면 잠금 · 창 포커스 아웃)
+   판을 그 자리에 멈춰 두고, 돌아오면 그 자리에서 음원과 노트가 함께 이어진다.
+   예전에는 돌아올 때 곡이 처음부터 다시 울리거나(__resumeAt 이 0으로 덮여서)
+   노트가 우르르 지나가며 전부 MISS 가 됐다 (다롱 님 제보).
+   ============================================================ */
+function rhPause() {
+  if (!RH.open || RH.ended || !RH.running || RH.paused) return;
+  RH.paused = true;
+  RH.pauseAt = performance.now();
+  RH.pauseT = Math.max(-(RH.lead || 0), +RH.now || 0);
+  RH.pauseQt = rhLatency();
+  try {
+    const st = RhythmAudio.state();
+    RH.pausePlaying = !!st.playing;
+    RH.pauseAudioAt = Math.max(0, st.playing ? (RhythmAudio.time || 0) : 0);
+  } catch (e) { RH.pausePlaying = false; }
+}
+
+function rhResume() {
+  if (!RH.open || RH.ended || !RH.paused) return;
+  RH.paused = false;
+  if (!RH.running) return;
+  const now = performance.now();
+  const at = +RH.pauseT || 0;
+  try {
+    /* 곡 시작 전(마이너스 시계)이면 남은 만큼 lead 로 다시 세우고,
+       곡 중간이면 그 지점(출력 지연만큼 앞)에서 이어 붙인다 */
+    if (at < 0) RhythmAudio.prime(0, Math.max(0.05, -at));
+    else RhythmAudio.prime(Math.max(0, at + (RH.pauseQt || 0)));
+  } catch (e) { }
+  RH.useAudio = true;
+  RH.deadline = false;
+  RH.aligned = true;
+  RH.fallback = false; stopBacking();
+  RH.t0 = now - at * 1000;
+  RH.lastT = null;
+  RH.clkPrev = null; RH.clkT = 0; RH.stalls = 0;
+  RH.last = now;
 }
 
 /* ---------- drawing ---------- */
@@ -12576,8 +12684,25 @@ function rhDrawMic(c, w, h) {
 
 function rhLoop(now) {
   if (!RH.open) return;
+  /* v27.13 — 포커스 이벤트를 놓쳤을 때의 안전장치: 화면이 보이고 창이 다시
+     앞에 있으면 멈춰 둔 판을 스스로 이어 간다 */
+  if (RH.paused && RH.running && !RH.ended && now - (RH.pauseAt || 0) > 1200) {
+    let vis = true, focused = true;
+    try { vis = document.visibilityState !== 'hidden'; } catch (e) { }
+    try { focused = (typeof document.hasFocus !== 'function') || document.hasFocus(); } catch (e) { }
+    if (vis && focused) { try { rhResume(); } catch (e) { } }
+  }
   const dt = Math.min(0.05, (now - RH.last) / 1000);
   RH.last = now;
+  /* v27.13 — 화면 크기가 몰래 바뀌었을 때(사파리 주소창·가로 전환·키보드)에도
+     캔버스가 늘어나 보이지 않게 0.5초마다 한 번씩 재어 본다 */
+  if (rhEls && rhEls.canvas && now - (RH.sizeT || 0) > 500) {
+    RH.sizeT = now;
+    const cvb = rhEls.canvas;
+    if (Math.abs((cvb.clientWidth || 0) - (RH.cw || 0)) > 1 || Math.abs((cvb.clientHeight || 0) - (RH.ch || 0)) > 1) {
+      try { rhResize(); } catch (e) { }
+    }
+  }
   if (RH.running) rhUpdate(now);
   for (let i = 0; i < RH.flash.length; i++) RH.flash[i] = Math.max(0, RH.flash[i] - dt * 4);
   rhDraw(now);
@@ -14283,14 +14408,21 @@ function render(t, dt) {
           },
         });
       } else {
-        const peerPlaying = (q.perfT || 0) > 0;
+        const peerPlaying = (q.perfT || 0) > 0 || !!q.busk;
         list.push({
           y: q.y,
           draw: () => {
-            /* v19: 다른 사람이 연주하는 중이면 그 사람도 기타를 든 모습 */
+            /* v19: 다른 사람이 연주하는 중이면 그 사람도 기타를 든 모습
+               v27.13 — 악보 연주(busk)는 곡 전체 동안 유지하고, 다롱 님이 보낸
+               방향으로 몸을 돌린다 (예전에는 1.4초만 기타를 들었다) */
             if (peerPlaying && typeof perfDraw === 'function') {
               try {
-                if (perfDraw(ctx, q.x, q.y, Object.assign({}, look, { dir: q.dir === 'left' ? 'left' : 'right', frame: 0 }))) return;
+                const pose = Object.assign({}, look, {
+                  dir: q.busk ? 'down' : (q.dir === 'left' ? 'left' : 'right'),
+                  frame: 0, play: 1,
+                  playFrame: q.busk ? (Math.floor(((performance.now() - (q.busk.at || 0)) / 1000) * 7) % 3) : 0,
+                });
+                if (perfDraw(ctx, q.x, q.y, pose)) return;
               } catch (e) { }
             }
             drawChar(ctx, q.x, q.y, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: q.z || 0 }));
@@ -14451,7 +14583,8 @@ function drawOverlay(t) {
     if (peer) { ox = peer.x; oy = peer.y; }
     const sp = w2s(ox, oy - (peer && peer.cat ? 34 : 0));
     /* v27.8 — 점프한 만큼 말풍선도 몸을 따라 오른다 */
-    if (!(peer && peer.cat)) sp.y -= chPx + 6 + (peer ? liftOf(peer.z) : playerLift);
+    /* v27.13 — 말풍선은 이름표 위로 올린다 (예전에는 이름표를 살짝 덮었다) */
+    if (!(peer && peer.cat)) sp.y -= chPx + 18 + (peer ? liftOf(peer.z) : playerLift);
     const a = Math.min(1, b.life / 0.5) * Math.min(1, (b.max - b.life) / 0.15 + 0.2);
     drawBubble(uctx, sp.x, sp.y, b.text, a);
   }
@@ -14478,47 +14611,105 @@ function drawOverlay(t) {
 }
 
 function drawNameTag(c, x, y, name, col, badge) {
-  c.font = '900 10px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.textAlign = 'center';
-  const bd = (badge || '').slice(0, 2);
-  const bw = bd ? 13 : 0;
-  const tw = Math.max(26, c.measureText(name).width + 14) + bw;
-  const x0 = x - tw / 2, y0 = y - 13, h = 15;
-  c.fillStyle = 'rgba(59,51,40,.22)';
-  c.beginPath(); c.roundRect(x0, y0 + 2, tw, h, 7); c.fill();
-  c.fillStyle = 'rgba(250,245,229,.95)';
-  c.beginPath(); c.roundRect(x0, y0, tw, h, 7); c.fill();
-  c.strokeStyle = '#3b3328'; c.lineWidth = 1;
-  c.beginPath(); c.roundRect(x0 + 0.5, y0 + 0.5, tw - 1, h - 1, 7); c.stroke();
-  c.fillStyle = col ? '#8a5a3c' : '#3b3328';
-  c.fillText(name, x + bw / 2, y - 2);
-  if (bd) {
-    c.font = '11px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-    c.textAlign = 'center';
-    c.fillText(bd, x0 + 8, y - 1);
-    c.textAlign = 'left';
-  }
+  /* v27.13 — 다롱 님: "왕관뱃지 위치 조정해야겠다 중앙이 아니야".  뱃지 이모지 폭을
+     13px 로 찍어 두고 이름만 bw/2 만큼 밀어서 알약과 내용이 같이 왼쪽으로
+     치우쳐 있었다.  이제 이모지·이름을 실제로 재서 그 묶음을 알약 정중앙에 앉힌다. */
+  const bd = Array.from(String(badge || '')).slice(0, 1).join('');
+  const h = 15, y0 = y - 13;
+  const NAME_FONT = '900 10px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const BADGE_FONT = '11px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   c.textAlign = 'left';
+  c.font = NAME_FONT;
+  const nw = c.measureText(name).width;
+  let ew = 0, gap = 0;
+  if (bd) {
+    c.font = BADGE_FONT;
+    ew = c.measureText(bd).width;
+    gap = 4;
+  }
+  const content = ew + gap + nw;
+  const tw = Math.max(26, content + 14);
+  const x0 = x - tw / 2, hh = h;
+  c.fillStyle = 'rgba(59,51,40,.22)';
+  c.beginPath(); c.roundRect(x0, y0 + 2, tw, hh, 7); c.fill();
+  c.fillStyle = 'rgba(250,245,229,.95)';
+  c.beginPath(); c.roundRect(x0, y0, tw, hh, 7); c.fill();
+  c.strokeStyle = '#3b3328'; c.lineWidth = 1;
+  c.beginPath(); c.roundRect(x0 + 0.5, y0 + 0.5, tw - 1, hh - 1, 7); c.stroke();
+  const cy = y0 + hh / 2 + 0.6;
+  c.textBaseline = 'middle';
+  let cx = x0 + (tw - content) / 2;
+  if (bd) {
+    c.font = BADGE_FONT;
+    c.fillStyle = '#3b3328';
+    c.fillText(bd, cx, cy);
+    cx += ew + gap;
+  }
+  c.font = NAME_FONT;
+  c.fillStyle = col ? '#8a5a3c' : '#3b3328';
+  c.fillText(name, cx, cy);
+  c.textBaseline = 'alphabetic';
+  c.textAlign = 'left';
+}
+
+/* v27.13 — 다롱 님: "말이 길어지면 말줄임표로 보여서… 말풍선에 다 보여줘".
+   긴 말은 말줄임표로 자르지 않고, 말풍선의 최대 너비 안에서 여러 줄로 접어
+   전부 보이게 한다.  띄어쓰기가 있으면 그 자리에서, 없으면(한글·영문·이모지
+   붙여쓰기) 글자 단위로 접는다. */
+function bubbleLines(c, text, maxW) {
+  const out = [];
+  const paras = String(text == null ? '' : text).split(/\r?\n/);
+  for (const para of paras) {
+    const words = para.split(' ');
+    let line = '';
+    for (let wi = 0; wi < words.length; wi++) {
+      const word = words[wi];
+      const cand = line ? (line + ' ' + word) : word;
+      if (c.measureText(cand).width <= maxW) { line = cand; continue; }
+      if (line) { out.push(line); line = ''; }
+      if (c.measureText(word).width <= maxW) { line = word; continue; }
+      /* 한 단어가 너무 길면 글자 단위로 쪼갠다 (공백 없는 긴 문장·URL·이모지) */
+      let chunk = '';
+      for (const ch of Array.from(word)) {
+        if (chunk && c.measureText(chunk + ch).width > maxW) { out.push(chunk); chunk = ch; }
+        else chunk += ch;
+      }
+      line = chunk;
+    }
+    out.push(line);
+  }
+  return out.length ? out : [''];
 }
 
 function drawBubble(c, sx, sy, text, alpha) {
   c.globalAlpha = alpha;
-  const emoji = /\p{Extended_Pictographic}/u.test(text) && text.length <= 3;
-  c.font = (emoji ? 18 : 11) + 'px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const w = Math.max(30, c.measureText(text).width + 16);
-  const h = emoji ? 28 : 24;
-  const x = sx - w / 2, y = sy - h - 8;
+  const str = String(text == null ? '' : text);
+  const emoji = /\p{Extended_Pictographic}/u.test(str) && Array.from(str).length <= 3;
+  const fs = emoji ? 18 : 11;
+  c.font = fs + 'px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const vw = (typeof cam !== 'undefined' && cam.vw) ? cam.vw : 360;
+  const maxW = Math.max(96, Math.min(280, vw * 0.76));
+  const lines = emoji ? [str] : bubbleLines(c, str, maxW);
+  let tw = 0;
+  for (const l of lines) tw = Math.max(tw, c.measureText(l).width);
+  const lineH = emoji ? 22 : 15;
+  const w = Math.max(30, Math.min(maxW + 18, tw + 16));
+  const h = emoji ? 28 : Math.max(24, lines.length * lineH + 11);
+  /* 화면 밖으로 나가지 않게 가로만 밀어 넣는다 */
+  const x = Math.max(5, Math.min(vw - w - 5, sx - w / 2));
+  const y = sy - h - 8;
   c.fillStyle = 'rgba(59,51,40,.20)';
   c.beginPath(); c.roundRect(x, y + 2, w, h, 8); c.fill();
   c.fillStyle = 'rgba(250,245,229,.97)';
   c.beginPath(); c.roundRect(x, y, w, h, 8); c.fill();
   c.strokeStyle = '#3b3328'; c.lineWidth = 1.2;
   c.beginPath(); c.roundRect(x + 0.6, y + 0.6, w - 1.2, h - 1.2, 8); c.stroke();
+  const tx = Math.max(x + 10, Math.min(x + w - 10, sx));
   c.fillStyle = 'rgba(250,245,229,.97)';
-  c.beginPath(); c.moveTo(sx - 5, y + h - 1); c.lineTo(sx, y + h + 5); c.lineTo(sx + 5, y + h - 1); c.fill();
+  c.beginPath(); c.moveTo(tx - 5, y + h - 1); c.lineTo(tx, y + h + 5); c.lineTo(tx + 5, y + h - 1); c.fill();
   c.fillStyle = emoji ? '#3b3328' : '#4a4034';
   c.textAlign = 'center';
-  c.fillText(text, sx, y + (emoji ? 20 : 15));
+  lines.forEach((l, i) => c.fillText(l, x + w / 2, y + (emoji ? 20 : 12 + fs + i * lineH)));
   c.textAlign = 'left';
   c.globalAlpha = 1;
 }
@@ -14987,6 +15178,8 @@ const NetPlay = {
       emo: s.emo, coordi: s.coordi,
       hair: s.hair, shirt: s.shirt, pants: s.pants, skin: s.skin,
       badge: s.badge || '',
+      /* v27.13 — 다른 화면에서도 이웃의 연주 모습이 보이게 */
+      busk: (typeof Busk !== 'undefined' && Busk.sheet) ? 1 : 0,
     };
   },
 
@@ -15035,7 +15228,7 @@ const NetPlay = {
     const p = this.peers[d.id] || (this.peers[d.id] = {
       id: d.id, nick: '플레이어', scene: d.scene || 'plaza', x: null, y: null, tx: null, ty: null,
       dir: 'down', frame: 0, moving: 0, sit: 0, seat: null, emo: 'neutral',
-      coordi: null, colors: null, bubble: null, emoT: 0, last: 0, perfT: 0,
+      coordi: null, colors: null, bubble: null, emoT: 0, last: 0, perfT: 0, busk: null,
     });
     if (d.nick) p.nick = String(d.nick).slice(0, 12);
     return p;
@@ -15059,6 +15252,12 @@ const NetPlay = {
     p.coordi = d.coordi || null;
     p.colors = { hair: d.hair, shirt: d.shirt, pants: d.pants, skin: d.skin };
     if (typeof d.badge === 'string') p.badge = d.badge.slice(0, 4);
+    /* v27.13 — 연주 중인 이웃은 자리를 옮기지 않아도 계속 연주 모습이 보여야 한다.
+       위치 패킷에 실린 연주 깃발로 상태를 유지한다. */
+    if (d.busk !== undefined) {
+      if (d.busk) { if (!p.busk) p.busk = { at: performance.now(), title: p.buskTitle || '' }; }
+      else p.busk = null;
+    }
     if (d.emo && d.emo !== 'neutral') { p.emo = d.emo; p.emoT = 2.6; }
     else if (!d.emo) p.emo = 'neutral';
     p.last = performance.now();
@@ -15071,12 +15270,21 @@ const NetPlay = {
     /* v19: the chat log is GLOBAL — every player's line appears whatever
        scene each of us is in, tagged with the scene it was said in */
     if (typeof Chat !== 'undefined') Chat.add(p.nick, text, false, d.scene || p.scene);
-    p.bubble = { text: text.length > 18 ? text.slice(0, 18) + '…' : text, t: 3.4 };
+    p.bubble = { text: text, t: 3.4 };
   },
 
   onPerf(d) {
     const p = this.peerOf(d);
     p.perfT = 1.4;
+    /* v27.13 — 다롱 님: "상대방이 악기연주할 때 모션이 안보여".  악보 연주(busk)는
+       곡이 끝나거나 멈출 때까지 그 사람이 기타를 든 모습으로 그린다.
+       (예전에는 소리만 듣고 1.4초짜리 ♪ 표시만 있었다) */
+    if (d.kind === 'busk') {
+      p.busk = { at: performance.now(), title: d.title || '' };
+      p.buskTitle = d.title || '';
+    } else if (d.kind === 'buskstop') {
+      p.busk = null;
+    }
     if (typeof Perf !== 'undefined') Perf.remote(Object.assign({}, d, { nick: p.nick }));
   },
 
@@ -21095,7 +21303,10 @@ function enterWorld() {
   try { NetPlay.start(); setTimeout(() => NetPlay.paintHud(), 900); } catch (e) { }
   /* v26 — 내 닉네임이 정해진 뒤 이웃 미니룸 목록을 한 번 더 받아 온다 */
   try { MiniRoomNet.start(); } catch (e) { }
-  updateRunBtn();
+  /* v27.13 — 예전 v11 의 달리기 버튼 함수(updateRunBtn)는 이미 없어졌는데
+     여기서 계속 부르고 있어서 enterWorld 가 이 줄에서 멈췄다(ReferenceError).
+     그 뒤의 환영 인사·마을 BGM·리프 HUD 가 통째로 건너뛰어지고 있었다. */
+  try { if (typeof updateJumpBtn === 'function') updateJumpBtn(); } catch (e) { }
   updateChatDock();
   ac();
   /* v16: the cosy v1 village loop comes back, quiet, under everything */
@@ -22498,7 +22709,7 @@ const Chat = {
     if (!state.entered) return;
     inp.value = '';
     this.add(state.name, text, true, state.scene);
-    addBubble('player', text.length > 18 ? text.slice(0, 18) + '…' : text, 3.2, 'text');
+    addBubble('player', text, 3.2, 'text');
     sfxBlip();
     /* v27.9.1 — 전송 직후 키보드가 닫히며 사파리가 페이지를 밀어 둔 것을 되돌리고
        조이스틱·점프 버튼을 제자리(채팅창 높이만큼)로 다시 앉힌다 */
@@ -23349,33 +23560,78 @@ const Fireworks = {
       });
     }
   },
+  /* v27.13 — 불꽃놀이 소리: 피유~(상승) · 펑!(폭발) · 파바박(반짝) */
+  sfxLaunch(delay) {
+    if (!state.sound) return;
+    const a = ac(); if (!a) return;
+    const t0 = a.currentTime + (delay || 0);
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(300, t0);
+    o.frequency.exponentialRampToValueAtTime(1320, t0 + 0.6);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.045, t0 + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.66);
+    o.connect(g);
+    g.connect((typeof SoundSet !== 'undefined') ? SoundSet.node(a, 'sfx') : a.destination);
+    o.start(t0); o.stop(t0 + 0.7);
+    noiseHit(0.55, 0.022, delay || 0, 3400);
+  },
+  sfxBoom(delay) {
+    if (!state.sound) return;
+    tone(150, 0.42, 'sine', 0.12, delay || 0, 48);
+    tone(82, 0.62, 'triangle', 0.09, (delay || 0) + 0.01, 34);
+    noiseHit(0.3, 0.085, delay || 0, 620);
+  },
+  sfxSparkle(delay) {
+    if (!state.sound) return;
+    const base = delay || 0;
+    for (let i = 0; i < 10; i++) {
+      tone(1900 + Math.random() * 1900, 0.08, 'square', 0.013, base + 0.04 + i * 0.042);
+    }
+    noiseHit(0.42, 0.026, base + 0.06, 5400);
+    noiseHit(0.3, 0.018, base + 0.22, 7200);
+  },
   shoot() {
     if (state.riff < 80) { toast('🎵 리프가 부족해요 · 폭죽 80 리프'); sfxBlip(); return; }
     if (state.scene !== 'plaza') { toast('🎆 광장에서만 터져요'); return; }
+    /* v27.13 — 다롱 님: "폭죽 쏠 때 팝업창에 가려져서 내가 폭죽쏜게 안 보이고".
+       버튼을 누르는 순간 창을 닫아 광장 하늘이 그대로 보이게 한다 */
+    try { if (state.modal && typeof closeModal === 'function') closeModal(); } catch (e) { }
     addRiff(-80, true);
-    const x = (22 + Math.random() * 8) * T, y = (11 + Math.random() * 4) * T;
-    this.burst(x, y);
-    for (let i = 1; i <= 2; i++) {
-      setTimeout(() => {
-        if (state.scene !== 'plaza') return;
-        this.burst(x + (Math.random() - 0.5) * 5 * T, y - (1 + Math.random() * 2) * T);
-      }, 260 * i);
-    }
-    sfxCheer();
+    /* 내 캐릭터 머리 위에서 솟아올라 터진다 */
+    const bx = player.x + (Math.random() - 0.5) * 3 * T;
+    const by = player.y - (7 + Math.random() * 2) * T;
+    this.rise(bx, by);
+    this.sfxLaunch(0);
+    const self = this;
+    const go = (x, y, d) => setTimeout(() => { self.burst(x, y); self.sfxBoom(0); self.sfxSparkle(0.06); }, d);
+    go(bx, by, 640);
+    go(bx + (Math.random() - 0.5) * 5 * T, by - (1 + Math.random() * 2) * T, 900);
+    go(bx + (Math.random() - 0.5) * 5 * T, by - (0.5 + Math.random() * 2) * T, 1160);
     toast('🎆 광장 하늘에 폭죽이 터졌어요! (80 리프)');
     try {
       NetPlay.send(NetPlay.ROOM, 'broadcast', {
         type: 'broadcast', event: 'fw',
-        payload: { id: NetPlay.id, nick: state.name || '나', scene: 'plaza', x: x, y: y },
+        payload: { id: NetPlay.id, nick: state.name || '나', scene: 'plaza', x: bx, y: by },
       }, null);
     } catch (e) { }
+  },
+  /* 로켓이 머리 위에서 터지는 자리까지 올라가는 점선 꼬리 */
+  rise(tx, ty) {
+    const sx = player.x, sy = player.y - 20;
+    this.parts.push({ x: sx, y: sy, vx: (tx - sx) / 0.62, vy: (ty - sy) / 0.62, g: 0, life: 0.62, max: 0.62, col: '#fff0c0', size: 3 });
+    for (let i = 0; i < 10; i++) {
+      const k = i / 10;
+      this.parts.push({ x: sx + (tx - sx) * k, y: sy + (ty - sy) * k, vx: 0, vy: 0, g: 0, life: 0.55 - k * 0.25, max: 0.55, col: '#ffd9a0', size: 2 });
+    }
   },
   update(dt) {
     if (!this.parts.length && !this.flash.length) return;
     for (const p of this.parts) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vy += 42 * dt;
+      p.vy += (p.g == null ? 42 : p.g) * dt;
       p.vx *= 0.982;
       p.life -= dt;
     }
@@ -23416,6 +23672,8 @@ window.addEventListener('net', (e) => {
   const d = e.detail || {};
   if (d.type === 'fw' && isFinite(d.x) && isFinite(d.y)) {
     Fireworks.burst(+d.x, +d.y);
+    /* v27.13 — 이웃이 쏜 폭죽도 같은 불꽃놀이 소리 */
+    try { Fireworks.sfxBoom(0); Fireworks.sfxSparkle(0.06); } catch (err) { }
     if (state.scene === 'plaza') toast('🎆 ' + (d.nick || '누군가') + ' 님이 폭죽을 쏘았어요', 2200);
   }
 });
