@@ -14290,6 +14290,11 @@ function drawBackdrop() {
   ctx.restore();
 }
 
+/* ============================================================
+   v27.8 · 점프할 때 이름표도 같이 오른다
+   몸이 z 만큼 들면 이름표·말풍선도 z×zoom 만큼 따라 올라간다
+   (예전에는 땅 높이에 붙어 있어서 공중에서 몸통을 가렸다)
+   ============================================================ */
 function drawOverlay(t) {
   uctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   uctx.clearRect(0, 0, cam.vw, cam.vh);
@@ -14298,9 +14303,16 @@ function drawOverlay(t) {
   // name tag & bubbles
   const look = charLook();
   const chPx = charScreenH() * cam.zoom;           /* avatar height on screen (px) */
+  /* v27.8 — 점프: 몸이 z 만큼 들면 이름표·말풍선도 같은 높이로 따라 올라간다.
+     몸은 월드 좌표에서 z 만큼 들고(y0 - jz) 화면에서는 z×zoom 이 되므로,
+     여기서도 zoom 을 곱해 머리 위 간격이 점프 중에도 똑같이 유지된다.
+     다롱 님: "점프하면 닉네임이 캐릭터 몸통을 가려!"
+     (연주 중에는 기타 그림이 z 를 쓰지 않아 몸이 그대로라 이름표도 그대로 둔다) */
+  const liftOf = (z) => Math.max(0, +z || 0) * cam.zoom;
+  const playerLift = Busk.sheet ? 0 : liftOf(player.z);
   if (!player.sitting) {
     const sp = w2s(player.x, player.y) ;
-    drawNameTag(uctx, sp.x, sp.y - chPx - 3, state.name, null, state.badge);
+    drawNameTag(uctx, sp.x, sp.y - chPx - 3 - playerLift, state.name, null, state.badge);
   }
   for (const n of NPCS) {
     if (n.scene !== state.scene) continue;
@@ -14318,19 +14330,23 @@ function drawOverlay(t) {
   if (typeof NetPlay !== 'undefined' && state.entered) {
     for (const q of NetPlay.othersInScene()) {
       const sp0 = w2s(q.x, q.y);
-      if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - chPx < -50 || sp0.y > cam.vh + 60) continue;
-      drawNameTag(uctx, sp0.x, sp0.y - chPx - 3, q.nick, '#7fb4ff', q.badge);
+      /* v27.8 — 다른 사람이 떠 있으면 그 사람 이름표·말풍선도 같이 올라간다 */
+      const qLift = (q.perfT || 0) > 0 ? 0 : liftOf(q.z);
+      if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - chPx - qLift < -50 || sp0.y > cam.vh + 60) continue;
+      drawNameTag(uctx, sp0.x, sp0.y - chPx - 3 - qLift, q.nick, '#7fb4ff', q.badge);
       if (q.bubble) {
         const a = Math.min(1, q.bubble.t / 0.6);
-        drawBubble(uctx, sp0.x, sp0.y - chPx - 22, q.bubble.text, a);
+        drawBubble(uctx, sp0.x, sp0.y - chPx - 22 - qLift, q.bubble.text, a);
       }
     }
   }
   for (const b of state.bubbles) {
     let ox = player.x, oy = player.y;
-    if (b.owner && b.owner !== 'player') { ox = b.owner.x; oy = b.owner.y; }
-    const sp = w2s(ox, oy - (b.owner && b.owner.cat ? 34 : 0));
-    if (!(b.owner && b.owner.cat)) sp.y -= chPx + 6;
+    const peer = (b.owner && b.owner !== 'player') ? b.owner : null;
+    if (peer) { ox = peer.x; oy = peer.y; }
+    const sp = w2s(ox, oy - (peer && peer.cat ? 34 : 0));
+    /* v27.8 — 점프한 만큼 말풍선도 몸을 따라 오른다 */
+    if (!(peer && peer.cat)) sp.y -= chPx + 6 + (peer ? liftOf(peer.z) : playerLift);
     const a = Math.min(1, b.life / 0.5) * Math.min(1, (b.max - b.life) / 0.15 + 0.2);
     drawBubble(uctx, sp.x, sp.y, b.text, a);
   }
