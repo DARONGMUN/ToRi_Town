@@ -1805,6 +1805,43 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .lk-msg.ok{color:var(--olive);}
 .lk-back{width:100%;margin-top:4px;background:none;border:0;font:inherit;font-size:10.5px;font-weight:900;
   color:var(--brown3);cursor:pointer;touch-action:manipulation;}
+
+/* ============================================================
+   v27.7 · 미니룸 구매 확인 — 잡화점처럼 한 번 묻고 산다
+   ============================================================ */
+.mr-ask{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;
+  padding:14px;background:rgba(43,35,24,.52);border-radius:13px;}
+.mr-ask[hidden]{display:none;}
+.mr-ask-card{width:min(320px,100%);background:linear-gradient(180deg,#fffaf0,#f4ecd6);
+  border:3px solid var(--brown);border-radius:14px;box-shadow:0 5px 0 rgba(59,51,40,.35);
+  padding:12px 13px 13px;display:flex;flex-direction:column;gap:8px;}
+.ma-head{display:flex;align-items:center;gap:9px;}
+.ma-ic{width:38px;height:38px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  font-size:20px;background:#fbf3dd;border:2px solid var(--cream3);border-radius:11px;}
+.ma-name{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.ma-name b{font-size:13.5px;font-weight:900;color:var(--brown);letter-spacing:-.2px;}
+.ma-name small{font-size:9.5px;font-weight:800;color:var(--brown3);}
+.ma-rows{display:flex;flex-direction:column;gap:4px;background:#fdfaf0;border:2px solid var(--cream3);
+  border-radius:11px;padding:7px 10px;}
+.ma-rows div{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.ma-rows span{font-size:10px;font-weight:800;color:var(--brown3);}
+.ma-rows b{font-size:12px;font-weight:900;color:var(--brown);font-variant-numeric:tabular-nums;}
+.ma-rows b.bad{color:var(--coral);}
+.ma-prev{align-self:flex-start;background:#fffaf0;border:2px solid var(--brown3);border-radius:999px;
+  font:inherit;font-size:10.5px;font-weight:900;color:var(--brown);padding:5px 11px;cursor:pointer;
+  touch-action:manipulation;}
+.ma-prev:active{transform:translateY(1px);}
+.ma-msg{font-size:10.5px;font-weight:900;color:var(--coral);min-height:13px;line-height:1.45;}
+.ma-row{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;}
+.ma-cancel{background:#fffaf0;color:var(--brown);border:2.5px solid var(--brown);border-radius:999px;
+  box-shadow:0 3px 0 rgba(59,51,40,.25);font:inherit;font-size:12px;font-weight:900;padding:9px;cursor:pointer;
+  touch-action:manipulation;}
+.ma-cancel:active{transform:translateY(2px);box-shadow:none;}
+.ma-buy{background:linear-gradient(180deg,#f7df9c,#f3d57a);color:#4a3a14;border:3px solid var(--brown);
+  border-radius:999px;box-shadow:0 4px 0 rgba(59,51,40,.4);font:inherit;font-size:12.5px;font-weight:900;
+  padding:9px;cursor:pointer;touch-action:manipulation;}
+.ma-buy:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,51,40,.4);}
+.ma-buy[disabled],.ma-buy.off{opacity:.55;box-shadow:0 2px 0 rgba(59,51,40,.25);}
 </style>
 </head>
 <body>
@@ -1940,7 +1977,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
             <div class="lk-ico">🔐</div>
             <div class="lk-t">‘<b id="lockNick">배토리</b>’ 닉네임은 보호되어 있어요</div>
             <div class="lk-s">비밀번호를 확인하면 서버에 저장된 캐릭터·리프·코디·미니룸을 그대로 불러옵니다.</div>
-            <input id="lockPw" type="password" maxlength="40" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
+            <input id="lockPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="40" placeholder="비밀번호 (숫자)" autocomplete="current-password" aria-label="비밀번호 (숫자)" oninput="ptOnlyDigits(this)">
             <div class="lk-msg" id="lockMsg"></div>
             <button id="lockGo" type="button">불러오기 ▶</button>
             <button id="lockCancel" class="lk-back" type="button">← 다른 닉네임으로 입장</button>
@@ -1989,11 +2026,11 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <div class="pt-who"><span>닉네임</span><b id="ptNick">배토리</b></div>
 
         <div id="ptNew">
-          <p class="pt-note">비밀번호를 정하면 지금 이 폰에 있는 <b>리프·코디·염색약·뱃지·집 외관·미니룸 가구·주크박스·말풍선·악보</b>가 서버에 그대로 저장되고, 그 뒤로는 바뀔 때마다 자동으로 저장돼요.</p>
-          <div class="lab">비밀번호 (4자 이상)</div>
-          <input id="ptPw" type="password" maxlength="40" placeholder="비밀번호를 정해 주세요" autocomplete="new-password">
+          <p class="pt-note">숫자 4자리 이상 비밀번호를 정하면 지금 이 폰에 있는 <b>리프·코디·염색약·뱃지·집 외관·미니룸 가구·주크박스·말풍선·악보</b>가 서버에 그대로 저장되고, 그 뒤로는 바뀔 때마다 자동으로 저장돼요.</p>
+          <div class="lab">비밀번호 (숫자 4자리 이상)</div>
+          <input id="ptPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="40" placeholder="숫자 4자리 이상" autocomplete="new-password" oninput="ptOnlyDigits(this)">
           <div class="lab">비밀번호 확인</div>
-          <input id="ptPw2" type="password" maxlength="40" placeholder="한 번 더 입력" autocomplete="new-password">
+          <input id="ptPw2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="40" placeholder="한 번 더 입력" autocomplete="new-password" oninput="ptOnlyDigits(this)">
           <div class="pt-msg" id="ptMsg"></div>
           <button id="ptReg" class="pt-primary" type="button">🔐 등록하기</button>
           <div class="pt-sub2">등록한 닉네임은 비밀번호를 아는 사람만 열 수 있어요. 비밀번호를 잊으면 찾을 수 없으니 메모해 두세요!</div>
@@ -2010,12 +2047,12 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <div class="pt-sep"></div>
           <button id="ptChangeOpen" class="pt-link" type="button">비밀번호 변경</button>
           <div id="ptChange" hidden>
-            <div class="lab">지금 비밀번호</div>
-            <input id="ptOld" type="password" maxlength="40" placeholder="지금 비밀번호" autocomplete="current-password">
-            <div class="lab">새 비밀번호 (4자 이상)</div>
-            <input id="ptNewPw" type="password" maxlength="40" placeholder="새 비밀번호" autocomplete="new-password">
+            <div class="lab">지금 비밀번호 (숫자)</div>
+            <input id="ptOld" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="40" placeholder="지금 비밀번호" autocomplete="current-password" oninput="ptOnlyDigits(this)">
+            <div class="lab">새 비밀번호 (숫자 4자리 이상)</div>
+            <input id="ptNewPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="40" placeholder="새 비밀번호" autocomplete="new-password" oninput="ptOnlyDigits(this)">
             <div class="lab">새 비밀번호 확인</div>
-            <input id="ptNewPw2" type="password" maxlength="40" placeholder="한 번 더 입력" autocomplete="new-password">
+            <input id="ptNewPw2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="40" placeholder="한 번 더 입력" autocomplete="new-password" oninput="ptOnlyDigits(this)">
             <div class="pt-msg" id="ptMsg2"></div>
             <button id="ptChangeGo" class="pt-primary" type="button">비밀번호 변경</button>
           </div>
@@ -2431,6 +2468,24 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <div class="mr-book" id="mrBook"></div>
           <div class="mr-book-row"><input id="mrGuest" maxlength="80" placeholder="방명록 한마디"><button id="mrGuestAdd">남기기</button></div>
           <div class="mr-note" id="mrNote"></div>
+        </div>
+      </div>
+      <!-- v27.7 · 미니룸 구매 확인 — 잡화점처럼 한 번 묻고 산다 -->
+      <div class="mr-ask" id="mrAsk" hidden>
+        <div class="mr-ask-card">
+          <div class="ma-head"><span class="ma-ic" id="maIc">🛍</span>
+            <div class="ma-name"><b id="maName">가구</b><small id="maDesc">미니룸</small></div></div>
+          <div class="ma-rows">
+            <div><span>가격</span><b id="maPrice">200 리프</b></div>
+            <div><span>지금</span><b id="maNow">500 리프</b></div>
+            <div><span>구매 후</span><b id="maAfter">300 리프</b></div>
+          </div>
+          <button class="ma-prev" id="maPrev" type="button" style="display:none">▶ 미리듣기</button>
+          <div class="ma-msg" id="maMsg"></div>
+          <div class="ma-row">
+            <button class="ma-cancel" id="maCancel" type="button">취소</button>
+            <button class="ma-buy" id="maBuy" type="button">200 리프로 구매</button>
+          </div>
         </div>
       </div>
     </div>
@@ -18731,17 +18786,28 @@ const MiniRoom = {
     if (note) note.textContent = '';
   },
 
-  close() {
+  /* v27.7 — 방을 닫는 모든 길(✕ · 바깥 탭 · ESC · 다른 창 열기)이 지나가는 곳 */
+  leaveRoom() {
+    try { if (typeof LeafAsk !== 'undefined' && LeafAsk.open_) LeafAsk.close(true); } catch (e) { }
     this.closedAt = performance.now();
     try { Jukebox.stop(); } catch (e) { }
     this.open_ = false;
     this.visitData = null;
     this.mode = 'mine';
     if (this.gbT) { clearInterval(this.gbT); this.gbT = 0; }
+  },
+
+  close() {
+    this.leaveRoom();
     if (typeof closeModal === 'function') closeModal();
   },
 
-  syncScene(id) { if (id !== 'home') this.open_ = false; },
+  syncScene(id) {
+    if (id === 'home') return;
+    /* 방 밖(마을)으로 나가면 주크박스도 함께 멈춘다 */
+    this.open_ = false;
+    try { if (Jukebox.opened || Jukebox.wanted) Jukebox.stop(); } catch (e) { }
+  },
 
   paintBubble() {
     const b = document.getElementById('mrBubble');
@@ -18765,13 +18831,15 @@ const MiniRoom = {
         (owned ? (price ? '<i class="mr-price">보유</i>' : '') : '<i class="mr-price">🎵 ' + price + '</i>');
       bindTap(b, () => {
         if (this.mode !== 'mine') return;
-        if (!owned) {
-          if (!Leaf.buy('theme', t.id)) return;
-        }
-        this.data.theme = t.id;
-        Leaf.grant('theme', t.id);
-        this.save(); this.buildThemes(); this.draw(); sfxBlip();
-        toast('🖼 미니룸 테마 · ' + t.name);
+        const apply = () => {
+          this.data.theme = t.id;
+          Leaf.grant('theme', t.id);
+          this.save(); this.buildThemes(); this.draw(); sfxBlip();
+          toast('🖼 미니룸 테마 · ' + t.name);
+        };
+        /* v27.7 — 안 산 테마는 [취소][구매] 확인을 거친다 */
+        if (!owned) { LeafAsk.ask('theme', t.id, apply); return; }
+        apply();
       });
       box.appendChild(b);
     });
@@ -18793,19 +18861,23 @@ const MiniRoom = {
         (owned ? '' : '<i class="mr-price">🎵 ' + price + '</i>');
       bindTap(b, () => {
         if (this.mode !== 'mine') return;
-        if (!owned) { if (!Leaf.buy('item', it.id)) return; this.buildItems(); }
-        /* re-rendering the grid can deliver a second tap to the new node;
-           one press is one change */
-        const now = performance.now();
-        if (now - (this.chipAt || 0) < 380) return;
-        this.chipAt = now;
-        this.chip = (this.chip === it.id) ? null : it.id;
-        this.sel = null;
-        this.buildItems();
-        const u = document.getElementById('mrUnder');
-        if (u) u.textContent = this.chip ? ('방 안에 놓을 자리를 탭하세요 · ' + it.name) : '가구를 골라 방을 탭해 놓아요 · 놓인 가구를 끌어 옮길 수 있어요';
-        this.draw();
-        sfxBlip();
+        const place = () => {
+          /* re-rendering the grid can deliver a second tap to the new node;
+             one press is one change */
+          const now = performance.now();
+          if (now - (this.chipAt || 0) < 380) return;
+          this.chipAt = now;
+          this.chip = (this.chip === it.id) ? null : it.id;
+          this.sel = null;
+          this.buildItems();
+          const u = document.getElementById('mrUnder');
+          if (u) u.textContent = this.chip ? ('방 안에 놓을 자리를 탭하세요 · ' + it.name) : '가구를 골라 방을 탭해 놓아요 · 놓인 가구를 끌어 옮길 수 있어요';
+          this.draw();
+          sfxBlip();
+        };
+        /* v27.7 — 안 산 가구는 [취소][구매] 확인을 거친다 */
+        if (!owned) { LeafAsk.ask('item', it.id, () => { this.buildItems(); place(); }); return; }
+        place();
       });
       box.appendChild(b);
     });
@@ -21101,12 +21173,17 @@ function overlayCloses(id) {
   });
 }
 function closeModal() {
+  const closing = state.modal;
   document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
   state.modal = null;
   /* about:blank, not '': an empty src resolves to this page and would load
      the whole village again inside the frame */
   const cf = $('cinemaFrame'); if (cf && cf.getAttribute('src')) cf.src = 'about:blank';
   const af = $('arcadeFrame'); if (af && af.getAttribute('src')) af.src = 'about:blank';
+  /* v27.7 — 다롱 님: "미니룸 BGM 선택하면 미니룸을 꺼도 소리가 나는데 미니룸 나가면
+     소리 꺼지게 해줘!". 닫기는 [닫기 ✕]·바깥 탭·ESC·다른 창 열기까지 여러 길이라,
+     길마다 하나씩 붙이지 않고 닫히는 문 한 곳에서 방 BGM 을 끈다. */
+  if (closing === 'miniroomModal') { try { MiniRoom.leaveRoom(); } catch (e) { } }
 }
 function isModalOpen() { return !!state.modal; }
 
@@ -22319,6 +22396,8 @@ window.addEventListener('keydown', e => {
   const k = e.key;
   if (k === 'Escape') {
     if (RH.open) return;
+    /* 미니룸 구매 확인창은 방을 닫지 않고 확인창만 달힌다 */
+    try { if (typeof LeafAsk !== 'undefined' && LeafAsk.open_) { LeafAsk.close(false); return; } } catch (e) { }
     if (state.modal) { closeModal(); return; }
     if (state.decoMode) { toggleDeco(false); return; }
     return;
@@ -22571,6 +22650,15 @@ function wireUi() {
   try { arcadeMenuInit(); } catch (e) { }
   if (amFight) bindTap(amFight, () => sayArcade('fight'));
   bindTap($('mrClose'), closeModal);
+  /* v27.7 — 미니룸 구매 확인창 [취소][구매][미리듣기] */
+  bindTap($('maCancel'), () => LeafAsk.close(false));
+  bindTap($('maBuy'), () => LeafAsk.buy());
+  bindTap($('maPrev'), () => LeafAsk.togglePreview());
+  (function () {
+    const ask = $('mrAsk');
+    if (!ask) return;
+    ask.addEventListener('click', e => { if (e.target === ask) LeafAsk.close(false); });
+  })();
   bindTap($('instBtn'), () => { if (state.scene === 'studio') InstrumentStudio.open(); });
   /* v21 — 아케이드 안이면 언제든 [🕹️ 게임 선택]으로 목록을 다시 연다 */
   bindTap($('arcadeBtn'), () => { try { ArcadeMenu.open(); } catch (e) { } });
@@ -22829,7 +22917,11 @@ const Jukebox = {
     this.opened = false;
     this.wanted = false;
     const el = this.el;
-    if (el) { try { el.pause(); } catch (e) { } }
+    if (el) {
+      try { el.pause(); } catch (e) { }
+      /* v27.7 — 다음에 방에 들어오면 곡 처음부터 (미니룸을 나가면 소리도 꺼진다) */
+      try { el.currentTime = 0; } catch (e) { }
+    }
     try { VillageBgm.release('jukebox'); } catch (e) { }
   },
   volume() {
@@ -22851,12 +22943,16 @@ const Jukebox = {
   },
   pick(id) {
     if (MiniRoom.mode !== 'mine') return;
-    if (!Leaf.has('bgm', id) && !Leaf.buy('bgm', id)) return;
-    MiniRoom.data.bgm = id;
-    MiniRoom.save();
-    this.play(id);
-    this.paint(true);
-    toast('🎵 미니룸 BGM · ' + this.nameOf(id));
+    const apply = () => {
+      MiniRoom.data.bgm = id;
+      MiniRoom.save();
+      this.play(id);
+      this.paint(true);
+      toast('🎵 미니룸 BGM · ' + this.nameOf(id));
+    };
+    /* v27.7 — 안 산 곡은 바로 결제하지 않고 확인창을 거친다 */
+    if (!Leaf.has('bgm', id)) { LeafAsk.ask('bgm', id, apply); return; }
+    apply();
   },
   nameOf(id) { return this.track(id).name; },
   paint(mine) {
@@ -22885,6 +22981,107 @@ const Jukebox = {
       row.appendChild(b);
     });
     box.appendChild(row);
+  },
+};
+
+/* ---------- v27.7 · 미니룸 구매 확인 ---------- */
+/* 다롱 님: "미니룸 결제도 누르면 바로 결제되는데 이것도 잡화점처럼 할 순 없을까?"
+   · 잡화점처럼 한 번 묻는다 — 항목명·가격·지금 리프·구매 후 리프를 보여 주고
+     [취소] [구매] 중 구매를 눌렀을 때만 Leaf.buy 로 리프가 나간다.
+   · 주크박스 곡은 [▶ 미리듣기]로 먼저 들어 볼 수 있고, 취소하면 방의 원래 곡으로 돌아간다.
+   · 이미 보유한 항목은 이 창을 거치지 않고 바로 적용된다. */
+const LeafAsk = {
+  open_: false, kind: '', id: '', onBuy: null, prevBgm: '', preview: false,
+
+  el() { return document.getElementById('mrAsk'); },
+  won(n) { return String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); },
+
+  ask(kind, id, onBuy) {
+    const price = Leaf.price(kind, id);
+    /* 무료·이미 가진 것은 그냥 쓴다 */
+    if (!price || price <= 0 || Leaf.has(kind, id)) { Leaf.grant(kind, id); if (onBuy) onBuy(); return; }
+    const box = this.el();
+    if (!box) return;
+    this.kind = kind; this.id = id; this.onBuy = onBuy || null;
+    this.prevBgm = (typeof MiniRoom !== 'undefined' && MiniRoom.data && MiniRoom.data.bgm) ? MiniRoom.data.bgm : 'village';
+    this.preview = false;
+    const set = (k, v) => { const e = document.getElementById(k); if (e) e.textContent = v; };
+    set('maIc', kind === 'theme' ? '🖼' : (kind === 'bgm' ? '🎧' : (kind === 'sticker' ? '🎨' : '🪑')));
+    set('maName', Leaf.name(kind, id));
+    set('maDesc', kind === 'bgm' ? '미니룸 주크박스 BGM'
+      : (kind === 'theme' ? '미니룸 테마' : (kind === 'item' ? '미니룸 가구·소품' : '방명록 스티커')));
+    set('maPrice', this.won(price) + ' 리프');
+    set('maNow', this.won(state.riff) + ' 리프');
+    const poor = state.riff < price;
+    const af = document.getElementById('maAfter');
+    if (af) {
+      af.textContent = poor ? (this.won(price - state.riff) + ' 리프 부족') : (this.won(state.riff - price) + ' 리프');
+      af.className = poor ? 'bad' : '';
+    }
+    const msg = document.getElementById('maMsg');
+    if (msg) { msg.textContent = ''; msg.className = 'ma-msg'; }
+    const buy = document.getElementById('maBuy');
+    if (buy) {
+      buy.disabled = poor;
+      buy.classList.toggle('off', poor);
+      buy.textContent = poor ? '리프 부족' : (this.won(price) + ' 리프로 구매');
+    }
+    const pv = document.getElementById('maPrev');
+    if (pv) { pv.style.display = (kind === 'bgm') ? '' : 'none'; pv.textContent = '▶ 미리듣기'; }
+    box.hidden = false;
+    this.open_ = true;
+    try { sfxBlip(); } catch (e) { }
+    /* 곡은 사기 전에 들어 볼 수 있게 — 취소하면 원래 곡으로 돌아간다 */
+    if (kind === 'bgm') {
+      this.preview = true;
+      try { Jukebox.play(id); } catch (e) { }
+      if (pv) pv.textContent = '■ 미리듣기 끄기';
+    }
+  },
+
+  togglePreview() {
+    if (!this.open_ || this.kind !== 'bgm') return;
+    const pv = document.getElementById('maPrev');
+    this.preview = !this.preview;
+    if (this.preview) {
+      try { Jukebox.play(this.id); } catch (e) { }
+      if (pv) pv.textContent = '■ 미리듣기 끄기';
+    } else {
+      try { Jukebox.play(this.prevBgm || 'village'); } catch (e) { }
+      if (pv) pv.textContent = '▶ 미리듣기';
+    }
+    try { sfxBlip(); } catch (e) { }
+  },
+
+  buy() {
+    if (!this.open_) return;
+    const kind = this.kind, id = this.id, cb = this.onBuy;
+    const price = Leaf.price(kind, id);
+    const ok = Leaf.buy(kind, id);
+    if (!ok) {
+      const msg = document.getElementById('maMsg');
+      if (msg) msg.textContent = state.riff < price ? '리프가 조금 부족해요' : '구매하지 못했어요 · 잠시 뒤 다시';
+      const buy = document.getElementById('maBuy');
+      if (buy && state.riff < price) { buy.disabled = true; buy.classList.add('off'); buy.textContent = '리프 부족'; }
+      try { sfxBlip(); } catch (e) { }
+      return;
+    }
+    this.close(true);
+    try { addSparkle(player.x, player.y - 20); } catch (e) { }
+    if (cb) { try { cb(); } catch (e) { } }
+  },
+
+  close(keepSound) {
+    if (!this.open_) return;
+    this.open_ = false;
+    const box = this.el();
+    if (box) box.hidden = true;
+    /* 미리듣기만 하고 취소 — 방의 원래 곡으로 되돌린다 */
+    if (this.kind === 'bgm' && !keepSound) {
+      try { Jukebox.play(this.prevBgm || 'village'); } catch (e) { }
+      try { Jukebox.paint(MiniRoom.mode === 'mine'); } catch (e) { }
+    }
+    this.kind = ''; this.id = ''; this.onBuy = null; this.preview = false;
   },
 };
 
@@ -23026,8 +23223,8 @@ const Sticker = {
       b.className = 'mrb-sticker lock';
       b.innerHTML = p.em.join('') + '<small>' + p.price + '</small>';
       bindTap(b, () => {
-        if (!Leaf.buy('sticker', p.id)) return;
-        this.paint();
+        /* v27.7 — 스티커 팩도 [취소][구매] 확인을 거친다 */
+        LeafAsk.ask('sticker', p.id, () => { this.paint(); });
       });
       row.appendChild(b);
     });
@@ -23442,6 +23639,23 @@ const Account = {
   },
 };
 
+/* ---------- 🔐 v27.7 · 비밀번호는 숫자만 ---------- */
+/* 다롱 님: "비밀번호를 숫자만 입력할 수 있게 해줄 수 있어?"
+   · 입력칸에 inputmode="numeric" pattern="[0-9]*" → 폰에서 숫자 키패드가 뜬다.
+   · 붙여넣기·자동완성으로 들어온 글자까지 oninput 에서 지운다 (커서 위치는 그대로). */
+function ptOnlyDigits(el) {
+  if (!el) return;
+  const v = el.value || '';
+  const d = v.replace(/\D/g, '');
+  if (d === v) return;
+  let at = 0;
+  try { at = el.selectionStart || 0; } catch (e) { at = v.length; }
+  const keep = v.slice(0, at).replace(/\D/g, '').length;
+  el.value = d;
+  try { el.setSelectionRange(keep, keep); } catch (e) { }
+}
+const PT_RE = /^\d{4,}$/;
+
 /* ---------- 🔐 보관함 모달 ---------- */
 /* reset=true 는 모달을 열 때만 — 자동 저장이 끝나 시각만 새로 고칠 때(reset=false)
    는 사용자가 입력 중인 칸과 안내문을 건드리지 않는다 */
@@ -23479,7 +23693,8 @@ async function ptRegister() {
   const pw2 = ($('ptPw2').value || '');
   const msg = $('ptMsg');
   msg.className = 'pt-msg';
-  if (pw.length < 4) { msg.textContent = '비밀번호는 4자 이상으로 정해 주세요'; try { sfxBlip(); } catch (e) { } return; }
+  if (pw.length < 4) { msg.textContent = '비밀번호는 숫자 4자리 이상으로 정해 주세요'; try { sfxBlip(); } catch (e) { } return; }
+  if (!PT_RE.test(pw)) { msg.textContent = '비밀번호는 숫자만 넣을 수 있어요 · 숫자 4자리 이상'; try { sfxBlip(); } catch (e) { } return; }
   if (pw !== pw2) { msg.textContent = '두 비밀번호가 서로 달라요'; try { sfxBlip(); } catch (e) { } return; }
   const btn = $('ptReg');
   btn.disabled = true; btn.textContent = '저장하는 중…';
@@ -23548,7 +23763,9 @@ async function ptChangePw() {
   const msg = $('ptMsg2');
   msg.className = 'pt-msg';
   if (!oldPw) { msg.textContent = '지금 비밀번호를 넣어 주세요'; return; }
-  if (n1.length < 4) { msg.textContent = '새 비밀번호는 4자 이상으로 정해 주세요'; return; }
+  if (!/^\d+$/.test(oldPw)) { msg.textContent = '지금 비밀번호는 숫자만 넣을 수 있어요'; return; }
+  if (n1.length < 4) { msg.textContent = '새 비밀번호는 숫자 4자리 이상으로 정해 주세요'; return; }
+  if (!PT_RE.test(n1)) { msg.textContent = '새 비밀번호는 숫자만 넣을 수 있어요 · 숫자 4자리 이상'; return; }
   if (n1 !== n2) { msg.textContent = '새 비밀번호가 서로 달라요'; return; }
   const btn = $('ptChangeGo');
   btn.disabled = true; btn.textContent = '바꾸는 중…';
@@ -23593,6 +23810,7 @@ async function lockSubmit() {
   const msg = $('lockMsg');
   if (!nick) { msg.className = 'lk-msg'; msg.textContent = '닉네임을 입력해 주세요'; return; }
   if (!pw) { msg.className = 'lk-msg'; msg.textContent = '비밀번호를 입력해 주세요'; return; }
+  if (!/^\d+$/.test(pw)) { msg.className = 'lk-msg'; msg.textContent = '비밀번호는 숫자만 넣을 수 있어요'; try { sfxBlip(); } catch (e) { } return; }
   const btn = $('lockGo');
   btn.disabled = true; btn.textContent = '확인 중…';
   msg.className = 'lk-msg'; msg.textContent = '';
