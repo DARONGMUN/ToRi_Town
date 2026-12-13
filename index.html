@@ -23227,6 +23227,13 @@ function acctSnapshot() {
   return { v: 1, name: state.name || '', riff: state.riff | 0, at: new Date().toISOString(), keys: keys };
 }
 
+/* 비교용 지문 — 'at'(보낸 시각)은 매번 달라지므로 뺀다.
+   이걸 그대로 비교하면 가만히 있어도 3.5초마다 저장하게 된다. */
+function acctSig(snap) {
+  const s = snap || {};
+  return JSON.stringify({ n: s.name || '', r: s.riff | 0, k: s.keys || {} });
+}
+
 /* 저장본을 이 기기에 그대로 쓴다 — 새로고침하면 모든 모듈이 이 값을 읽는다 */
 function acctApply(data) {
   const keys = (data && data.keys) || {};
@@ -23286,7 +23293,7 @@ const Account = {
   /* 이 기기 기록과 서버 기록 중 어느 쪽이 최신인지 한 번 확인한다 */
   async reconcile() {
     const me = this.me;
-    this.last = JSON.stringify(acctSnapshot());
+    this.last = acctSig(acctSnapshot());
     let res = null;
     try { res = await acctRpc('tori_login_account', { p_nick: me.nick, p_hash: me.hash }); } catch (e) { return; }
     if (!res) return;
@@ -23312,9 +23319,10 @@ const Account = {
   tick() {
     if (!this.me || !this.me.hash || this.busy || this.paused) return;
     if (!state.entered || !state.name || state.name !== this.me.nick) return;
-    const snap = JSON.stringify(acctSnapshot());
-    if (snap === this.last) return;
-    this.pending = snap;
+    const snap = acctSnapshot();
+    const sig = acctSig(snap);
+    if (sig === this.last) return;
+    this.pending = JSON.stringify(snap);
     if (!this.timer) {
       this.timer = setTimeout(() => { this.timer = 0; this.flush(); }, 1500);
     }
@@ -23327,7 +23335,7 @@ const Account = {
     try {
       const res = await acctRpc('tori_save_account', { p_nick: me.nick, p_hash: me.hash, p_data: JSON.parse(snap) });
       if (res && res.ok) {
-        this.last = snap;
+        this.last = acctSig(JSON.parse(snap));
         me.savedAt = res.updated_at || new Date().toISOString();
         this.keep();
         this.refresh();
@@ -23347,7 +23355,7 @@ const Account = {
     try {
       const res = await acctRpc('tori_save_account', { p_nick: me.nick, p_hash: me.hash, p_data: JSON.parse(snap) });
       if (res && res.ok) {
-        this.last = snap;
+        this.last = acctSig(JSON.parse(snap));
         me.savedAt = res.updated_at || new Date().toISOString();
         this.keep(); this.paused = false; this.refresh();
         return true;
@@ -23368,7 +23376,7 @@ const Account = {
     try { res = await acctRpc('tori_register_account', { p_nick: nick, p_hash: hash, p_data: data }); } catch (e) { return { ok: false, error: 'net' }; }
     if (res && res.ok) {
       this.me = { nick: nick, hash: hash, savedAt: res.updated_at || new Date().toISOString() };
-      this.last = JSON.stringify(data);
+      this.last = acctSig(data);
       this.paused = false;
       this.keep();
     }
