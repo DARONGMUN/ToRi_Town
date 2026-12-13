@@ -54,8 +54,18 @@
 
 ## 배포
 
+- `DARONGMUN/ToRi_Town` `main` 커밋 `d4bd166` → GitHub Pages 빌드 `built`(같은 커밋).
+- 라이브 https://darongmun.github.io/ToRi_Town/ `index.html` 이 로컬과 **바이트 동일**(2,000,411 bytes).
+- 라이브에서 다시 열어 확인: 뜨개 전시판 `0점 전시 중`·카드 0장, 채팅 펼침 `--dock` 72px →
+  340px 밀림에도 72px → `보내기`·키보드 닫힘 뒤 109px(채팅창 99px+10)로 내려앉음,
+  조이스틱 아래끝 691px ↔ 채팅창 위 736.7px(46px 틈), 입력창 16px, 페이지/콘솔 오류 0.
+- 화면 크기 390×844 · 390×640 · 844×390 · 1280×720 모두 오류 0(가로모드는 상한 90px 로
+  채팅창과 18px 틈). 잡화점 코디 `무스탕`·`볼캡` 두 종 그대로(`c3`·`c4` `hide: 1`).
 - `work/ToRi_Town/index.html` = `work/pixel-music-world/index.html` (md5 동일).
 - `work/v271/` 는 건드리지 않았다.
+- 검수 중 WebSocket/REST 를 막고 돌려 Supabase 에는 아무것도 남기지 않았다(단일 플레이).
 
-검수 이미지: `downloads/v27_9_chat_hud_fix.png` (전송·키보드 닫힘 뒤 정상 하단 위치),
-`downloads/v27_9_chat_hud_fix_long.png` (로그가 길어진 뒤).
+검수 이미지: `downloads/v27_9_chat_hud_fix.png` (배포된 라이브 빌드, 전송·키보드 닫힘 뒤 정상 하단 위치),
+`downloads/v27_9_chat_hud_fix_local.png` (로컬 빌드 같은 장면),
+`downloads/v27_9_chat_hud_fix_long.png` (로그가 길어진 뒤),
+`downloads/v27_9_knit_clean_live.png` (라이브 뜨개 전시판 — 샘플 0점).
