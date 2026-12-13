@@ -64,9 +64,16 @@ Chromium 에는 아이폰 키보드가 없으므로 `window.visualViewport` 를 
 
 ## 배포
 
+- `DARONGMUN/ToRi_Town` `main` 커밋 `0ac674b` → GitHub Pages 빌드 `built`(같은 커밋).
+- 라이브 https://darongmun.github.io/ToRi_Town/ `index.html` 이 로컬과 **바이트 동일**(2,001,778 bytes).
+- 라이브에서 키보드 열림(vv 500)을 재현: `--kb` 344px · 채팅 바 아래끝 492(=키보드 윗변 500 보다 위) ·
+  `--dock` 72px 그대로 · 이모트 `opacity 0`. 키보드 닫힘+blur: `--kb` 0px ·
+  `--dock` 109px(채팅 로그 한 줄 99px+10) · 조이스틱 591–691 · 점프 593 · `scrollY` 0 · 오류 0.
+- 화면 크기 390×844 · 390×640 · 844×390 · 1280×720 모두 오류 0(가로모드 dock 상한 90px).
 - `work/ToRi_Town/index.html` = `work/pixel-music-world/index.html` (md5 동일). `work/v271/` 는 그대로.
 - 검수 중 WebSocket/REST 를 막고 돌려 Supabase 에는 아무것도 남기지 않았다.
 
-검수 이미지: `downloads/v27_9_chat_keyboard.png` (키보드 열림 — 입력창·보내기가 키보드 위),
-`downloads/v27_9_chat_keyboard_closed.png` (키보드 닫힘 — 버튼 원위치),
-`downloads/v27_9_chat_hud_fix.png` (전송·키보드 닫힘 뒤 라이브 화면).
+검수 이미지: `downloads/v27_9_chat_keyboard.png` (배포된 라이브, 키보드 열림 — 입력창·보내기가 키보드 위),
+`downloads/v27_9_chat_keyboard_closed.png` (로컬, 키보드 닫힘 — 버튼 원위치),
+`downloads/v27_9_chat_hud_fix.png` (배포된 라이브, 전송·키보드 닫힘 뒤 정상 하단),
+`downloads/v27_9_chat_keyboard_local.png` (로컬 키보드 열림).
