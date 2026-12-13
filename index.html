@@ -10726,8 +10726,136 @@ const RhythmBoard = {
   },
   best(inst, style) { const t = this.top(inst, style, 1); return t.length ? t[0] : null; },
 };
+/* ============================================================
+   v27.13 — 순위표는 이제 '마을 공용'이다.
+   예전(v25.10~v27.12)의 RhythmCloud 는 이름만 클라우드였고 localStorage 만
+   읽고 썼다. 그래서 진짜토리 님이 자기 폰에서 1등을 해도 다롱 님 화면에는
+   안 보였다(각자 기기의 기록만 보였다).
+   · 서버 표 public.town_scores 가 있으면 그것을 읽고 쓴다 (sql/v27_13_scores.sql)
+   · 표가 아직 없으면(404) 이 기기 기록만 쓴다 — 게임은 그대로 돈다
+   ============================================================ */
 const RhythmCloud = {
-  async saveScore(inst, style, entry) { return RhythmBoard.add(inst, style, entry); },
+  ok: null,                 /* null = 아직 모름 · true = 서버 사용 · false = 이 기기만 */
+  cache: {},                /* 'bass:tile' → { rows, ts } */
+  TTL: 20000,
+  headers() {
+    try { return { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }; }
+    catch (e) { return null; }
+  },
+  async probe() {
+    if (this.ok !== null) return this.ok;
+    const h = this.headers();
+    if (!h || typeof fetch !== 'function') { this.ok = false; return false; }
+    try {
+      const r = await fetch(SB_URL + '/rest/v1/town_scores?select=inst&limit=1', { headers: h, cache: 'no-store' });
+      this.ok = !!r.ok;
+    } catch (e) { this.ok = false; }
+    if (this.ok) { try { this.syncAll(); } catch (e) { } }
+    return this.ok;
+  },
+  cleanRow(e) {
+    return RhythmBoard.clean({
+      name: e.nick || e.name, score: e.score, acc: e.acc, combo: e.combo,
+      ts: Date.parse(e.updated_at || e.created_at || '') || 0,
+      inst: e.inst, style: e.style, mode: e.mode,
+    });
+  },
+  merge(local, remote) {
+    const out = (local || []).slice();
+    for (const r of (remote || [])) {
+      const same = out.some(x => x.name === r.name && x.score === r.score && x.acc === r.acc);
+      if (!same) out.push(r);
+    }
+    return out.sort((a, b) => b.score - a.score || b.acc - a.acc || a.ts - b.ts).slice(0, 20);
+  },
+  /* 화면에 바로 보여 줄 줄 (서버 응답이 있으면 그것, 없으면 이 기기 기록) */
+  view(inst, style, n) {
+    const c = this.cache[rhBoardKey(inst, style)];
+    return (c ? c.rows : RhythmBoard.top(inst, style, 20)).slice(0, n || 8);
+  },
+  /* 서버에서 한 번 받아 캐시하고, 다 받으면 done() 으로 화면을 다시 그린다 */
+  refresh(inst, style, done) {
+    const k = rhBoardKey(inst, style);
+    const c = this.cache[k];
+    const now = Date.now();
+    if (c && now - c.ts < this.TTL) return;
+    if (c && c.busy) return;
+    this.cache[k] = { rows: c ? c.rows : RhythmBoard.top(inst, style, 20), ts: now, busy: true };
+    (async () => {
+      try {
+        if (await this.probe()) {
+          const r = await fetch(SB_URL + '/rest/v1/town_scores?inst=eq.' + encodeURIComponent(inst) +
+            '&style=eq.' + encodeURIComponent(style) + '&select=*&order=score.desc,acc.desc&limit=8',
+            { headers: this.headers(), cache: 'no-store' });
+          if (r.ok) {
+            const rows = (await r.json()).map(e => this.cleanRow(e));
+            this.cache[k] = { rows: this.merge(RhythmBoard.top(inst, style, 20), rows), ts: Date.now(), busy: false };
+            if (typeof done === 'function') { try { done(); } catch (e) { } }
+            return;
+          }
+        }
+      } catch (e) { }
+      const prev = this.cache[k] || {};
+      this.cache[k] = { rows: prev.rows || RhythmBoard.top(inst, style, 20), ts: now, busy: false };
+    })();
+  },
+  /* 한 판 끝나면 서버에도 올린다 (최고 기록만 남기는 RPC) */
+  push(inst, style, entry) {
+    const k = rhBoardKey(inst, style);
+    if (this.cache[k]) delete this.cache[k];
+    if (entry && entry.mode === 'practice') return;
+    (async () => {
+      try {
+        if (!(await this.probe())) return;
+        const body = {
+          p_nick: String(entry.name || '토리').slice(0, 10), p_inst: inst, p_style: style,
+          p_score: Math.max(0, Math.round(+entry.score || 0)),
+          p_acc: Math.max(0, Math.min(100, Math.round(+entry.acc || 0))),
+          p_combo: Math.max(0, Math.round(+entry.combo || 0)),
+          p_mode: entry.mode === 'practice' ? 'practice' : 'show',
+        };
+        await fetch(SB_URL + '/rest/v1/rpc/save_town_score', {
+          method: 'POST', headers: this.headers(), cache: 'no-store', body: JSON.stringify(body),
+        });
+      } catch (e) { }
+    })();
+  },
+  /* v27.13 — 한 번 붙으면 이 기기에 쌓아 둔 지난 기록도 서버로 올려 준다
+     (하루에 한 번만) */
+  syncAll() {
+    if (this.synced) return;
+    this.synced = true;
+    const today = new Date().toISOString().slice(0, 10);
+    try { if (localStorage.getItem('pixelmusic.rhythm.synced.v1') === today) return; } catch (e) { }
+    (async () => {
+      try {
+        if (!(await this.probe())) return;
+        if (typeof state === 'undefined' || !state.name) return;
+        const all = RhythmBoard.all();
+        for (const k in all) {
+          const rows = all[k];
+          if (!rows || !rows.length) continue;
+          const parts = k.split(':');
+          const best = rows.slice().sort((a, b) => b.score - a.score || b.acc - a.acc)[0];
+          try {
+            await fetch(SB_URL + '/rest/v1/rpc/save_town_score', {
+              method: 'POST', headers: this.headers(), cache: 'no-store',
+              body: JSON.stringify({
+                p_nick: String(state.name).slice(0, 10), p_inst: parts[0], p_style: parts[1],
+                p_score: Math.max(0, Math.round(+best.score || 0)),
+                p_acc: Math.max(0, Math.min(100, Math.round(+best.acc || 0))),
+                p_combo: Math.max(0, Math.round(+best.combo || 0)), p_mode: 'show',
+              }),
+            });
+          } catch (e) { }
+        }
+        try { localStorage.setItem('pixelmusic.rhythm.synced.v1', today); } catch (e) { }
+      } catch (e) { }
+    })();
+  },
+  /* 이 기기 기록만 쓸 때는 true */
+  localOnly() { return this.ok === false; },
+  async saveScore(inst, style, entry) { const p = RhythmBoard.add(inst, style, entry); try { this.push(inst, style, entry); } catch (e) { } return p; },
   async fetchScores(inst, style) { return RhythmBoard.top(inst, style); },
 };
 
@@ -11741,6 +11869,8 @@ function rhFinish() {
     riff = 20 + Math.round(RH.score / 220) + (acc >= 0.95 ? 30 : 0);
     const entry = { name: state.name, score: RH.score, acc: Math.round(acc * 100), combo: RH.maxCombo, ts: Date.now(), inst: RH.inst, style: RH.style, mode: RH.mode };
     place = RhythmBoard.add(RH.inst, RH.style, entry);
+    /* v27.13 — 마을 공용 순위표에도 올린다 (서버 표가 없으면 그냥 이 기기 기록) */
+    try { RhythmCloud.push(RH.inst, RH.style, entry); } catch (e) { }
     addRiff(riff, true);
   }
   RH.result = { acc, rank, riff, place, total };
@@ -11751,19 +11881,46 @@ function showResult() {
   const r = RH.result, I = INSTRUMENTS[RH.inst];
   const accP = Math.round(r.acc * 100);
   const rankColor = { S: '#ffd166', A: '#8ef0c4', B: '#7fb4ff', C: '#c9a4d8', D: '#ff9c9c' }[r.rank];
-  const board = RhythmBoard.top(RH.inst, RH.style, 3);
+  const board = RhythmCloud.view(RH.inst, RH.style, 3);
   const S = RH_STYLES[RH.style] || RH_STYLES.tile;
+  /* 순위표에 몇 위로 올랐는지 — 서버 기록까지 합친 목록에서 센다 */
+  const placeNow = () => {
+    try {
+      const all = RhythmCloud.view(RH.inst, RH.style, 20);
+      const i = all.findIndex(e => e.name === state.name && e.score === RH.score);
+      return i >= 0 ? i + 1 : r.place;
+    } catch (e) { return r.place; }
+  };
   const boardRows = board.map((e, i) =>
     '<div class="lb-row' + (e.name === state.name && e.score === RH.score ? ' me' : '') + '">' +
     '<div class="rk">' + (i + 1) + '</div><div class="nm">' + escapeHtml(e.name) + '<div class="meta">' + e.combo + ' COMBO · ' + e.acc + '%</div></div>' +
     '<div class="sc">' + e.score.toLocaleString('ko-KR') + '</div></div>').join('');
+  /* v27.13 — 서버 순위표를 받아 오면 이 카드의 목록만 다시 그린다 */
+  try {
+    RhythmCloud.refresh(RH.inst, RH.style, () => {
+      if (!RH.open || !rhEls || !rhEls.result.classList.contains('show')) return;
+      const box = rhEls.result.querySelector('.rh-board .lb-list');
+      if (!box) return;
+      const rows = RhythmCloud.view(RH.inst, RH.style, 3).map((e, i) =>
+        '<div class="lb-row' + (e.name === state.name && e.score === RH.score ? ' me' : '') + '">' +
+        '<div class="rk">' + (i + 1) + '</div><div class="nm">' + escapeHtml(e.name) + '<div class="meta">' + e.combo + ' COMBO · ' + e.acc + '%</div></div>' +
+        '<div class="sc">' + e.score.toLocaleString('ko-KR') + '</div></div>').join('');
+      box.innerHTML = rows || '<div class="lb-empty">아직 기록이 없어요</div>';
+      const riff = rhEls.result.querySelector('#rhRiff');
+      if (riff && RH.mode === 'show') {
+        const all = RhythmCloud.view(RH.inst, RH.style, 20);
+        const idx = all.findIndex(e => e.name === state.name && e.score === RH.score);
+        riff.textContent = '🎵 리프 +' + r.riff + (idx >= 0 ? '  ·  순위표 ' + (idx + 1) + '위 등록' : '');
+      }
+    });
+  } catch (e) { }
   rhEls.result.innerHTML = '<div class="rh-card">' +
     '<div class="rk-title">' + (RH.mode === 'practice' ? 'PRACTICE COMPLETE' : 'STAGE CLEAR') + ' · ' + I.icon + ' ' + I.name + ' · ' + S.name + '</div>' +
     '<div class="rk-rank" style="color:' + rankColor + '">' + r.rank + '</div>' +
     '<div class="rk-score">' + RH.score.toLocaleString('ko-KR') + '</div>' +
     '<div class="rk-line"><span>SUPER ' + (RH.superP || 0) + '</span><span>PERFECT ' + RH.perfect + '</span><span>GOOD ' + RH.good + '</span><span>MISS ' + RH.miss + '</span><span>MAX ' + RH.maxCombo + ' COMBO</span><span>정확도 ' + accP + '%</span></div>' +
     (RH.mode === 'show'
-      ? '<div class="rk-riff">🎵 리프 +' + r.riff + (r.place ? '  ·  순위표 ' + r.place + '위 등록' : '') + '</div>'
+      ? '<div class="rk-riff" id="rhRiff">🎵 리프 +' + r.riff + (placeNow() ? '  ·  순위표 ' + placeNow() + '위 등록' : '') + '</div>'
       : '<div class="rk-riff" style="color:#cbbce6">연습 모드 — 리프와 순위표는 공연모드에서 쌓여요</div>') +
     '<div class="rh-board show"><div class="bh">🏆 ' + I.name + ' × ' + S.name + ' TOP 3</div><div class="lb-list">' + (boardRows || '<div class="lb-empty">아직 기록이 없어요</div>') + '</div></div>' +
     '<div class="rk-btns"><button id="rhAgain" class="pri">다시 하기</button>' +
@@ -21710,16 +21867,20 @@ function renderLeaderboard() {
   }
   const S = RH_STYLES[lbStyle];
   if (sub) sub.textContent = S.icon + ' ' + S.name + ' · 최고 기록';
-  const rows = RhythmBoard.top(lbInst, lbStyle, 8);
+  const rows = RhythmCloud.view(lbInst, lbStyle, 8);
   if (!rows.length) {
     list.innerHTML = '<div class="lb-empty">아직 기록이 없어요</div>';
-    return;
+  } else {
+    list.innerHTML = rows.map((e, i) =>
+      '<div class="lb-row' + (e.name === state.name ? ' me' : '') + '">' +
+      '<div class="rk">' + (i + 1) + '</div>' +
+      '<div class="nm">' + escapeHtml(e.name) + '<div class="meta">' + new Date(e.ts).toLocaleDateString('ko-KR') + ' · ' + e.acc + '% · ' + e.combo + ' COMBO</div></div>' +
+      '<div class="sc">' + e.score.toLocaleString('ko-KR') + '</div></div>').join('');
   }
-  list.innerHTML = rows.map((e, i) =>
-    '<div class="lb-row' + (e.name === state.name ? ' me' : '') + '">' +
-    '<div class="rk">' + (i + 1) + '</div>' +
-    '<div class="nm">' + escapeHtml(e.name) + '<div class="meta">' + new Date(e.ts).toLocaleDateString('ko-KR') + ' · ' + e.acc + '% · ' + e.combo + ' COMBO</div></div>' +
-    '<div class="sc">' + e.score.toLocaleString('ko-KR') + '</div></div>').join('');
+  /* v27.13 — 마을 공용 순위표를 받아 와서 다시 그린다 */
+  try {
+    RhythmCloud.refresh(lbInst, lbStyle, () => { if (state.modal === 'lbModal') renderLeaderboard(); });
+  } catch (e) { }
 }
 
 /* ---------- concert select ---------- */
@@ -21760,15 +21921,19 @@ function renderConcert() {
       srow.appendChild(b);
     });
   }
-  const top = RhythmBoard.best(csInst, csStyle);
+  const rows = RhythmCloud.view(csInst, csStyle, 3);
+  const top = rows[0] || null;
   if (best) {
-    const rows = RhythmBoard.top(csInst, csStyle, 3);
     const lab = rhBoardLabel(csInst, csStyle);
     best.innerHTML = top
       ? '🏆 ' + lab + ' 최고 ' + escapeHtml(rows[0].name) + ' · ' + top.score.toLocaleString('ko-KR') + '점' +
         (rows.length > 1 ? '<span class="cs-top3">' + rows.map((e, i) => (i + 1) + '. ' + escapeHtml(e.name) + ' ' + e.score.toLocaleString('ko-KR')).join(' · ') + '</span>' : '')
       : '🏆 ' + lab + ' — 아직 기록이 없어요';
   }
+  /* v27.13 — 마을 공용 순위표를 받아 와서 다시 그린다 */
+  try {
+    RhythmCloud.refresh(csInst, csStyle, () => { if (state.modal === 'concertModal') renderConcert(); });
+  } catch (e) { }
 }
 function startRhythmFromModal(mode) {
   const inst = csInst;

@@ -89,6 +89,41 @@ try { RhythmAudio.__resumeAt = Math.max(0, RhythmAudio.time || 0); } catch (e) {
 
 ---
 
+## 7. 🎼 순위표 — 진짜토리 기록이 왜 안 보였나 (서버에 아무것도 없었다)
+
+**원인: 순위표가 서버에 저장된 적이 없다.**
+
+- `RhythmCloud` 는 v25.10 부터 이름만 클라우드였고, 실제로는 `RhythmBoard`(localStorage)를 그대로 감싼 껍데기였다.
+  ```js
+  // v25.10 ~ v27.12
+  const RhythmCloud = {
+    async saveScore(inst, style, entry) { return RhythmBoard.add(inst, style, entry); },
+    async fetchScores(inst, style) { return RhythmBoard.top(inst, style); },
+  };
+  ```
+- 그래서 진짜토리 님이 **자기 폰에서** 16개 순위표 1등을 해도 그 기록은 그 폰의 localStorage 에만 남았고, 다롱 님 화면은 다롱 님 폰의 기록만 읽었다.
+- 서버 확인(GET, 쓰기 0건): `town_sheet` · `town_guestbook` · `town_minirooms` · `town_miniroom_guestbook` · `town_accounts` 는 있고, **점수 표는 어떤 이름으로도 없다**(`town_scores`·`scores`·`rhythm_scores` … 모두 `PGRST205` 404). 즉 진짜토리 님의 기록은 서버에 **0건**이다.
+- publishable 키로는 표를 만들 수 없어(DDL 권한 없음) SQL 을 준비했다: **`sql/v27_13_scores.sql`** — v27.6 계정 표와 같은 방식으로 대롱 님이 Supabase SQL Editor 에서 한 번 실행하면 된다.
+
+### 고침 — 클라이언트는 이제 진짜로 서버를 읽고 쓴다
+
+- `RhythmCloud.probe()` : `town_scores` 가 있는지 한 번 확인(없으면 404 → 이 기기 기록만, 게임은 그대로).
+- 한 판이 끝나면 `save_town_score` RPC 로 올린다(파트·스타일·닉네임당 **최고 기록 한 줄**만, 연습모드는 제외).
+- 결과 카드·콘서트 선택창·순위표 창은 서버 기록과 이 기기 기록을 합쳐서 보여 주고(`RhythmCloud.view`), 서버 응답이 오면 그 목록만 다시 그린다.
+- 순위표가 붙으면 **이 기기에 쌓아 둔 지난 기록도 하루 한 번 자동으로 올린다**(`syncAll`) — 그래서 진짜토리 님이 다시 플레이하지 않아도, 그 폰에서 한 번 접속하기만 하면 서버에 기록이 올라가 다롱 님 화면에도 보인다.
+- 결과 카드의 "순위표 N위 등록"도 서버 기록까지 합친 목록에서 다시 센다.
+
+### 검증 (모의 서버로 확인)
+
+| 확인 | 결과 |
+|---|---|
+| 표가 없을 때(실제 404) | `RhythmCloud.ok=false`, 이 기기 기록만 표시, pageerror 0, 404 반복 없음(1회만) ✅ |
+| 표가 있을 때(모의 응답) | 순위표 창에 `1 진짜토리 98,765` · `2 아둔토리다스 54,321` 표시 ✅ |
+| 한 판 종료 후 업로드 | `POST /rest/v1/rpc/save_town_score` body `{p_nick:'배토리', p_inst:'bass', p_style:'tile', p_score:12345, p_acc:14, p_combo:40, p_mode:'show'}` ✅ |
+| 결과 카드 | 서버 2명 + 나 = 3줄, `순위표 3위 등록` ✅ |
+
+---
+
 ## 검증 (로컬 정적 서버 · Supabase 요청 전부 차단 · 쓰기 0건)
 
 | 확인 | 결과 |
@@ -112,5 +147,6 @@ try { RhythmAudio.__resumeAt = Math.max(0, RhythmAudio.time || 0); } catch (e) {
 - `work/pixel-music-world/index.html` 동일 내용 동기화(md5 일치). `c3`(별 비니)·`c4`(헤드폰) `hide: 1` 유지, `work/v271/` 무변경.
 
 ## 남은 것
+- **다롱 님께 한 번 부탁할 것**: Supabase 대시보드 → SQL Editor 에서 `sql/v27_13_scores.sql` 실행(표 하나 만들기). 그 뒤로는 16개 순위표가 마을 공용이 된다. 실행 전에도 게임은 지금처럼 이 기기 기록으로 정상 동작한다.
 - 진짜토리 님이 쓰는 기기가 iOS 라면, 화면 잠금 뒤 복귀는 실기기에서 한 번 더 확인하면 좋다(헤드리스로는 AudioContext 정지를 시뮬레이션해 검증했다).
 - 말풍선이 3줄 이상이면 캐릭터 위쪽을 꽤 덮는다 — 필요하면 2줄 + 아래로 확장도 고려.
