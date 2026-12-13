@@ -226,7 +226,8 @@ body.entry #hud,body.entry #decoBar{display:none;}
 #chatBar.collapsed .chat-row{display:none;}
 .chat-row{display:flex;gap:6px;align-items:center;}
 #chatInput{flex:1;min-width:0;background:var(--cream);border:2.5px solid var(--brown);border-radius:999px;
-  padding:8px 14px;font:inherit;font-size:12px;color:var(--brown);outline:none;box-shadow:var(--shadow);}
+  /* v27.9.1 — 16px 미만이면 아이폰 사파리가 포커스 때 자동 줌을 걸어 화면이 어긋난다 */
+  padding:6px 14px;font:inherit;font-size:16px;line-height:1.25;color:var(--brown);outline:none;box-shadow:var(--shadow);}
 #chatInput::placeholder{color:#a3906c;}
 #chatInput:focus{border-color:var(--olive);box-shadow:var(--shadow),0 0 0 2px rgba(184,199,154,.7);}
 #chatSend{background:radial-gradient(circle at 38% 26%,#e2683f,#c94a29 70%,#a33a1d 100%);
@@ -22338,6 +22339,9 @@ const Chat = {
     this.add(state.name, text, true, state.scene);
     addBubble('player', text.length > 18 ? text.slice(0, 18) + '…' : text, 3.2, 'text');
     sfxBlip();
+    /* v27.9.1 — 전송 직후 키보드가 닫히며 사파리가 페이지를 밀어 둔 것을 되돌리고
+       조이스틱·점프 버튼을 제자리(채팅창 높이만큼)로 다시 앉힌다 */
+    if (typeof refreshChatDockSoon === 'function') refreshChatDockSoon();
     /* hook for the future net layer: server echoes arrive as a 'net' event */
     try {
       window.dispatchEvent(new CustomEvent('net', { detail: { type: 'chat', from: state.name, text: text, local: true } }));
@@ -22379,18 +22383,54 @@ function updateChatDock() {
   const open = !bar.classList.contains('collapsed');
   let dock = 0;
   if (open && state.entered) {
-    const r = bar.getBoundingClientRect();
+    /* v27.9.1 — 채팅창이 실제로 차지하는 높이만큼만 올린다.
+       예전엔 dock = vh - rect.top 이라, 아이폰 사파리가 입력창에 포커스를 주며 페이지를
+       밀어 올리거나 키보드 때문에 page/layout viewport 가 줄면
+       키보드 높이까지 --dock 에 섞여 조이스틱·점프가 화면 위로 날아갔다(닫아도 안 돌아옴).
+       offsetHeight 는 스크롤·visual viewport 와 무관해서 같은 상황이 생기지 않는다. */
+    const h = Math.round(bar.offsetHeight || (bar.getBoundingClientRect().height) || 0);
     const vh = (cam && cam.vh) || window.innerHeight || 844;
-    dock = Math.max(0, Math.round(vh - r.top));
+    /* 상한: 화면 위쪽 40%까지만 — 미니맵·리프·이모트 HUD 를 덮지 않는다 */
+    const cap = Math.max(0, Math.min(Math.round(vh * 0.40), Math.round(vh - 300)));
+    dock = Math.max(0, Math.min(h + 10, cap));
   }
   root.style.setProperty('--dock', dock + 'px');
   if (document.body) document.body.classList.toggle('chat-open', open && state.entered);
 }
+
+/* v27.9.1 — 아이폰 사파리: 입력창 포커스/블러·전송 뒤에 페이지가 밀려 있으면 되돌리고
+   버튼 높이를 다시 잡는다. (scrollTo 즉시 + rAF + 120ms·350ms) */
+function resetLayoutScroll() {
+  const y = window.scrollY || window.pageYOffset || 0;
+  const de = document.documentElement, bd = document.body;
+  const st = (de && de.scrollTop) || (bd && bd.scrollTop) || 0;
+  if (y > 0 || st > 0) {
+    try { window.scrollTo(0, 0); } catch (e) { }
+    if (de) de.scrollTop = 0;
+    if (bd) bd.scrollTop = 0;
+  }
+}
+function refreshChatDock() {
+  resetLayoutScroll();
+  updateChatDock();
+}
+function refreshChatDockSoon() {
+  refreshChatDock();
+  try { requestAnimationFrame(refreshChatDock); } catch (e) { }
+  setTimeout(refreshChatDock, 120);
+  setTimeout(refreshChatDock, 350);
+}
 if (typeof ResizeObserver !== 'undefined' && $('chatBar')) {
   try { new ResizeObserver(() => updateChatDock()).observe($('chatBar')); } catch (e) { }
 }
-window.addEventListener('resize', () => updateChatDock());
-window.addEventListener('orientationchange', () => setTimeout(updateChatDock, 260));
+window.addEventListener('resize', () => refreshChatDockSoon());
+window.addEventListener('orientationchange', () => setTimeout(refreshChatDock, 260));
+/* 키보드가 열리며 페이지가 밀리면 바로 되돌리고 다시 잡는다 */
+window.addEventListener('scroll', () => { if (state.entered) refreshChatDock(); }, { passive: true });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => { if (state.entered) refreshChatDockSoon(); });
+  window.visualViewport.addEventListener('scroll', () => { if (state.entered) refreshChatDock(); });
+}
 
 /* ---------- jump button (v21: the run toggle is gone — walking is already
    quick, so the button is a 🦘 폴짝) ---------- */
@@ -22564,7 +22604,8 @@ if ($('chatInput')) {
     if (e.key === 'Escape') { e.preventDefault(); $('chatInput').blur(); }
     e.stopPropagation();
   });
-  $('chatInput').addEventListener('focus', () => toggleChat(false));
+  $('chatInput').addEventListener('focus', () => { toggleChat(false); if (typeof refreshChatDockSoon === 'function') refreshChatDockSoon(); });
+  $('chatInput').addEventListener('blur', () => { if (typeof refreshChatDockSoon === 'function') refreshChatDockSoon(); });
 }
 bindTap($('decoDone'), () => toggleDeco(false));
 bindTap($('decoClear'), () => {
