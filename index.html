@@ -96,8 +96,11 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .look-note b{color:var(--coral);}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
 
-#onlinePanel{background:var(--panel);border:1px solid rgba(246,240,220,.28);border-radius:12px;
-  padding:5px 9px 6px;min-width:104px;max-width:150px;color:#f3ecd6;backdrop-filter:blur(3px);}
+/* v27.10 — 지금 N명 패널: backdrop-filter:blur 를 걷어냈다 (다롱 님: 개구락지마을처럼
+   뒤 배경이 그대로 비치고, 캔버스가 움직여도 잔상 없이 바로 따라오게). */
+#onlinePanel{background:rgba(24,22,20,.42);border:1px solid rgba(246,240,220,.30);border-radius:12px;
+  padding:5px 9px 6px;min-width:104px;max-width:150px;color:#f3ecd6;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);}
 .on-head{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.2px;}
 .on-head b{font-weight:900;}
 .dot{width:6px;height:6px;border-radius:50%;background:#a8d47a;box-shadow:0 0 6px #a8d47a;display:inline-block;animation:pulse 1.6s infinite;}
@@ -171,11 +174,13 @@ body.entry #hud,body.entry #decoBar{display:none;}
 
 #joystick{position:absolute;left:14px;bottom:calc(var(--dock) + 46px);width:108px;height:108px;pointer-events:auto;touch-action:none;z-index:5;
   transition:bottom .18s ease;}
+/* v27.10 — 조이스틱: 흐림(blur) 없이 맑은 반투명 (개구락지마을 참고).
+   뒤 타일이 그대로 비치고, 움직일 때 잔상이 남지 않는다. */
 #stickBase{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 50% 42%,rgba(58,74,52,.58),rgba(30,38,30,.66) 72%);
-  border:2.5px solid rgba(246,240,220,.55);
-  box-shadow:0 3px 0 rgba(30,34,24,.35),inset 0 0 18px rgba(0,0,0,.28);
-  touch-action:none;backdrop-filter:blur(2px);}
+  background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.34),rgba(255,255,255,.22) 72%);
+  border:2.5px solid rgba(255,252,240,.85);
+  box-shadow:0 3px 0 rgba(30,34,24,.18),inset 0 0 14px rgba(0,0,0,.10);
+  touch-action:none;}
 #stickKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
   background:radial-gradient(circle at 38% 30%,#fffdf3,#efe3c4 62%,#d8c9a2 100%);
   border:2.5px solid rgba(59,51,40,.45);box-shadow:0 3px 0 rgba(40,40,28,.28);
@@ -5348,6 +5353,43 @@ function makeScene(def) {
     if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) return true;
     return !!S.solid[cy * S.cw + cx];
   };
+  /* v27.10 — 낮은 소품(벤치·표지판·화분·작은 탁자)은 solid 이면서 low 이기도 하다.
+     서 있을 때는 그대로 막히고, 점프로 떠 있는 동안(blockedBox 의 clearLow)에만
+     이 칸을 통과해 폴짝 넘어간다. 낮은 칸은 언제나 solid 이기도 하므로, 순간이동·
+     악보 자리 고르기·일어나기 같은 다른 길은 예전 그대로 막힌 채로 둔다. */
+  S.low = new Uint8Array(S.cw * S.ch);
+  /* 낮은 소품의 "그림 자리"를 px 사각형으로 등록해 둔다. 방의 충돌이 그림에서
+     파생(deriveSolids)되므로 실제 solid 칸은 나중에 만들어지고, applyLow 가
+     이 사각형 안에서 solid 인 칸만 low 로 표시한다. */
+  S.lowRects = [];
+  S._lowKeys = new Set();
+  S.blockLowPx = (x, y, w, h) => {
+    const key = [Math.round(x), Math.round(y), Math.round(w), Math.round(h)].join(',');
+    if (S._lowKeys.has(key)) return;
+    S._lowKeys.add(key);
+    S.lowRects.push([x, y, w, h]);
+  };
+  S.blockLow = (tx, ty, tw, th) => {
+    S.block(tx, ty, tw, th);
+    S.blockLowPx(tx * T, ty * T, (tw || 1) * T, (th || 1) * T);
+  };
+  S.applyLow = () => {
+    S.low.fill(0);
+    for (const [x, y, w, h] of S.lowRects) {
+      const cx0 = Math.floor(x / SUB), cx1 = Math.floor((x + w - 0.001) / SUB);
+      const cy0 = Math.floor(y / SUB), cy1 = Math.floor((y + h - 0.001) / SUB);
+      for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
+        if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) continue;
+        const k = cy * S.cw + cx;
+        if (S.solid[k]) S.low[k] = 1;
+      }
+    }
+  };
+  S.lowAtPx = (x, y) => {
+    const cx = Math.floor(x / SUB), cy = Math.floor(y / SUB);
+    if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) return false;
+    return !!S.low[cy * S.cw + cx];
+  };
   SCENES[def.id] = S;
   return S;
 }
@@ -5824,7 +5866,8 @@ const plaza = makeScene({
     for (const [rx, ry, rw, rh] of VILLAGE_PLAN.roads) dirtRoad(c, rx, ry, rw, rh);
 
     /* ---------- plaza furniture ---------- */
-    sprSignpost(c, 20 * T + 2, 19 * T + 6); S.block(20, 19, 1, 1);
+    /* v27.10 — 표지판은 낮은 소품: 걸으면 막히지만 점프하면 넘어간다 */
+    sprSignpost(c, 20 * T + 2, 19 * T + 6); S.blockLowPx(20 * T + 1, 19 * T + 5, 18, 17);
     /* v25.12 — 소원 분수: v25.11 의 나무 방명록 서가는 걷어냈다 (다롱 님:
        "분수가 있으니까 분수대에 동전 넣어서 소원비는 컨셉으로 방명록을
        표지판 대신"). 분수대 자체가 방명록이 된다. */
@@ -5835,10 +5878,12 @@ const plaza = makeScene({
     /* v18.1: the solid box now covers the whole 44 px bench drawing (it used
        to block two tiles, so the right third of every bench was walkable and
        nobody could stand in front of that end to sit) */
-    sprBench(c, 19.6 * T, 12.4 * T, 44); S.block(19, 12, 4, 1);
-    sprBench(c, 30.6 * T, 12.4 * T, 44); S.block(30, 12, 4, 1);
-    sprBench(c, 19.6 * T, 17.6 * T, 44); S.block(19, 17, 4, 1);
-    sprBench(c, 30.6 * T, 17.6 * T, 44); S.block(30, 17, 4, 1);
+    /* v27.10 — 벤치는 낮은 소품: 그림 자리(44x16 px)를 low 로 표시해 두고,
+       점프로 떠 있는 동안만 그 위를 넘어간다 */
+    sprBench(c, 19.6 * T, 12.4 * T, 44); S.blockLowPx(19.6 * T - 1, 12.4 * T, 46, 17);
+    sprBench(c, 30.6 * T, 12.4 * T, 44); S.blockLowPx(30.6 * T - 1, 12.4 * T, 46, 17);
+    sprBench(c, 19.6 * T, 17.6 * T, 44); S.blockLowPx(19.6 * T - 1, 17.6 * T, 46, 17);
+    sprBench(c, 30.6 * T, 17.6 * T, 44); S.blockLowPx(30.6 * T - 1, 17.6 * T, 46, 17);
 
     for (const [lx, ly] of [[17.2, 10.2], [34.6, 10.2], [17.2, 21.4], [34.6, 21.4], [24.4, 26.6], [29.6, 26.6]]) {
       sprLamp(c, lx * T, ly * T);
@@ -5855,7 +5900,7 @@ const plaza = makeScene({
     px(c, tx0 - 7, ty0 + 6, 2, 8, '#6b472e'); px(c, tx0 + 13, ty0 + 6, 2, 8, '#6b472e');
     circ(c, tx0 + 2, ty0 - 2, 7, '#c9a06a'); circ(c, tx0 + 2, ty0 - 2, 5, '#e0c191');
     px(c, tx0 - 1, ty0 - 4, 4, 3, '#f7ecd6');
-    S.block(31, 19, 2, 2);
+    S.blockLowPx(tx0 - 10, ty0 - 5, 26, 20);   /* v27.10 — 카페 탁자도 낮은 소품 */
 
     /* balloons by the east lane */
     for (let i = 0; i < 3; i++) {
@@ -6866,6 +6911,8 @@ function deriveSolids(S) {
   for (const d of S.doors) S.clear(d.x, d.y, d.w, d.h);
   for (const r of S.walkRects) S.clearPx(r[0], r[1], r[2], r[3]);
   S.derived = true;
+  /* v27.10 — 파생된 충돌 위에 "낮은 소품" 표시를 다시 얹는다 */
+  if (S.applyLow) S.applyLow();
 }
 
 function rebuildScene(id) {
@@ -7802,7 +7849,7 @@ function parseSeq(str) {
    ------------------------------------------------------------ */
 const SHEETS = [
   {
-    id: 's_dawn', name: '새벽 광장', ic: '🎼', col: '#ffe08a',
+    id: 's_dawn', name: '글렌 나 마라', ic: '🎼', col: '#ffe08a',
     tr: 0, song: 'GLEN NA MARA',
     place: '분수대 물가', hint: '광장 분수대 옆, 물이 튀는 자리',
     bpm: 76, wave: 'triangle', vol: 0.030,
@@ -7811,7 +7858,7 @@ const SHEETS = [
     chord: 'G4/2 B4/2 C5/2 D5/2',
   },
   {
-    id: 's_punk', name: '픽셀 펑크', ic: '🎸', col: '#ff9c6a',
+    id: 's_punk', name: '언브레이커블', ic: '🎸', col: '#ff9c6a',
     tr: 1, song: 'UNBREAKABLE',
     place: '공연장 뒤편', hint: '공연장 서쪽 담장 그늘',
     bpm: 132, wave: 'square', vol: 0.024,
@@ -7820,7 +7867,7 @@ const SHEETS = [
     chord: 'E4/2 D4/2 A3/2 B3/2',
   },
   {
-    id: 's_waltz', name: '분수 왈츠', ic: '🎶', col: '#a6d8ff',
+    id: 's_waltz', name: '클라우드', ic: '🎶', col: '#a6d8ff',
     tr: 2, song: 'Clowd',
     place: '벤치 아래', hint: '광장 서쪽 벤치 밑',
     bpm: 96, wave: 'sine', vol: 0.032,
@@ -7829,7 +7876,7 @@ const SHEETS = [
     chord: 'A3/3 D3/3 E3/3 A3/3',
   },
   {
-    id: 's_neon', name: '네온 로드', ic: '🌃', col: '#8ef0c4',
+    id: 's_neon', name: '나이트 시티', ic: '🌃', col: '#8ef0c4',
     tr: 3, song: 'Night City',
     place: '등불 아래', hint: '집터 골목 가로등 발치',
     bpm: 104, wave: 'sawtooth', vol: 0.020,
@@ -7838,7 +7885,7 @@ const SHEETS = [
     chord: 'B4/2 G4/2 A4/2 F#4/2',
   },
   {
-    id: 's_afternoon', name: '오후의 동요', ic: '☀️', col: '#ffd166',
+    id: 's_afternoon', name: '스위트 펌킨', ic: '☀️', col: '#ffd166',
     tr: 4, song: 'Sweet Pumpkin',
     place: '화단 속', hint: '아케이드 앞 화단 속',
     bpm: 108, wave: 'triangle', vol: 0.030,
@@ -7847,7 +7894,7 @@ const SHEETS = [
     chord: 'F4/2 C4/2 D4/2 Bb3/2',
   },
   {
-    id: 's_oldstory', name: '오래된 이야기', ic: '📖', col: '#d9b48f',
+    id: 's_oldstory', name: '올드 스토리', ic: '📖', col: '#d9b48f',
     tr: 5, song: 'Old Story',
     place: '집터 북쪽 담장', hint: '집터 구역 북쪽 오래된 담장 아래',
     bpm: 72, wave: 'triangle', vol: 0.030,
@@ -7856,7 +7903,7 @@ const SHEETS = [
     chord: 'A3/4 F3/4 C4/4 G3/4',
   },
   {
-    id: 's_starlit', name: '별빛 아르페지오', ic: '🌙', col: '#cbb6ff',
+    id: 's_starlit', name: '니브', ic: '🌙', col: '#cbb6ff',
     tr: 6, song: 'Neev',
     place: '나무 뒤', hint: '집터 구역 입구 큰 나무 아래',
     bpm: 68, wave: 'sine', vol: 0.030,
@@ -7865,7 +7912,7 @@ const SHEETS = [
     chord: 'D4/4 A4/4',
   },
   {
-    id: 's_lullaby', name: '뜨개 자장가', ic: '🧶', col: '#f4c8cc',
+    id: 's_lullaby', name: '바이 더 하스', ic: '🧶', col: '#f4c8cc',
     tr: 7, song: 'By the hearth',
     place: '안내판 뒤', hint: '광장 게시판 뒤편',
     bpm: 64, wave: 'sine', vol: 0.032,
@@ -7874,7 +7921,7 @@ const SHEETS = [
     chord: 'G4/4 E4/4 C4/4 D4/4',
   },
   {
-    id: 's_morning', name: '아침 산책', ic: '🌤️', col: '#bfe3a8',
+    id: 's_morning', name: '워킹 온 더 스노우', ic: '🌤️', col: '#bfe3a8',
     tr: 8, song: 'Walking on the Snow',
     place: '아케이드 뒤 골목', hint: '아케이드 동쪽 골목길',
     bpm: 112, wave: 'triangle', vol: 0.029,
@@ -7892,7 +7939,7 @@ const SHEETS = [
     chord: 'E3/2 A3/2 D3/2 G3/2',
   },
   {
-    id: 's_encore', name: '앵콜!', ic: '🔥', col: '#ff7ab6',
+    id: 's_encore', name: '매직 다이스', ic: '🔥', col: '#ff7ab6',
     tr: 10, song: 'Magic dice',
     place: '담장 아래', hint: '집터 구역 남쪽 담장 아래',
     bpm: 144, wave: 'square', vol: 0.022,
@@ -7901,7 +7948,7 @@ const SHEETS = [
     chord: 'A4/2 D4/2 E4/2 A4/2',
   },
   {
-    id: 's_dreamwalk', name: '꿈길 산책', ic: '💫', col: '#c9b6ff',
+    id: 's_dreamwalk', name: '드림 워크', ic: '💫', col: '#c9b6ff',
     tr: 11, song: 'Dream Walk',
     place: '분수대 동쪽 길', hint: '광장 동쪽 길가 돌담',
     bpm: 66, wave: 'sine', vol: 0.030,
@@ -12835,12 +12882,43 @@ function solidAtWorld(x, y) {
   const S = sceneOf();
   return S.solidAtPx(x, y);
 }
-function blockedBox(x, y) {
+function lowAtWorld(x, y) {
+  const S = sceneOf();
+  return S.lowAtPx(x, y);
+}
+/* v27.10 — 점프로 이만큼(z) 떠 있으면 벤치 같은 낮은 소품 위를 넘어간다.
+   점프 꼭대기는 z≈26 이고, 8 위로 떠 있는 시간이 점프의 80%쯤이라
+   "뛰어오르면 넘어가고, 그냥 걸으면 막힌다"로 읽힌다. */
+const JUMP_CLEAR_Z = 8;
+function jumpingOver() { return (player.z || 0) > JUMP_CLEAR_Z; }
+function blockedBox(x, y, clearLow) {
   const hw = 6;
   for (const [ox, oy] of [[-hw, -5], [hw, -5], [-hw, 0], [hw, 0], [0, -5], [0, 0]]) {
-    if (solidAtWorld(x + ox, y + oy)) return true;
+    const px0 = x + ox, py0 = y + oy;
+    if (!solidAtWorld(px0, py0)) continue;
+    if (clearLow && lowAtWorld(px0, py0)) continue;   /* 공중 — 낮은 소품은 넘는다 */
+    return true;
   }
   return false;
+}
+/* v27.10 — 가장 가까운 빈 발자리 (서 있는 기준). 넘어온 소품 위에 내려앉았을
+   때 밀어낼 자리를 찾는다. */
+function nearestFreeSpot(x, y) {
+  if (!blockedBox(x, y)) return { x, y };
+  for (let r = 2; r <= 72; r += 2) {
+    const steps = Math.max(8, Math.round(r * 0.9));
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const nx = x + Math.cos(a) * r, ny = y + Math.sin(a) * r;
+      if (!blockedBox(nx, ny)) return { x: nx, y: ny };
+    }
+  }
+  return null;
+}
+function settleAfterJump() {
+  if (!blockedBox(player.x, player.y)) return;
+  const spot = nearestFreeSpot(player.x, player.y);
+  if (spot) player.unstick = { x: spot.x, y: spot.y };
 }
 
 /* ---------- view / camera ---------- */
@@ -12973,6 +13051,7 @@ function enterScene(id, spawn) {
   player.y = (sp.ty + 0.72) * T;
   player.dir = sp.dir || 'up';
   player.sitting = false; player.sit = null; player.sitPose = null;
+  player.unstick = null;                  /* v27.10 — 새 방에서는 밀어내기 취소 */
   if (typeof updateSitCard === 'function') updateSitCard(false);
   player.moving = false; player.walkT = 0; player.phase = 0;
   player.running = false;
@@ -13207,8 +13286,9 @@ function updateTapMove(dt) {
   }
   const sp = 108 * dt;
   const nx = dx / dist * sp, ny = dy / dist * sp;
-  if (!blockedBox(player.x + nx, player.y)) player.x += nx;
-  else if (!blockedBox(player.x, player.y + ny)) player.y += ny;
+  const air = jumpingOver();
+  if (!blockedBox(player.x + nx, player.y, air)) player.x += nx;
+  else if (!blockedBox(player.x, player.y + ny, air)) player.y += ny;
   else {
     /* wall — stop walking, but if the tap was for a score sheet or a bench we
        reached as close as the furniture allows, do it from here */
@@ -13241,8 +13321,21 @@ function updatePlayer(dt) {
         player.air = false;
         try { tone(300, 0.09, 'sine', 0.032, 0, 190); } catch (e) { }
         try { if (typeof updateJumpBtn === 'function') updateJumpBtn(); } catch (e) { }
+        /* v27.10 — 낮은 소품을 넘다가 그 위에 내려앉았다면 끼이지 않게
+           가장 가까운 빈 바닥으로 미끄러지듯 내려놓는다 */
+        settleAfterJump();
       }
     }
+  }
+  /* v27.10 — 착지 정리: 넘어온 벤치·탁자 위에 발이 걸쳤을 때, 목표 바닥까지
+     짧게 미끄러져 나간다 (끼임 방지). 0.1초 남짓이라 눈에는 스르륵으로 보인다. */
+  if (player.unstick) {
+    const u = player.unstick;
+    const ddx = u.x - player.x, ddy = u.y - player.y;
+    const dd = Math.hypot(ddx, ddy);
+    const step = 260 * dt;
+    if (dd <= step || dd < 0.6) { player.x = u.x; player.y = u.y; player.unstick = null; }
+    else { player.x += ddx / dd * step; player.y += ddy / dd * step; }
   }
   const up = keys['ArrowUp'] || keys['w'] || keys['W'];
   const down = keys['ArrowDown'] || keys['s'] || keys['S'];
@@ -13268,8 +13361,9 @@ function updatePlayer(dt) {
   const len = Math.hypot(dx, dy) || 1;
   const sp = (state.run ? 152 : 94) * Math.min(1, len0) * dt;
   const nx = dx / len * sp, ny = dy / len * sp;
-  if (!blockedBox(player.x + nx, player.y)) player.x += nx;
-  if (!blockedBox(player.x, player.y + ny)) player.y += ny;
+  const air = jumpingOver();
+  if (!blockedBox(player.x + nx, player.y, air)) player.x += nx;
+  if (!blockedBox(player.x, player.y + ny, air)) player.y += ny;
   if (Math.abs(dx) > Math.abs(dy) + 0.05) player.dir = dx > 0 ? 'right' : 'left';
   else if (Math.abs(dy) > 0.05) player.dir = dy > 0 ? 'down' : 'up';
   /* classic dot walk: 4 frames, 9 fps walking / 13 fps running */
@@ -13430,6 +13524,7 @@ function doJump() {
   if (!state.entered || state.modal || state.traveling || RH.open || state.decoMode) return false;
   if (player.sitting) return false;
   if (player.air || player.z > 0) return false;      /* 두 번 점프는 없다 */
+  player.unstick = null;
   player.air = true;
   player.z = 0.5;
   player.vz = JUMP_V;
