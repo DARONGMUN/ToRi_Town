@@ -606,6 +606,7 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
 .gallery-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11.5px;color:var(--brown);}
 .gallery-head span{font-size:10px;color:var(--brown3);}
 .gallery-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;}
+.gallery-empty{grid-column:1/-1;text-align:center;font-size:10.5px;color:var(--brown3);padding:10px 4px;line-height:1.5;}
 .work{background:#fdfaf0;border:2px solid #ded2b4;border-radius:10px;padding:6px;}
 .work canvas{width:100%;aspect-ratio:1/1;image-rendering:pixelated;background:#e7dcc8;display:block;border-radius:5px;}
 .work .wtitle{font-size:10.5px;font-weight:800;margin-top:5px;line-height:1.25;word-break:break-all;}
@@ -12792,9 +12793,8 @@ function updateEffects(dt) {
 
 /* ---------- NPCs ---------- */
 const CAT_PAL = { name: '고양이', hair: '#c9a06a', skin: '#e2bd8c', shirt: '#e2bd8c', shirt2: '#c9a06a', pants: '#c9a06a', shoe: '#a9835a' };
-/* v16: the village has no residents any more — every field NPC (고양이,
-   낭만기타, 픽셀러버, 상점 주인, 니트냥) is gone. The empty list keeps the
-   NPC code paths (prompt, talk, draw) harmless. */
+/* v16: the village has no residents any more — every field NPC is gone.
+   The empty list keeps the NPC code paths (prompt, talk, draw) harmless. */
 const NPCS = [];
 for (const n of NPCS) { n.walkT = Math.random() * 4; n.bubbleT = 5 + Math.random() * 8; n.dir = 'down'; n.phase = 0; }
 
@@ -22136,19 +22136,13 @@ const KnitGallery = {
   list() { const v = LS.get(KNIT_KEY, []); return Array.isArray(v) ? v : []; },
   save(items) { LS.set(KNIT_KEY, items); },
   add(work) { const all = this.list(); all.unshift(work); this.save(all); return all; },
-  seedIfEmpty() {
-    if (localStorage.getItem(KNIT_KEY) !== null) return;
-    const mk = (pat, colors, nick, title, ago) => {
-      const p = knitPat(pat);
-      const cells = new Array(p.w * p.h).fill(-1);
-      for (let i = 0; i < cells.length; i++) if (p.mask[i] === '#') cells[i] = colors[(i + Math.floor(i / p.w)) % colors.length];
-      return { id: 'seed-' + pat, nick, title, pat, cells, ts: Date.now() - ago };
-    };
-    this.save([
-      mk('elec', [2, 2, 11], '니트냥', '토리에게 보내는 일렉기타', 1000 * 60 * 60 * 20),
-      mk('heart', [0, 1, 2], '픽셀러버', '토리에게 보내는 하트 목도리', 1000 * 60 * 60 * 44),
-      mk('lp', [8, 8, 3], '기타토리팬', '무대 위의 LP 레코드', 1000 * 60 * 60 * 96),
-    ]);
+  /* v27.9 — 예전에 전시판에 기본으로 깔려 있던 샘플 작품 세 점을 없앴다.
+     그때 만든 작품 id 가 'seed-'로 시작하므로, 이미 그 기기(localStorage)에 들어와 있던
+     샘플도 여기서 함께 지운다. 다롱 님이 직접 칠해서 공유한 작품(id 'k…')은 건드리지 않는다. */
+  purgeSamples() {
+    const all = this.list();
+    const kept = all.filter(w => w && !String(w.id || '').startsWith('seed-'));
+    if (kept.length !== all.length) this.save(kept);
   }
 };
 /* v25.15 — 도안마다 칸 수가 달라서 p 를 직접 받는다 */
@@ -22238,6 +22232,13 @@ function renderGallery() {
   if (!box) return;
   if (cnt) cnt.textContent = list.length + '점 전시 중';
   box.innerHTML = '';
+  if (!list.length) {
+    const em = document.createElement('div');
+    em.className = 'gallery-empty';
+    em.textContent = '아직 전시된 작품이 없어요 — 완성한 작품을 공유해 보세요 🧵';
+    box.appendChild(em);
+    return;
+  }
   list.forEach(w => {
     const card = document.createElement('div');
     card.className = 'work' + (w.nick === state.name ? ' mine' : '');
@@ -22276,7 +22277,7 @@ function openKnit(mode) {
   if (mode === 'gallery') setTimeout(() => { const g = $('knitGallery'); if (g) g.scrollIntoView({ block: 'start' }); }, 180);
 }
 function knitInit() {
-  KnitGallery.seedIfEmpty();
+  KnitGallery.purgeSamples();
   const cv = $('knitCanvas'); if (!cv) return;
   cv.addEventListener('pointerdown', ev => {
     ev.preventDefault(); KNIT.drag = true;
