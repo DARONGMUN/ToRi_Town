@@ -20796,7 +20796,7 @@ async function nextStep() {
   const btn = $('nextBtn');
   if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
   let st = null;
-  try { st = await acctRpc('tori_account_status', { p_nick: n }); } catch (e) { }
+  try { st = await acctRpc('tori_account_status', { p_nick: n }, 3200); } catch (e) { }
   if (btn) { btn.disabled = false; btn.textContent = '다음 · 캐릭터 만들기 ▶'; }
   if (st && st.exists) { openLock(n); return; }
   state.name = n;
@@ -23197,10 +23197,11 @@ async function acctHash(nick, pw) {
   return acctSha256(msg);
 }
 
-/* 서버(RPC) 한 번 호출 — 6초 뒤에는 그만 기다린다 */
-async function acctRpc(name, body) {
+/* 서버(RPC) 한 번 호출 — 기본 6초, 시작 화면 확인은 더 짧게 기다린다 */
+async function acctRpc(name, body, ms) {
+  const wait = ms || 6000;
   const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { } }, 6000) : 0;
+  const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { } }, wait) : 0;
   try {
     const o = {
       method: 'POST',
@@ -23428,13 +23429,15 @@ const Account = {
   /* 잠금 화면 / 보관함 모달이 열려 있으면 시각을 새로 고친다 */
   refresh() {
     try {
-      if ($('protectModal') && $('protectModal').classList.contains('show')) paintProtect();
+      if ($('protectModal') && $('protectModal').classList.contains('show')) paintProtect(false);
     } catch (e) { }
   },
 };
 
 /* ---------- 🔐 보관함 모달 ---------- */
-function paintProtect() {
+/* reset=true 는 모달을 열 때만 — 자동 저장이 끝나 시각만 새로 고칠 때(reset=false)
+   는 사용자가 입력 중인 칸과 안내문을 건드리지 않는다 */
+function paintProtect(reset) {
   const on = Account.protectedNow();
   if ($('ptNick')) $('ptNick').textContent = state.name || '게스트';
   if ($('ptSub')) $('ptSub').textContent = on ? '서버에 저장 중이에요' : '지금은 이 기기에만 저장돼 있어요';
@@ -23442,12 +23445,14 @@ function paintProtect() {
   if ($('ptOn')) $('ptOn').hidden = !on;
   if (on) {
     if ($('ptAt')) $('ptAt').textContent = acctWhen(Account.me.savedAt);
+    if (!reset) return;
     if ($('ptMsg2')) { $('ptMsg2').textContent = ''; $('ptMsg2').className = 'pt-msg'; }
     if ($('ptChange')) $('ptChange').hidden = true;
     if ($('ptLoad')) { $('ptLoad').textContent = '불러오기'; $('ptLoad').disabled = false; }
     if ($('ptSave')) { $('ptSave').textContent = '지금 저장'; $('ptSave').disabled = false; }
     protectArm = 0;
   } else {
+    if (!reset) return;
     if ($('ptMsg')) { $('ptMsg').textContent = ''; $('ptMsg').className = 'pt-msg'; }
     if ($('ptPw')) $('ptPw').value = '';
     if ($('ptPw2')) $('ptPw2').value = '';
@@ -23457,7 +23462,7 @@ function paintProtect() {
 
 function openProtect() {
   try { SoundSet.open(false); } catch (e) { }
-  paintProtect();
+  paintProtect(true);
   openModal('protectModal');
 }
 
@@ -23475,7 +23480,7 @@ async function ptRegister() {
   btn.disabled = false; btn.textContent = '🔐 등록하기';
   if (res && res.ok) {
     $('ptPw').value = ''; $('ptPw2').value = '';
-    paintProtect();
+    paintProtect(true);
     const m2 = $('ptMsg');
     m2.className = 'pt-msg ok';
     m2.textContent = '보호 등록 완료!';
@@ -23545,7 +23550,7 @@ async function ptChangePw() {
     $('ptOld').value = ''; $('ptNewPw').value = ''; $('ptNewPw2').value = '';
     $('ptChange').hidden = true;
     msg.textContent = '';
-    paintProtect();
+    paintProtect(false);
     toast('🔐 비밀번호를 바꿨어요', 2000);
     try { sfxCheer(); } catch (e) { }
   } else if (res && res.error === 'bad_password') {
