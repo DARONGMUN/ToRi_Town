@@ -4631,7 +4631,13 @@ BUILDINGS.forEach(b => BUILDING_BY_SCENE[b.scene] = b);
    house without touching the village painting code.
    ------------------------------------------------------------ */
 const PLOT_W = 5, PLOT_H = 4;
-const PLOT_ROWS = [31, 37, 43];
+const PLOT_ROWS = [31, 39, 45];
+/* v27.15 — 다롱 님(2026-12-13 22:37, IMG_3579): "여기 사이 말한건데" —
+   내 집(7×5)은 옆 미니룸(5×4)보다 한 줄 더 내려와 문 앞 계단·발판이
+   y=582 까지 차고, 바로 아래 집(37) 지붕·굴뚝이 596 부터 올라와
+   내 집 아래 통로에 캐릭터 발이 들어갈 높이가 14px 뿐이었다.
+   내 집 아래 통로를 두 칸 비우고(39), 세 번째 줄도 같이 내렸다(45).
+   세 번째 줄 집이 맵 끝에 잘리지 않도록 남쪽을 두 칸(VIL_H 50) 늘렸다. */
 /* v27.14 — 다롱 님(2026-12-13 21:54): "마이홈 하고 미니룸 거기 간격 벌려줘
    거기 사이도 지나가고싶어".  오른쪽 두 줄을 37·44 → 39·45 로 옮겨
    내 집(30~36)과 옆 미니룸 사이에 37·38 두 칸(40px) 통로를 비웠다. */
@@ -5725,16 +5731,16 @@ function floorVillage(c, tx, ty, S) {
    VILLAGE — 54 x 48 tiles: activity zone in the north,
    housing district in the south. No water except the fountains.
    ============================================================ */
-const VIL_W = 54, VIL_H = 48;
+const VIL_W = 54, VIL_H = 50;
 
 /* the plan shared by the world painter and the full map view */
 const VILLAGE_PLAN = {
   paved: [[16, 9, 20, 14]],
   roads: [
     [2, 29, 50, 2],      /* main east-west street */
-    [25, 22, 3, 26],     /* high street from the square to the homes */
-    [2, 35, 50, 1],
-    [2, 40, 50, 1],
+    [25, 22, 3, 27],     /* high street from the square to the homes */
+    [2, 37, 50, 1],      /* v27.15 — 집터 둘째 줄 앞 골목 (내 집 아래 통로) */
+    [2, 42, 50, 1],      /* 집터 셋째 줄 앞 골목 */
     [3, 9, 2, 20],       /* west lane */
     [49, 9, 2, 20],      /* east lane */
     [20, 2, 2, 8],       /* north lane to the cinema */
@@ -5979,16 +5985,16 @@ const plaza = makeScene({
     /* fences + lamps along the housing streets */
     for (const tx of [2, 23]) fenceRun(c, tx, 31, 1, 4);
     for (const tx of [49]) fenceRun(c, tx, 31, 1, 4);
-    for (const [lx, ly] of [[24.2, 34.4], [28.8, 34.4], [24.2, 39.4], [28.8, 39.4], [24.2, 44.6], [28.8, 44.6], [44.2, 33.4], [10.2, 44.6]]) {
+    for (const [lx, ly] of [[24.2, 34.4], [28.8, 34.4], [24.2, 41.4], [28.8, 41.4], [24.2, 46.6], [28.8, 46.6], [44.2, 33.4], [10.2, 46.6]]) {
       sprLamp(c, lx * T, ly * T);
       circ(c, (lx + 0.5) * T, (ly + 0.4) * T, 26, 'rgba(255,214,120,.06)');
       S.block(lx | 0, ly | 0, 1, 1);
     }
-    for (const [tx, ty] of [[13.2, 30.4], [6.4, 35.6], [19.4, 40.4], [41.6, 40.4], [33.4, 45.2]]) {
+    for (const [tx, ty] of [[13.2, 30.4], [6.4, 35.6], [19.4, 42.4], [41.6, 42.4], [33.4, 47.2]]) {
       flowerBed(c, tx, ty, 1);
     }
     /* south meadow border */
-    for (const [tx, ty] of [[2.4, 45.6], [50.4, 45.4], [14.4, 45.8], [37.6, 45.6]]) villageTree(c, tx, ty, 0.75);
+    for (const [tx, ty] of [[2.4, 47.8], [50.4, 47.6], [14.4, 48.0], [37.6, 47.8]]) villageTree(c, tx, ty, 0.75);
 
     finishShell(c, S);
   },
@@ -10715,8 +10721,22 @@ const RhythmBoard = {
       inst: (e && e.inst) || '', style: (e && e.style) || '', mode: (e && e.mode) || 'show',
     };
   },
+  /* v27.15 — 다롱 님(2026-12-13 22:42, IMG_3580): "이렇게 배토리가 2개인데
+     최고점수만 올려줘".  같은 닉네임은 한 줄만 남기고 그 중 최고 점수만 남긴다
+     (서버 기록과 이 기기 기록이 둘 다 있어도 한 줄). */
+  nameKey(e) { return String((e && e.name) || '').trim(); },
+  dedupe(rows) {
+    const best = new Map();
+    for (const r of (rows || [])) {
+      const k = this.nameKey(r) || '?';
+      const cur = best.get(k);
+      if (!cur || r.score > cur.score ||
+          (r.score === cur.score && (r.acc > cur.acc || (r.acc === cur.acc && r.ts < cur.ts)))) best.set(k, r);
+    }
+    return Array.from(best.values());
+  },
   sortRows(rows) {
-    return rows.sort((a, b) => b.score - a.score || b.acc - a.acc || a.ts - b.ts).slice(0, 20);
+    return this.dedupe(rows).sort((a, b) => b.score - a.score || b.acc - a.acc || a.ts - b.ts).slice(0, 20);
   },
   all() {
     const base = this.empty();
@@ -10767,7 +10787,9 @@ const RhythmBoard = {
     d[k].push(row);
     d[k] = this.sortRows(d[k]);
     this.save(d);
-    return d[k].indexOf(row) + 1;
+    /* 남은 줄이 이번 기록일 때만 순위를 돌려준다 (더 낮은 점수는 순위표에 새로 안 올라감) */
+    const kept = d[k].find(x => this.nameKey(x) === this.nameKey(row));
+    return (kept === row ? d[k].indexOf(row) : -1) + 1;
   },
   best(inst, style) { const t = this.top(inst, style, 1); return t.length ? t[0] : null; },
 };
@@ -10806,12 +10828,8 @@ const RhythmCloud = {
     });
   },
   merge(local, remote) {
-    const out = (local || []).slice();
-    for (const r of (remote || [])) {
-      const same = out.some(x => x.name === r.name && x.score === r.score && x.acc === r.acc);
-      if (!same) out.push(r);
-    }
-    return out.sort((a, b) => b.score - a.score || b.acc - a.acc || a.ts - b.ts).slice(0, 20);
+    /* v27.15 — 닉네임이 같으면 최고 점수 한 줄만 (IMG_3580 의 배토리 2줄) */
+    return RhythmBoard.sortRows([...(local || []), ...(remote || [])]);
   },
   /* 화면에 바로 보여 줄 줄 (서버 응답이 있으면 그것, 없으면 이 기기 기록) */
   view(inst, style, n) {
@@ -20965,8 +20983,8 @@ const NIGHT = {
     /* 광장 — 네 귀퉁이와 남쪽 두 기둥 (plaza.paint 의 sprLamp 자리) */
     [17.2, 10.2], [34.6, 10.2], [17.2, 21.4], [34.6, 21.4], [24.4, 26.6], [29.6, 26.6],
     /* 집터 골목 — fences + lamps along the housing streets */
-    [24.2, 34.4], [28.8, 34.4], [24.2, 39.4], [28.8, 39.4], [24.2, 44.6], [28.8, 44.6],
-    [44.2, 33.4], [10.2, 44.6],
+    [24.2, 34.4], [28.8, 34.4], [24.2, 41.4], [28.8, 41.4], [24.2, 46.6], [28.8, 46.6],
+    [44.2, 33.4], [10.2, 46.6],
   ],
   lamps: [],      /* {x,y} world px — 빛의 중심 */
   windows: [],    /* {x,y,w,h} world px — 밤에 불이 들어오는 창 */
