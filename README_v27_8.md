@@ -53,5 +53,5 @@
 
 검수 이미지: `downloads/v27_8_jump_nametag.png` (이전↔지금 비교),
 `downloads/v27_8_jump_nametag_peer.png` (다른 유저 + 말풍선),
-`downloads/v27_8_jump_nametag_full.png` (폰 화면 전체),
-`downloads/v27_8_jump_nametag_live.png` (배포된 라이브 빌드, 서 있을 때↔정점), `downloads/v27_8_jump_nametag_full.png` (폰 전체)
+`downloads/v27_8_jump_nametag_full.png` (폰 화면 전체, 점프 정점),
+`downloads/v27_8_jump_nametag_live.png` (배포된 라이브 빌드, 서 있을 때↔정점)
