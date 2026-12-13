@@ -2399,7 +2399,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         </div>
       </div>
       <div class="fight-foot">
-        <span class="fight-tip">PC · ←→ 이동 · 뒤로=가드 · ↑점프 · Z 약 · X 강 · C 필(장풍) · ↑+C 승룡 · V 구르기</span>
+        <span class="fight-tip">PC · ←→ 이동 · 뒤로=가드 · ↑점프 · Z 약 · X 강 · C 필(장풍) · ↑+C 승룡 · V 또는 ↓+약 = 구르기</span>
         <div class="grow"></div>
         <button class="mini-pill" id="fightBack">◀ 메뉴</button>
         <button class="mini-pill" id="fightClose">닫기 ✕</button>
@@ -5968,8 +5968,10 @@ const plaza = makeScene({
     S.block(hb.x, hb.y, hb.w, hb.h - 1);
     {
       const cx = buildingDoorX(hb), fy = buildingFrontY(hb);
-      px(c, cx + 22, fy - 30, 34, 16, '#8a3f2d');
-      px(c, cx + 23, fy - 29, 32, 14, '#f6f0dc');
+      /* v27.14 — 다롱 님: "마이룸 창문이 집을 삐져나온것같은데?"
+         예전에는 문 오른쪽에 34×16 판(우편함/게시판)을 그렸는데, 그 자리가
+         오른쪽 창문(552~574)과 겹치고 외벽(584) 밖으로 8px 나가 있었다.
+         벽 안에 넣을 자리가 없어 판은 없애고 문 앞 따뜻한 빛만 남긴다. */
       const g = c.createRadialGradient(cx, fy + 8, 4, cx, fy + 8, 40);
       g.addColorStop(0, 'rgba(255,220,160,.22)'); g.addColorStop(1, 'rgba(255,220,160,0)');
       c.fillStyle = g; c.fillRect(cx - 40, fy - 10, 80, 56);
@@ -9054,6 +9056,13 @@ const VillageBgm = {
   mediaPlay() {
     const el = this.media();
     if (!el || this.elFailed) return false;
+    /* v27.14 — 배경음악 끔이면 절대 재생하지 않는다 (iOS 는 volume 0 으로 안 꺼진다) */
+    if (!this.wanted()) {
+      this.elWanted = false;
+      try { el.volume = 0; } catch (e) { }
+      try { el.pause(); } catch (e) { }
+      return false;
+    }
     this.elWanted = true;
     try {
       const p = el.play();
@@ -9114,10 +9123,27 @@ const VillageBgm = {
     return bus;
   },
 
+  /* v27.14 — 다롱 님(2026-12-13 22:14): "배경음 꺼진 상태인데 노래가 나오네?".
+     iOS 사파리는 <audio>.volume = 0 을 무시한다(폰에서는 볼륨을 코드로 못 바꿔
+     소리를 끌 수 없다). 그래서 '배경음악 끔' 은 반드시 pause 로 끄고, 끔 상태에서는
+     어떤 경로로도 재생을 시작하지 않는다. */
+  bgmAllowed() {
+    try {
+      if (typeof SoundSet !== 'undefined' && SoundSet && SoundSet.st && SoundSet.st.bgm) {
+        return SoundSet.st.bgm.on !== false;
+      }
+      const v = JSON.parse(localStorage.getItem(SOUND_KEY) || 'null');
+      return !(v && v.bgm && v.bgm.on === false);
+    } catch (e) { return true; }
+  },
+  wanted() {
+    if (!this.on || !state.entered || !state.sound) return false;
+    return this.bgmAllowed();
+  },
+
   /* v21 — bring the loop back after iOS parked the audio session */
   ensure() {
-    if (!state.entered || !this.on || !state.sound) return false;
-    if (typeof SoundSet !== 'undefined' && !SoundSet.st.bgm.on) return false;
+    if (!this.wanted()) return false;
     if (this.ducked) return false;
     if (!this.mediaPlaying()) this.mediaPlay();
     if (!this.timer && !this.mediaPlaying()) this.start();
@@ -9127,8 +9153,7 @@ const VillageBgm = {
 
   /* the bus level for the current state: 0 while ducked or muted */
   target() {
-    if (!this.on || !state.sound) return 0.0001;
-    if (typeof SoundSet !== 'undefined' && !SoundSet.st.bgm.on) return 0.0001;
+    if (!this.wanted()) return 0.0001;
     return this.ducked ? 0.0001 : (this.level || 0.95);
   },
 
@@ -9136,7 +9161,11 @@ const VillageBgm = {
     const v = Math.max(0.0001, this.target());
     /* the media element's own volume is the slider (0–1) */
     const el = this.el;
-    if (el) {
+    if (el && !this.wanted()) {
+      /* 끔: 볼륨만 내리는 게 아니라 멈춘다 */
+      try { el.volume = 0; } catch (e) { }
+      this.mediaPause(true);
+    } else if (el) {
       const vol = Math.max(0, Math.min(1, v < 0.02 ? 0 : v));
       try { el.volume = vol; } catch (e) { }
       if (vol <= 0.001) this.mediaPause(true);
@@ -9153,9 +9182,14 @@ const VillageBgm = {
   },
 
   start() {
-    this.apply(0.8);
+    /* v27.14 — 끔 상태에서는 시작 자체를 하지 않는다 (예전에는 무조건 mediaPlay) */
+    if (!this.wanted()) { this.stop(true); return; }
     /* the file first: it keeps Safari's audio session alive */
     const ok = this.mediaPlay();
+    /* v27.14 — <audio> 요소는 mediaPlay 안에서 처음 만들어지므로,
+       볼륨(apply)은 요소가 생긴 뒤에 맞춘다 (예전 순서로는 새로 켠 BGM 이
+       볼륨 0 으로 재생되는 일이 있었다) */
+    this.apply(0.8);
     if (ok && !this.timer) {
       /* a slow watchdog: if the element silently stops (iOS quirk), the synth
          picks the loop up until the file can play again */
@@ -9473,7 +9507,10 @@ const SoundSet = {
     try {
       VillageBgm.on = this.st.bgm.on;
       VillageBgm.level = (typeof VILLAGE_BGM_MAX === 'number' ? VILLAGE_BGM_MAX : 1.22) * (this.st.bgm.vol / 100);
-      VillageBgm.apply(0.2);
+      /* v27.14 — 배경음악 끔: 재생 중이던 마을 BGM 을 바로 멈춘다(아이폰은
+         볼륨 0 이 먹지 않으므로 pause 가 유일한 방법) */
+      if (!this.st.bgm.on) VillageBgm.stop(true);
+      else VillageBgm.apply(0.2);
     } catch (e) { }
     if (!a) return;
     for (const kind of ['sfx', 'perf']) {
@@ -9687,7 +9724,7 @@ const AudioRevive = {
        sure the media element itself is playing (that is what keeps Safari's
        audio session — the red speaker in the tab list — alive) */
     try {
-      if (typeof VillageBgm !== 'undefined' && VillageBgm.on && state.entered && state.sound) {
+      if (typeof VillageBgm !== 'undefined' && VillageBgm.wanted && VillageBgm.wanted()) {
         if (!VillageBgm.mediaPlaying() && VillageBgm.elWanted && !VillageBgm.ducked) VillageBgm.mediaPlay();
         if (!VillageBgm.timer) VillageBgm.ensure(); else VillageBgm.apply(0.2);
       }
@@ -10889,13 +10926,13 @@ function playInst(inst, lane) {
         o.type = 'sine'; o.frequency.setValueAtTime(130, t0);
         o.frequency.exponentialRampToValueAtTime(46, t0 + 0.16);
         g.gain.setValueAtTime(0.11, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
-        o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 0.22);
+        o.connect(g); g.connect((typeof SoundSet !== 'undefined') ? SoundSet.node(a, 'perf') : a.destination); o.start(t0); o.stop(t0 + 0.22);
       } else {
         noiseHit(0.06, 0.035, 0, 7600);
         const o = a.createOscillator(), g = a.createGain();
         o.type = 'triangle'; o.frequency.setValueAtTime(420, t0);
         g.gain.setValueAtTime(0.025, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
-        o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 0.09);
+        o.connect(g); g.connect((typeof SoundSet !== 'undefined') ? SoundSet.node(a, 'perf') : a.destination); o.start(t0); o.stop(t0 + 0.09);
       }
       return;
     }
@@ -17801,7 +17838,7 @@ function sprFightDraw(c, x, y, o, pose) {
    1) 컴퓨터와 대결 (vs AI) · 2) 상대방과 대결 (멀티 PvP) · 3) 관전
    · 그녀가 그린 정면 대각선 자세 4종(가드·펀치·발차기·피격)을 그대로 굽고
      머리색·상의색·하의색만 바꿔 끼운다 (fight_spr.js).
-   · 철권·KOF 감성: 점프(↑) · 구르기(→→ / ←← / ↓+가드) · 커맨드 필살기
+   · 철권·KOF 감성: 점프(↑) · 구르기(→→ / ←← / V / ↓+약) · 커맨드 필살기
      ↓↘→+약/강 (장풍·돌진펀치) · →↓↘+약/강 (승룡) · ←↙↓↘→+필 (초필)
    · 스틱 입력은 버퍼에 쌓여 화면에 ↑↘→ 처럼 보이고, 맞으면 기술 이름이 뜬다.
    ============================================================ */
@@ -17956,6 +17993,18 @@ const Fight = {
       const mv = this.commandFor(code);
       if (mv) { this.doMove(me, mv); return; }
     }
+    /* v27.14 — 다롱 님(2026-12-13 22:22): 구르기를 "⬇️ + 약"으로.
+       스틱을 아래로 누른 채 약을 누르면 바로 구른다 — ↘ 면 앞으로,
+       ↙ 이면 뒤로, 순수 ↓ 면 뒤로. 커맨드 필살기(matchCommand)가 먼저라
+       ↓↘→ + 약 같은 간이 입력은 그대로 나간다. */
+    if (code === 'p') {
+      const dd = this.downDir(me);
+      if (dd && me.y >= FGROUND - 8 && me.state !== 'ko' && me.state !== 'hurt'
+          && me.state !== 'roll' && me.hurt <= 0) {
+        this.roll(me, dd === 3 ? me.face : -me.face);
+        return;
+      }
+    }
     if (code === 'p') this.doMove(me, 'punch');
     else if (code === 'k') this.doMove(me, 'kick');
     else if (code === 's') this.doMove(me, 'qcf');        /* v25.8 — 필 단독 = 장풍 */
@@ -18031,6 +18080,17 @@ const Fight = {
   },
 
   /* v25.8 — 지금 스틱이 어느 쪽을 가리키는가 (상대 기준 앞·뒤) */
+  /* v27.14 — 아래로 눌렀는가 (상대 기준): 3 = ↘, 1 = ↙, 2 = ↓, 0 = 아님 */
+  downDir(f) {
+    if (!f) return 0;
+    const left = !!(this.keys['left'] || this.pads['left']);
+    const right = !!(this.keys['right'] || this.pads['right']);
+    const down = !!(this.keys['down'] || this.pads['down']);
+    if (!down) return 0;
+    const fwd = f.face > 0 ? right : left;
+    const back = f.face > 0 ? left : right;
+    return fwd ? 3 : back ? 1 : 2;
+  },
   heldDir(f) {
     if (!f) return 'neutral';
     const left = !!(this.keys['left'] || this.pads['left']);
@@ -18680,7 +18740,7 @@ const Fight = {
       '<div class="fl-cmds">' +
         '<span><b>필</b> = 장풍 <em>(→+필 · ↓+필 도 OK)</em> · <b>↑+필</b> = <em>승룡</em> · <b>←+필</b> = <em>돌진펀치</em></span>' +
         '<span><b>기 100</b>일 때 <b>필</b> = <em>초필살기</em></span>' +
-        '<span><b>↑</b> 점프 · <b>→→ / ←←</b> 구르기 · <b>←</b> 뒤로 가면 가드</span>' +
+        '<span><b>↑</b> 점프 · <b>→→ / ←←</b> 구르기 · <b>↓+약</b> = 구르기(↙뒤·↘앞) · <b>←</b> 뒤로 가면 가드</span>' +
       '</div>' +
       '<div class="fl-row">' +
       '<button class="fl-btn pri" data-f="ai">🤖 컴퓨터와 대결</button>' +
@@ -18755,7 +18815,11 @@ const Fight = {
         if (d.roll) this.roll(this.b, d.roll > 0 ? this.b.face : -this.b.face);
         if (d.jump) this.jump(this.b, dir);
         if (d.mv) this.doMove(this.b, d.mv);
-        else if (d.p) this.doMove(this.b, 'punch');
+        else if (d.p) {
+          /* v27.14 — ⬇️ + 약: 아래를 누른 채 약을 누르면 구르기 (↘ 앞 / ↙·↓ 뒤) */
+          if (d.dn) this.roll(this.b, (dir && dir === this.b.face) ? this.b.face : -this.b.face);
+          else this.doMove(this.b, 'punch');
+        }
         else if (d.k) this.doMove(this.b, 'kick');
         else if (d.s) this.doMove(this.b, 'dash');
         this.b.blocking = !!d.g;
@@ -18816,6 +18880,7 @@ const Fight = {
         room: this.room, dir: dir,
         jump: !!this.pendJump, p: !!this.pendP, k: !!this.pendK, s: !!this.pendS,
         mv: this.pendMv || '', roll: this.pendRoll || 0,
+        dn: (this.keys['down'] || this.pads['down']) ? 1 : 0,
         g: !!(this.a && (this.a.blocking || this.isBackStep(this.a, dir))),
       });
       this.pendJump = this.pendP = this.pendK = this.pendS = false;
@@ -20917,8 +20982,11 @@ const NIGHT = {
     const win = [];
     for (const p of HOME_PLOTS) {
       if (p.mine) {
-        /* drawHouse(c, b.x*T+2, b.y*T+2, b.w*T-6, b.h*T-2) 의 창문 자리 */
-        const hx = p.tx * T + 2, hy = p.ty * T + 2, hw = p.w * T - 6, hh = p.h * T - 2;
+        /* drawHouse(c, b.x*T+2, b.y*T+2, b.w*T-6, b.h*T-2) 의 창문 자리
+           v27.14 — 집터(p.w/p.h = 5×4)가 아니라 **내 집 건물**(7×5) 크기로
+           계산해야 창문·문창 불빛이 벽 밖으로 나가지 않는다. */
+        const hb = BUILDING_BY_SCENE.home;
+        const hx = hb.x * T + 2, hy = hb.y * T + 2, hw = hb.w * T - 6, hh = hb.h * T - 2;
         for (const wx of [hx + 16, hx + hw - 34]) win.push({ x: wx, y: hy + 34 + 14, w: 18, h: 16 });
         const dx = hx + hw / 2 - 10;
         win.push({ x: dx + 4, y: hy + hh - 24, w: 12, h: 8 });
