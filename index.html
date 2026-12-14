@@ -23702,17 +23702,20 @@ const LEAF_ITEMS = {
   shelf: 180, poster: 90, lamp: 100, cushion: 80, catdoll: 200, tv: 350,
 };
 const LEAF_DYES = [
-  { id: 'rose', name: '로즈핑크', v: '#e88ab5', price: 150 },
-  { id: 'soda', name: '민트소다', v: '#7fd9bd', price: 170 },
-  { id: 'lav', name: '라벤더', v: '#b9a3e3', price: 180 },
+  /* v27.19 — 다롱 님(#10172 → #10185 정정): "아 아니다 기본염색은 200 솜사탕 250!".
+     기본 염색약 6종은 예전 150·170·180·200·220·250 으로 제각각이었는데
+     전부 200 리프로 통일하고, 솜사탕은 250 리프로 내렸다.
+     (한때 150 통일 · 솜사탕 200 으로 지시가 왔다가 커밋 전에 이 값으로 정정됨) */
+  { id: 'rose', name: '로즈핑크', v: '#e88ab5', price: 200 },
+  { id: 'soda', name: '민트소다', v: '#7fd9bd', price: 200 },
+  { id: 'lav', name: '라벤더', v: '#b9a3e3', price: 200 },
   { id: 'ash', name: '애쉬실버', v: '#b9b7c3', price: 200 },
-  { id: 'cherry', name: '체리레드', v: '#d4555e', price: 220 },
-  { id: 'sky', name: '스카이블루', v: '#86bdf0', price: 250 },
+  { id: 'cherry', name: '체리레드', v: '#d4555e', price: 200 },
+  { id: 'sky', name: '스카이블루', v: '#86bdf0', price: 200 },
   /* v27.18 — 다롱 님(#9886): 사진(IMG_3603)처럼 파스텔 하늘색·연보라·파스텔
      핑크가 어우러진 '솜사탕'.  hex 대신 그라데이션 이름표(@cotton)를 쓴다.
-     가격은 기존 특별 염색약(150~250)보다 한 단계 위인 280 리프 —
-     세 색이 번지는 염색약이라 가장 비싼 스카이블루(250) 바로 위로 잡았다. */
-  { id: 'cotton', name: '솜사탕', v: '@cotton', price: 280,
+     v27.19 — 가격은 기본 염색약(200)보다 한 단계 위인 250 리프. */
+  { id: 'cotton', name: '솜사탕', v: '@cotton', price: 250,
     desc: '하늘색에서 연보라를 지나 파스텔 핑크로 번지는 머리' },
 ];
 const LEAF_BADGES = [
