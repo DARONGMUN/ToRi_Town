@@ -2729,7 +2729,7 @@ function spr5Style(o) {
 function spr5Colours(style) {
   return {
     1: hexRgb(SPR5_INK),
-    2: hexRgb(style.hair), 3: hexRgb(shade(style.hair, SPR5_SHADE[3])),
+    2: hexRgb(hairBaseHex(style.hair)), 3: hexRgb(shade(hairBaseHex(style.hair), SPR5_SHADE[3])),
     4: hexRgb(style.skin), 5: hexRgb(shade(style.skin, SPR5_SHADE[5])),
     6: hexRgb(style.shirt), 7: hexRgb(shade(style.shirt, SPR5_SHADE[7])),
     8: hexRgb(style.pants), 9: hexRgb(shade(style.pants, SPR5_SHADE[9])),
@@ -2760,6 +2760,8 @@ function spr5Paint(style, emo) {
   const img = c.createImageData(w, h);
   const d = img.data;
   const base = spr5Colours(style);
+  /* v27.18 — 솜사탕처럼 위에서 아래로 번지는 염색약이면 y마다 머리색이 달라진다 */
+  const hg = hairGradBand(style.hair, grid, [2, 3]);
   const g = grid.g;
   const fm = SPR6_FACE_MASK[emo || 'neutral'];
   const hm = SPR6_HAND_MASK[emo || 'neutral'];
@@ -2781,7 +2783,8 @@ function spr5Paint(style, emo) {
       }
       /* v18.1: a trousers cell above the waist is an eye, never a trouser */
       if ((code === 8 || code === 9) && y < PANTS_TOP) code = 17;
-      const col = base[code];
+      let col = base[code];
+      if (hg && (code === 2 || code === 3)) col = (code === 2) ? hg.base[y] : hg.shade[y];
       if (!col) continue;
       const i = ((y + SPR5_PAD) * w + (x + SPR5_PAD)) * 4;
       d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
@@ -3136,7 +3139,7 @@ function seatColour(style) {
   const base = {};
   for (const k in SEAT_FIXED) base[k] = hexRgb(SEAT_FIXED[k]);
   /* the standing sprite's own factors (SPR5_SHADE) — same part, same RGB */
-  base[2] = hexRgb(hairHex); base[3] = hexRgb(shade(hairHex, HAIR_SHADE_PCT));
+  base[2] = hexRgb(hairBaseHex(hairHex)); base[3] = hexRgb(shade(hairBaseHex(hairHex), HAIR_SHADE_PCT));
   base[4] = hexRgb(skinHex); base[5] = hexRgb(shade(skinHex, -16));
   base[6] = hexRgb(shirtHex); base[7] = hexRgb(shade(shirtHex, -14));
   base[8] = hexRgb(pantsHex); base[9] = hexRgb(shade(pantsHex, 16));
@@ -3159,11 +3162,13 @@ function seatCanvas(style, pose) {
   const img = c.createImageData(w, h);
   const d = img.data;
   const base = seatColour(style);
+  const hg = hairGradBand(style.hairColor, grid, [2, 3]);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const code = grid.g[y * w + x];
       if (!code) continue;
-      const col = base[code];
+      let col = base[code];
+      if (hg && (code === 2 || code === 3)) col = (code === 2) ? hg.base[y] : hg.shade[y];
       if (!col) continue;
       const i = (y * w + x) * 4;
       d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
@@ -3314,8 +3319,8 @@ function outfitColours(style) {
   const hairHex = style.hairColor || '#f3d57a';
   const skinHex = style.skin || '#f9dcc0';
   const out = {};
-  out[200] = hexRgb(hairHex);
-  out[201] = hexRgb(shade(hairHex, HAIR_SHADE_PCT));
+  out[200] = hexRgb(hairBaseHex(hairHex));
+  out[201] = hexRgb(shade(hairBaseHex(hairHex), HAIR_SHADE_PCT));
   /* the same factors spr5Colours uses for the standing body (SPR5_SHADE) */
   out[210] = hexRgb(skinHex);
   out[211] = hexRgb(shade(skinHex, -16));
@@ -3338,11 +3343,13 @@ function outfitPaint(style, key) {
   const img = c.createImageData(w, h);
   const d = img.data;
   const dyn = outfitColours(style);
+  const hg = hairGradBand(style.hairColor, grid, [200, 201]);
   for (let y = 0; y < grid.h; y++) {
     for (let x = 0; x < grid.w; x++) {
       const code = grid.g[y * grid.w + x];
       if (!code) continue;
-      const col = code >= 200 ? dyn[code] : grid.pal[code - 1];
+      let col = code >= 200 ? dyn[code] : grid.pal[code - 1];
+      if (hg && (code === 200 || code === 201)) col = (code === 200) ? hg.base[y] : hg.shade[y];
       if (!col) continue;
       const i = ((y + OUTFIT_PAD) * w + (x + OUTFIT_PAD)) * 4;
       d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
@@ -3546,11 +3553,13 @@ function outfitSeatCanvas(style, set, pose) {
   const img = c.createImageData(w, h);
   const d = img.data;
   const dyn = outfitColours(style);
+  const hg = hairGradBand(style.hairColor, grid, [200, 201]);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const code = grid.g[y * w + x];
       if (!code) continue;
-      const col = code >= 200 ? dyn[code] : grid.pal[code - 1];
+      let col = code >= 200 ? dyn[code] : grid.pal[code - 1];
+      if (hg && (code === 200 || code === 201)) col = (code === 200) ? hg.base[y] : hg.shade[y];
       if (!col) continue;
       const i = (y * w + x) * 4;
       d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
@@ -3668,16 +3677,18 @@ function perfCanvas(style, key) {
   const img = c.createImageData(w, h);
   const d = img.data;
   const dyn = {
-    88: hexRgb(hairHex), 89: hexRgb(shade(hairHex, HAIR_SHADE_PCT)),
+    88: hexRgb(hairBaseHex(hairHex)), 89: hexRgb(shade(hairBaseHex(hairHex), HAIR_SHADE_PCT)),
     83: hexRgb(skinHex), 84: hexRgb(shade(skinHex, -16)),
     69: hexRgb(shirtHex), 70: hexRgb(shade(shirtHex, -14)),
     71: hexRgb(pantsHex), 72: hexRgb(shade(pantsHex, 16)),
   };
+  const hg = hairGradBand(hairHex, grid, [88, 89]);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const code = grid.g[y * w + x];
       if (!code) continue;
-      const col = code >= 500 ? grid.pal[code - 500] : dyn[code];
+      let col = code >= 500 ? grid.pal[code - 500] : dyn[code];
+      if (hg && (code === 88 || code === 89)) col = (code === 88) ? hg.base[y] : hg.shade[y];
       if (!col) continue;
       const i = (y * w + x) * 4;
       d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
@@ -4447,7 +4458,10 @@ function sprStringLights(c, x0, x1, y) {
 
 const HOUSE_STYLES = [
   {
-    id: 'cream', name: '크림 하우스', desc: '따뜻한 크림색 벽과 적갈색 지붕의 기본 주택',
+    /* v27.18 — 다롱 님(#9850): "집 외관도 기본 크림은 벽돌색으로 이름 바꾸고"
+       id 는 'cream' 그대로 둔다 — 이미 저장된 집 외관과 서버(town_minirooms)
+       house_style 이 모두 이 id 를 가리키기 때문. */
+    id: 'cream', name: '벽돌색', desc: '따뜻한 벽돌색 벽과 적갈색 지붕의 기본 주택',
     wall: '#e8d6b8', wall2: '#d4bf9c', roof: '#b4553f', roof2: '#8f3f30',
     trim: '#8a6a4a', door: '#7a4f34', door2: '#5e3a26', accent: '#ffd166', window: '#a9d8ef'
   },
@@ -4460,6 +4474,41 @@ const HOUSE_STYLES = [
     id: 'violet', name: '라벤더 하우스', desc: '은은한 라벤더 벽과 보랏빛 지붕의 밤 감성 주택',
     wall: '#ded0ee', wall2: '#c7b6dd', roof: '#6a4a8a', roof2: '#4f3568',
     trim: '#8a6aa6', door: '#4a3560', door2: '#352647', accent: '#a98bff', window: '#c9d8ff'
+  },
+  /* v27.18 — 다롱 님: "은색, 금색(반짝효과 추가) 500리프 / 블루, 레드, 블랙,
+     화이트 300리프 추가해줘!"  가격은 LEAF_HOUSES 에 있다.
+     sheen = 벽에 비스듬히 얹는 금속 광택 한 줄, sparkle = 별빛 반짝효과. */
+  {
+    id: 'blue', name: '블루', desc: '맑은 하늘색 벽과 짙은 파란 지붕',
+    wall: '#cddff2', wall2: '#aec6e2', roof: '#3d6ea8', roof2: '#2c527e',
+    trim: '#5d7a9c', door: '#3d4d63', door2: '#2a3646', accent: '#a6d8ff', window: '#d3ecff'
+  },
+  {
+    id: 'red', name: '레드', desc: '살구빛 벽에 진한 빨간 지붕',
+    wall: '#f0c9c1', wall2: '#d8a79e', roof: '#b5443a', roof2: '#8b2f28',
+    trim: '#8a5a4a', door: '#6b3a30', door2: '#4c271f', accent: '#ffb3a0', window: '#ffe3d8'
+  },
+  {
+    id: 'black', name: '블랙', desc: '밤처럼 검은 벽에 따뜻한 불빛이 새는 집',
+    wall: '#3a3941', wall2: '#2a2931', roof: '#211f27', roof2: '#141319',
+    trim: '#101014', door: '#232228', door2: '#131217', accent: '#c9c3d6', window: '#ffe0a3'
+  },
+  {
+    id: 'white', name: '화이트', desc: '눈처럼 하얀 벽과 연한 잿빛 지붕',
+    wall: '#f8f6f1', wall2: '#e3ddd1', roof: '#c9d3de', roof2: '#a6b1bf',
+    trim: '#a29a8c', door: '#8f887b', door2: '#6d6759', accent: '#ffffff', window: '#cfe6ff'
+  },
+  {
+    id: 'silver', name: '은색', desc: '차가운 은빛 벽이 반짝이는 메탈릭 하우스',
+    wall: '#d9dee6', wall2: '#bcc3ce', roof: '#8f98a6', roof2: '#6d7684',
+    trim: '#5a6371', door: '#6b7482', door2: '#4d5560', accent: '#f0f4fb', window: '#d8e8f6',
+    sheen: '#ffffff'
+  },
+  {
+    id: 'gold', name: '금색', desc: '금빛 벽 위로 별빛이 반짝이는 골드 하우스',
+    wall: '#f2d071', wall2: '#d6ae43', roof: '#c69b24', roof2: '#97700d',
+    trim: '#6b4a10', door: '#8a5f12', door2: '#61430a', accent: '#fff3b0', window: '#fff0b8',
+    sheen: '#fff6c4', sparkle: 1
   },
 ];
 const HOUSE_STYLE_MAP = {};
@@ -4500,6 +4549,26 @@ function drawHouse(c, x, y, w, h, styleOverride) {
   px(c, x + 4, y + h - 6, w - 8, 6, st.wall2);
   // wall siding lines
   for (let yy = wallTop + 8; yy < y + h - 4; yy += 8) px(c, x + 6, yy, w - 12, 1, shade(st.wall2, -8));
+  /* v27.18 — 은색·금색은 벽에 비스듬한 광택 한 줄을 더해 금속 느낌을 낸다 */
+  if (st.sheen) {
+    c.save();
+    c.beginPath();
+    c.moveTo(x + 4, y + h - 6); c.lineTo(x + 4, wallTop);
+    c.lineTo(x + w - 4, wallTop); c.lineTo(x + w - 4, y + h - 6);
+    c.closePath(); c.clip();
+    c.globalAlpha = 0.30;
+    c.fillStyle = st.sheen;
+    c.beginPath();
+    c.moveTo(x + 6, y + h - 6); c.lineTo(x + 30, wallTop + 2);
+    c.lineTo(x + 44, wallTop + 2); c.lineTo(x + 20, y + h - 6);
+    c.closePath(); c.fill();
+    c.globalAlpha = 0.14;
+    c.beginPath();
+    c.moveTo(x + 56, y + h - 6); c.lineTo(x + 80, wallTop + 2);
+    c.lineTo(x + 88, wallTop + 2); c.lineTo(x + 64, y + h - 6);
+    c.closePath(); c.fill();
+    c.restore();
+  }
   // roof (pitched trapezoid)
   c.fillStyle = st.roof2;
   c.beginPath();
@@ -4570,6 +4639,9 @@ function drawHouse(c, x, y, w, h, styleOverride) {
   // name plate
   px(c, x + w / 2 - 22, wallTop - 8, 44, 10, st.trim);
   signText(c, 'MY HOME', x + w / 2, wallTop - 1, '#fff2d6', 5.5);
+  /* v27.18 — 금색 하우스: 지붕·벽에 별빛 반짝 (미리보기 카드에서는 이 정지된
+     한 장면이, 마을에서는 render() 가 매 프레임 다시 그리는 반짝임이 보인다) */
+  if (st.sparkle) houseSparkle(c, x, y, w, h, { t: 0, seed: 7117, dim: 0.92 });
 }
 
 /* ============================================================
@@ -4748,6 +4820,72 @@ function drawPlotHouse(c, p) {
     c.fillStyle = '#5b3d28';
     c.fillText(label, cx2, y + 12.5);
     c.restore();
+  }
+  /* v27.18 — 금색 외관을 고른 이웃의 집에도 같은 별빛이 반짝인다 */
+  if (st.sparkle) houseSparkle(c, x, y, w, h, { t: 0, seed: Math.round(p.tx * 31 + p.ty * 17), dim: 0.92 });
+}
+
+/* ============================================================
+   v27.18 — 금색 하우스의 반짝효과
+   집 크기로 만든 씨앗에서 열 점을 잡아 두고, 점마다 위상을 달리해
+   천천히 밝아졌다 어두워진다(t = 화면 시간).  반짝이는 순간에만
+   십자 별빛이 커져 진짜 금이 빛나는 것처럼 보인다.
+   ============================================================ */
+function houseSparkle(c, x, y, w, h, opt) {
+  const o = opt || {};
+  const t = +o.t || 0;
+  const seed = (o.seed == null ? Math.round(x * 7 + w) : o.seed) | 0;
+  const dim = (o.dim == null) ? 1 : o.dim;      /* 멈춘 그림에 박아 둘 때는 조금 약하게 */
+  const N = 12;
+  for (let i = 0; i < N; i++) {
+    const a1 = (((seed + 13) * 9301 + i * 49297) >>> 0) % 9973;
+    const a2 = (((seed + 29) * 4931 + i * 7919) >>> 0) % 9949;
+    const sx = Math.round(x + 3 + (a1 / 9973) * (w - 6));
+    const sy = Math.round(y - 6 + (a2 / 9949) * (h * 0.76));
+    const ph = (i * 1.31) + ((seed % 13) * 0.41);
+    const tw = 0.5 + 0.5 * Math.sin(t * 2.3 + ph);      /* 0..1 */
+    const a = (0.16 + 0.84 * tw * tw) * dim;        /* 대부분은 은은하게, 잠깐 환하게 */
+    if (a < 0.2) continue;
+    const big = tw > 0.62;
+    c.save();
+    c.globalAlpha = Math.min(1, a);
+    /* 반짝이는 순간에는 별빛 뒤에 따뜻한 김이 번진다 */
+    if (big) {
+      const g2 = c.createRadialGradient(sx + 1, sy + 1, 1, sx + 1, sy + 1, 7);
+      g2.addColorStop(0, 'rgba(255,240,150,.55)');
+      g2.addColorStop(1, 'rgba(255,240,150,0)');
+      c.fillStyle = g2;
+      c.fillRect(sx - 6, sy - 6, 14, 14);
+    }
+    c.fillStyle = '#fffdf0';
+    c.fillRect(sx, sy, 2, 2);
+    if (big) {
+      c.fillStyle = '#fff2a0';
+      c.fillRect(sx - 2, sy, 1, 2); c.fillRect(sx + 3, sy, 1, 2);
+      c.fillRect(sx, sy - 2, 2, 1); c.fillRect(sx, sy + 3, 2, 1);
+      c.fillRect(sx - 1, sy - 1, 1, 1); c.fillRect(sx + 2, sy - 1, 1, 1);
+      c.fillRect(sx - 1, sy + 2, 1, 1); c.fillRect(sx + 2, sy + 2, 1, 1);
+    }
+    c.restore();
+  }
+}
+
+/* 마을 광장에서 매 프레임 도는 반짝임 — 금색 집만 골라 그린다 */
+function drawHouseSparkles(c, t) {
+  if (state.scene !== 'plaza') return;
+  if (typeof HOME_PLOTS === 'undefined') return;
+  for (const p of HOME_PLOTS) {
+    if (p.mine) continue;
+    const st = (p.ownerRoom && typeof HOUSE_STYLE_MAP !== 'undefined') ? HOUSE_STYLE_MAP[p.ownerRoom.house_style] : null;
+    if (!st || !st.sparkle) continue;
+    houseSparkle(c, p.tx * T + 8, p.ty * T + 6, p.w * T - 16, p.h * T - 6,
+      { t: t, seed: Math.round(p.tx * 31 + p.ty * 17) });
+  }
+  let mine = null;
+  try { mine = House.style(); } catch (e) { mine = null; }
+  if (mine && mine.sparkle && typeof BUILDING_BY_SCENE !== 'undefined') {
+    const b = BUILDING_BY_SCENE.home;
+    houseSparkle(c, b.x * T + 2, b.y * T + 2, b.w * T - 6, b.h * T - 2, { t: t, seed: 7117 });
   }
 }
 
@@ -7007,9 +7145,77 @@ const PANTS_COLORS = [
   { name: '베이지색', v: '#d8c5a3' },
 ];
 
+/* ============================================================
+   v27.18 — '솜사탕' 헤어컬러 (다롱 님 #9886 · 사진 IMG_3603)
+   파스텔 하늘색 → 연보라 → 파스텔 핑크가 위에서 아래로 번지는 염색약이라
+   hex 한 가지로는 담을 수 없다.  그래서 state.hairColor 에는 hex 대신
+   이 표의 key('@cotton')를 그대로 담고, 그림을 구울 때 머리칸의 y 위치를
+   0(머리 맨 위)~1(머리 끝)로 나눠 stops 사이의 색을 뽑는다(hairGradBand).
+   서기·앉기·연주 그림마다 머리 영역 높이가 달라도 같은 비율로 번진다.
+   ============================================================ */
+const HAIR_GRADS = {
+  '@cotton': {
+    name: '솜사탕',
+    stops: [
+      [0.00, '#9fd9f7'],   /* 파스텔 하늘색 */
+      [0.30, '#b2d6f8'],
+      [0.52, '#c2b3f0'],   /* 연보라 */
+      [0.74, '#eeb7de'],
+      [1.00, '#f8c8e5'],   /* 파스텔 핑크 */
+    ],
+    /* 잡화점 색 견본(CSS) */
+    swatch: 'linear-gradient(180deg,#9fd9f7 0%,#c2b3f0 52%,#f8c8e5 100%)',
+  },
+};
+function hairIsGrad(v) { return !!(typeof v === 'string' && HAIR_GRADS[v]); }
+/* 그라데이션 염색약의 대표색(위쪽 색) — 캐시 키나 옛 계산에 쓰는 안전한 hex */
+function hairBaseHex(v) { const g = HAIR_GRADS[v]; return g ? g.stops[0][1] : v; }
+function gradMix(stops, t) {
+  let a = stops[0], b = stops[stops.length - 1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    if (t >= stops[i][0] && t <= stops[i + 1][0]) { a = stops[i]; b = stops[i + 1]; break; }
+  }
+  const span = (b[0] - a[0]) || 1;
+  const k = Math.max(0, Math.min(1, (t - a[0]) / span));
+  const ca = hexRgb(a[1]), cb = hexRgb(b[1]);
+  return [Math.round(ca[0] + (cb[0] - ca[0]) * k),
+    Math.round(ca[1] + (cb[1] - ca[1]) * k),
+    Math.round(ca[2] + (cb[2] - ca[2]) * k)];
+}
+/* 그림(grid)마다 머리칸의 맨 위·맨 아래를 한 번 재서 y별 색을 만들어 둔다 */
+const HAIR_BAND_CACHE = new WeakMap();
+function hairGradBand(v, grid, codes) {
+  const def = HAIR_GRADS[v];
+  if (!def || !grid || !grid.g || !grid.w) return null;
+  let per = HAIR_BAND_CACHE.get(grid);
+  if (!per) { per = Object.create(null); HAIR_BAND_CACHE.set(grid, per); }
+  const key = v + '|' + codes.join(',');
+  if (per[key] !== undefined) return per[key];
+  const w = grid.w, h = grid.h || Math.floor(grid.g.length / w), g = grid.g;
+  let top = -1, bot = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (codes.indexOf(g[y * w + x]) >= 0) { if (top < 0) top = y; bot = y; break; }
+    }
+  }
+  if (top < 0) { per[key] = null; return null; }
+  const span = Math.max(1, bot - top);
+  const base = new Array(h), sh = new Array(h);
+  for (let y = 0; y < h; y++) {
+    const t = Math.max(0, Math.min(1, (y - top) / span));
+    const rgb = gradMix(def.stops, t);
+    base[y] = rgb;
+    sh[y] = [Math.max(0, rgb[0] + HAIR_SHADE_PCT), Math.max(0, rgb[1] + HAIR_SHADE_PCT), Math.max(0, rgb[2] + HAIR_SHADE_PCT)];
+  }
+  const out = { top: top, bot: bot, base: base, shade: sh };
+  per[key] = out;
+  return out;
+}
+
 /* 예전 저장값이 새 목록에 없으면 가장 가까운 색으로 (초기화처럼 보이지 않게) */
 function snapColour(hex, list) {
   if (!hex || typeof hex !== 'string') return list[0].v;
+  if (hairIsGrad(hex)) return hex;      /* v27.18 — 솜사탕 같은 그라데이션 염색약은 그대로 */
   if (list.some(c => c.v.toLowerCase() === hex.toLowerCase())) return hex;
   const a = hexRgb(hex);
   let best = list[0].v, bd = 1e9;
@@ -14575,6 +14781,8 @@ function render(t, dt) {
 
   const S = sceneOf();
   ctx.drawImage(S.canvas, 0, 0);
+  /* v27.18 — 금색 하우스의 반짝효과는 멈춘 그림 위에 매 프레임 새로 그린다 */
+  try { drawHouseSparkles(ctx, t); } catch (e) { }
 
   drawFountain(ctx, t);
   drawConcertLights(ctx, t);
@@ -17805,12 +18013,14 @@ function sprFightPaint(style, pose) {
   const img = c.createImageData(w, h);
   const d = img.data;
   const base = spr5Colours(style);
+  const hg = hairGradBand(style.hair, grid, [2, 3]);
   const yy = Math.min(h, Math.floor(grid.g.length / w));
   for (let y = 0; y < yy; y++) {
     for (let x = 0; x < w; x++) {
       const code = grid.g[y * w + x];
       if (!code) continue;
-      const col = base[code];
+      let col = base[code];
+      if (hg && (code === 2 || code === 3)) col = (code === 2) ? hg.base[y] : hg.shade[y];
       if (!col) continue;
       const i = (y * w + x) * 4;
       d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
@@ -22181,7 +22391,8 @@ function renderShop() {
       if (it.cat === 'dye') {
         const sw = document.createElement('div');
         sw.className = 'si-swatch';
-        sw.style.background = it.dye;
+        /* v27.18 — 솜사탕처럼 여러 색이 번지는 염색약은 견본도 그라데이션으로 */
+        sw.style.background = hairIsGrad(it.dye) ? HAIR_GRADS[it.dye].swatch : it.dye;
         div.insertBefore(sw, div.firstChild.nextSibling);
       } else if (it.cat === 'badge') {
         const sw = document.createElement('div');
@@ -23478,7 +23689,12 @@ function wireUi() {
 
 const LEAF_KEY = 'pixelmusic.leaf.v27';
 
-const LEAF_HOUSES = { cream: 0, mint: 300, violet: 400 };
+/* v27.18 — 다롱 님(#9850): 블루·레드·블랙·화이트 300, 은색·금색 500 */
+const LEAF_HOUSES = {
+  cream: 0, mint: 300, violet: 400,
+  blue: 300, red: 300, black: 300, white: 300,
+  silver: 500, gold: 500,
+};
 const LEAF_THEMES = { cream: 0, wood: 250, sky: 300, night: 450 };
 const LEAF_ITEMS = {
   bed: 0, sofa: 0, rug: 0, desk: 0, plant: 0,
@@ -23492,6 +23708,12 @@ const LEAF_DYES = [
   { id: 'ash', name: '애쉬실버', v: '#b9b7c3', price: 200 },
   { id: 'cherry', name: '체리레드', v: '#d4555e', price: 220 },
   { id: 'sky', name: '스카이블루', v: '#86bdf0', price: 250 },
+  /* v27.18 — 다롱 님(#9886): 사진(IMG_3603)처럼 파스텔 하늘색·연보라·파스텔
+     핑크가 어우러진 '솜사탕'.  hex 대신 그라데이션 이름표(@cotton)를 쓴다.
+     가격은 기존 특별 염색약(150~250)보다 한 단계 위인 280 리프 —
+     세 색이 번지는 염색약이라 가장 비싼 스카이블루(250) 바로 위로 잡았다. */
+  { id: 'cotton', name: '솜사탕', v: '@cotton', price: 280,
+    desc: '하늘색에서 연보라를 지나 파스텔 핑크로 번지는 머리' },
 ];
 const LEAF_BADGES = [
   /* v27.17 — 다롱 님(#9812·#9825): "분류를 동물은 동물별로, 음악관련은 음악별로,
@@ -23626,7 +23848,8 @@ const Leaf = {
 LEAF_DYES.forEach((d, i) => {
   SHOP_ITEMS['d' + (i + 1)] = {
     id: 'd' + (i + 1), cat: 'dye', name: d.name + ' 염색약', price: d.price,
-    ic: '🧪', dye: d.v, leaf: d.id, desc: '머리카락을 ' + d.name + '으로 물들여요',
+    ic: '🧪', dye: d.v, leaf: d.id,
+    desc: d.desc || ('머리카락을 ' + d.name + '으로 물들여요'),
   };
 });
 LEAF_BADGES.forEach(b => {
