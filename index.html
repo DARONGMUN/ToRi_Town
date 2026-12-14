@@ -13011,6 +13011,9 @@ function loadProfile() {
     if (typeof p.glasses === 'boolean') state.glasses = p.glasses;
     if (typeof p.eyes === 'string') state.eyes = p.eyes;
     if (typeof p.badge === 'string') state.badge = p.badge.slice(0, 4);
+    /* v27.17 — 털실(🧶) 뱃지는 잡화점에서 없어졌다.  그 뱃지를 달고 있던
+       저장본은 이름표를 빈 값으로 되돌린다(그 밖의 값은 그대로). */
+    if (state.badge && !badgeIsCurrent(state.badge)) state.badge = '';
   }
   /* v17: 예전에 고른 색이 새 목록(2·2·3)에 없으면 가장 가까운 색으로 */
   if (typeof snapLookColours === 'function') snapLookColours();
@@ -23491,22 +23494,35 @@ const LEAF_DYES = [
   { id: 'sky', name: '스카이블루', v: '#86bdf0', price: 250 },
 ];
 const LEAF_BADGES = [
-  { id: 'guitar', em: '🎸', name: '기타 뱃지', price: 120 },
-  { id: 'yarn', em: '🧶', name: '털실 뱃지', price: 160 },
-  { id: 'star', em: '🌟', name: '반짝 뱃지', price: 200 },
-  { id: 'cat', em: '🐱', name: '고양이 뱃지', price: 220 },
-  { id: 'crown', em: '👑', name: '왕관 뱃지', price: 300 },
-  /* v27.16 — 다롱 님(2026-12-14): "아 그리고 뱃지 🐯🐦🦄🕊️🎶🎤🎼🥁 추가!"
-     기존 5종과 같은 잡화점·같은 가격대(120~300)로 8종을 더 단다. */
-  { id: 'tiger', em: '🐯', name: '호랑이 뱃지', price: 240 },
-  { id: 'bird', em: '🐦', name: '새 뱃지', price: 140 },
-  { id: 'unicorn', em: '🦄', name: '유니콘 뱃지', price: 280 },
-  { id: 'dove', em: '🕊️', name: '비둘기 뱃지', price: 150 },
-  { id: 'note', em: '🎶', name: '음표 뱃지', price: 130 },
-  { id: 'mic', em: '🎤', name: '마이크 뱃지', price: 170 },
-  { id: 'staff', em: '🎼', name: '오선지 뱃지', price: 180 },
-  { id: 'drum', em: '🥁', name: '드럼 뱃지', price: 210 },
+  /* v27.17 — 다롱 님(#9812·#9825): "분류를 동물은 동물별로, 음악관련은 음악별로,
+     하고 왕관, 별은 맨 위에 털실은 없애줘" + "맨위 두개가 280리프, 음악이 200리프
+     동물이 180리프".  순서는 왕관·별 → 동물 5종 → 음악 5종, 털실(🧶)은 뺐다.
+     sid 는 잡화점 상품 ID 로, 예전 그대로 e1~e13 을 가리킨다.  목록 순서를 바꿔도
+     저장된 보유 목록(owned)과 입은 것(equipped)이 다른 상품을 가리키지 않도록
+     인덱스('e'+(i+1)) 대신 이 값을 쓴다. */
+  /* 맨 위 — 280 리프 */
+  { id: 'crown', sid: 'e5', em: '👑', name: '왕관 뱃지', price: 280 },
+  { id: 'star', sid: 'e3', em: '🌟', name: '반짝 뱃지', price: 280 },
+  /* 동물 — 180 리프 */
+  { id: 'cat', sid: 'e4', em: '🐱', name: '고양이 뱃지', price: 180 },
+  { id: 'tiger', sid: 'e6', em: '🐯', name: '호랑이 뱃지', price: 180 },
+  { id: 'bird', sid: 'e7', em: '🐦', name: '새 뱃지', price: 180 },
+  { id: 'unicorn', sid: 'e8', em: '🦄', name: '유니콘 뱃지', price: 180 },
+  { id: 'dove', sid: 'e9', em: '🕊️', name: '비둘기 뱃지', price: 180 },
+  /* 음악 — 200 리프 */
+  { id: 'guitar', sid: 'e1', em: '🎸', name: '기타 뱃지', price: 200 },
+  { id: 'note', sid: 'e10', em: '🎶', name: '음표 뱃지', price: 200 },
+  { id: 'mic', sid: 'e11', em: '🎤', name: '마이크 뱃지', price: 200 },
+  { id: 'staff', sid: 'e12', em: '🎼', name: '오선지 뱃지', price: 200 },
+  { id: 'drum', sid: 'e13', em: '🥁', name: '드럼 뱃지', price: 200 },
 ];
+/* v27.17 — 지금 잡화점에 있는 뱃지인지.  없어진 🧶 털실 뱃지를 달고 있던
+   저장본은 이름표에서 조용히 빼고, 착용 표시도 비운다(오류 없이). */
+function badgeIsCurrent(em) {
+  if (!em) return false;
+  const s = String(em).trim();
+  return LEAF_BADGES.some(b => b.em === s);
+}
 const LEAF_BGM = [
   { id: 'village', name: '마을 BGM', price: 0, file: null },
   /* v27.2 — 인마이포켓·Tiger Lee 실제 음원 7곡 (96kbps, assets/audio/bgm/) */
@@ -23535,6 +23551,9 @@ const Leaf = {
     try { d = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) { d = null; }
     if (!d || typeof d !== 'object') d = {};
     ['house', 'theme', 'item', 'bgm', 'sticker', 'dye', 'badge'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+    /* v27.17 — 잡화점에서 빠진 뱃지(🧶 털실)는 보유 목록에서도 조용히 걷어낸다 */
+    const live = LEAF_BADGES.map(b => b.id);
+    d.badge = d.badge.filter(id => live.indexOf(id) >= 0);
     this.d = d;
     return d;
   },
@@ -23610,9 +23629,10 @@ LEAF_DYES.forEach((d, i) => {
     ic: '🧪', dye: d.v, leaf: d.id, desc: '머리카락을 ' + d.name + '으로 물들여요',
   };
 });
-LEAF_BADGES.forEach((b, i) => {
-  SHOP_ITEMS['e' + (i + 1)] = {
-    id: 'e' + (i + 1), cat: 'badge', name: b.name, price: b.price,
+LEAF_BADGES.forEach(b => {
+  /* v27.17 — 상품 ID 는 b.sid 그대로(e1~e13).  삽입 순서가 잡화점 목록 순서다. */
+  SHOP_ITEMS[b.sid] = {
+    id: b.sid, cat: 'badge', name: b.name, price: b.price,
     ic: b.em, badge: b.em, leaf: b.id, desc: '이름표 옆에 ' + b.em + ' 를 달아요',
   };
 });
