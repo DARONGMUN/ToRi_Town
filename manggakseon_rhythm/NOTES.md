@@ -45,3 +45,11 @@
 1. `MANGGAK`(차트 JSON) + `MANGGAK_META` 를 `index.html` 의 `STEM_CHARTS` 옆에 넣고 곡 선택을 붙인다.
 2. `manggakseon_test.html` 의 `songTime()`·`staggerLanes()`·보드 그리기는 index.html 과 같은 코드라 그대로 옮겨 쓸 수 있다.
 3. 라이브 배포 전에 `index.html` 백업 커밋을 먼저 남긴다.
+
+## v27.22 — 라이브 탑재 (2026-12-14 밤)
+
+- `style_charts_v2722.json` = 테스트 페이지의 `chartFor(파트, 방식)` 을 16조합 모두 돌려
+  줄인 결과(각 240노트). `index.html` 의 `MANGGAK_STYLE_CHARTS` 는 이 파일을 그대로 구운 것이다.
+  다시 구울 때: `work/rh_manggak_charts.py` (playwright 로 `manggakseon_test.html` 을 열어 덤프).
+- 라이브는 이 16조합을 **다시 맞추지 않고** 그대로 쓴다 (`buildManggakChart`).
+  합주(연습)만 센 박·롱노트를 남기고 약한 잔타를 한 음 건너 하나씩 덜어 낸다(126~153노트).
