@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0616">
+<title>🎸 「망각선」 리듬게임 테스트 · ToRi_Town</title>
+<style>
+  :root{
+    --bg:#0b0616; --panel:rgba(28,16,48,.86); --line:rgba(169,139,255,.28);
+    --cyan:#5ff0ff; --magenta:#ff5fd2; --violet:#a98bff; --gold:#ffd166; --mint:#8ef0c4;
+    --ink:#f2ecff; --dim:#b9a8d8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    overscroll-behavior:none;}
+  body{background:
+     radial-gradient(80% 60% at 12% 8%, rgba(255,95,210,.16), transparent 60%),
+     radial-gradient(80% 60% at 88% 92%, rgba(95,240,255,.14), transparent 60%),
+     linear-gradient(180deg,#1b0f33,#130a25 55%,#07040f);}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;}
+  .hidden{display:none !important;}
+
+  /* ---------------- menu ---------------- */
+  #menu{overflow-y:auto; padding:calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:15px;letter-spacing:.02em}
+  .brand .pill{font-size:10px;font-weight:800;color:#0b0616;background:var(--mint);border-radius:999px;padding:3px 8px}
+  h1{margin:10px 0 2px;font-size:23px;line-height:1.22;font-weight:900}
+  h1 em{font-style:normal;color:var(--gold)}
+  .sub{margin:0;color:var(--dim);font-size:12.5px;line-height:1.5}
+  .card{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .card h2{margin:0 0 9px;font-size:12px;letter-spacing:.14em;color:var(--dim);font-weight:800}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{
+    position:relative;display:flex;align-items:center;gap:9px;text-align:left;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);
+    border-radius:13px;padding:9px 10px;color:var(--ink);font:inherit;cursor:pointer;
+  }
+  .opt .ic{font-size:19px;line-height:1}
+  .opt b{display:block;font-size:13.5px;font-weight:800}
+  .opt small{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
+  .opt.on{border-color:var(--cyan);background:rgba(95,240,255,.14);box-shadow:0 0 0 1px rgba(95,240,255,.35) inset,0 6px 20px rgba(95,240,255,.12)}
+  .opt.on b{color:#eafcff}
+  .opt .n{position:absolute;top:7px;right:9px;font-size:9.5px;font-weight:800;color:var(--dim)}
+  .start{
+    margin-top:12px;width:100%;border:0;border-radius:15px;padding:15px;
+    font:900 16px/1 inherit;color:#12081f;
+    background:linear-gradient(100deg,var(--cyan),var(--mint) 45%,var(--gold));
+    box-shadow:0 10px 26px rgba(95,240,255,.22);cursor:pointer;
+  }
+  .start small{display:block;font:700 10.5px/1 inherit;color:#2a1840;opacity:.72;margin-top:6px;letter-spacing:.02em}
+  .combos{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;font-size:10px}
+  .combos .h{color:var(--dim);font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+  .combos .h.p{justify-content:flex-start}
+  .cell{
+    border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);border-radius:9px;
+    padding:7px 0;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;
+  }
+  .cell.on{border-color:var(--magenta);background:rgba(255,95,210,.18)}
+  .cell span{display:block;font-weight:700;font-size:9px;color:var(--dim);margin-top:1px}
+  .memo{margin:12px 0 0;font-size:11px;line-height:1.65;color:var(--dim)}
+  .memo b{color:#dcd2f5}
+
+  /* ---------------- play ---------------- */
+  #play{background:#07040f}
+  .hud{display:flex;align-items:center;gap:10px;
+       padding:calc(7px + env(safe-area-inset-top)) 12px 7px;background:rgba(10,6,20,.72)}
+  #quit{width:34px;height:34px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);
+        background:rgba(255,255,255,.05);color:var(--ink);font:800 15px/1 inherit}
+  .hud-mid{flex:1;min-width:0}
+  .hud-mid .t{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud-mid .s{font-size:9.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #score{font-size:17px;font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums}
+  #stage{position:relative;flex:1;min-height:0}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .bar{height:4px;background:rgba(255,255,255,.08)}
+  #prog{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--magenta))}
+  .rh-judge{position:absolute;left:0;right:0;top:19%;text-align:center;font-weight:900;
+    font-size:20px;letter-spacing:.06em;opacity:0;transition:opacity .12s;pointer-events:none}
+  .rh-judge.show{opacity:1}
+  .rh-judge.sp{color:#fff3c4;text-shadow:0 0 18px #ffd166}
+  .rh-judge.p{color:#9ef0ff;text-shadow:0 0 16px #5ff0ff}
+  .rh-judge.g{color:#c9ffe8;text-shadow:0 0 14px #8ef0c4}
+  .rh-judge.m{color:#ff9c9c;text-shadow:0 0 14px #ff5f5f}
+  .rh-combo{position:absolute;left:0;right:0;top:26%;text-align:center;font-weight:900;
+    font-size:15px;color:rgba(240,235,255,.72);pointer-events:none}
+  .rh-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:96px;color:#fff;opacity:0;pointer-events:none;
+    text-shadow:0 0 40px rgba(95,240,255,.65)}
+  .rh-count.show{animation:cd .85s ease-out}
+  @keyframes cd{0%{opacity:0;transform:scale(1.5)}25%{opacity:1;transform:scale(1)}100%{opacity:.15;transform:scale(.9)}}
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    padding:18px;background:rgba(6,3,14,.78);backdrop-filter:blur(6px);z-index:9}
+  .overlay.show{display:flex}
+  .panel{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);
+    border-radius:20px;padding:18px;text-align:center}
+  .panel .cap{font-size:10.5px;letter-spacing:.16em;color:var(--dim);font-weight:800}
+  .panel .rank{font-size:64px;font-weight:900;line-height:1.05;margin:4px 0 0}
+  .panel .sc{font-size:27px;font-weight:900;font-variant-numeric:tabular-nums}
+  .panel .line{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;
+    font-size:11px;color:var(--dim);margin-top:10px}
+  .panel .line b{color:var(--ink)}
+  .panel .btns{display:flex;gap:8px;margin-top:16px}
+  .panel button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.06);
+    color:var(--ink);border-radius:12px;padding:12px 8px;font:800 13px/1 inherit}
+  .panel button.pri{background:linear-gradient(100deg,var(--cyan),var(--mint));color:#12081f;border:0}
+  .keys{display:flex;gap:6px;justify-content:center;padding:6px 12px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(10,6,20,.72)}
+  .keys .k{flex:1;max-width:64px;text-align:center;font-size:10px;color:var(--dim);
+    border:1px solid rgba(255,255,255,.10);border-radius:9px;padding:8px 0;background:rgba(255,255,255,.04)}
+  .keys .k.on{background:rgba(95,240,255,.22);color:#eafcff;border-color:var(--cyan)}
+</style>
+</head>
+<body>
+<div id="errBar" style="display:none;position:fixed;left:0;right:0;top:0;z-index:99;background:#5a0f2a;
+  color:#ffe3ec;font:700 11px/1.45 ui-monospace,monospace;padding:8px 10px;white-space:pre-wrap"></div>
+<div id="app">
+
+  <!-- ============ MENU ============ -->
+  <div id="menu" class="screen">
+    <div class="brand">🎸 ToRi_Town <span class="pill">TEST</span></div>
+    <h1>「망각선」 <em>리듬게임</em><br>4파트 × 4스타일 · 16조합</h1>
+    <p class="sub">인마이포켓 · 0:00~1:51 (111초) · 노래는 원곡 한 트랙<br>
+      라이브 <b style="color:#dcd2f5">ToRi_Town</b> 은 건드리지 않은 <b style="color:#dcd2f5">임시 테스트 페이지</b>예요.</p>
+
+    <div class="card">
+      <h2>① 어떤 악기 노트를 칠까요?</h2>
+      <div class="grid" id="partBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>② 어떻게 칠까요?</h2>
+      <div class="grid" id="styleBox"></div>
+    </div>
+
+    <button class="start" id="startBtn">시작하기<small>…</small></button>
+
+    <div class="card">
+      <h2>16조합 바로 시작</h2>
+      <div class="combos" id="comboBox"></div>
+      <p class="memo">셀의 작은 숫자는 그 조합의 <b>노트 수</b>예요. 아무 조합이나 눌러 바로 쳐 볼 수 있어요.</p>
+    </div>
+
+    <p class="memo">
+      · 채보는 <b>demucs로 나눈 4개 스템</b>(일렉·보컬·드럼·베이스)의 실제 어택·피치·대역을 분석해 만들었어요.<br>
+      · 보컬 파트는 보컬이 비는 <b>인트로 0:00~0:26 · 아웃트로 1:43~1:51</b>을 기타 멜로디 노트로 채웠어요.<br>
+      · 드럼 파트는 필인 구간에서도 <b>1초 최대 4타</b>를 넘지 않게 솎았어요.<br>
+      · 판정은 라이브 게임과 같아요 — PERFECT 110ms · GOOD 230ms · MISS 250ms, 낙하 2.45초.
+    </p>
+  </div>
+
+  <!-- ============ PLAY ============ -->
+  <div id="play" class="screen hidden">
+    <div class="hud">
+      <button id="quit">✕</button>
+      <div class="hud-mid">
+        <div class="t" id="hudTitle">망각선</div>
+        <div class="s" id="hudSrc">💿 원곡 · 망각선 (The Line of Oblivion)</div>
+      </div>
+      <div id="score">0</div>
+    </div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="judge" class="rh-judge"></div>
+      <div id="combo" class="rh-combo"></div>
+      <div id="count" class="rh-count"></div>
+      <div id="pauseCard" class="overlay">
+        <div class="panel">
+          <div class="cap">PAUSED</div>
+          <div style="font-size:15px;font-weight:800;margin-top:8px">잠깐 멈췄어요</div>
+          <p class="sub" style="margin-top:8px">돌아오면 그 자리에서 이어져요.</p>
+          <div class="btns">
+            <button class="pri" id="resumeBtn">계속하기</button>
+            <button id="stopBtn">그만두기</button>
+          </div>
+        </div>
+      </div>
+      <div id="resultCard" class="overlay">
+        <div class="panel">
+          <div class="cap" id="resCap">STAGE CLEAR</div>
+          <div class="rank" id="resRank">S</div>
+          <div class="sc" id="resScore">0</div>
+          <div class="line" id="resLine"></div>
+          <div class="line" id="resExtra"></div>
+          <div class="btns">
+            <button class="pri" id="againBtn">다시 하기</button>
+            <button id="otherBtn">다른 조합</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bar"><div id="prog"></div></div>
+    <div class="keys" id="keys"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   「망각선」 리듬게임 — 임시 테스트 페이지
+   라이브 ToRi_Town(index.html)의 공연장 리듬게임과 같은 엔진 규칙을
+   독립 페이지로 옮긴 것. index.html 은 이 페이지 때문에 수정되지 않았다.
+   채보: analyze_manggak.py (demucs 4스템 실제 파형 분석) → MANGGAK
+   ============================================================ */
+'use strict';
+
+const MANGGAK = {"bass":[{"t":1.951,"lane":0,"dur":0,"v":1.0,"f":41.3},{"t":2.7,"lane":0,"dur":0,"v":0.452,"f":41.1},{"t":3.294,"lane":0,"dur":0,"v":0.54,"f":41.1},{"t":3.689,"lane":0,"dur":0,"v":0.488,"f":41.1},{"t":4.205,"lane":0,"dur":0,"v":0.323,"f":41.0},{"t":4.587,"lane":0,"dur":0,"v":0.397,"f":59.7},{"t":4.813,"lane":2,"dur":0,"v":0.388,"f":72.5},{"t":5.033,"lane":3,"dur":0,"v":0.578,"f":73.6},{"t":5.791,"lane":3,"dur":0.801,"v":0.509,"f":73.5},{"t":6.733,"lane":2,"dur":0,"v":0.342,"f":73.3},{"t":6.983,"lane":3,"dur":0,"v":0.422,"f":73.6},{"t":7.256,"lane":3,"dur":0,"v":0.399,"f":73.5},{"t":7.649,"lane":2,"dur":0,"v":0.555,"f":73.4},{"t":8.004,"lane":2,"dur":0,"v":0.739,"f":69.6},{"t":8.755,"lane":1,"dur":0,"v":0.623,"f":69.3},{"t":9.345,"lane":2,"dur":0,"v":0.467,"f":69.5},{"t":9.732,"lane":1,"dur":0,"v":0.568,"f":69.3},{"t":9.974,"lane":1,"dur":0,"v":0.342,"f":69.3},{"t":10.349,"lane":1,"dur":0,"v":0.452,"f":69.3},{"t":10.656,"lane":2,"dur":0,"v":0.736,"f":69.6},{"t":11.022,"lane":1,"dur":0,"v":0.578,"f":66.1},{"t":11.804,"lane":1,"dur":0,"v":0.732,"f":65.4},{"t":12.396,"lane":1,"dur":0,"v":0.611,"f":65.5},{"t":12.734,"lane":1,"dur":0,"v":0.6,"f":65.5},{"t":12.934,"lane":3,"dur":0,"v":0.4,"f":75.9},{"t":13.306,"lane":3,"dur":0,"v":0.437,"f":130.7},{"t":13.709,"lane":3,"dur":0,"v":0.871,"f":131.6},{"t":13.9,"lane":3,"dur":0,"v":0.42,"f":131.5},{"t":14.112,"lane":0,"dur":0,"v":0.496,"f":41.2},{"t":14.851,"lane":0,"dur":0.801,"v":0.621,"f":41.0},{"t":15.793,"lane":0,"dur":0,"v":0.431,"f":41.0},{"t":16.044,"lane":0,"dur":0,"v":0.386,"f":40.9},{"t":16.361,"lane":1,"dur":0,"v":0.456,"f":61.6},{"t":16.718,"lane":0,"dur":1.006,"v":0.596,"f":60.5},{"t":17.901,"lane":2,"dur":0,"v":0.654,"f":73.3},{"t":18.27,"lane":2,"dur":0,"v":0.316,"f":73.4},{"t":18.819,"lane":3,"dur":0,"v":0.528,"f":73.5},{"t":18.995,"lane":3,"dur":0,"v":0.675,"f":73.7},{"t":19.434,"lane":2,"dur":0,"v":0.343,"f":73.4},{"t":19.756,"lane":2,"dur":0,"v":0.361,"f":73.4},{"t":20.125,"lane":2,"dur":0,"v":0.553,"f":69.5},{"t":20.894,"lane":2,"dur":0.814,"v":0.469,"f":69.5},{"t":21.851,"lane":1,"dur":0,"v":0.355,"f":69.3},{"t":22.036,"lane":1,"dur":0,"v":0.46,"f":69.4},{"t":22.429,"lane":2,"dur":0,"v":0.539,"f":69.6},{"t":23.144,"lane":1,"dur":0,"v":0.355,"f":65.7},{"t":23.544,"lane":1,"dur":0,"v":0.623,"f":65.5},{"t":23.793,"lane":1,"dur":0.82,"v":0.416,"f":65.6},{"t":24.757,"lane":3,"dur":0,"v":0.518,"f":130.6},{"t":24.942,"lane":3,"dur":0,"v":0.321,"f":130.7},{"t":25.07,"lane":3,"dur":0,"v":0.545,"f":130.5},{"t":25.459,"lane":3,"dur":0,"v":0.527,"f":131.1},{"t":25.884,"lane":3,"dur":0,"v":0.42,"f":131.4},{"t":26.235,"lane":0,"dur":1.611,"v":0.477,"f":40.9},{"t":28.13,"lane":0,"dur":0,"v":0.446,"f":41.3},{"t":28.903,"lane":0,"dur":0.953,"v":0.475,"f":59.4},{"t":30.024,"lane":3,"dur":0,"v":0.347,"f":73.7},{"t":30.633,"lane":3,"dur":0,"v":0.707,"f":73.5},{"t":31.236,"lane":3,"dur":0,"v":0.3,"f":73.6},{"t":31.601,"lane":2,"dur":0,"v":0.278,"f":73.4},{"t":32.336,"lane":2,"dur":0,"v":1.0,"f":69.6},{"t":33.06,"lane":2,"dur":0,"v":0.31,"f":69.5},{"t":33.621,"lane":2,"dur":0,"v":0.58,"f":69.7},{"t":34.244,"lane":2,"dur":0,"v":0.537,"f":69.5},{"t":34.591,"lane":1,"dur":0,"v":0.411,"f":69.4},{"t":34.994,"lane":2,"dur":0,"v":0.554,"f":69.5},{"t":35.196,"lane":1,"dur":0,"v":0.434,"f":65.1},{"t":35.362,"lane":1,"dur":1.614,"v":0.665,"f":65.5},{"t":37.261,"lane":1,"dur":0,"v":0.335,"f":65.9},{"t":37.614,"lane":1,"dur":0,"v":0.542,"f":65.5},{"t":37.861,"lane":3,"dur":0,"v":0.477,"f":73.6},{"t":38.42,"lane":0,"dur":0,"v":0.431,"f":41.2},{"t":39.164,"lane":3,"dur":0,"v":0.288,"f":82.5},{"t":39.726,"lane":0,"dur":0,"v":0.556,"f":41.2},{"t":40.341,"lane":0,"dur":0,"v":0.485,"f":41.0},{"t":41.041,"lane":0,"dur":0,"v":0.753,"f":59.7},{"t":41.505,"lane":3,"dur":1.112,"v":0.281,"f":73.6},{"t":42.813,"lane":3,"dur":0,"v":0.759,"f":73.6},{"t":43.384,"lane":3,"dur":0.905,"v":0.699,"f":73.5},{"t":44.449,"lane":2,"dur":0,"v":0.593,"f":69.5},{"t":45.229,"lane":2,"dur":0,"v":0.437,"f":69.8},{"t":45.799,"lane":1,"dur":0,"v":1.0,"f":69.4},{"t":46.373,"lane":2,"dur":0,"v":0.504,"f":69.5},{"t":46.763,"lane":2,"dur":0,"v":0.254,"f":69.7},{"t":47.133,"lane":1,"dur":0,"v":0.505,"f":69.2},{"t":47.485,"lane":1,"dur":0.715,"v":0.481,"f":65.7},{"t":48.326,"lane":1,"dur":0,"v":0.325,"f":65.5},{"t":48.811,"lane":1,"dur":0,"v":0.523,"f":65.6},{"t":49.211,"lane":1,"dur":1.9,"v":0.258,"f":65.4},{"t":52.423,"lane":2,"dur":0,"v":0.519,"f":69.6},{"t":52.813,"lane":1,"dur":0,"v":0.253,"f":69.4},{"t":53.611,"lane":3,"dur":1.602,"v":0.568,"f":73.6},{"t":55.496,"lane":3,"dur":0,"v":0.62,"f":73.7},{"t":56.267,"lane":3,"dur":0,"v":0.445,"f":73.5},{"t":56.664,"lane":2,"dur":1.073,"v":0.662,"f":69.5},{"t":57.926,"lane":2,"dur":0,"v":0.406,"f":69.5},{"t":58.499,"lane":2,"dur":0.987,"v":0.639,"f":69.7},{"t":59.661,"lane":1,"dur":0.686,"v":0.577,"f":61.8},{"t":60.468,"lane":1,"dur":0,"v":0.35,"f":61.9},{"t":60.989,"lane":1,"dur":0,"v":0.463,"f":61.8},{"t":61.562,"lane":1,"dur":0,"v":0.598,"f":61.9},{"t":62.147,"lane":1,"dur":0,"v":1.0,"f":61.8},{"t":62.71,"lane":2,"dur":0,"v":0.381,"f":69.7},{"t":63.447,"lane":2,"dur":0,"v":0.284,"f":69.7},{"t":64.038,"lane":2,"dur":0,"v":0.691,"f":69.6},{"t":64.638,"lane":2,"dur":0.955,"v":0.487,"f":69.5},{"t":65.761,"lane":3,"dur":0,"v":0.321,"f":73.6},{"t":66.537,"lane":2,"dur":0,"v":0.381,"f":73.4},{"t":67.051,"lane":3,"dur":0,"v":0.548,"f":73.6},{"t":67.66,"lane":3,"dur":0.977,"v":0.443,"f":73.6},{"t":68.81,"lane":2,"dur":0,"v":0.51,"f":69.6},{"t":69.156,"lane":2,"dur":0,"v":0.349,"f":69.7},{"t":69.574,"lane":1,"dur":0,"v":0.316,"f":69.4},{"t":70.094,"lane":1,"dur":0,"v":0.569,"f":69.2},{"t":70.65,"lane":2,"dur":0,"v":0.536,"f":69.7},{"t":71.054,"lane":1,"dur":0,"v":0.238,"f":69.4},{"t":71.432,"lane":2,"dur":0,"v":0.326,"f":69.7},{"t":71.803,"lane":1,"dur":1.571,"v":0.539,"f":61.5},{"t":73.652,"lane":0,"dur":0,"v":0.616,"f":46.2},{"t":74.002,"lane":3,"dur":0,"v":0.354,"f":85.1},{"t":74.705,"lane":1,"dur":0,"v":0.282,"f":61.8},{"t":74.877,"lane":0,"dur":0,"v":0.657,"f":41.1},{"t":75.26,"lane":0,"dur":0,"v":0.445,"f":41.0},{"t":75.654,"lane":0,"dur":0,"v":0.493,"f":41.2},{"t":76.358,"lane":0,"dur":0,"v":0.86,"f":41.3},{"t":77.118,"lane":0,"dur":0,"v":0.837,"f":41.2},{"t":77.512,"lane":0,"dur":0,"v":0.411,"f":58.8},{"t":77.885,"lane":1,"dur":0,"v":0.423,"f":69.3},{"t":78.3,"lane":2,"dur":0,"v":0.353,"f":69.5},{"t":78.634,"lane":1,"dur":0,"v":0.513,"f":69.3},{"t":79.05,"lane":2,"dur":0,"v":0.304,"f":69.7},{"t":79.426,"lane":2,"dur":0,"v":0.55,"f":69.5},{"t":79.614,"lane":2,"dur":0,"v":0.307,"f":69.6},{"t":80.139,"lane":1,"dur":0,"v":0.479,"f":69.2},{"t":80.553,"lane":1,"dur":0,"v":0.358,"f":69.4},{"t":80.94,"lane":0,"dur":0,"v":0.577,"f":54.7},{"t":81.31,"lane":0,"dur":0,"v":0.412,"f":54.8},{"t":81.679,"lane":0,"dur":0,"v":0.647,"f":54.9},{"t":82.067,"lane":0,"dur":0,"v":0.608,"f":54.8},{"t":82.813,"lane":0,"dur":0,"v":0.493,"f":54.8},{"t":83.189,"lane":0,"dur":0,"v":0.438,"f":54.8},{"t":83.581,"lane":0,"dur":0.951,"v":0.544,"f":54.8},{"t":84.7,"lane":1,"dur":0,"v":0.495,"f":61.5},{"t":85.095,"lane":0,"dur":0,"v":0.488,"f":61.4},{"t":85.67,"lane":1,"dur":0,"v":0.386,"f":61.5},{"t":86.23,"lane":1,"dur":0,"v":0.36,"f":61.5},{"t":86.608,"lane":1,"dur":0,"v":0.682,"f":61.5},{"t":86.804,"lane":0,"dur":0,"v":0.281,"f":61.1},{"t":86.986,"lane":0,"dur":0,"v":0.419,"f":41.3},{"t":87.763,"lane":0,"dur":0,"v":0.655,"f":41.1},{"t":88.476,"lane":0,"dur":0.69,"v":0.378,"f":41.0},{"t":89.287,"lane":0,"dur":0,"v":0.519,"f":41.1},{"t":90.845,"lane":2,"dur":0.776,"v":0.435,"f":69.5},{"t":91.757,"lane":2,"dur":0,"v":0.33,"f":69.8},{"t":92.371,"lane":2,"dur":0,"v":0.368,"f":69.4},{"t":93.107,"lane":0,"dur":0,"v":0.612,"f":54.9},{"t":93.855,"lane":0,"dur":0,"v":0.57,"f":54.8},{"t":94.601,"lane":0,"dur":0,"v":0.431,"f":54.8},{"t":95.005,"lane":0,"dur":0,"v":0.431,"f":54.8},{"t":95.322,"lane":0,"dur":0,"v":0.392,"f":54.8},{"t":95.763,"lane":0,"dur":0,"v":0.705,"f":54.8},{"t":96.109,"lane":1,"dur":0,"v":0.338,"f":61.4},{"t":96.687,"lane":0,"dur":0,"v":0.33,"f":61.2},{"t":96.84,"lane":1,"dur":0,"v":0.328,"f":61.5},{"t":97.228,"lane":1,"dur":0,"v":0.507,"f":61.5},{"t":97.624,"lane":0,"dur":0,"v":0.399,"f":61.4},{"t":98.001,"lane":0,"dur":1.619,"v":0.397,"f":61.3},{"t":99.906,"lane":3,"dur":0,"v":0.49,"f":73.6},{"t":100.311,"lane":3,"dur":0,"v":0.674,"f":146.7},{"t":100.86,"lane":3,"dur":0,"v":0.66,"f":110.0},{"t":101.473,"lane":3,"dur":0,"v":0.676,"f":82.6},{"t":102.216,"lane":2,"dur":0,"v":0.58,"f":69.7},{"t":102.897,"lane":2,"dur":0,"v":0.582,"f":70.0},{"t":103.138,"lane":3,"dur":0,"v":0.431,"f":93.5},{"t":103.297,"lane":3,"dur":0,"v":0.646,"f":138.3},{"t":103.863,"lane":3,"dur":0,"v":0.753,"f":138.9},{"t":104.437,"lane":3,"dur":0,"v":0.509,"f":138.9},{"t":104.661,"lane":3,"dur":1.112,"v":0.379,"f":139.4},{"t":105.969,"lane":3,"dur":0,"v":0.521,"f":74.0},{"t":106.352,"lane":3,"dur":0,"v":0.61,"f":147.8},{"t":106.961,"lane":3,"dur":0,"v":0.868,"f":109.8},{"t":107.538,"lane":3,"dur":0,"v":1.0,"f":82.4},{"t":107.916,"lane":3,"dur":0,"v":0.394,"f":79.7},{"t":108.08,"lane":0,"dur":0,"v":0.435,"f":59.9},{"t":108.288,"lane":2,"dur":0,"v":1.0,"f":69.6},{"t":109.013,"lane":2,"dur":0,"v":0.326,"f":70.4},{"t":109.442,"lane":3,"dur":0,"v":0.795,"f":138.6},{"t":109.969,"lane":3,"dur":0,"v":0.505,"f":138.5},{"t":110.365,"lane":3,"dur":0,"v":0.366,"f":138.6},{"t":110.538,"lane":3,"dur":0,"v":0.611,"f":138.2}],"guitar":[{"t":0.451,"lane":2,"dur":0,"v":0.347,"f":134.5},{"t":0.971,"lane":1,"dur":0,"v":1.0,"f":102.2},{"t":1.162,"lane":2,"dur":0,"v":1.0,"f":137.1},{"t":1.588,"lane":2,"dur":0,"v":0.552,"f":123.9},{"t":1.936,"lane":1,"dur":0,"v":1.0,"f":97.8},{"t":2.32,"lane":5,"dur":0,"v":0.772,"f":333.9},{"t":2.733,"lane":5,"dur":0,"v":0.556,"f":374.6},{"t":3.115,"lane":5,"dur":0,"v":0.688,"f":333.0},{"t":3.521,"lane":5,"dur":0,"v":0.551,"f":371.6},{"t":3.927,"lane":2,"dur":0,"v":0.097,"f":123.4},{"t":4.233,"lane":2,"dur":0,"v":0.363,"f":123.9},{"t":4.665,"lane":5,"dur":0,"v":0.397,"f":331.6},{"t":5.006,"lane":5,"dur":0,"v":0.245,"f":372.2},{"t":5.226,"lane":5,"dur":0,"v":0.103,"f":371.4},{"t":5.425,"lane":5,"dur":0,"v":0.318,"f":331.8},{"t":5.759,"lane":4,"dur":0,"v":0.261,"f":278.5},{"t":6.12,"lane":5,"dur":0,"v":0.412,"f":373.1},{"t":6.518,"lane":5,"dur":0,"v":0.377,"f":374.7},{"t":6.882,"lane":5,"dur":0,"v":0.13,"f":373.0},{"t":7.099,"lane":5,"dur":0,"v":0.382,"f":332.0},{"t":7.432,"lane":3,"dur":0,"v":0.111,"f":165.0},{"t":7.767,"lane":5,"dur":0,"v":0.308,"f":332.1},{"t":7.97,"lane":3,"dur":0,"v":0.245,"f":165.4},{"t":8.428,"lane":5,"dur":0,"v":0.547,"f":371.0},{"t":8.79,"lane":5,"dur":0,"v":0.65,"f":372.4},{"t":9.155,"lane":5,"dur":0,"v":0.41,"f":332.4},{"t":9.54,"lane":5,"dur":0,"v":0.455,"f":372.8},{"t":9.812,"lane":4,"dur":0,"v":0.127,"f":248.9},{"t":10.055,"lane":3,"dur":0,"v":0.117,"f":185.2},{"t":10.283,"lane":3,"dur":0,"v":0.3,"f":187.6},{"t":10.501,"lane":3,"dur":0,"v":0.203,"f":184.9},{"t":10.691,"lane":5,"dur":0,"v":0.43,"f":331.3},{"t":11.085,"lane":5,"dur":0,"v":0.319,"f":370.7},{"t":11.477,"lane":5,"dur":0,"v":0.315,"f":331.5},{"t":11.831,"lane":5,"dur":0,"v":0.725,"f":371.2},{"t":12.217,"lane":5,"dur":0,"v":0.522,"f":379.8},{"t":12.619,"lane":5,"dur":0,"v":0.398,"f":372.6},{"t":13.11,"lane":5,"dur":0,"v":0.338,"f":332.7},{"t":13.475,"lane":4,"dur":0,"v":0.134,"f":328.9},{"t":13.703,"lane":4,"dur":0,"v":0.313,"f":250.5},{"t":13.908,"lane":4,"dur":0,"v":0.231,"f":260.8},{"t":14.435,"lane":4,"dur":0,"v":0.354,"f":292.4},{"t":14.63,"lane":5,"dur":0,"v":0.22,"f":368.9},{"t":14.891,"lane":4,"dur":0,"v":0.584,"f":277.7},{"t":15.207,"lane":2,"dur":0,"v":0.252,"f":123.9},{"t":15.457,"lane":2,"dur":0,"v":0.165,"f":123.7},{"t":16.008,"lane":3,"dur":0,"v":0.349,"f":166.0},{"t":16.308,"lane":4,"dur":0,"v":0.44,"f":329.7},{"t":16.581,"lane":2,"dur":0,"v":0.156,"f":123.1},{"t":17.102,"lane":4,"dur":0,"v":0.638,"f":329.9},{"t":17.416,"lane":3,"dur":0,"v":0.11,"f":223.1},{"t":17.67,"lane":5,"dur":0,"v":0.414,"f":554.9},{"t":18.063,"lane":5,"dur":0,"v":0.127,"f":369.9},{"t":18.414,"lane":4,"dur":0,"v":0.232,"f":257.0},{"t":18.64,"lane":5,"dur":0,"v":0.415,"f":416.9},{"t":18.838,"lane":5,"dur":0,"v":0.375,"f":415.4},{"t":19.184,"lane":2,"dur":0,"v":0.494,"f":123.5},{"t":19.411,"lane":3,"dur":0,"v":0.56,"f":165.3},{"t":19.779,"lane":3,"dur":0,"v":0.378,"f":165.4},{"t":20.142,"lane":5,"dur":0,"v":0.57,"f":441.1},{"t":20.554,"lane":5,"dur":0,"v":0.147,"f":440.7},{"t":20.888,"lane":3,"dur":0,"v":0.868,"f":221.3},{"t":21.28,"lane":3,"dur":0,"v":0.468,"f":221.8},{"t":21.549,"lane":5,"dur":0,"v":0.222,"f":498.0},{"t":21.799,"lane":5,"dur":0,"v":0.194,"f":345.0},{"t":22.028,"lane":5,"dur":0,"v":0.464,"f":332.3},{"t":22.422,"lane":2,"dur":0,"v":0.528,"f":138.2},{"t":22.816,"lane":4,"dur":0,"v":0.231,"f":328.6},{"t":23.168,"lane":5,"dur":0,"v":0.77,"f":749.7},{"t":23.472,"lane":4,"dur":0,"v":0.121,"f":262.3},{"t":23.974,"lane":5,"dur":0,"v":0.663,"f":742.5},{"t":24.366,"lane":4,"dur":0,"v":0.117,"f":248.3},{"t":24.692,"lane":3,"dur":0,"v":0.332,"f":166.9},{"t":24.973,"lane":5,"dur":0,"v":0.247,"f":334.6},{"t":25.473,"lane":3,"dur":0,"v":0.583,"f":208.9},{"t":25.721,"lane":4,"dur":0,"v":0.211,"f":262.0},{"t":25.937,"lane":4,"dur":0,"v":0.172,"f":263.4},{"t":26.236,"lane":3,"dur":0,"v":0.711,"f":166.5},{"t":26.792,"lane":4,"dur":0,"v":0.147,"f":254.4},{"t":27.141,"lane":5,"dur":0,"v":0.092,"f":507.8},{"t":27.367,"lane":5,"dur":0,"v":0.221,"f":342.2},{"t":27.612,"lane":3,"dur":0,"v":0.194,"f":211.9},{"t":27.933,"lane":4,"dur":0,"v":0.219,"f":257.0},{"t":28.225,"lane":4,"dur":0.894,"v":0.103,"f":250.2},{"t":29.277,"lane":2,"dur":0,"v":0.365,"f":138.4},{"t":29.578,"lane":1,"dur":0,"v":0.109,"f":123.0},{"t":30.059,"lane":3,"dur":0,"v":0.499,"f":165.5},{"t":30.646,"lane":1,"dur":0,"v":0.679,"f":110.4},{"t":31.028,"lane":1,"dur":0,"v":0.527,"f":110.5},{"t":31.498,"lane":1,"dur":0,"v":0.118,"f":92.2},{"t":31.971,"lane":1,"dur":0,"v":0.299,"f":110.6},{"t":32.358,"lane":0,"dur":0,"v":0.466,"f":82.9},{"t":32.868,"lane":0,"dur":0,"v":0.163,"f":82.7},{"t":33.126,"lane":0,"dur":0,"v":1.0,"f":83.0},{"t":33.675,"lane":0,"dur":0,"v":1.0,"f":82.9},{"t":34.011,"lane":3,"dur":0,"v":0.662,"f":165.9},{"t":34.244,"lane":0,"dur":0,"v":0.445,"f":82.9},{"t":34.624,"lane":0,"dur":0,"v":0.764,"f":83.0},{"t":34.975,"lane":0,"dur":0,"v":0.549,"f":82.9},{"t":35.396,"lane":2,"dur":0.646,"v":0.362,"f":131.9},{"t":36.156,"lane":3,"dur":0,"v":1.0,"f":170.3},{"t":36.716,"lane":4,"dur":0,"v":1.0,"f":290.2},{"t":37.045,"lane":2,"dur":0,"v":0.562,"f":131.9},{"t":37.244,"lane":4,"dur":0,"v":0.725,"f":263.3},{"t":37.614,"lane":2,"dur":0,"v":0.504,"f":129.6},{"t":37.814,"lane":0,"dur":0,"v":1.0,"f":73.4},{"t":38.373,"lane":0,"dur":0,"v":0.691,"f":82.9},{"t":38.926,"lane":0,"dur":0,"v":0.123,"f":82.7},{"t":39.129,"lane":3,"dur":0,"v":0.934,"f":165.8},{"t":39.329,"lane":0,"dur":0,"v":0.105,"f":82.7},{"t":39.709,"lane":3,"dur":0,"v":0.801,"f":206.0},{"t":40.114,"lane":0,"dur":0,"v":0.595,"f":82.9},{"t":40.348,"lane":0,"dur":0,"v":0.133,"f":82.8},{"t":40.646,"lane":3,"dur":0,"v":0.475,"f":165.8},{"t":41.083,"lane":1,"dur":0,"v":0.49,"f":122.7},{"t":41.455,"lane":3,"dur":0,"v":0.686,"f":174.0},{"t":41.802,"lane":3,"dur":0,"v":0.141,"f":210.8},{"t":42.201,"lane":0,"dur":0,"v":0.788,"f":82.9},{"t":42.761,"lane":1,"dur":0,"v":0.789,"f":110.5},{"t":43.195,"lane":1,"dur":0,"v":0.51,"f":110.2},{"t":43.678,"lane":3,"dur":0,"v":0.418,"f":220.2},{"t":44.096,"lane":1,"dur":0,"v":0.366,"f":110.5},{"t":44.466,"lane":2,"dur":0,"v":0.443,"f":138.7},{"t":44.785,"lane":1,"dur":0,"v":0.097,"f":83.2},{"t":45.236,"lane":0,"dur":0,"v":0.729,"f":83.1},{"t":45.448,"lane":0,"dur":0,"v":0.189,"f":82.9},{"t":45.711,"lane":0,"dur":0,"v":0.556,"f":83.1},{"t":46.218,"lane":0,"dur":0,"v":0.619,"f":82.9},{"t":46.727,"lane":0,"dur":0,"v":0.91,"f":83.0},{"t":47.119,"lane":2,"dur":0,"v":0.685,"f":124.5},{"t":47.477,"lane":2,"dur":0.693,"v":0.99,"f":157.8},{"t":48.292,"lane":3,"dur":0,"v":1.0,"f":165.5},{"t":48.843,"lane":4,"dur":0,"v":0.522,"f":279.3},{"t":49.265,"lane":4,"dur":0,"v":0.628,"f":266.2},{"t":49.477,"lane":4,"dur":0,"v":0.649,"f":250.8},{"t":49.818,"lane":4,"dur":0,"v":0.809,"f":229.8},{"t":50.197,"lane":4,"dur":0,"v":0.344,"f":236.2},{"t":50.602,"lane":3,"dur":0,"v":0.617,"f":214.5},{"t":51.143,"lane":0,"dur":0,"v":0.301,"f":70.5},{"t":51.862,"lane":1,"dur":0,"v":0.705,"f":106.9},{"t":52.243,"lane":1,"dur":0.515,"v":0.461,"f":83.2},{"t":52.848,"lane":0,"dur":0,"v":0.245,"f":82.9},{"t":53.152,"lane":1,"dur":0,"v":0.333,"f":94.7},{"t":53.441,"lane":1,"dur":0,"v":0.595,"f":110.6},{"t":53.648,"lane":1,"dur":0,"v":0.601,"f":110.5},{"t":54.296,"lane":1,"dur":0,"v":0.602,"f":110.8},{"t":54.611,"lane":1,"dur":0,"v":0.132,"f":110.2},{"t":54.899,"lane":1,"dur":0,"v":0.898,"f":110.4},{"t":55.115,"lane":1,"dur":0,"v":0.294,"f":110.6},{"t":55.314,"lane":0,"dur":0,"v":0.245,"f":74.1},{"t":55.899,"lane":1,"dur":0,"v":0.709,"f":110.5},{"t":56.263,"lane":1,"dur":0,"v":0.468,"f":110.7},{"t":56.638,"lane":2,"dur":0,"v":0.365,"f":138.8},{"t":57.183,"lane":1,"dur":0,"v":0.459,"f":83.7},{"t":57.402,"lane":3,"dur":0,"v":0.615,"f":166.3},{"t":57.924,"lane":0,"dur":0,"v":0.865,"f":70.3},{"t":58.34,"lane":1,"dur":0,"v":0.602,"f":100.0},{"t":58.542,"lane":1,"dur":0,"v":0.3,"f":83.2},{"t":58.922,"lane":1,"dur":0,"v":0.475,"f":83.2},{"t":59.341,"lane":4,"dur":0,"v":0.617,"f":250.2},{"t":59.664,"lane":4,"dur":0,"v":0.377,"f":248.4},{"t":59.935,"lane":3,"dur":0,"v":0.101,"f":165.5},{"t":60.248,"lane":4,"dur":0,"v":0.317,"f":248.2},{"t":60.46,"lane":4,"dur":0,"v":0.361,"f":249.0},{"t":60.882,"lane":3,"dur":0,"v":0.476,"f":222.1},{"t":61.336,"lane":2,"dur":0,"v":0.418,"f":147.2},{"t":61.541,"lane":1,"dur":0,"v":0.693,"f":104.2},{"t":62.103,"lane":3,"dur":0,"v":0.857,"f":187.7},{"t":62.669,"lane":1,"dur":0,"v":1.0,"f":83.3},{"t":63.172,"lane":4,"dur":0,"v":0.101,"f":325.3},{"t":63.471,"lane":0,"dur":0,"v":1.0,"f":83.0},{"t":63.864,"lane":0,"dur":0,"v":0.28,"f":82.7},{"t":64.07,"lane":0,"dur":0,"v":0.728,"f":82.8},{"t":64.397,"lane":0,"dur":0,"v":0.555,"f":82.9},{"t":64.608,"lane":0,"dur":0,"v":0.32,"f":83.0},{"t":65.017,"lane":4,"dur":0,"v":0.605,"f":248.6},{"t":65.37,"lane":2,"dur":0,"v":0.688,"f":124.4},{"t":65.763,"lane":2,"dur":0,"v":0.539,"f":132.8},{"t":66.307,"lane":4,"dur":0,"v":0.203,"f":326.5},{"t":66.816,"lane":1,"dur":0,"v":0.265,"f":110.7},{"t":67.095,"lane":1,"dur":0,"v":0.896,"f":110.4},{"t":67.412,"lane":3,"dur":0,"v":0.645,"f":164.8},{"t":67.989,"lane":1,"dur":0,"v":0.636,"f":110.9},{"t":68.45,"lane":1,"dur":0,"v":0.627,"f":110.7},{"t":68.806,"lane":1,"dur":0.635,"v":0.399,"f":83.2},{"t":69.553,"lane":0,"dur":0,"v":1.0,"f":83.1},{"t":70.076,"lane":0,"dur":0,"v":1.0,"f":83.0},{"t":70.467,"lane":1,"dur":0,"v":0.824,"f":83.3},{"t":70.665,"lane":0,"dur":0,"v":0.422,"f":83.1},{"t":71.026,"lane":0,"dur":0,"v":0.606,"f":83.1},{"t":71.432,"lane":0,"dur":0,"v":0.978,"f":83.0},{"t":71.781,"lane":1,"dur":0,"v":0.812,"f":118.6},{"t":72.164,"lane":1,"dur":0,"v":0.979,"f":121.3},{"t":72.546,"lane":3,"dur":0,"v":0.627,"f":165.9},{"t":72.973,"lane":2,"dur":0,"v":0.997,"f":124.0},{"t":73.371,"lane":2,"dur":0,"v":0.476,"f":125.1},{"t":73.736,"lane":2,"dur":0,"v":0.125,"f":124.0},{"t":74.103,"lane":2,"dur":0,"v":0.266,"f":124.7},{"t":74.303,"lane":2,"dur":0,"v":0.214,"f":124.4},{"t":74.497,"lane":0,"dur":0,"v":0.173,"f":82.9},{"t":74.705,"lane":0,"dur":0,"v":0.146,"f":82.9},{"t":75.429,"lane":3,"dur":0,"v":0.29,"f":165.3},{"t":75.828,"lane":0,"dur":0,"v":0.142,"f":82.5},{"t":76.092,"lane":0,"dur":0,"v":0.132,"f":82.9},{"t":76.319,"lane":0,"dur":0,"v":0.253,"f":82.7},{"t":76.616,"lane":1,"dur":0,"v":0.255,"f":103.4},{"t":76.989,"lane":0,"dur":0,"v":0.222,"f":82.8},{"t":77.381,"lane":0,"dur":0,"v":0.251,"f":82.6},{"t":77.806,"lane":3,"dur":0,"v":0.347,"f":165.3},{"t":78.06,"lane":3,"dur":0,"v":0.159,"f":165.9},{"t":78.417,"lane":3,"dur":0,"v":0.21,"f":165.0},{"t":78.616,"lane":0,"dur":0,"v":0.128,"f":83.0},{"t":78.933,"lane":0,"dur":0,"v":0.152,"f":70.0},{"t":79.183,"lane":2,"dur":0.661,"v":0.474,"f":139.5},{"t":79.96,"lane":2,"dur":0.518,"v":0.235,"f":138.7},{"t":80.57,"lane":2,"dur":0,"v":0.209,"f":139.4},{"t":80.76,"lane":2,"dur":0,"v":0.407,"f":124.5},{"t":81.063,"lane":4,"dur":0,"v":0.129,"f":236.4},{"t":81.332,"lane":0,"dur":0,"v":0.111,"f":82.8},{"t":81.528,"lane":0,"dur":0,"v":0.348,"f":82.8},{"t":82.226,"lane":1,"dur":0,"v":0.294,"f":92.2},{"t":82.576,"lane":1,"dur":0,"v":0.146,"f":110.5},{"t":83.044,"lane":2,"dur":0,"v":0.271,"f":143.3},{"t":83.256,"lane":2,"dur":0,"v":0.183,"f":139.9},{"t":83.648,"lane":1,"dur":0,"v":0.266,"f":96.2},{"t":84.009,"lane":4,"dur":0,"v":0.121,"f":249.7},{"t":84.372,"lane":1,"dur":0,"v":0.139,"f":99.6},{"t":84.663,"lane":3,"dur":0,"v":0.209,"f":201.4},{"t":84.903,"lane":2,"dur":0,"v":0.174,"f":124.0},{"t":85.334,"lane":1,"dur":0,"v":0.208,"f":119.6},{"t":85.596,"lane":2,"dur":0,"v":0.166,"f":163.8},{"t":85.792,"lane":1,"dur":0,"v":0.123,"f":103.6},{"t":86.174,"lane":2,"dur":0,"v":0.133,"f":155.0},{"t":86.451,"lane":2,"dur":0,"v":0.341,"f":123.8},{"t":86.77,"lane":2,"dur":0,"v":0.184,"f":163.7},{"t":87.005,"lane":3,"dur":0,"v":0.142,"f":164.3},{"t":87.474,"lane":2,"dur":0,"v":0.13,"f":123.4},{"t":87.679,"lane":0,"dur":0,"v":0.232,"f":82.4},{"t":87.943,"lane":2,"dur":0,"v":0.123,"f":124.3},{"t":88.317,"lane":3,"dur":0,"v":0.18,"f":212.3},{"t":88.734,"lane":1,"dur":0,"v":0.173,"f":104.7},{"t":89.247,"lane":0,"dur":0,"v":0.312,"f":82.5},{"t":89.649,"lane":1,"dur":0,"v":0.185,"f":95.9},{"t":89.857,"lane":1,"dur":0,"v":0.164,"f":122.7},{"t":90.286,"lane":0,"dur":0,"v":0.097,"f":70.2},{"t":90.579,"lane":0,"dur":0,"v":0.155,"f":83.1},{"t":90.899,"lane":3,"dur":0,"v":0.156,"f":166.0},{"t":91.177,"lane":0,"dur":0,"v":0.186,"f":82.6},{"t":91.395,"lane":0,"dur":0,"v":0.232,"f":76.3},{"t":91.804,"lane":3,"dur":0,"v":0.182,"f":188.2},{"t":92.092,"lane":0,"dur":0,"v":0.129,"f":70.0},{"t":92.335,"lane":2,"dur":0,"v":0.383,"f":138.1},{"t":92.529,"lane":0,"dur":0,"v":0.192,"f":82.3},{"t":92.747,"lane":0,"dur":0,"v":0.206,"f":70.0},{"t":93.107,"lane":2,"dur":0,"v":0.348,"f":123.5},{"t":93.387,"lane":4,"dur":0,"v":0.117,"f":245.7},{"t":93.622,"lane":4,"dur":0,"v":0.157,"f":247.9},{"t":93.885,"lane":4,"dur":0,"v":0.199,"f":249.1},{"t":94.203,"lane":4,"dur":0,"v":0.081,"f":226.8},{"t":94.561,"lane":1,"dur":0,"v":0.148,"f":110.5},{"t":94.821,"lane":3,"dur":0,"v":0.299,"f":218.4},{"t":95.332,"lane":3,"dur":0,"v":0.299,"f":184.5},{"t":95.633,"lane":1,"dur":0,"v":0.126,"f":110.1},{"t":95.897,"lane":4,"dur":0,"v":0.148,"f":258.2},{"t":96.349,"lane":4,"dur":0,"v":0.116,"f":252.9},{"t":96.575,"lane":4,"dur":0,"v":0.132,"f":242.1},{"t":96.837,"lane":2,"dur":0,"v":0.259,"f":124.3},{"t":97.199,"lane":2,"dur":0,"v":0.164,"f":155.6},{"t":97.406,"lane":3,"dur":0,"v":0.193,"f":164.7},{"t":97.634,"lane":3,"dur":0,"v":0.175,"f":165.1},{"t":97.881,"lane":2,"dur":0,"v":0.278,"f":164.1},{"t":98.262,"lane":2,"dur":0,"v":0.328,"f":160.9},{"t":98.531,"lane":3,"dur":0,"v":0.212,"f":188.4},{"t":98.847,"lane":0,"dur":0,"v":0.149,"f":70.5},{"t":99.283,"lane":5,"dur":0,"v":0.098,"f":374.2},{"t":99.52,"lane":0,"dur":0,"v":0.11,"f":74.2},{"t":100.123,"lane":5,"dur":0,"v":0.336,"f":369.5},{"t":100.427,"lane":4,"dur":0,"v":0.162,"f":271.4},{"t":100.873,"lane":2,"dur":0,"v":0.405,"f":138.7},{"t":101.204,"lane":5,"dur":0,"v":0.218,"f":375.0},{"t":101.481,"lane":3,"dur":0,"v":0.383,"f":165.3},{"t":101.774,"lane":3,"dur":0,"v":0.147,"f":164.7},{"t":102.02,"lane":4,"dur":0,"v":0.362,"f":329.2},{"t":102.353,"lane":5,"dur":0,"v":0.33,"f":369.9},{"t":102.746,"lane":5,"dur":0,"v":0.252,"f":371.0},{"t":103.042,"lane":5,"dur":0,"v":0.203,"f":411.5},{"t":103.359,"lane":2,"dur":0,"v":0.349,"f":146.8},{"t":103.579,"lane":3,"dur":0,"v":0.12,"f":220.1},{"t":103.852,"lane":2,"dur":0,"v":0.267,"f":139.4},{"t":104.48,"lane":4,"dur":0,"v":0.26,"f":328.0},{"t":104.996,"lane":4,"dur":0,"v":0.341,"f":329.3},{"t":105.204,"lane":4,"dur":0,"v":0.481,"f":329.9},{"t":105.401,"lane":5,"dur":0,"v":0.113,"f":368.6},{"t":105.772,"lane":3,"dur":0,"v":0.265,"f":185.1},{"t":106.125,"lane":0,"dur":0,"v":0.341,"f":74.1},{"t":106.792,"lane":5,"dur":0,"v":0.115,"f":393.2},{"t":106.983,"lane":3,"dur":0,"v":0.108,"f":165.4},{"t":107.328,"lane":4,"dur":0,"v":0.272,"f":247.0},{"t":107.947,"lane":1,"dur":0,"v":0.479,"f":95.8},{"t":108.279,"lane":3,"dur":0,"v":0.313,"f":219.8},{"t":108.873,"lane":3,"dur":0,"v":0.368,"f":164.5},{"t":109.068,"lane":3,"dur":0,"v":0.286,"f":205.7},{"t":109.336,"lane":5,"dur":0,"v":0.486,"f":417.3},{"t":109.672,"lane":5,"dur":0,"v":0.186,"f":416.3},{"t":109.953,"lane":2,"dur":0,"v":0.474,"f":138.8},{"t":110.176,"lane":2,"dur":0,"v":0.358,"f":138.6},{"t":110.519,"lane":2,"dur":0,"v":0.23,"f":146.5}],"drums":[{"t":0.394,"lane":0,"pad":{"c":3,"r":0},"v":0.358,"cls":"hat"},{"t":1.154,"lane":1,"pad":{"c":1,"r":1},"v":1.0,"cls":"snare"},{"t":1.154,"lane":0,"pad":{"c":2,"r":0},"v":1.0,"cls":"hat"},{"t":1.534,"lane":0,"pad":{"c":0,"r":0},"v":0.667,"cls":"hat"},{"t":1.914,"lane":0,"pad":{"c":2,"r":0},"v":0.601,"cls":"hat"},{"t":2.671,"lane":0,"pad":{"c":3,"r":0},"v":0.546,"cls":"hat"},{"t":2.674,"lane":0,"pad":{"c":3,"r":1},"v":0.756,"cls":"tom"},{"t":3.254,"lane":0,"pad":{"c":1,"r":2},"v":0.381,"cls":"kick"},{"t":3.829,"lane":0,"pad":{"c":1,"r":2},"v":0.39,"cls":"kick"},{"t":4.191,"lane":0,"pad":{"c":3,"r":1},"v":0.802,"cls":"tom"},{"t":4.191,"lane":0,"pad":{"c":3,"r":0},"v":0.693,"cls":"hat"},{"t":4.951,"lane":0,"pad":{"c":1,"r":0},"v":0.388,"cls":"hat"},{"t":5.711,"lane":0,"pad":{"c":3,"r":1},"v":0.78,"cls":"tom"},{"t":5.711,"lane":0,"pad":{"c":3,"r":0},"v":0.5,"cls":"hat"},{"t":6.291,"lane":0,"pad":{"c":1,"r":2},"v":0.376,"cls":"kick"},{"t":6.66,"lane":0,"pad":{"c":2,"r":1},"v":1.0,"cls":"tom"},{"t":7.231,"lane":0,"pad":{"c":2,"r":1},"v":0.926,"cls":"tom"},{"t":7.989,"lane":0,"pad":{"c":2,"r":0},"v":0.411,"cls":"hat"},{"t":8.751,"lane":0,"pad":{"c":3,"r":1},"v":0.823,"cls":"tom"},{"t":9.334,"lane":0,"pad":{"c":1,"r":2},"v":0.376,"cls":"kick"},{"t":9.9,"lane":0,"pad":{"c":0,"r":2},"v":0.365,"cls":"kick"},{"t":10.269,"lane":0,"pad":{"c":1,"r":1},"v":1.0,"cls":"tom"},{"t":11.043,"lane":0,"pad":{"c":3,"r":2},"v":0.408,"cls":"kick"},{"t":11.423,"lane":0,"pad":{"c":0,"r":2},"v":0.42,"cls":"kick"},{"t":11.786,"lane":0,"pad":{"c":3,"r":0},"v":0.819,"cls":"hat"},{"t":11.789,"lane":0,"pad":{"c":3,"r":1},"v":0.865,"cls":"tom"},{"t":12.169,"lane":0,"pad":{"c":1,"r":1},"v":1.0,"cls":"tom"},{"t":12.737,"lane":0,"pad":{"c":1,"r":1},"v":1.0,"cls":"tom"},{"t":13.306,"lane":0,"pad":{"c":2,"r":1},"v":0.577,"cls":"tom"},{"t":13.689,"lane":0,"pad":{"c":1,"r":1},"v":0.778,"cls":"tom"},{"t":14.066,"lane":0,"pad":{"c":2,"r":0},"v":0.409,"cls":"hat"},{"t":14.826,"lane":0,"pad":{"c":3,"r":1},"v":1.0,"cls":"tom"},{"t":14.826,"lane":0,"pad":{"c":3,"r":0},"v":0.769,"cls":"hat"},{"t":15.406,"lane":0,"pad":{"c":0,"r":2},"v":0.397,"cls":"kick"},{"t":15.98,"lane":0,"pad":{"c":0,"r":2},"v":0.388,"cls":"kick"},{"t":16.346,"lane":0,"pad":{"c":2,"r":1},"v":0.788,"cls":"tom"},{"t":17.114,"lane":0,"pad":{"c":1,"r":2},"v":0.459,"cls":"kick"},{"t":17.863,"lane":0,"pad":{"c":3,"r":1},"v":1.0,"cls":"tom"},{"t":17.863,"lane":0,"pad":{"c":3,"r":0},"v":0.646,"cls":"hat"},{"t":18.246,"lane":0,"pad":{"c":2,"r":1},"v":1.0,"cls":"tom"},{"t":18.814,"lane":0,"pad":{"c":1,"r":1},"v":0.973,"cls":"tom"},{"t":19.383,"lane":0,"pad":{"c":0,"r":1},"v":1.0,"cls":"tom"},{"t":20.14,"lane":0,"pad":{"c":1,"r":0},"v":0.419,"cls":"hat"},{"t":20.903,"lane":0,"pad":{"c":2,"r":1},"v":1.0,"cls":"tom"},{"t":21.486,"lane":0,"pad":{"c":1,"r":2},"v":0.376,"cls":"kick"},{"t":22.051,"lane":0,"pad":{"c":1,"r":2},"v":0.386,"cls":"kick"},{"t":22.42,"lane":0,"pad":{"c":3,"r":0},"v":0.759,"cls":"hat"},{"t":22.423,"lane":0,"pad":{"c":3,"r":1},"v":0.991,"cls":"tom"},{"t":23.18,"lane":0,"pad":{"c":1,"r":1},"v":0.991,"cls":"tom"},{"t":23.751,"lane":0,"pad":{"c":0,"r":1},"v":1.0,"cls":"tom"},{"t":24.32,"lane":0,"pad":{"c":1,"r":1},"v":0.976,"cls":"tom"},{"t":24.889,"lane":0,"pad":{"c":0,"r":1},"v":0.854,"cls":"tom"},{"t":25.46,"lane":0,"pad":{"c":1,"r":1},"v":0.877,"cls":"tom"},{"t":25.84,"lane":0,"pad":{"c":0,"r":0},"v":0.375,"cls":"hat"},{"t":26.063,"lane":0,"pad":{"c":3,"r":2},"v":0.209,"cls":"kick"},{"t":26.977,"lane":0,"pad":{"c":1,"r":1},"v":0.703,"cls":"tom"},{"t":27.563,"lane":0,"pad":{"c":3,"r":2},"v":0.287,"cls":"kick"},{"t":28.114,"lane":0,"pad":{"c":0,"r":0},"v":0.387,"cls":"hat"},{"t":28.494,"lane":0,"pad":{"c":2,"r":0},"v":0.574,"cls":"hat"},{"t":28.497,"lane":0,"pad":{"c":2,"r":1},"v":0.904,"cls":"tom"},{"t":29.254,"lane":0,"pad":{"c":1,"r":0},"v":0.416,"cls":"hat"},{"t":30.014,"lane":0,"pad":{"c":1,"r":1},"v":0.782,"cls":"tom"},{"t":30.014,"lane":0,"pad":{"c":2,"r":0},"v":0.509,"cls":"hat"},{"t":30.583,"lane":0,"pad":{"c":0,"r":0},"v":0.356,"cls":"hat"},{"t":31.154,"lane":0,"pad":{"c":0,"r":0},"v":0.431,"cls":"hat"},{"t":31.534,"lane":0,"pad":{"c":0,"r":1},"v":0.849,"cls":"tom"},{"t":32.291,"lane":0,"pad":{"c":2,"r":0},"v":0.628,"cls":"hat"},{"t":33.054,"lane":0,"pad":{"c":0,"r":1},"v":1.0,"cls":"tom"},{"t":33.623,"lane":0,"pad":{"c":0,"r":0},"v":0.658,"cls":"hat"},{"t":34.191,"lane":0,"pad":{"c":0,"r":0},"v":0.55,"cls":"hat"},{"t":34.571,"lane":0,"pad":{"c":2,"r":0},"v":0.628,"cls":"hat"},{"t":34.574,"lane":0,"pad":{"c":1,"r":1},"v":0.988,"cls":"tom"},{"t":35.329,"lane":0,"pad":{"c":2,"r":0},"v":0.624,"cls":"hat"},{"t":36.094,"lane":0,"pad":{"c":0,"r":1},"v":0.816,"cls":"tom"},{"t":36.66,"lane":0,"pad":{"c":0,"r":0},"v":0.522,"cls":"hat"},{"t":37.229,"lane":0,"pad":{"c":1,"r":0},"v":0.526,"cls":"hat"},{"t":37.609,"lane":0,"pad":{"c":2,"r":0},"v":0.502,"cls":"hat"},{"t":37.611,"lane":0,"pad":{"c":1,"r":1},"v":0.85,"cls":"tom"},{"t":38.369,"lane":0,"pad":{"c":3,"r":0},"v":0.639,"cls":"hat"},{"t":39.131,"lane":0,"pad":{"c":0,"r":1},"v":0.879,"cls":"tom"},{"t":39.697,"lane":0,"pad":{"c":1,"r":0},"v":0.46,"cls":"hat"},{"t":40.269,"lane":0,"pad":{"c":0,"r":0},"v":0.489,"cls":"hat"},{"t":40.646,"lane":0,"pad":{"c":2,"r":0},"v":0.548,"cls":"hat"},{"t":40.649,"lane":0,"pad":{"c":1,"r":1},"v":0.869,"cls":"tom"},{"t":41.406,"lane":0,"pad":{"c":1,"r":0},"v":0.439,"cls":"hat"},{"t":42.169,"lane":0,"pad":{"c":2,"r":1},"v":0.744,"cls":"tom"},{"t":42.737,"lane":0,"pad":{"c":0,"r":0},"v":0.503,"cls":"hat"},{"t":43.306,"lane":0,"pad":{"c":1,"r":0},"v":0.597,"cls":"hat"},{"t":43.689,"lane":0,"pad":{"c":1,"r":1},"v":0.68,"cls":"tom"},{"t":44.446,"lane":0,"pad":{"c":2,"r":0},"v":0.535,"cls":"hat"},{"t":45.203,"lane":0,"pad":{"c":3,"r":0},"v":0.618,"cls":"hat"},{"t":45.206,"lane":0,"pad":{"c":3,"r":1},"v":0.878,"cls":"tom"},{"t":45.786,"lane":0,"pad":{"c":3,"r":2},"v":0.313,"cls":"kick"},{"t":46.343,"lane":0,"pad":{"c":1,"r":0},"v":0.511,"cls":"hat"},{"t":46.723,"lane":0,"pad":{"c":2,"r":0},"v":0.561,"cls":"hat"},{"t":46.726,"lane":1,"pad":{"c":1,"r":1},"v":0.969,"cls":"snare"},{"t":47.483,"lane":0,"pad":{"c":1,"r":0},"v":0.545,"cls":"hat"},{"t":48.246,"lane":0,"pad":{"c":2,"r":1},"v":0.758,"cls":"tom"},{"t":48.626,"lane":0,"pad":{"c":1,"r":1},"v":0.983,"cls":"tom"},{"t":49.194,"lane":0,"pad":{"c":2,"r":1},"v":0.77,"cls":"tom"},{"t":49.763,"lane":0,"pad":{"c":2,"r":1},"v":0.672,"cls":"tom"},{"t":50.143,"lane":0,"pad":{"c":1,"r":1},"v":0.898,"cls":"tom"},{"t":50.52,"lane":0,"pad":{"c":1,"r":0},"v":0.485,"cls":"hat"},{"t":51.283,"lane":0,"pad":{"c":2,"r":1},"v":0.741,"cls":"tom"},{"t":51.849,"lane":0,"pad":{"c":0,"r":0},"v":0.393,"cls":"hat"},{"t":52.42,"lane":0,"pad":{"c":1,"r":0},"v":0.459,"cls":"hat"},{"t":52.803,"lane":0,"pad":{"c":2,"r":1},"v":0.755,"cls":"tom"},{"t":53.574,"lane":0,"pad":{"c":2,"r":2},"v":0.333,"cls":"kick"},{"t":54.32,"lane":0,"pad":{"c":1,"r":1},"v":0.726,"cls":"tom"},{"t":54.889,"lane":0,"pad":{"c":0,"r":0},"v":0.475,"cls":"hat"},{"t":55.457,"lane":0,"pad":{"c":0,"r":0},"v":0.482,"cls":"hat"},{"t":55.84,"lane":0,"pad":{"c":2,"r":1},"v":0.714,"cls":"tom"},{"t":56.597,"lane":0,"pad":{"c":2,"r":0},"v":0.583,"cls":"hat"},{"t":57.36,"lane":0,"pad":{"c":2,"r":1},"v":0.606,"cls":"tom"},{"t":57.926,"lane":0,"pad":{"c":0,"r":0},"v":0.486,"cls":"hat"},{"t":58.494,"lane":0,"pad":{"c":1,"r":0},"v":0.452,"cls":"hat"},{"t":58.877,"lane":0,"pad":{"c":3,"r":1},"v":0.724,"cls":"tom"},{"t":59.634,"lane":0,"pad":{"c":1,"r":0},"v":0.542,"cls":"hat"},{"t":60.397,"lane":0,"pad":{"c":2,"r":1},"v":0.674,"cls":"tom"},{"t":60.963,"lane":0,"pad":{"c":1,"r":0},"v":0.576,"cls":"hat"},{"t":61.346,"lane":0,"pad":{"c":1,"r":1},"v":0.745,"cls":"tom"},{"t":61.723,"lane":0,"pad":{"c":0,"r":0},"v":0.537,"cls":"hat"},{"t":62.103,"lane":0,"pad":{"c":1,"r":0},"v":0.589,"cls":"hat"},{"t":62.671,"lane":0,"pad":{"c":2,"r":0},"v":0.458,"cls":"hat"},{"t":63.434,"lane":1,"pad":{"c":3,"r":1},"v":0.851,"cls":"snare"},{"t":64.003,"lane":0,"pad":{"c":0,"r":0},"v":0.583,"cls":"hat"},{"t":64.571,"lane":0,"pad":{"c":0,"r":0},"v":0.532,"cls":"hat"},{"t":64.954,"lane":0,"pad":{"c":2,"r":1},"v":0.68,"cls":"tom"},{"t":65.711,"lane":0,"pad":{"c":1,"r":0},"v":0.652,"cls":"hat"},{"t":66.474,"lane":0,"pad":{"c":3,"r":1},"v":0.701,"cls":"tom"},{"t":67.04,"lane":0,"pad":{"c":0,"r":0},"v":0.48,"cls":"hat"},{"t":67.42,"lane":0,"pad":{"c":0,"r":0},"v":0.513,"cls":"hat"},{"t":67.994,"lane":0,"pad":{"c":3,"r":1},"v":0.488,"cls":"tom"},{"t":68.56,"lane":0,"pad":{"c":0,"r":0},"v":0.641,"cls":"hat"},{"t":69.129,"lane":0,"pad":{"c":0,"r":0},"v":0.643,"cls":"hat"},{"t":69.511,"lane":0,"pad":{"c":2,"r":1},"v":0.806,"cls":"tom"},{"t":70.08,"lane":0,"pad":{"c":1,"r":1},"v":0.594,"cls":"tom"},{"t":70.646,"lane":0,"pad":{"c":0,"r":0},"v":0.532,"cls":"hat"},{"t":71.029,"lane":0,"pad":{"c":2,"r":1},"v":0.833,"cls":"tom"},{"t":71.789,"lane":0,"pad":{"c":1,"r":1},"v":0.81,"cls":"tom"},{"t":72.166,"lane":0,"pad":{"c":1,"r":0},"v":0.483,"cls":"hat"},{"t":72.546,"lane":0,"pad":{"c":1,"r":0},"v":0.545,"cls":"hat"},{"t":72.557,"lane":0,"pad":{"c":3,"r":2},"v":0.509,"cls":"kick"},{"t":72.926,"lane":0,"pad":{"c":1,"r":0},"v":0.456,"cls":"hat"},{"t":73.306,"lane":0,"pad":{"c":1,"r":0},"v":0.558,"cls":"hat"},{"t":73.686,"lane":0,"pad":{"c":1,"r":0},"v":0.407,"cls":"hat"},{"t":74.069,"lane":0,"pad":{"c":0,"r":1},"v":0.707,"cls":"tom"},{"t":74.446,"lane":0,"pad":{"c":0,"r":0},"v":0.626,"cls":"hat"},{"t":74.826,"lane":0,"pad":{"c":1,"r":0},"v":0.564,"cls":"hat"},{"t":75.583,"lane":0,"pad":{"c":2,"r":0},"v":0.508,"cls":"hat"},{"t":75.586,"lane":0,"pad":{"c":1,"r":1},"v":0.931,"cls":"tom"},{"t":76.154,"lane":0,"pad":{"c":0,"r":0},"v":0.313,"cls":"hat"},{"t":76.734,"lane":0,"pad":{"c":0,"r":2},"v":0.327,"cls":"kick"},{"t":77.103,"lane":0,"pad":{"c":0,"r":1},"v":0.854,"cls":"tom"},{"t":77.874,"lane":0,"pad":{"c":0,"r":2},"v":0.342,"cls":"kick"},{"t":78.623,"lane":0,"pad":{"c":3,"r":1},"v":0.695,"cls":"tom"},{"t":78.623,"lane":0,"pad":{"c":3,"r":0},"v":0.568,"cls":"hat"},{"t":79.203,"lane":0,"pad":{"c":1,"r":2},"v":0.301,"cls":"kick"},{"t":79.571,"lane":0,"pad":{"c":2,"r":1},"v":0.799,"cls":"tom"},{"t":80.143,"lane":0,"pad":{"c":0,"r":1},"v":1.0,"cls":"tom"},{"t":80.9,"lane":0,"pad":{"c":1,"r":0},"v":0.47,"cls":"hat"},{"t":81.66,"lane":0,"pad":{"c":3,"r":1},"v":0.825,"cls":"tom"},{"t":81.66,"lane":0,"pad":{"c":3,"r":0},"v":0.729,"cls":"hat"},{"t":82.229,"lane":0,"pad":{"c":0,"r":0},"v":0.347,"cls":"hat"},{"t":82.626,"lane":0,"pad":{"c":2,"r":2},"v":0.337,"cls":"kick"},{"t":83.18,"lane":0,"pad":{"c":2,"r":1},"v":1.0,"cls":"tom"},{"t":83.937,"lane":0,"pad":{"c":1,"r":0},"v":0.543,"cls":"hat"},{"t":84.329,"lane":0,"pad":{"c":0,"r":2},"v":0.309,"cls":"kick"},{"t":84.7,"lane":0,"pad":{"c":3,"r":1},"v":0.74,"cls":"tom"},{"t":85.08,"lane":0,"pad":{"c":1,"r":1},"v":0.745,"cls":"tom"},{"t":85.649,"lane":0,"pad":{"c":1,"r":1},"v":0.691,"cls":"tom"},{"t":86.22,"lane":0,"pad":{"c":2,"r":1},"v":0.817,"cls":"tom"},{"t":86.789,"lane":0,"pad":{"c":1,"r":1},"v":0.879,"cls":"tom"},{"t":87.737,"lane":0,"pad":{"c":3,"r":1},"v":0.883,"cls":"tom"},{"t":87.737,"lane":0,"pad":{"c":3,"r":0},"v":0.615,"cls":"hat"},{"t":88.317,"lane":0,"pad":{"c":2,"r":2},"v":0.358,"cls":"kick"},{"t":88.689,"lane":0,"pad":{"c":1,"r":1},"v":0.965,"cls":"tom"},{"t":89.257,"lane":0,"pad":{"c":3,"r":1},"v":0.832,"cls":"tom"},{"t":90.026,"lane":0,"pad":{"c":0,"r":2},"v":0.357,"cls":"kick"},{"t":90.774,"lane":0,"pad":{"c":3,"r":0},"v":0.759,"cls":"hat"},{"t":90.777,"lane":0,"pad":{"c":3,"r":1},"v":0.936,"cls":"tom"},{"t":91.343,"lane":0,"pad":{"c":0,"r":0},"v":0.375,"cls":"hat"},{"t":91.726,"lane":0,"pad":{"c":2,"r":1},"v":0.957,"cls":"tom"},{"t":92.294,"lane":0,"pad":{"c":3,"r":1},"v":1.0,"cls":"tom"},{"t":93.051,"lane":0,"pad":{"c":1,"r":0},"v":0.43,"cls":"hat"},{"t":93.811,"lane":0,"pad":{"c":3,"r":1},"v":0.862,"cls":"tom"},{"t":93.811,"lane":0,"pad":{"c":3,"r":0},"v":0.574,"cls":"hat"},{"t":94.397,"lane":0,"pad":{"c":1,"r":2},"v":0.415,"cls":"kick"},{"t":94.963,"lane":0,"pad":{"c":0,"r":2},"v":0.301,"cls":"kick"},{"t":95.334,"lane":0,"pad":{"c":3,"r":1},"v":0.953,"cls":"tom"},{"t":95.711,"lane":0,"pad":{"c":2,"r":0},"v":0.412,"cls":"hat"},{"t":96.091,"lane":0,"pad":{"c":3,"r":1},"v":0.723,"cls":"tom"},{"t":96.091,"lane":0,"pad":{"c":3,"r":0},"v":0.589,"cls":"hat"},{"t":96.486,"lane":0,"pad":{"c":3,"r":2},"v":0.363,"cls":"kick"},{"t":96.851,"lane":0,"pad":{"c":2,"r":1},"v":0.848,"cls":"tom"},{"t":97.246,"lane":0,"pad":{"c":0,"r":2},"v":0.385,"cls":"kick"},{"t":97.611,"lane":0,"pad":{"c":0,"r":1},"v":0.859,"cls":"tom"},{"t":97.991,"lane":0,"pad":{"c":1,"r":1},"v":0.721,"cls":"tom"},{"t":98.371,"lane":0,"pad":{"c":0,"r":1},"v":0.795,"cls":"tom"},{"t":98.751,"lane":0,"pad":{"c":0,"r":1},"v":0.913,"cls":"tom"},{"t":99.129,"lane":0,"pad":{"c":0,"r":0},"v":0.393,"cls":"hat"},{"t":99.889,"lane":0,"pad":{"c":3,"r":0},"v":0.516,"cls":"hat"},{"t":99.891,"lane":0,"pad":{"c":3,"r":1},"v":0.764,"cls":"tom"},{"t":100.283,"lane":0,"pad":{"c":1,"r":2},"v":0.294,"cls":"kick"},{"t":100.84,"lane":0,"pad":{"c":3,"r":1},"v":0.757,"cls":"tom"},{"t":101.409,"lane":0,"pad":{"c":3,"r":1},"v":0.631,"cls":"tom"},{"t":101.789,"lane":0,"pad":{"c":1,"r":1},"v":0.584,"cls":"tom"},{"t":102.063,"lane":0,"pad":{"c":2,"r":1},"v":0.588,"cls":"tom"},{"t":102.929,"lane":0,"pad":{"c":2,"r":1},"v":0.987,"cls":"tom"},{"t":103.309,"lane":0,"pad":{"c":3,"r":1},"v":0.822,"cls":"tom"},{"t":103.877,"lane":0,"pad":{"c":3,"r":1},"v":0.951,"cls":"tom"},{"t":104.446,"lane":0,"pad":{"c":1,"r":1},"v":0.894,"cls":"tom"},{"t":104.826,"lane":0,"pad":{"c":1,"r":0},"v":0.455,"cls":"hat"},{"t":105.203,"lane":0,"pad":{"c":0,"r":0},"v":0.335,"cls":"hat"},{"t":105.966,"lane":0,"pad":{"c":2,"r":1},"v":1.0,"cls":"tom"},{"t":106.354,"lane":0,"pad":{"c":0,"r":2},"v":0.396,"cls":"kick"},{"t":106.914,"lane":0,"pad":{"c":3,"r":1},"v":0.779,"cls":"tom"},{"t":107.486,"lane":0,"pad":{"c":3,"r":1},"v":0.617,"cls":"tom"},{"t":108.054,"lane":0,"pad":{"c":3,"r":1},"v":0.916,"cls":"tom"},{"t":109.003,"lane":0,"pad":{"c":2,"r":1},"v":0.917,"cls":"tom"},{"t":109.383,"lane":0,"pad":{"c":2,"r":1},"v":0.792,"cls":"tom"},{"t":109.954,"lane":0,"pad":{"c":2,"r":1},"v":0.995,"cls":"tom"},{"t":110.523,"lane":0,"pad":{"c":2,"r":1},"v":0.73,"cls":"tom"}],"mic":[{"t":0.451,"lane":2,"dur":0.0,"v":0.347,"f":134.5,"x":0.5},{"t":0.971,"lane":1,"dur":0.0,"v":1.0,"f":102.2,"x":0.3},{"t":1.162,"lane":2,"dur":0.0,"v":1.0,"f":137.1,"x":0.5},{"t":1.588,"lane":2,"dur":0.0,"v":0.552,"f":123.9,"x":0.5},{"t":1.936,"lane":1,"dur":0.0,"v":1.0,"f":97.8,"x":0.3},{"t":2.32,"lane":4,"dur":0.0,"v":0.772,"f":333.9,"x":0.9},{"t":2.733,"lane":4,"dur":0.0,"v":0.556,"f":374.6,"x":0.9},{"t":3.115,"lane":4,"dur":0.0,"v":0.688,"f":333.0,"x":0.9},{"t":3.521,"lane":4,"dur":0.0,"v":0.551,"f":371.6,"x":0.9},{"t":3.927,"lane":2,"dur":0.0,"v":0.097,"f":123.4,"x":0.5},{"t":4.233,"lane":2,"dur":0.0,"v":0.363,"f":123.9,"x":0.5},{"t":4.665,"lane":4,"dur":0.0,"v":0.397,"f":331.6,"x":0.9},{"t":5.006,"lane":4,"dur":0.0,"v":0.245,"f":372.2,"x":0.9},{"t":5.226,"lane":4,"dur":0.0,"v":0.103,"f":371.4,"x":0.9},{"t":5.425,"lane":4,"dur":0.0,"v":0.318,"f":331.8,"x":0.9},{"t":5.759,"lane":3,"dur":0.0,"v":0.261,"f":278.5,"x":0.7},{"t":6.12,"lane":4,"dur":0.0,"v":0.412,"f":373.1,"x":0.9},{"t":6.518,"lane":4,"dur":0.0,"v":0.377,"f":374.7,"x":0.9},{"t":6.882,"lane":4,"dur":0.0,"v":0.13,"f":373.0,"x":0.9},{"t":7.099,"lane":4,"dur":0.0,"v":0.382,"f":332.0,"x":0.9},{"t":7.432,"lane":2,"dur":0.0,"v":0.111,"f":165.0,"x":0.5},{"t":7.767,"lane":4,"dur":0.0,"v":0.308,"f":332.1,"x":0.9},{"t":7.97,"lane":2,"dur":0.0,"v":0.245,"f":165.4,"x":0.5},{"t":8.428,"lane":4,"dur":0.0,"v":0.547,"f":371.0,"x":0.9},{"t":8.79,"lane":4,"dur":0.0,"v":0.65,"f":372.4,"x":0.9},{"t":9.155,"lane":4,"dur":0.0,"v":0.41,"f":332.4,"x":0.9},{"t":9.54,"lane":4,"dur":0.0,"v":0.455,"f":372.8,"x":0.9},{"t":9.812,"lane":3,"dur":0.0,"v":0.127,"f":248.9,"x":0.7},{"t":10.055,"lane":2,"dur":0.0,"v":0.117,"f":185.2,"x":0.5},{"t":10.283,"lane":2,"dur":0.0,"v":0.3,"f":187.6,"x":0.5},{"t":10.501,"lane":2,"dur":0.0,"v":0.203,"f":184.9,"x":0.5},{"t":10.691,"lane":4,"dur":0.0,"v":0.43,"f":331.3,"x":0.9},{"t":11.085,"lane":4,"dur":0.0,"v":0.319,"f":370.7,"x":0.9},{"t":11.477,"lane":4,"dur":0.0,"v":0.315,"f":331.5,"x":0.9},{"t":11.831,"lane":4,"dur":0.0,"v":0.725,"f":371.2,"x":0.9},{"t":12.217,"lane":4,"dur":0.0,"v":0.522,"f":379.8,"x":0.9},{"t":12.619,"lane":4,"dur":0.0,"v":0.398,"f":372.6,"x":0.9},{"t":13.11,"lane":4,"dur":0.0,"v":0.338,"f":332.7,"x":0.9},{"t":13.475,"lane":3,"dur":0.0,"v":0.134,"f":328.9,"x":0.7},{"t":13.703,"lane":3,"dur":0.0,"v":0.313,"f":250.5,"x":0.7},{"t":13.908,"lane":3,"dur":0.0,"v":0.231,"f":260.8,"x":0.7},{"t":14.435,"lane":3,"dur":0.0,"v":0.354,"f":292.4,"x":0.7},{"t":14.63,"lane":4,"dur":0.0,"v":0.22,"f":368.9,"x":0.9},{"t":14.891,"lane":3,"dur":0.0,"v":0.584,"f":277.7,"x":0.7},{"t":15.207,"lane":2,"dur":0.0,"v":0.252,"f":123.9,"x":0.5},{"t":15.457,"lane":2,"dur":0.0,"v":0.165,"f":123.7,"x":0.5},{"t":16.008,"lane":2,"dur":0.0,"v":0.349,"f":166.0,"x":0.5},{"t":16.308,"lane":3,"dur":0.0,"v":0.44,"f":329.7,"x":0.7},{"t":16.581,"lane":2,"dur":0.0,"v":0.156,"f":123.1,"x":0.5},{"t":17.102,"lane":3,"dur":0.0,"v":0.638,"f":329.9,"x":0.7},{"t":17.416,"lane":2,"dur":0.0,"v":0.11,"f":223.1,"x":0.5},{"t":17.67,"lane":4,"dur":0.0,"v":0.414,"f":554.9,"x":0.9},{"t":18.063,"lane":4,"dur":0.0,"v":0.127,"f":369.9,"x":0.9},{"t":18.414,"lane":3,"dur":0.0,"v":0.232,"f":257.0,"x":0.7},{"t":18.64,"lane":4,"dur":0.0,"v":0.415,"f":416.9,"x":0.9},{"t":18.838,"lane":4,"dur":0.0,"v":0.375,"f":415.4,"x":0.9},{"t":19.184,"lane":2,"dur":0.0,"v":0.494,"f":123.5,"x":0.5},{"t":19.411,"lane":2,"dur":0.0,"v":0.56,"f":165.3,"x":0.5},{"t":19.779,"lane":2,"dur":0.0,"v":0.378,"f":165.4,"x":0.5},{"t":20.142,"lane":4,"dur":0.0,"v":0.57,"f":441.1,"x":0.9},{"t":20.554,"lane":4,"dur":0.0,"v":0.147,"f":440.7,"x":0.9},{"t":20.888,"lane":2,"dur":0.0,"v":0.868,"f":221.3,"x":0.5},{"t":21.28,"lane":2,"dur":0.0,"v":0.468,"f":221.8,"x":0.5},{"t":21.549,"lane":4,"dur":0.0,"v":0.222,"f":498.0,"x":0.9},{"t":21.799,"lane":4,"dur":0.0,"v":0.194,"f":345.0,"x":0.9},{"t":22.028,"lane":4,"dur":0.0,"v":0.464,"f":332.3,"x":0.9},{"t":22.422,"lane":2,"dur":0.0,"v":0.528,"f":138.2,"x":0.5},{"t":22.816,"lane":3,"dur":0.0,"v":0.231,"f":328.6,"x":0.7},{"t":23.168,"lane":4,"dur":0.0,"v":0.77,"f":749.7,"x":0.9},{"t":23.472,"lane":3,"dur":0.0,"v":0.121,"f":262.3,"x":0.7},{"t":23.974,"lane":4,"dur":0.0,"v":0.663,"f":742.5,"x":0.9},{"t":24.366,"lane":3,"dur":0.0,"v":0.117,"f":248.3,"x":0.7},{"t":24.692,"lane":2,"dur":0.0,"v":0.332,"f":166.9,"x":0.5},{"t":24.973,"lane":4,"dur":0.0,"v":0.247,"f":334.6,"x":0.9},{"t":25.473,"lane":2,"dur":0.0,"v":0.583,"f":208.9,"x":0.5},{"t":25.721,"lane":3,"dur":0.0,"v":0.211,"f":262.0,"x":0.7},{"t":25.937,"lane":3,"dur":0.0,"v":0.172,"f":263.4,"x":0.7},{"t":26.236,"lane":2,"dur":0.0,"v":0.711,"f":166.5,"x":0.5},{"t":26.608,"lane":0,"dur":0,"v":0.944,"f":160.3},{"t":26.839,"lane":1,"dur":0,"v":0.067,"f":184.2},{"t":27.042,"lane":1,"dur":0,"v":0.095,"f":177.8},{"t":27.33,"lane":0,"dur":0,"v":0.048,"f":162.8},{"t":27.553,"lane":1,"dur":0,"v":1.0,"f":182.5},{"t":27.728,"lane":2,"dur":0.45,"v":0.056,"f":185.0},{"t":28.188,"lane":1,"dur":0.45,"v":0.055,"f":183.0},{"t":28.679,"lane":2,"dur":0,"v":0.272,"f":188.1},{"t":28.945,"lane":0,"dur":0,"v":0.771,"f":163.8},{"t":29.112,"lane":0,"dur":0,"v":0.052,"f":163.8},{"t":29.444,"lane":2,"dur":0,"v":0.087,"f":186.0},{"t":29.653,"lane":0,"dur":0.54,"v":0.172,"f":164.7},{"t":30.289,"lane":0,"dur":0,"v":0.278,"f":92.7},{"t":30.817,"lane":2,"dur":0.45,"v":0.058,"f":185.5},{"t":31.283,"lane":1,"dur":0,"v":0.045,"f":184.2},{"t":31.869,"lane":0,"dur":0,"v":0.063,"f":165.5},{"t":32.358,"lane":0,"dur":0.0,"v":0.466,"f":82.9,"x":0.1},{"t":33.005,"lane":1,"dur":0,"v":0.938,"f":174.5},{"t":33.4,"lane":0,"dur":0,"v":0.214,"f":165.6},{"t":33.685,"lane":3,"dur":0.937,"v":0.875,"f":189.9},{"t":34.787,"lane":2,"dur":0,"v":0.242,"f":184.9},{"t":34.979,"lane":0,"dur":0,"v":1.0,"f":161.1},{"t":35.349,"lane":1,"dur":0,"v":0.322,"f":166.8},{"t":35.54,"lane":2,"dur":0,"v":0.108,"f":185.9},{"t":35.823,"lane":0,"dur":0,"v":0.4,"f":164.1},{"t":36.07,"lane":2,"dur":0,"v":0.275,"f":185.3},{"t":36.424,"lane":2,"dur":0,"v":0.136,"f":185.2},{"t":36.637,"lane":3,"dur":0,"v":0.052,"f":195.2},{"t":36.984,"lane":2,"dur":0,"v":0.135,"f":187.8},{"t":37.388,"lane":0,"dur":0,"v":0.159,"f":165.6},{"t":37.791,"lane":0,"dur":0.582,"v":0.152,"f":164.8},{"t":38.745,"lane":1,"dur":0,"v":0.723,"f":169.7},{"t":38.9,"lane":3,"dur":0,"v":0.443,"f":189.1},{"t":39.154,"lane":2,"dur":0,"v":0.087,"f":186.2},{"t":39.392,"lane":0,"dur":0,"v":0.233,"f":163.9},{"t":39.75,"lane":2,"dur":0,"v":0.535,"f":185.4},{"t":39.988,"lane":2,"dur":0,"v":0.088,"f":185.3},{"t":40.366,"lane":1,"dur":0,"v":0.08,"f":184.8},{"t":40.787,"lane":3,"dur":0,"v":0.209,"f":190.2},{"t":40.994,"lane":0,"dur":0,"v":1.0,"f":165.4},{"t":41.238,"lane":0,"dur":0,"v":0.073,"f":165.1},{"t":41.514,"lane":1,"dur":0,"v":0.294,"f":176.3},{"t":41.84,"lane":0,"dur":0,"v":0.614,"f":164.7},{"t":42.212,"lane":2,"dur":0,"v":0.641,"f":186.1},{"t":42.406,"lane":2,"dur":0,"v":0.178,"f":186.3},{"t":42.588,"lane":2,"dur":0,"v":0.458,"f":185.6},{"t":42.94,"lane":2,"dur":0,"v":0.357,"f":187.0},{"t":43.289,"lane":2,"dur":0,"v":0.058,"f":185.2},{"t":43.508,"lane":0,"dur":0,"v":0.195,"f":165.3},{"t":43.944,"lane":0,"dur":0.776,"v":0.124,"f":164.6},{"t":44.857,"lane":1,"dur":0,"v":1.0,"f":169.3},{"t":45.078,"lane":1,"dur":0,"v":0.09,"f":184.8},{"t":45.319,"lane":1,"dur":0,"v":0.199,"f":183.9},{"t":45.841,"lane":2,"dur":0,"v":0.786,"f":188.9},{"t":46.07,"lane":1,"dur":0,"v":0.09,"f":183.9},{"t":46.238,"lane":2,"dur":0,"v":0.058,"f":185.7},{"t":46.405,"lane":2,"dur":0,"v":0.043,"f":184.9},{"t":46.726,"lane":1,"dur":0,"v":0.084,"f":183.5},{"t":46.9,"lane":1,"dur":0,"v":0.332,"f":184.5},{"t":47.152,"lane":0,"dur":0,"v":0.923,"f":164.6},{"t":47.581,"lane":1,"dur":0,"v":0.16,"f":183.2},{"t":47.883,"lane":1,"dur":0.45,"v":0.816,"f":166.8},{"t":48.36,"lane":2,"dur":0,"v":0.078,"f":185.5},{"t":48.649,"lane":1,"dur":0,"v":1.0,"f":184.4},{"t":49.041,"lane":2,"dur":0,"v":0.382,"f":185.9},{"t":49.25,"lane":2,"dur":0,"v":0.106,"f":184.9},{"t":49.624,"lane":0,"dur":0,"v":0.081,"f":165.1},{"t":49.999,"lane":0,"dur":0,"v":0.079,"f":164.8},{"t":50.2,"lane":0,"dur":0,"v":0.123,"f":164.9},{"t":51.237,"lane":1,"dur":0,"v":0.361,"f":170.5},{"t":51.718,"lane":0,"dur":0,"v":0.077,"f":164.0},{"t":51.896,"lane":2,"dur":0,"v":0.534,"f":186.6},{"t":52.138,"lane":1,"dur":0.45,"v":0.106,"f":184.8},{"t":52.595,"lane":1,"dur":0,"v":0.099,"f":176.0},{"t":53.258,"lane":1,"dur":0,"v":0.681,"f":166.4},{"t":53.546,"lane":0,"dur":0,"v":0.479,"f":164.8},{"t":53.985,"lane":0,"dur":0.45,"v":0.161,"f":164.8},{"t":54.47,"lane":2,"dur":0,"v":0.126,"f":186.7},{"t":54.652,"lane":3,"dur":0,"v":0.387,"f":200.8},{"t":54.96,"lane":1,"dur":0,"v":0.09,"f":184.2},{"t":55.283,"lane":0,"dur":0,"v":0.464,"f":165.0},{"t":55.562,"lane":0,"dur":1.224,"v":0.057,"f":164.8},{"t":56.263,"lane":1,"dur":0.0,"v":0.468,"f":110.7,"x":0.3},{"t":56.638,"lane":2,"dur":0.0,"v":0.365,"f":138.8,"x":0.5},{"t":57.002,"lane":1,"dur":0,"v":0.691,"f":170.5},{"t":57.263,"lane":2,"dur":0,"v":0.102,"f":185.2},{"t":57.495,"lane":1,"dur":0,"v":0.062,"f":181.6},{"t":57.767,"lane":1,"dur":0,"v":1.0,"f":169.8},{"t":58.0,"lane":2,"dur":0,"v":0.128,"f":185.3},{"t":58.19,"lane":2,"dur":0,"v":0.072,"f":186.1},{"t":58.552,"lane":1,"dur":0,"v":0.046,"f":181.2},{"t":59.246,"lane":0,"dur":0,"v":0.856,"f":159.2},{"t":59.627,"lane":0,"dur":0,"v":0.223,"f":164.3},{"t":59.963,"lane":4,"dur":0.45,"v":0.281,"f":918.8},{"t":60.428,"lane":1,"dur":0,"v":0.258,"f":184.0},{"t":60.579,"lane":2,"dur":0,"v":0.053,"f":185.3},{"t":60.809,"lane":2,"dur":0,"v":0.892,"f":187.5},{"t":61.012,"lane":2,"dur":0,"v":0.124,"f":188.1},{"t":61.29,"lane":2,"dur":0,"v":0.09,"f":185.5},{"t":61.604,"lane":2,"dur":1.268,"v":0.082,"f":185.2},{"t":62.669,"lane":1,"dur":0.0,"v":1.0,"f":83.3,"x":0.3},{"t":63.096,"lane":1,"dur":0,"v":0.527,"f":170.5},{"t":63.272,"lane":2,"dur":0,"v":0.098,"f":186.7},{"t":63.602,"lane":2,"dur":0,"v":0.081,"f":186.0},{"t":63.825,"lane":1,"dur":0,"v":1.0,"f":166.0},{"t":64.09,"lane":1,"dur":0,"v":0.406,"f":184.7},{"t":64.263,"lane":2,"dur":0,"v":0.081,"f":185.1},{"t":64.7,"lane":2,"dur":0.45,"v":0.071,"f":185.5},{"t":65.168,"lane":1,"dur":0,"v":0.146,"f":182.4},{"t":65.459,"lane":0,"dur":0,"v":0.11,"f":164.6},{"t":65.768,"lane":1,"dur":0,"v":0.169,"f":169.0},{"t":65.935,"lane":2,"dur":0,"v":0.118,"f":185.8},{"t":66.151,"lane":0,"dur":0.616,"v":0.265,"f":164.0},{"t":66.876,"lane":2,"dur":0,"v":1.0,"f":185.3},{"t":67.306,"lane":2,"dur":0.45,"v":0.287,"f":185.0},{"t":67.805,"lane":1,"dur":0,"v":0.818,"f":166.2},{"t":68.252,"lane":0,"dur":0,"v":0.058,"f":164.4},{"t":68.575,"lane":0,"dur":0,"v":0.185,"f":161.4},{"t":69.16,"lane":0,"dur":0,"v":0.504,"f":164.5},{"t":69.448,"lane":1,"dur":0.45,"v":0.049,"f":184.4},{"t":69.952,"lane":0,"dur":0,"v":0.405,"f":164.5},{"t":70.301,"lane":1,"dur":0,"v":0.711,"f":174.3},{"t":70.486,"lane":2,"dur":0.523,"v":0.087,"f":185.8},{"t":71.101,"lane":2,"dur":0,"v":0.484,"f":184.9},{"t":71.322,"lane":0,"dur":0,"v":0.411,"f":164.6},{"t":71.679,"lane":0,"dur":0,"v":0.275,"f":163.9},{"t":71.985,"lane":1,"dur":1.089,"v":0.16,"f":184.7},{"t":73.266,"lane":2,"dur":0.45,"v":0.066,"f":185.1},{"t":73.746,"lane":2,"dur":0,"v":0.063,"f":185.2},{"t":74.065,"lane":1,"dur":1.629,"v":0.077,"f":184.8},{"t":74.497,"lane":0,"dur":0.0,"v":0.173,"f":82.9,"x":0.1},{"t":74.705,"lane":0,"dur":0.0,"v":0.146,"f":82.9,"x":0.1},{"t":75.429,"lane":2,"dur":0.0,"v":0.29,"f":165.3,"x":0.5},{"t":75.982,"lane":4,"dur":0,"v":0.479,"f":330.2},{"t":76.407,"lane":3,"dur":0,"v":0.297,"f":295.3},{"t":76.826,"lane":4,"dur":0,"v":0.092,"f":329.0},{"t":77.008,"lane":3,"dur":0,"v":0.067,"f":307.7},{"t":77.179,"lane":3,"dur":0,"v":0.129,"f":294.5},{"t":77.531,"lane":4,"dur":0,"v":0.139,"f":332.1},{"t":77.906,"lane":3,"dur":0,"v":0.373,"f":310.0},{"t":78.252,"lane":3,"dur":0,"v":0.069,"f":318.8},{"t":78.612,"lane":3,"dur":0,"v":0.565,"f":294.8},{"t":79.045,"lane":4,"dur":0,"v":0.101,"f":331.8},{"t":79.45,"lane":3,"dur":0,"v":0.206,"f":324.9},{"t":79.759,"lane":4,"dur":0,"v":0.566,"f":329.4},{"t":80.194,"lane":3,"dur":0,"v":0.484,"f":309.9},{"t":80.516,"lane":3,"dur":0.654,"v":0.051,"f":314.0},{"t":81.286,"lane":4,"dur":0,"v":0.086,"f":329.8},{"t":81.666,"lane":3,"dur":0,"v":0.238,"f":327.1},{"t":81.837,"lane":1,"dur":0,"v":0.253,"f":172.5},{"t":82.075,"lane":3,"dur":0,"v":0.614,"f":320.2},{"t":82.23,"lane":4,"dur":0,"v":0.049,"f":332.0},{"t":82.45,"lane":3,"dur":0,"v":0.248,"f":297.0},{"t":82.881,"lane":3,"dur":0,"v":0.179,"f":327.3},{"t":83.457,"lane":4,"dur":0,"v":0.242,"f":331.3},{"t":83.726,"lane":0,"dur":0,"v":0.076,"f":138.5},{"t":83.928,"lane":4,"dur":0,"v":0.459,"f":350.7},{"t":84.297,"lane":4,"dur":0,"v":0.158,"f":339.1},{"t":84.748,"lane":4,"dur":0,"v":0.206,"f":371.4},{"t":85.082,"lane":4,"dur":0,"v":0.643,"f":377.7},{"t":85.519,"lane":4,"dur":0,"v":0.157,"f":370.1},{"t":85.724,"lane":4,"dur":0,"v":0.047,"f":329.2},{"t":85.961,"lane":4,"dur":0,"v":0.053,"f":330.1},{"t":86.223,"lane":4,"dur":0.637,"v":0.139,"f":331.1},{"t":86.972,"lane":3,"dur":0,"v":0.732,"f":312.1},{"t":87.146,"lane":4,"dur":0,"v":0.071,"f":328.7},{"t":87.345,"lane":4,"dur":0,"v":0.042,"f":328.8},{"t":87.599,"lane":3,"dur":0,"v":0.223,"f":278.5},{"t":87.795,"lane":3,"dur":0,"v":0.148,"f":309.2},{"t":88.13,"lane":4,"dur":0,"v":0.143,"f":330.4},{"t":88.549,"lane":3,"dur":0,"v":0.296,"f":314.3},{"t":88.944,"lane":4,"dur":0,"v":0.046,"f":328.1},{"t":89.323,"lane":3,"dur":0,"v":0.498,"f":304.1},{"t":89.559,"lane":3,"dur":0,"v":0.082,"f":312.5},{"t":89.79,"lane":4,"dur":0,"v":0.123,"f":330.0},{"t":89.957,"lane":4,"dur":0,"v":0.053,"f":329.7},{"t":90.487,"lane":3,"dur":0,"v":0.123,"f":306.6},{"t":90.84,"lane":3,"dur":0,"v":0.704,"f":291.9},{"t":91.06,"lane":3,"dur":0,"v":0.053,"f":311.4},{"t":91.314,"lane":4,"dur":0,"v":0.113,"f":329.6},{"t":91.476,"lane":3,"dur":0,"v":0.181,"f":285.0},{"t":91.763,"lane":0,"dur":0,"v":0.096,"f":82.5},{"t":91.996,"lane":0,"dur":0,"v":0.087,"f":82.2},{"t":92.36,"lane":3,"dur":0,"v":0.125,"f":309.1},{"t":92.739,"lane":3,"dur":0,"v":0.391,"f":327.0},{"t":93.12,"lane":3,"dur":0,"v":0.315,"f":312.9},{"t":93.635,"lane":3,"dur":0,"v":0.199,"f":205.4},{"t":94.258,"lane":4,"dur":0,"v":0.652,"f":328.2},{"t":94.595,"lane":3,"dur":0,"v":0.334,"f":311.7},{"t":95.014,"lane":4,"dur":0,"v":0.387,"f":329.8},{"t":95.215,"lane":3,"dur":0,"v":0.087,"f":327.7},{"t":95.366,"lane":4,"dur":0,"v":0.102,"f":331.2},{"t":95.624,"lane":3,"dur":0,"v":0.224,"f":321.5},{"t":96.138,"lane":4,"dur":0,"v":0.55,"f":352.4},{"t":96.435,"lane":4,"dur":0,"v":0.129,"f":334.2},{"t":96.882,"lane":4,"dur":0,"v":0.378,"f":368.4},{"t":97.277,"lane":4,"dur":0,"v":0.148,"f":377.9},{"t":97.673,"lane":4,"dur":0,"v":0.094,"f":370.2},{"t":97.974,"lane":4,"dur":0,"v":0.111,"f":327.9},{"t":98.232,"lane":4,"dur":0,"v":0.047,"f":329.1},{"t":98.533,"lane":4,"dur":0,"v":0.165,"f":495.4},{"t":99.246,"lane":3,"dur":0.659,"v":0.354,"f":312.8},{"t":100.021,"lane":0,"dur":0,"v":0.073,"f":164.8},{"t":100.37,"lane":4,"dur":0,"v":0.059,"f":330.1},{"t":100.755,"lane":3,"dur":0,"v":0.064,"f":247.5},{"t":100.953,"lane":0,"dur":0,"v":0.05,"f":165.0},{"t":101.297,"lane":4,"dur":0.791,"v":0.083,"f":329.6},{"t":102.227,"lane":4,"dur":0,"v":0.113,"f":446.4},{"t":102.746,"lane":4,"dur":0.0,"v":0.252,"f":371.0,"x":0.9},{"t":103.042,"lane":4,"dur":0.0,"v":0.203,"f":411.5,"x":0.9},{"t":103.359,"lane":2,"dur":0.0,"v":0.349,"f":146.8,"x":0.5},{"t":103.579,"lane":2,"dur":0.0,"v":0.12,"f":220.1,"x":0.5},{"t":103.852,"lane":2,"dur":0.0,"v":0.267,"f":139.4,"x":0.5},{"t":104.48,"lane":3,"dur":0.0,"v":0.26,"f":328.0,"x":0.7},{"t":104.996,"lane":3,"dur":0.0,"v":0.341,"f":329.3,"x":0.7},{"t":105.204,"lane":3,"dur":0.0,"v":0.481,"f":329.9,"x":0.7},{"t":105.401,"lane":4,"dur":0.0,"v":0.113,"f":368.6,"x":0.9},{"t":105.772,"lane":2,"dur":0.0,"v":0.265,"f":185.1,"x":0.5},{"t":106.125,"lane":0,"dur":0.0,"v":0.341,"f":74.1,"x":0.1},{"t":106.792,"lane":4,"dur":0.0,"v":0.115,"f":393.2,"x":0.9},{"t":106.983,"lane":2,"dur":0.0,"v":0.108,"f":165.4,"x":0.5},{"t":107.328,"lane":3,"dur":0.0,"v":0.272,"f":247.0,"x":0.7},{"t":107.947,"lane":1,"dur":0.0,"v":0.479,"f":95.8,"x":0.3},{"t":108.279,"lane":2,"dur":0.0,"v":0.313,"f":219.8,"x":0.5},{"t":108.873,"lane":2,"dur":0.0,"v":0.368,"f":164.5,"x":0.5},{"t":109.068,"lane":2,"dur":0.0,"v":0.286,"f":205.7,"x":0.5},{"t":109.336,"lane":4,"dur":0.0,"v":0.486,"f":417.3,"x":0.9},{"t":109.672,"lane":4,"dur":0.0,"v":0.186,"f":416.3,"x":0.9},{"t":109.953,"lane":2,"dur":0.0,"v":0.474,"f":138.8,"x":0.5},{"t":110.176,"lane":2,"dur":0.0,"v":0.358,"f":138.6,"x":0.5},{"t":110.519,"lane":2,"dur":0.0,"v":0.23,"f":146.5,"x":0.5}]};
+const MANGGAK_META = {"source":"demucs htdemucs 4스템 (일렉/보컬/드럼/베이스) 실제 파형 분석","song":"인마이포켓 - 망각선 (The Line of Oblivion)","range":"0:00.000 - 1:51.000 (111.0초)","bpm":105.3,"counts":{"bass":190,"guitar":307,"drums":223,"mic":309},"long":{"bass":24,"guitar":7,"drums":0,"mic":25},"vocalPhrases":[[26.57,32.087],[33.065,38.253],[38.722,44.329],[44.828,50.595],[51.194,52.71],[53.169,55.963],[56.941,58.766],[59.225,62.029],[63.027,66.309],[66.858,68.604],[69.103,74.191],[75.957,86.404],[86.942,93.677],[94.186,98.576],[99.145,101.429],[101.938,102.258]],"instrumentalGaps":[[0.0,26.57],[32.087,33.065],[55.963,56.941],[62.029,63.027],[74.191,75.957],[102.258,111.0]],"guitarFill":108};
+
+const SONG_LEN = 111.0;                    /* 0:00 – 1:51 */
+const AUDIO_URL = 'assets/audio/manggakseon/web128/manggakseon_full_cut.mp3';
+const SONG_TITLE = '망각선 (The Line of Oblivion)';
+
+/* 판정·낙하 — 라이브 게임 v27.18 과 같은 값 */
+const APPROACH = 2.45;
+const PERFECT_MS = 0.11, GOOD_MS = 0.23, MISS_MS = 0.25;
+const CD_SEC = 3;
+const BEAT = 60 / 105.3;
+const TILE_BAND = 0.75;
+const MIC_LANES = 5;
+const DRUM_GRID = { cols: 4, rows: 3, x0: 0.15, x1: 0.85, y0: 0.28, y1: 0.80 };
+
+const PARTS = {
+  bass:   { id:'bass',   name:'베이스', icon:'🎵', sub:'저음 리듬·멜로디', color:'#7fb4ff' },
+  guitar: { id:'guitar', name:'일렉',   icon:'🎸', sub:'리프·솔로',        color:'#ff7ab6' },
+  drums:  { id:'drums',  name:'드럼',   icon:'🥁', sub:'킥·스네어·심벌',   color:'#ffb35c' },
+  mic:    { id:'mic',    name:'보컬',   icon:'🎤', sub:'노래 + 빈 곳 기타', color:'#a98bff' },
+};
+const PART_ORDER = ['bass', 'guitar', 'drums', 'mic'];
+
+const STYLES = {
+  tile: { id:'tile', name:'피아노타일', sub:'4레인 타일', icon:'🎹', board:'bass', lanes:4,
+          howto:'타일이 아래 75% 밴드에 닿을 때 그 칸을 탭!' },
+  fret: { id:'fret', name:'6프렛', sub:'지판 6줄', icon:'🎛', board:'guitar', lanes:6,
+          howto:'6줄 지판을 따라 내려오는 노트를 그 칸에서 탭!' },
+  mix:  { id:'mix', name:'터치믹스', sub:'12패드', icon:'🥁', board:'drums', lanes:12,
+          howto:'패드가 나타나면 수렴 링이 닿는 순간 탭!' },
+  star: { id:'star', name:'슈퍼스타', sub:'5레인 곡선', icon:'⭐', board:'mic', lanes:5,
+          howto:'노트가 판정선에 닿을 때 그 칸을 탭 · 긴 노트는 꾹!' },
+};
+const STYLE_ORDER = ['tile', 'fret', 'mix', 'star'];
+
+/* ---------- 차트: 파트 노트 → 고른 스타일의 칸 ---------- */
+function rhNoteCol(inst, n) {
+  if (inst === 'drums') {
+    if (n.pad) return Math.max(0, Math.min(1, ((n.pad.c | 0) + 0.5) / 4));
+    return Math.max(0, Math.min(1, ((n.lane | 0) + 0.5) / 2));
+  }
+  if (inst === 'guitar') return Math.max(0, Math.min(1, ((n.lane | 0) + 0.5) / 6));
+  if (inst === 'mic') return Math.max(0, Math.min(1, (n.x != null ? n.x : ((n.lane | 0) + 0.5) / MIC_LANES)));
+  return Math.max(0, Math.min(1, ((n.lane | 0) + 0.5) / 4));
+}
+
+function fitChartToStyle(src, inst, style) {
+  const S = STYLES[style] || STYLES.tile;
+  const board = S.board;
+  const minGap = board === 'drums' ? 0.075 : board === 'guitar' ? 0.09 : board === 'mic' ? 0.10 : 0.11;
+  const maxHold = board === 'mic' ? 2.2 : board === 'drums' ? 0 : 1.9;
+  let fmin = 0, fmax = 0;
+  if (board === 'drums' && inst !== 'drums') {
+    const fs = src.map(n => +n.f || 0).filter(v => v > 20);
+    if (fs.length) { fmin = Math.min.apply(null, fs); fmax = Math.max.apply(null, fs); }
+  }
+  const kept = [];
+  const lastAt = {};
+  let lastT = -9;
+  const padAt = {};
+  const PAD_QUIET = 0.8;
+  const padFree = (lane, t) => (padAt[lane] == null || t - padAt[lane] >= PAD_QUIET);
+  const padUse = {};
+  /* 12패드 균등 분포 — 줄(3등분)과 칸(4등분)을 따로 음높이 순서로 나눈다 */
+  let padPlan = null;
+  if (board === 'drums') {
+    const items = [];
+    for (let i = 0; i < src.length; i++) {
+      const s = src[i];
+      const p0 = Math.max(0, Math.min(1, rhNoteCol(inst, s)));
+      const f = +s.f || 0;
+      let rowKey, colKey;
+      if (s.pad) {
+        const pr = Math.max(0, Math.min(2, s.pad.r | 0));
+        const pc = Math.max(0, Math.min(3, s.pad.c | 0));
+        rowKey = (2 - pr) / 2 + (f > 20 && fmax > fmin ? 0.0005 * (Math.log(f / fmin) / Math.log(fmax / fmin)) : 0);
+        colKey = (pc + 0.5) / 4 + 0.0005 * p0;
+      } else if (f > 20 && fmax > fmin) {
+        rowKey = Math.log(f / fmin) / Math.log(fmax / fmin);
+        colKey = p0;
+      } else {
+        rowKey = p0; colKey = p0;
+      }
+      items.push({ i: i, t: +s.t || 0, rowKey: rowKey, colKey: colKey, r: 1, c: 0 });
+    }
+    const byRow = items.slice().sort((a, b) => (a.rowKey - b.rowKey) || (a.t - b.t) || (a.i - b.i));
+    const n3 = byRow.length / 3;
+    for (let k = 0; k < byRow.length; k++) {
+      const third = n3 > 0 ? Math.min(2, Math.floor(k / n3)) : 1;
+      byRow[k].r = 2 - third;
+    }
+    for (let r2 = 0; r2 < 3; r2++) {
+      const rowItems = byRow.filter(it => it.r === r2)
+        .sort((a, b) => (a.colKey - b.colKey) || (a.t - b.t) || (a.i - b.i));
+      const n4 = rowItems.length / 4;
+      for (let k = 0; k < rowItems.length; k++) {
+        rowItems[k].c = n4 > 0 ? Math.min(3, Math.floor(k / n4)) : 1;
+      }
+    }
+    padPlan = {};
+    for (const it of byRow) padPlan[it.i] = { c: it.c, r: it.r };
+  }
+  let srcIdx = -1;
+  for (const s of src) {
+    srcIdx++;
+    const n = Object.assign({ t: s.t, dur: s.dur || 0, v: s.v || 0, f: s.f || 0,
+      hit: false, judged: false, holding: false, big: (s.v || 0) >= 0.85 }, s);
+    if (s.pad) n.pad = { c: s.pad.c | 0, r: s.pad.r | 0 };
+    const p = rhNoteCol(inst, n);
+    let cell;
+    if (board === 'drums') {
+      const plan = padPlan ? padPlan[srcIdx] : null;
+      const c0 = plan ? plan.c : Math.max(0, Math.min(3, Math.floor(p * 4)));
+      const r0 = plan ? plan.r : (p > 0.66 ? 0 : p > 0.33 ? 1 : 2);
+      let c = c0, rr = r0;
+      if (padAt[r0 * 4 + c0] != null && n.t - padAt[r0 * 4 + c0] < PAD_QUIET) {
+        let best = null, bestScore = 1e9;
+        for (let r2 = 0; r2 < 3; r2++) {
+          for (let c2 = 0; c2 < 4; c2++) {
+            const lane2 = r2 * 4 + c2;
+            if (!padFree(lane2, n.t)) continue;
+            const d = Math.abs(c2 - c0) + 1.2 * Math.abs(r2 - r0);
+            const score = d + 0.08 * (padUse[lane2] || 0);
+            if (score < bestScore) { bestScore = score; best = { c: c2, r: r2 }; }
+          }
+        }
+        if (best) { c = best.c; rr = best.r; }
+      }
+      n.pad = { c: c, r: rr };
+      n.lane = rr * 4 + c;
+      n.kind = rr === 2 ? 0 : 1;
+      n.dur = 0;
+      const lane = n.lane;
+      if (!padFree(lane, n.t)) continue;
+      padAt[lane] = n.t;
+      padUse[lane] = (padUse[lane] || 0) + 1;
+      cell = lane;
+    } else if (board === 'mic') {
+      n.lane = Math.max(0, Math.min(MIC_LANES - 1, Math.floor(p * MIC_LANES)));
+      n.x = Math.round((0.1 + n.lane * 0.2) * 1000) / 1000;
+      n.dur = Math.min(maxHold, +n.dur || 0);
+      cell = n.lane;
+    } else {
+      const lanes = board === 'guitar' ? 6 : 4;
+      n.lane = Math.max(0, Math.min(lanes - 1, Math.floor(p * lanes)));
+      n.dur = Math.min(maxHold, +n.dur || 0);
+      cell = n.lane;
+    }
+    if (cell >= 0) {
+      const prev = lastAt[cell];
+      if (prev != null && n.t - prev < minGap) continue;
+      lastAt[cell] = n.t;
+    } else if (n.t - lastT < 0.06) continue;
+    lastT = n.t;
+    kept.push(n);
+  }
+  /* 한순간에 셋 이상은 두 손으로도 안 된다 */
+  const out = [];
+  for (const n of kept) {
+    let same = 0;
+    for (let i = out.length - 1; i >= 0 && out[i].t > n.t - 0.045; i--) {
+      if (Math.abs(out[i].t - n.t) < 0.045) same++;
+    }
+    if (same >= 2) continue;
+    out.push(n);
+  }
+  return out;
+}
+
+const CHART_CACHE = {};
+function chartFor(inst, style) {
+  const key = inst + '|' + style;
+  if (!CHART_CACHE[key]) {
+    const src = (MANGGAK[inst] || []).map(n => Object.assign({}, n));
+    CHART_CACHE[key] = fitChartToStyle(src, inst, style);
+  }
+  return CHART_CACHE[key].map(n => Object.assign({}, n, { hit: false, judged: false, holding: false }));
+}
+
+/* ---------- 오디오 (iOS 포함) ---------- */
+let AC = null;
+function ac() {
+  if (!AC) {
+    try { const C = window.AudioContext || window.webkitAudioContext; AC = new C(); } catch (e) { AC = null; }
+  }
+  return AC;
+}
+const Bank = {
+  buf: null, pending: null, failed: false,
+  load() {
+    if (this.buf) return Promise.resolve(this.buf);
+    if (this.pending) return this.pending;
+    const self = this;
+    this.pending = (async () => {
+      const a = ac();
+      if (!a) throw new Error('no audiocontext');
+      const res = await fetch(AUDIO_URL, { cache: 'force-cache' });
+      if (!res.ok) throw new Error('audio ' + res.status);
+      const raw = await res.arrayBuffer();
+      const buf = await new Promise((ok, bad) => {
+        let done = false;
+        const good = b => { if (!done) { done = true; ok(b); } };
+        const fail = e => { if (!done) { done = true; bad(e || new Error('decode')); } };
+        try {
+          const r = a.decodeAudioData(raw, good, fail);
+          if (r && r.then) r.then(good, fail);
+        } catch (e) { fail(e); }
+      });
+      self.buf = buf;
+      return buf;
+    })();
+    this.pending.catch(() => { self.failed = true; });
+    return this.pending;
+  }
+};
+
+function playBuffer(opts) {
+  opts = opts || {};
+  const h = { started: false, stopped: false, failed: false, src: null, gain: null,
+              startedAt: 0, offset: opts.offset || 0, duration: 0 };
+  h.ready = Bank.load().then(buf => {
+    if (h.stopped) return h;
+    const a = ac();
+    if (!a) { h.failed = true; return h; }
+    const src = a.createBufferSource();
+    const gain = a.createGain();
+    src.buffer = buf;
+    src.connect(gain); gain.connect(a.destination);
+    const now = a.currentTime;
+    const vol = 0.9;
+    const lead = Math.max(0, +opts.lead || 0);
+    const when = now + lead;
+    gain.gain.setValueAtTime(0.0001, lead > 0 ? when : now);
+    gain.gain.exponentialRampToValueAtTime(vol, (lead > 0 ? when : now) + 0.06);
+    const off = Math.max(0, Math.min(h.offset, Math.max(0, buf.duration - 0.05)));
+    try { src.start(when, off); } catch (e) { h.failed = true; return h; }
+    h.src = src; h.gain = gain; h.startedAt = when - off; h.duration = buf.duration; h.started = true;
+    if (opts.onStart) { try { opts.onStart(h); } catch (e) { } }
+    return h;
+  }).catch(() => { h.failed = true; return h; });
+  h.time = () => {
+    const a = ac();
+    if (!h.src || !a || !h.started) return 0;
+    return a.currentTime - h.startedAt;
+  };
+  h.stop = (fade) => {
+    if (h.stopped) return;
+    h.stopped = true;
+    const a = ac();
+    const f = fade == null ? 0.08 : fade;
+    if (!h.src || !a) return;
+    try {
+      const t = a.currentTime;
+      h.gain.gain.cancelScheduledValues(t);
+      h.gain.gain.setValueAtTime(Math.max(0.0001, h.gain.gain.value), t);
+      h.gain.gain.exponentialRampToValueAtTime(0.0001, t + f);
+      h.src.stop(t + f + 0.02);
+    } catch (e) { try { h.src.stop(); } catch (err) { } }
+  };
+  return h;
+}
+
+/* ---------- 게임 상태 ---------- */
+const RH = {
+  open: false, running: false, ended: false, paused: false,
+  inst: 'guitar', style: 'fret', board: 'guitar',
+  notes: [], now: -3, t0: 0, lead: 2.9, lastT: null,
+  score: 0, combo: 0, maxCombo: 0, superP: 0, perfect: 0, good: 0, miss: 0, judged: 0,
+  hold: null, holdPtr: null, cdDone: false, cdMin: 9,
+  handle: null, useAudio: true, aligned: false, audioTried: false, waitT0: 0,
+  cw: 360, ch: 480, dpr: 1, ctx: null, raf: 0,
+  pops: [], bursts: [], flash: [0, 0, 0, 0, 0, 0], keys: {},
+};
+
+const el = id => document.getElementById(id);
+const cv = el('cv');
+const els = {
+  judge: el('judge'), combo: el('combo'), count: el('count'), score: el('score'),
+  prog: el('prog'), hudTitle: el('hudTitle'), hudSrc: el('hudSrc'),
+};
+
+let judgeTimer = 0;
+function showJudge(text, cls) {
+  els.judge.textContent = text;
+  els.judge.className = 'rh-judge show ' + cls;
+  clearTimeout(judgeTimer);
+  judgeTimer = setTimeout(() => { els.judge.className = 'rh-judge'; }, 240);
+}
+
+function latency() {
+  let l = 0;
+  try {
+    const a = ac();
+    if (a) l = (+a.outputLatency) > 0 ? +a.outputLatency : (+a.baseLatency || 0);
+  } catch (e) { l = 0; }
+  return Math.min(0.065, Math.max(0, l));
+}
+
+function songTime() {
+  if (RH.useAudio && RH.handle && RH.handle.started) return RH.handle.time() - latency();
+  if (RH.useAudio && RH.handle && !RH.handle.failed && !RH.cdDone) {
+    if (performance.now() - RH.waitT0 < 2600) return -(RH.lead || 0);
+    RH.useAudio = false;
+  }
+  return (performance.now() - RH.t0) / 1000;
+}
+
+function paintScore() { els.score.textContent = RH.score.toLocaleString('ko-KR'); }
+function paintCombo() {
+  els.combo.textContent = RH.combo > 1 ? (RH.combo + ' COMBO') : '';
+}
+
+function judgeNote(n, d) {
+  n.hit = true; n.judged = true;
+  RH.judged++;
+  const superP = d <= 0.055;
+  const perfect = d <= PERFECT_MS;
+  if (perfect) RH.perfect++; else RH.good++;
+  if (superP) RH.superP++;
+  RH.combo++; RH.maxCombo = Math.max(RH.maxCombo, RH.combo);
+  RH.score += (superP ? 140 : perfect ? 100 : 60) + Math.min(50, RH.combo) * (perfect ? 2 : 1);
+  paintScore(); paintCombo();
+  n.hitT = RH.now;
+  try {
+    const p = noteXY(n);
+    RH.pops.push({ x: p.x, y: p.y, t: performance.now(), v: superP ? 140 : perfect ? 100 : 60, life: 0.65 });
+    if (RH.board === 'drums') RH.bursts.push({ x: p.x, y: p.y, t: performance.now(), kind: n.kind });
+  } catch (e) { }
+  showJudge(superP ? 'SUPER PERFECT' : perfect ? 'PERFECT' : 'GOOD', superP ? 'sp' : perfect ? 'p' : 'g');
+}
+
+function nearestNote(now, lane, opts) {
+  opts = opts || {};
+  let best = null, bestD = 1e9;
+  for (const n of RH.notes) {
+    if (n.judged || n.holding) continue;
+    if (lane != null && n.lane !== lane) continue;
+    if (opts.tapOnly && n.dur > 0.08) continue;
+    if (opts.padOK) {
+      const p = padXY(n);
+      if (Math.hypot(opts.padOK.x - p.x, opts.padOK.y - p.y) > p.r * 1.35) continue;
+    }
+    const d = Math.abs(n.t - now);
+    if (d < bestD) { bestD = d; best = n; }
+    if (n.t > now + 0.9) break;
+  }
+  return { n: best, d: bestD };
+}
+
+function press(t, lane) {
+  if (!RH.running || RH.ended) return;
+  const now = songTime();
+  if (now < -0.1) return;
+  if (lane != null && RH.flash[lane] != null) RH.flash[lane] = 1; else RH.flash[0] = 1;
+  if (RH.hold) return;
+  const r = nearestNote(now, lane, {});
+  if (!r.n || r.d > GOOD_MS + 0.06) return;
+  if (r.n.dur > 0.08) {
+    r.n.holding = true; r.n.holdProgress = 0;
+    RH.hold = { n: r.n, lastTick: now, ptr: t };
+    showJudge('HOLD', 'g');
+    return;
+  }
+  judgeNote(r.n, r.d);
+}
+
+function holdTick() {
+  if (!RH.hold) return;
+  const n = RH.hold.n;
+  const t = songTime();
+  n.holdProgress = Math.min(1, Math.max(0, (t - n.t) / Math.max(0.001, n.dur)));
+  RH.score += 6 + Math.round(14 * n.holdProgress);
+  paintScore();
+  if (RH.flash[n.lane] != null) RH.flash[n.lane] = 1;
+}
+
+function completeHold(n) {
+  n.holding = false; n.hit = true; n.judged = true; n.holdProgress = 1;
+  RH.judged++; RH.perfect++; RH.combo++;
+  RH.maxCombo = Math.max(RH.maxCombo, RH.combo);
+  RH.score += 160 + Math.min(50, RH.combo) * 2;
+  paintScore(); paintCombo();
+  showJudge('HOLD!', 'sp');
+}
+
+function release() {
+  if (!RH.hold) return;
+  const n = RH.hold.n;
+  const now = songTime();
+  RH.hold = null;
+  if (now < n.t + n.dur * 0.85 - 0.06) {
+    n.judged = true; n.holding = false; n.holdProgress = 0;
+    RH.judged++; RH.miss++; RH.combo = 0; paintCombo();
+    showJudge('MISS', 'm');
+  } else completeHold(n);
+}
+
+/* ---------- 좌표 ---------- */
+function tileGeo(w, h) {
+  const bandY = h * TILE_BAND;
+  const tileH = Math.max(26, (bandY / APPROACH) * BEAT * 0.98);
+  return { bandY: bandY, tileH: tileH, laneW: w / 4 };
+}
+function fretGeo(w, h) {
+  const top = 8, lineY = h * 0.86;
+  const laneW = Math.min(84, w / 6);
+  const totalW = laneW * 6, x0 = (w - totalW) / 2;
+  return { top, lineY, laneW, totalW, x0, travel: lineY - top };
+}
+function padXY(n) {
+  const w = RH.cw, h = RH.ch;
+  const c0 = n && n.pad ? n.pad.c : 0;
+  const r0 = n && n.pad ? n.pad.r : 0;
+  const x = (DRUM_GRID.x0 + (DRUM_GRID.x1 - DRUM_GRID.x0) * (c0 / (DRUM_GRID.cols - 1))) * w;
+  const y = (DRUM_GRID.y0 + (DRUM_GRID.y1 - DRUM_GRID.y0) * (r0 / (DRUM_GRID.rows - 1))) * h;
+  return { x: x, y: y, r: Math.min(w, h) * 0.105 };
+}
+function micGeo(w, h) {
+  const lineY = h * 0.845, top = -h * 0.10, vy = -h * 0.30;
+  const travel = lineY - top;
+  const depth = y => Math.max(0, Math.min(1, (y - vy) / (lineY - vy)));
+  const half = y => (w * 0.085) + (w * 0.285) * depth(y);
+  const xAt = (nx, y) => w / 2 + (nx - 0.5) * 2 * half(y);
+  return { lineY, top, vy, travel, depth, half, xAt };
+}
+function noteXY(n) {
+  const w = RH.cw, h = RH.ch;
+  if (RH.board === 'drums') return padXY(n);
+  if (RH.board === 'guitar') {
+    const g = fretGeo(w, h);
+    return { x: g.x0 + n.lane * g.laneW + g.laneW / 2, y: g.lineY };
+  }
+  if (RH.board === 'mic') {
+    const g = micGeo(w, h);
+    return { x: g.xAt(n.x != null ? n.x : 0.5, g.lineY), y: g.lineY };
+  }
+  const g = tileGeo(w, h);
+  return { x: (n.lane + 0.5) * g.laneW, y: g.bandY };
+}
+function laneAt(x, y) {
+  const w = RH.cw, h = RH.ch;
+  if (RH.board === 'drums') return null;
+  if (RH.board === 'guitar') {
+    const g = fretGeo(w, h);
+    if (x < g.x0 || x > g.x0 + g.totalW) return null;
+    return Math.max(0, Math.min(5, Math.floor((x - g.x0) / g.laneW)));
+  }
+  if (RH.board === 'mic') {
+    const g = micGeo(w, h);
+    const hw = g.half(g.lineY);
+    const nx = (x - w / 2) / (2 * hw) + 0.5;
+    return Math.max(0, Math.min(MIC_LANES - 1, Math.floor(nx * MIC_LANES)));
+  }
+  return Math.max(0, Math.min(3, Math.floor(x / (w / 4))));
+}
+
+/* ---------- 그리기 ---------- */
+function rgb(hex) {
+  let s = String(hex || '').replace('#', '');
+  if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+  const n = parseInt(s || 'ffffff', 16);
+  return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+}
+function neonTile(c, x, y, w, h, col) {
+  const R = rgb(col);
+  const rr = Math.min(h * 0.42, w * 0.28);
+  const path = () => {
+    c.beginPath();
+    c.moveTo(x + rr, y); c.lineTo(x + w - rr, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rr);
+    c.lineTo(x + w, y + h - rr);
+    c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    c.lineTo(x + rr, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rr);
+    c.lineTo(x, y + rr);
+    c.quadraticCurveTo(x, y, x + rr, y);
+    c.closePath();
+  };
+  c.save();
+  const halo = c.createRadialGradient(x + w / 2, y + h / 2, h * 0.2, x + w / 2, y + h / 2, h * 1.5);
+  halo.addColorStop(0, 'rgba(' + R + ',.20)');
+  halo.addColorStop(1, 'rgba(' + R + ',0)');
+  c.fillStyle = halo;
+  c.fillRect(x - h * 0.7, y - h * 0.7, w + h * 1.4, h + h * 1.4);
+  const g = c.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, 'rgba(' + R + ',.50)');
+  g.addColorStop(0.52, 'rgba(' + R + ',.16)');
+  g.addColorStop(1, 'rgba(' + R + ',.38)');
+  c.fillStyle = g;
+  path(); c.fill();
+  c.shadowColor = col; c.shadowBlur = 12;
+  c.strokeStyle = 'rgba(' + R + ',.95)'; c.lineWidth = 1.8;
+  path(); c.stroke();
+  c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(255,255,255,.42)'; c.lineWidth = 1;
+  path(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.62)';
+  c.fillRect(x + rr * 0.7, y + 1.4, w - rr * 1.4, 1.6);
+  c.restore();
+}
+function holdTail(c, cx, bw, yHead, yTail, col, n, lineY) {
+  const top = Math.min(yHead, yTail);
+  const bot = Math.min(lineY, Math.max(yHead, yTail));
+  if (bot - top < 2) return;
+  const R = rgb(col);
+  const held = n.holding ? Math.max(0.02, Math.min(1, n.holdProgress || 0)) : 0;
+  const x = cx - bw / 2;
+  c.save();
+  const g = c.createLinearGradient(0, top, 0, bot);
+  g.addColorStop(0, 'rgba(' + R + ',.16)');
+  g.addColorStop(1, 'rgba(' + R + ',.46)');
+  c.fillStyle = g;
+  c.fillRect(x, top, bw, bot - top);
+  c.strokeStyle = 'rgba(' + R + ',.85)'; c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(x, top + 1); c.lineTo(x, bot);
+  c.moveTo(x + bw, top + 1); c.lineTo(x + bw, bot);
+  c.stroke();
+  if (held > 0) {
+    const yHeld = bot - (bot - top) * held;
+    c.fillStyle = 'rgba(255,234,160,.92)';
+    c.fillRect(x, yHeld, bw, bot - yHeld);
+    c.fillStyle = 'rgba(255,255,255,.75)';
+    c.fillRect(x, yHeld, bw, 1.4);
+  }
+  c.restore();
+}
+function drawStage(c, w, h) {
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#1b0f33'); g.addColorStop(0.55, '#130a25'); g.addColorStop(1, '#07040f');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  let gm = c.createRadialGradient(w * 0.18, h * 0.12, w * 0.02, w * 0.18, h * 0.12, w * 0.85);
+  gm.addColorStop(0, 'rgba(255,95,210,.16)'); gm.addColorStop(1, 'rgba(255,95,210,0)');
+  c.fillStyle = gm; c.fillRect(0, 0, w, h);
+  let gc = c.createRadialGradient(w * 0.86, h * 0.78, w * 0.02, w * 0.86, h * 0.78, w * 0.85);
+  gc.addColorStop(0, 'rgba(95,240,255,.14)'); gc.addColorStop(1, 'rgba(95,240,255,0)');
+  c.fillStyle = gc; c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(12,8,22,.55)';
+  c.fillRect(0, 0, w, 6);
+  const bulbs = ['#ff5fd2', '#5ff0ff', '#a98bff', '#ffd166'];
+  for (let i = 0; i < 14; i++) {
+    c.fillStyle = bulbs[i % 4];
+    c.globalAlpha = 0.45 + 0.35 * Math.sin(performance.now() / 900 + i);
+    c.beginPath(); c.arc((i + 0.5) * (w / 14), 3, 1.8, 0, Math.PI * 2); c.fill();
+  }
+  c.globalAlpha = 1;
+}
+function drawPopups(c) {
+  const now = performance.now();
+  for (const pop of RH.pops) {
+    const a = (now - pop.t) / 1000;
+    if (a > pop.life) continue;
+    const k = 1 - a / pop.life;
+    c.save();
+    c.globalAlpha = Math.min(1, k * 1.6);
+    c.fillStyle = '#7df6ff';
+    c.font = '900 ' + Math.round(15 + 8 * k) + 'px system-ui,sans-serif';
+    c.textAlign = 'center';
+    c.fillText('+' + pop.v, pop.x, pop.y - 24 - 26 * (1 - k));
+    c.restore();
+  }
+}
+
+function drawTileBoard(c, w, h) {
+  const g = tileGeo(w, h);
+  const laneW = g.laneW, bandY = g.bandY, tileH = g.tileH;
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#241046'); bg.addColorStop(0.5, '#150a2c'); bg.addColorStop(1, '#08040f');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const NEON = ['#5ff0ff', '#ff5fd2', '#a98bff', '#5ff0ff'];
+  for (let i = 0; i < 4; i++) {
+    const wg = c.createLinearGradient(0, 0, 0, h);
+    wg.addColorStop(0, 'rgba(0,0,0,0)');
+    wg.addColorStop(0.55, NEON[i] + '14');
+    wg.addColorStop(1, NEON[i] + '2e');
+    c.fillStyle = wg;
+    c.fillRect(i * laneW, 0, laneW, h);
+  }
+  c.save();
+  for (let i = 0; i < 26; i++) {
+    const bx = (((i * 97) % 101) / 101) * w;
+    const by = (((i * 61) % 89) / 89) * h;
+    c.globalAlpha = 0.05 + (i % 4) * 0.025;
+    c.fillStyle = NEON[i % 4];
+    c.beginPath(); c.arc(bx, by, (4 + (i * 7) % 14) * (w / 390), 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+  const band = c.createLinearGradient(0, bandY - 20, 0, bandY + 22);
+  band.addColorStop(0, 'rgba(95,240,255,0)');
+  band.addColorStop(0.5, 'rgba(150,240,255,.34)');
+  band.addColorStop(1, 'rgba(255,95,210,0)');
+  c.fillStyle = band; c.fillRect(0, bandY - 20, w, 42);
+  c.fillStyle = 'rgba(255,255,255,.80)'; c.fillRect(0, bandY - 1, w, 2);
+  for (let i = 0; i <= 4; i++) {
+    const col = (i === 0 || i === 4) ? '#ff5fd2' : '#5ff0ff';
+    c.save();
+    c.globalAlpha = 0.5; c.fillStyle = col;
+    c.fillRect(Math.min(w - 3, Math.round(i * laneW)) - 1, 0, 3, h);
+    c.globalAlpha = 0.95;
+    c.fillRect(Math.min(w - 1, Math.round(i * laneW)), 0, 1, h);
+    c.restore();
+  }
+  const nowT = RH.now;
+  for (const n of RH.notes) {
+    const dt = n.t - nowT;
+    const age = (n.judged && n.hitT != null) ? (nowT - n.hitT) : 99;
+    if (!n.judged && (dt > APPROACH + 0.05 || (dt < -0.30 && !n.holding))) continue;
+    if (n.judged && age > 0.42) continue;
+    let y = bandY - (dt / APPROACH) * bandY - tileH;
+    if (n.holding) y = Math.min(y, bandY - tileH);
+    if (y > bandY + 4 || y + tileH < -8) continue;
+    const x = n.lane * laneW + 1, tw = laneW - 2;
+    const rr = Math.min(tw * 0.5, tileH * 0.5);
+    if (n.dur > 0.08 && !n.judged) {
+      const yTail = bandY - ((n.t + n.dur - nowT) / APPROACH) * bandY - tileH;
+      const yHead = n.holding ? Math.min(y + tileH, bandY) : y + tileH;
+      holdTail(c, x + tw / 2, Math.max(5, tw * 0.30), yHead, yTail, NEON[n.lane % 4], n, bandY);
+    }
+    const tile = () => {
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + tw, y);
+      c.lineTo(x + tw, y + tileH - rr);
+      c.quadraticCurveTo(x + tw, y + tileH, x + tw - rr, y + tileH);
+      c.lineTo(x + rr, y + tileH);
+      c.quadraticCurveTo(x, y + tileH, x, y + tileH - rr);
+      c.closePath();
+    };
+    if (n.judged) {
+      const k = Math.max(0, 1 - age / 0.42);
+      c.save();
+      c.globalAlpha = 0.30 + 0.70 * k; c.fillStyle = '#5ff0ff'; tile(); c.fill();
+      c.globalAlpha = 0.55 + 0.45 * k; c.fillStyle = '#d8fbff'; tile(); c.fill();
+      c.globalAlpha = 1;
+      c.strokeStyle = 'rgba(255,255,255,' + (0.45 + 0.55 * k) + ')';
+      c.lineWidth = 2; tile(); c.stroke();
+      c.restore();
+    } else {
+      c.fillStyle = '#170d2b'; tile(); c.fill();
+      const laneCol = NEON[n.lane % 4];
+      c.save();
+      c.globalAlpha = 0.85; c.fillStyle = laneCol;
+      c.fillRect(x + 1, y + tileH - 3, tw - 2, 3);
+      c.globalAlpha = 0.35;
+      c.fillRect(x + 1, y, tw - 2, 2);
+      c.globalAlpha = 0.20; c.fillStyle = laneCol;
+      c.fillRect(x + 1, y + 2, tw - 2, tileH - 5);
+      c.restore();
+      c.fillStyle = 'rgba(255,255,255,.16)';
+      c.fillRect(x + rr * 0.2, y + 1, tw - rr * 0.4, 1);
+    }
+  }
+  drawPopups(c);
+}
+
+function drawFretBoard(c, w, h) {
+  const g = fretGeo(w, h);
+  const { top, lineY, laneW, totalW, x0, travel } = g;
+  const fb = c.createLinearGradient(x0, 0, x0 + totalW, 0);
+  fb.addColorStop(0, 'rgba(26,14,48,.94)');
+  fb.addColorStop(0.5, 'rgba(39,20,66,.94)');
+  fb.addColorStop(1, 'rgba(26,14,48,.94)');
+  c.fillStyle = fb; c.fillRect(x0, 0, totalW, lineY);
+  for (let i = 0; i <= 6; i++) {
+    const outer = (i === 0 || i === 6);
+    c.save();
+    c.globalAlpha = outer ? 0.85 : 0.42;
+    c.fillStyle = outer ? '#5ff0ff' : '#a98bff';
+    c.fillRect(x0 + i * laneW - 1, 0, outer ? 2 : 1, lineY);
+    c.restore();
+  }
+  const halo = c.createLinearGradient(x0, lineY - 140, x0, lineY);
+  halo.addColorStop(0, 'rgba(255,95,210,0)');
+  halo.addColorStop(1, 'rgba(255,95,210,.14)');
+  c.fillStyle = halo; c.fillRect(x0, lineY - 140, totalW, 140);
+  for (let f = 1; f <= 7; f++) {
+    const yy = lineY - (f / 8) * travel;
+    if (yy < 10) continue;
+    c.fillStyle = 'rgba(160,240,255,.55)';
+    c.beginPath(); c.arc(x0 + totalW / 2, yy, 3, 0, Math.PI * 2); c.fill();
+  }
+  /* 비트 격자 */
+  const k0 = Math.floor(RH.now / BEAT) - 1;
+  for (let k = 0; k < 32; k++) {
+    const idx = k0 + k, dt = idx * BEAT - RH.now;
+    if (dt > APPROACH || dt < -0.30) continue;
+    const y = lineY - (dt / APPROACH) * travel;
+    if (y < -4 || y > lineY) continue;
+    const strong = idx % 4 === 0;
+    c.strokeStyle = strong ? 'rgba(255,226,150,.26)' : 'rgba(255,236,180,.10)';
+    c.lineWidth = strong ? 1.4 : 1;
+    c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + totalW, y); c.stroke();
+  }
+  for (let i = 0; i < 6; i++) {
+    const lx = x0 + i * laneW;
+    if (RH.flash[i] > 0.02) {
+      c.fillStyle = 'rgba(255,170,220,' + (RH.flash[i] * 0.16) + ')';
+      c.fillRect(lx, lineY - 150, laneW, 150);
+    }
+    c.fillStyle = 'rgba(200,170,255,.13)';
+    c.fillRect(lx + laneW / 2, 0, 1, lineY);
+  }
+  const LANE = ['#ff7ab6', '#ffb3d1', '#ffd166', '#8ef0c4', '#7fb4ff', '#c9a4ff'];
+  for (let i = 0; i < 6; i++) {
+    const lx = x0 + i * laneW;
+    c.fillStyle = 'rgba(0,0,0,.55)';
+    c.fillRect(lx + 3, lineY - 13, laneW - 6, 28);
+    c.fillStyle = LANE[i];
+    c.globalAlpha = 0.3 + RH.flash[i] * 0.7;
+    c.fillRect(lx + 3, lineY - 13, laneW - 6, 3);
+    c.fillRect(lx + 3, lineY + 12, laneW - 6, 3);
+    c.globalAlpha = 1;
+  }
+  c.fillStyle = 'rgba(255,255,255,.12)';
+  c.fillRect(x0, lineY, totalW, 2);
+
+  const nowT = RH.now;
+  for (const n of RH.notes) {
+    if (n.judged) continue;
+    const dt = n.t - nowT;
+    if (dt > APPROACH + 0.2 || (dt < -0.25 && !n.holding)) continue;
+    const y = lineY - (dt / APPROACH) * travel;
+    if (y < -30) continue;
+    const lx = x0 + n.lane * laneW + 6, nw = laneW - 12, nh = 15;
+    const col = LANE[n.lane];
+    if (n.dur > 0.08) {
+      const yTail = lineY - ((n.t + n.dur - nowT) / APPROACH) * travel;
+      const yHead = n.holding ? Math.min(y + nh, lineY) : y + nh;
+      holdTail(c, lx + nw / 2, Math.max(6, nw * 0.44), yHead, yTail, col, n, lineY);
+    }
+    neonTile(c, lx, n.holding ? Math.min(y, lineY - nh) : y, nw, nh, col);
+    if (n.big) {
+      c.save();
+      c.strokeStyle = 'rgba(255,243,196,.9)';
+      c.shadowColor = '#fff3c4'; c.shadowBlur = 10; c.lineWidth = 2;
+      c.strokeRect(lx - 2, y - 2, nw + 4, nh + 4);
+      c.restore();
+    }
+  }
+  /* 관객 */
+  c.fillStyle = 'rgba(16,12,6,.55)';
+  c.fillRect(0, lineY + 30, w, h - lineY - 30);
+  for (let i = 0; i < Math.ceil(w / 22); i++) {
+    const hx = i * 22 + ((i * 37) % 11);
+    const hh = 12 + ((i * 13) % 9);
+    c.fillStyle = 'rgba(46,36,22,.92)';
+    c.beginPath(); c.arc(hx + 9, lineY + 38 - hh * 0.2, 6, 0, Math.PI * 2); c.fill();
+    c.fillRect(hx + 2, lineY + 38 - hh * 0.2, 14, hh);
+  }
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  c.font = '900 10px ui-monospace,monospace';
+  c.textAlign = 'center';
+  ['A', 'S', 'D', 'F', 'G', 'H'].forEach((k, i) => c.fillText(k, x0 + i * laneW + laneW / 2, lineY + 22));
+  c.textAlign = 'left';
+  drawPopups(c);
+}
+
+function drawMixBoard(c, w, h) {
+  const now = performance.now();
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#2c1840'); bg.addColorStop(0.55, '#1e1130'); bg.addColorStop(1, '#0f0918');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const glow = c.createRadialGradient(w * 0.5, h * 0.46, w * 0.05, w * 0.5, h * 0.46, w * 0.75);
+  glow.addColorStop(0, 'rgba(150,110,220,.22)');
+  glow.addColorStop(1, 'rgba(60,30,90,0)');
+  c.fillStyle = glow; c.fillRect(0, 0, w, h);
+  c.save();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = 'rgba(220,214,255,.18)';
+  c.font = '900 ' + Math.round(Math.min(w, h) * 0.098) + 'px system-ui,sans-serif';
+  c.fillText('COMBO', w / 2, h * 0.40);
+  if (RH.combo > 0) {
+    c.fillStyle = 'rgba(242,240,255,.26)';
+    c.font = '900 ' + Math.round(Math.min(w, h) * 0.20) + 'px system-ui,sans-serif';
+    c.fillText(String(RH.combo), w / 2, h * 0.52);
+  }
+  c.restore();
+  const live = [], nextOn = {};
+  for (const n of RH.notes) {
+    if (n.judged) continue;
+    const dt = n.t - RH.now;
+    if (dt > 0.55 || dt < -0.26) continue;
+    const key = n.pad ? (n.pad.r * 4 + n.pad.c) : (n.lane | 0);
+    if (nextOn[key] == null) nextOn[key] = n;
+    live.push({ n: n, dt: dt, key: key });
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    for (const it of live) {
+      const n = it.n, dt = it.dt;
+      const isNext = (nextOn[it.key] === n);
+      if (pass === 0 ? isNext : !isNext) continue;
+      const p = padXY(n);
+      const k = Math.max(0, Math.min(1, dt / 0.55));
+      const neon = n.kind ? '#7ff3ff' : '#ff7ce2';
+      const neonDim = n.kind ? 'rgba(20,120,150,' : 'rgba(140,28,110,';
+      c.save();
+      if (!isNext) {
+        c.globalAlpha = 0.34;
+        c.strokeStyle = neon;
+        c.setLineDash([5, 6]); c.lineWidth = 1.8;
+        c.beginPath(); c.arc(p.x, p.y, p.r * (1 + 0.72 * k), 0, Math.PI * 2); c.stroke();
+        c.setLineDash([]);
+        c.globalAlpha = 0.45;
+        c.fillStyle = neonDim + '0.5)';
+        c.beginPath(); c.arc(p.x, p.y, p.r * 0.22, 0, Math.PI * 2); c.fill();
+        c.restore();
+        continue;
+      }
+      const halo = c.createRadialGradient(p.x, p.y, p.r * 0.6, p.x, p.y, p.r * 1.9);
+      halo.addColorStop(0, n.kind ? 'rgba(90,235,255,.26)' : 'rgba(255,110,225,.24)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = halo;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 1.9, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 0.45 + 0.55 * (1 - k);
+      c.strokeStyle = neon; c.lineWidth = 3.0;
+      c.beginPath(); c.arc(p.x, p.y, p.r * (1 + 0.72 * k), 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 1;
+      const fill = c.createRadialGradient(p.x - p.r * 0.28, p.y - p.r * 0.34, p.r * 0.12, p.x, p.y, p.r * 0.95);
+      fill.addColorStop(0, neonDim + '0.68)');
+      fill.addColorStop(0.72, neonDim + '0.38)');
+      fill.addColorStop(1, neonDim + '0.18)');
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.94, 0, Math.PI * 2);
+      c.fillStyle = fill; c.fill();
+      const pulse = 0.5 + 0.5 * Math.sin(now / 150);
+      c.globalAlpha = 0.20 + 0.28 * pulse;
+      c.strokeStyle = '#ffffff'; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.99, 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 1;
+      c.shadowColor = neon; c.shadowBlur = 22;
+      c.strokeStyle = neon; c.lineWidth = 4.4;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.94, 0, Math.PI * 2); c.stroke();
+      c.shadowBlur = 0;
+      c.globalAlpha = 0.75; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.94 - 2, 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 1;
+      const core = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 0.30);
+      core.addColorStop(0, n.kind ? 'rgba(220,252,255,.95)' : 'rgba(255,226,250,.95)');
+      core.addColorStop(0.55, neonDim + '0.55)');
+      core.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = core;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.30, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+  }
+  for (let i = RH.bursts.length - 1; i >= 0; i--) {
+    const b = RH.bursts[i];
+    const age = (now - b.t) / 1000;
+    if (age > 0.42) { RH.bursts.splice(i, 1); continue; }
+    const k = age / 0.42;
+    c.save();
+    c.globalAlpha = 1 - k;
+    c.strokeStyle = b.kind ? '#a8f4ff' : '#ff9ce6';
+    c.lineWidth = 5 * (1 - k) + 1;
+    c.beginPath();
+    c.arc(b.x, b.y, Math.min(w, h) * 0.105 * (1 + 1.5 * k), 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+  }
+  drawPopups(c);
+}
+
+function drawStarBoard(c, w, h) {
+  const G = micGeo(w, h);
+  const { lineY, travel, depth, half, xAt } = G;
+  c.save();
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#190d2e'); bg.addColorStop(0.55, '#20102f'); bg.addColorStop(1, '#0a0513');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const beam = c.createLinearGradient(w / 2, 0, w / 2, lineY);
+  beam.addColorStop(0, 'rgba(255,190,255,.16)');
+  beam.addColorStop(0.7, 'rgba(190,140,255,.07)');
+  beam.addColorStop(1, 'rgba(120,80,200,.02)');
+  c.fillStyle = beam;
+  c.beginPath();
+  c.moveTo(w / 2 - w * 0.06, -h * 0.02);
+  c.lineTo(w / 2 + w * 0.06, -h * 0.02);
+  c.lineTo(w / 2 + half(lineY), lineY);
+  c.lineTo(w / 2 - half(lineY), lineY);
+  c.closePath(); c.fill();
+  const laneGrad = c.createLinearGradient(0, 0, 0, lineY);
+  laneGrad.addColorStop(0, 'rgba(150,110,230,.05)');
+  laneGrad.addColorStop(0.75, 'rgba(255,95,210,.12)');
+  laneGrad.addColorStop(1, 'rgba(120,244,255,.24)');
+  c.beginPath();
+  c.moveTo(xAt(0, 0), 0); c.lineTo(xAt(1, 0), 0);
+  c.lineTo(xAt(1, lineY), lineY); c.lineTo(xAt(0, lineY), lineY);
+  c.closePath();
+  c.fillStyle = laneGrad; c.fill();
+  c.strokeStyle = 'rgba(120,244,255,.55)'; c.lineWidth = 2;
+  c.shadowColor = 'rgba(95,240,255,.55)'; c.shadowBlur = 8;
+  c.stroke(); c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(255,225,255,.16)'; c.lineWidth = 1;
+  for (const f of [0.2, 0.4, 0.6, 0.8]) {
+    c.beginPath(); c.moveTo(xAt(f, 0), 0); c.lineTo(xAt(f, lineY), lineY); c.stroke();
+  }
+  c.restore();
+  /* 비트선 */
+  const k0 = Math.floor(RH.now / BEAT) - 1;
+  c.save();
+  for (let k = 0; k < 40; k++) {
+    const idx = k0 + k, dt = idx * BEAT - RH.now;
+    if (dt > APPROACH || dt < -0.30) continue;
+    const y = lineY - (dt / APPROACH) * travel;
+    if (y < -4 || y > lineY + 2) continue;
+    const strong = idx % 4 === 0;
+    const hw = half(y);
+    c.strokeStyle = strong ? 'rgba(255,226,150,.34)' : 'rgba(255,236,180,.13)';
+    c.lineWidth = strong ? 1.6 : 1;
+    c.beginPath(); c.moveTo(w / 2 - hw, y); c.lineTo(w / 2 + hw, y); c.stroke();
+  }
+  c.restore();
+  /* 판정선 + 5 수용부 */
+  c.save();
+  const gl = c.createLinearGradient(0, lineY - 26, 0, lineY + 22);
+  gl.addColorStop(0, 'rgba(255,190,255,0)');
+  gl.addColorStop(0.55, 'rgba(255,190,255,.16)');
+  gl.addColorStop(1, 'rgba(255,230,255,0)');
+  c.fillStyle = gl;
+  c.fillRect(w / 2 - half(lineY) - 8, lineY - 26, half(lineY) * 2 + 16, 48);
+  c.strokeStyle = 'rgba(255,235,255,' + (0.55 + RH.flash[0] * 0.45) + ')';
+  c.lineWidth = 3 + RH.flash[0] * 3;
+  c.beginPath();
+  c.moveTo(w / 2 - half(lineY), lineY); c.lineTo(w / 2 + half(lineY), lineY);
+  c.stroke();
+  for (let i = 0; i < 5; i++) {
+    const x = xAt(0.1 + i * 0.2, lineY);
+    c.beginPath(); c.ellipse(x, lineY, 12, 5, 0, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255,240,255,' + (0.10 + RH.flash[0] * 0.35) + ')';
+    c.fill();
+    c.strokeStyle = 'rgba(255,210,255,.35)'; c.lineWidth = 1.4; c.stroke();
+  }
+  c.restore();
+
+  const nowT = RH.now;
+  const headY = t => lineY - ((t - nowT) / APPROACH) * travel;
+  for (const n of RH.notes) {
+    if (n.judged || n.dur < 0.08) continue;
+    const y0 = headY(n.t), y1 = headY(n.t + n.dur);
+    if (y1 > lineY + 24 || y0 < -60) continue;
+    const held = n.holding ? Math.max(0.06, n.holdProgress || 0) : 0;
+    const ribW = y => Math.max(5, 16 * depth(y));
+    c.save();
+    c.lineCap = 'round';
+    for (let pass = 0; pass < 3; pass++) {
+      c.strokeStyle = pass === 0 ? 'rgba(255,150,255,.20)' : pass === 1 ? 'rgba(255,190,255,.45)' : 'rgba(255,245,255,.95)';
+      for (let i = 0; i < 14; i++) {
+        let ya = y0 + (y1 - y0) * (i / 14);
+        let yb = y0 + (y1 - y0) * ((i + 1) / 14);
+        if (held > 0) { ya = Math.min(ya, lineY); yb = Math.min(yb, lineY); }
+        if (yb < -40 || ya > lineY + 20) continue;
+        const ww = ribW((ya + yb) / 2) * (pass === 0 ? 2.0 : pass === 1 ? 1.25 : 0.62);
+        c.lineWidth = ww;
+        c.beginPath();
+        c.moveTo(xAt(n.x, ya), ya); c.lineTo(xAt(n.x, yb), yb);
+        c.stroke();
+      }
+    }
+    if (held > 0) {
+      const yA = Math.min(y0, lineY);
+      const yHeld = Math.min(lineY, y0 + (y1 - y0) * held);
+      if (yHeld > yA + 1) {
+        c.strokeStyle = 'rgba(255,232,150,.85)';
+        c.lineWidth = ribW(yA) * 0.9;
+        c.beginPath(); c.moveTo(xAt(n.x, yA), yA); c.lineTo(xAt(n.x, yHeld), yHeld); c.stroke();
+      }
+    }
+    c.restore();
+  }
+  for (const n of RH.notes) {
+    if (n.judged) continue;
+    const yRaw = headY(n.t);
+    const y = n.holding ? Math.min(yRaw, lineY) : yRaw;
+    if (y < -34 || y > lineY + 24) continue;
+    const x = xAt(n.x, y);
+    const dep = depth(y);
+    const isHold = n.dur > 0.08;
+    const r = 7 + 10 * dep;
+    c.save();
+    const R = isHold ? '255,128,232' : '169,139,255';
+    const rim = isHold ? '#ff7ce6' : '#a98bff';
+    const hg = c.createRadialGradient(x, y, r * 0.4, x, y, r * 2.5);
+    hg.addColorStop(0, 'rgba(' + R + ',.34)');
+    hg.addColorStop(1, 'rgba(' + R + ',0)');
+    c.fillStyle = hg;
+    c.beginPath(); c.arc(x, y, r * 2.5, 0, Math.PI * 2); c.fill();
+    const gg = c.createRadialGradient(x - r * 0.3, y - r * 0.38, r * 0.12, x, y, r);
+    gg.addColorStop(0, 'rgba(255,255,255,.62)');
+    gg.addColorStop(0.55, 'rgba(' + R + ',.45)');
+    gg.addColorStop(1, 'rgba(' + R + ',.22)');
+    c.fillStyle = gg;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    c.shadowColor = rim; c.shadowBlur = 14;
+    c.strokeStyle = rim; c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+    c.shadowBlur = 0;
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1;
+    c.beginPath(); c.arc(x, y, r * 0.96, 0, Math.PI * 2); c.stroke();
+    c.restore();
+  }
+  drawPopups(c);
+}
+
+function draw(now) {
+  const c = RH.ctx;
+  if (!c) return;
+  const w = RH.cw, h = RH.ch;
+  c.setTransform(RH.dpr, 0, 0, RH.dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  drawStage(c, w, h);
+  if (RH.board === 'bass') drawTileBoard(c, w, h);
+  else if (RH.board === 'guitar') drawFretBoard(c, w, h);
+  else if (RH.board === 'drums') drawMixBoard(c, w, h);
+  else drawStarBoard(c, w, h);
+  for (let i = 0; i < RH.flash.length; i++) RH.flash[i] = Math.max(0, RH.flash[i] - 0.075);
+}
+
+/* ---------- 판 갱신 ---------- */
+function update(now) {
+  if (RH.paused || RH.ended) return;
+  let t = songTime();
+  /* 음원 디코드가 늦으면 오디오 시계가 lead 만큼 뒤에서 새로 시작한다 —
+     그때 판을 되감지 않고 그 자리에 세워 두었다가, 음원이 따라오면 이어 간다 */
+  if (RH.lastT != null && t < RH.lastT - 0.35) {
+    t = RH.lastT;
+    els.hudSrc.textContent = '⏳ 음원 준비 중…';
+  }
+  RH.lastT = t;
+  RH.now = t;
+  if (!RH.cdDone) {
+    if (t >= 0) {
+      RH.cdDone = true;
+      els.count.classList.remove('show');
+    } else {
+      const left = Math.min(RH.cdMin, -t);
+      RH.cdMin = left;
+      const val = left <= CD_SEC ? String(Math.min(CD_SEC, Math.max(1, Math.ceil(left)))) : '♪';
+      if (els.count.textContent !== val) {
+        els.count.textContent = val;
+        els.count.classList.remove('show');
+        void els.count.offsetWidth;
+        els.count.classList.add('show');
+      }
+    }
+  }
+  if (t > 0.1 && !RH.audioTried) {
+    RH.audioTried = true;
+    els.hudSrc.textContent = (RH.handle && !RH.handle.failed)
+      ? '💿 원곡 · ' + SONG_TITLE
+      : '⚠️ 음원을 불러오지 못했어요 — 노트만 진행';
+  }
+  /* 놓친 노트 */
+  for (const n of RH.notes) {
+    if (n.judged || n.holding) continue;
+    if (t - n.t > MISS_MS) {
+      n.judged = true; RH.judged++; RH.miss++; RH.combo = 0; paintCombo();
+      showJudge('MISS', 'm');
+    }
+  }
+  if (RH.hold) {
+    const hn = RH.hold.n;
+    if (t >= hn.t + hn.dur - 0.02) { completeHold(hn); RH.hold = null; }
+    else if (now - (RH.hold.lastTick || 0) > 110) { RH.hold.lastTick = now; holdTick(); }
+  }
+  if (RH.pops.length && now - RH.pops[RH.pops.length - 1].t > 900) RH.pops.length = 0;
+  const p = Math.max(0, Math.min(100, (t / SONG_LEN) * 100));
+  els.prog.style.width = p.toFixed(1) + '%';
+  if (t >= SONG_LEN) finish();
+}
+
+function loop() {
+  const now = performance.now();
+  update(now);
+  draw(now);
+  if (RH.running && !RH.ended) RH.raf = requestAnimationFrame(loop);
+}
+
+/* ---------- 시작/종료 ---------- */
+function resize() {
+  const r = cv.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const bw = Math.max(1, Math.round(r.width * dpr));
+  const bh = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== bw) cv.width = bw;
+  if (cv.height !== bh) cv.height = bh;
+  RH.dpr = dpr; RH.cw = r.width; RH.ch = r.height;
+  RH.ctx = cv.getContext('2d');
+}
+
+function start(inst, style) {
+  RH.inst = PARTS[inst] ? inst : 'guitar';
+  RH.style = STYLES[style] ? style : 'fret';
+  RH.board = STYLES[RH.style].board;
+  RH.notes = chartFor(RH.inst, RH.style);
+  RH.lead = Math.round((APPROACH + 0.45) * 100) / 100;
+  RH.open = true; RH.running = true; RH.ended = false; RH.paused = false;
+  RH.score = 0; RH.combo = 0; RH.maxCombo = 0; RH.superP = 0; RH.perfect = 0;
+  RH.good = 0; RH.miss = 0; RH.judged = 0;
+  RH.hold = null; RH.holdPtr = null; RH.useAudio = true; RH.cdDone = false; RH.cdMin = 9;
+  RH.lastT = null; RH.aligned = false; RH.audioTried = false; RH.pops = []; RH.bursts = [];
+  RH.flash = [0, 0, 0, 0, 0, 0]; RH.keys = {};
+  els.score.textContent = '0';
+  els.combo.textContent = '';
+  els.judge.className = 'rh-judge';
+  els.prog.style.width = '0%';
+  els.count.textContent = '♪';
+  els.count.classList.add('show');
+  const P = PARTS[RH.inst], S = STYLES[RH.style];
+  els.hudTitle.textContent = P.icon + ' ' + P.name + ' 노트 · ' + S.icon + ' ' + S.name;
+  els.hudSrc.textContent = '💿 원곡 · ' + SONG_TITLE;
+
+  el('menu').classList.add('hidden');
+  el('play').classList.remove('hidden');
+  const eb = el('errBar'); if (eb) eb.style.display = 'none';
+  el('resultCard').classList.remove('show');
+  el('pauseCard').classList.remove('show');
+  paintKeys();
+  resize();
+
+  RH.t0 = performance.now() + RH.lead * 1000;
+  RH.waitT0 = performance.now();
+  if (RH.handle) { try { RH.handle.stop(0.02); } catch (e) { } }
+  RH.handle = null;
+  const a = ac();
+  if (a && a.state === 'suspended') { a.resume().catch(() => { }); }
+  RH.handle = playBuffer({ lead: RH.lead, offset: 0 });
+  cancelAnimationFrame(RH.raf);
+  RH.raf = requestAnimationFrame(loop);
+}
+
+function quitToMenu() {
+  RH.running = false; RH.ended = true; RH.open = false;
+  cancelAnimationFrame(RH.raf);
+  if (RH.handle) { try { RH.handle.stop(0.06); } catch (e) { } }
+  RH.handle = null;
+  el('play').classList.add('hidden');
+  el('resultCard').classList.remove('show');
+  el('pauseCard').classList.remove('show');
+  el('menu').classList.remove('hidden');
+}
+
+function finish() {
+  if (RH.ended) return;
+  RH.ended = true; RH.running = false;
+  if (RH.handle) { try { RH.handle.stop(0.5); } catch (e) { } }
+  const total = RH.notes.length;
+  const acc = total ? (RH.perfect + RH.good * 0.55) / total : 0;
+  let rank = 'D';
+  if (acc >= 0.97) rank = 'S';
+  else if (acc >= 0.9) rank = 'A';
+  else if (acc >= 0.8) rank = 'B';
+  else if (acc >= 0.65) rank = 'C';
+  const P = PARTS[RH.inst], S = STYLES[RH.style];
+  el('resCap').textContent = 'STAGE CLEAR · ' + P.icon + ' ' + P.name + ' × ' + S.icon + ' ' + S.name;
+  const rk = el('resRank');
+  rk.textContent = rank;
+  rk.style.color = { S: '#ffd166', A: '#8ef0c4', B: '#7fb4ff', C: '#c9a4d8', D: '#ff9c9c' }[rank];
+  el('resScore').textContent = RH.score.toLocaleString('ko-KR');
+  el('resLine').innerHTML =
+    '<span>SUPER <b>' + RH.superP + '</b></span><span>PERFECT <b>' + RH.perfect + '</b></span>' +
+    '<span>GOOD <b>' + RH.good + '</b></span><span>MISS <b>' + RH.miss + '</b></span>' +
+    '<span>MAX <b>' + RH.maxCombo + '</b></span>';
+  el('resExtra').innerHTML = '<span>정확도 <b>' + Math.round(acc * 100) + '%</b></span>' +
+    '<span>노트 <b>' + total + '</b></span>';
+  el('resultCard').classList.add('show');
+}
+
+/* ---------- 입력 ---------- */
+function padHit(x, y) {
+  const now = songTime();
+  if (now < -0.1) return;
+  const r = nearestNote(now, null, { padOK: { x: x, y: y } });
+  if (r.n && r.d <= GOOD_MS + 0.10) { judgeNote(r.n, r.d); return; }
+  RH.bursts.push({ x: x, y: y, t: performance.now(), kind: 0 });
+}
+
+cv.addEventListener('pointerdown', ev => {
+  ev.preventDefault();
+  if (!RH.running || RH.ended || RH.paused) return;
+  const r = cv.getBoundingClientRect();
+  const x = ev.clientX - r.left, y = ev.clientY - r.top;
+  if (RH.board === 'drums') { padHit(x, y); return; }
+  const lane = laneAt(x, y);
+  if (lane == null) return;
+  press(ev.pointerId, lane);
+}, { passive: false });
+
+function pointerUp(ev) {
+  if (!RH.hold) return;
+  if (RH.hold.ptr != null && ev && RH.hold.ptr !== ev.pointerId) return;
+  release();
+}
+window.addEventListener('pointerup', pointerUp);
+window.addEventListener('pointercancel', pointerUp);
+window.addEventListener('blur', () => { if (RH.hold) release(); });
+
+const KEYSETS = {
+  bass: ['d', 'f', 'j', 'k'],
+  guitar: ['a', 's', 'd', 'f', 'g', 'h'],
+  mic: [' ', 'a', 's', 'd', 'f'],
+  drums: ['f', 'j'],
+};
+function paintKeys() {
+  const box = el('keys');
+  const set = KEYSETS[RH.board] || KEYSETS.bass;
+  box.innerHTML = '';
+  set.forEach(k => {
+    const d = document.createElement('div');
+    d.className = 'k';
+    d.textContent = k === ' ' ? 'SPACE' : k.toUpperCase();
+    d.dataset.k = k;
+    box.appendChild(d);
+  });
+}
+window.addEventListener('keydown', ev => {
+  if (!RH.running || RH.ended) return;
+  const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+  const set = KEYSETS[RH.board] || KEYSETS.bass;
+  const idx = set.indexOf(k);
+  if (idx < 0) return;
+  ev.preventDefault();
+  if (RH.board === 'drums') {
+    const now = songTime();
+    const r = nearestNote(now, null, {});
+    if (r.n && r.d <= GOOD_MS) judgeNote(r.n, r.d);
+    return;
+  }
+  press('kb', idx);
+});
+window.addEventListener('keyup', ev => { if (RH.hold && RH.hold.ptr === 'kb') release(); });
+
+/* ---------- 메뉴 ---------- */
+let pick = { part: 'guitar', style: 'fret' };
+
+function noteCount(inst, style) {
+  return chartFor(inst, style).length;
+}
+function paintMenu() {
+  const pb = el('partBox');
+  pb.innerHTML = '';
+  PART_ORDER.forEach(id => {
+    const P = PARTS[id];
+    const b = document.createElement('button');
+    b.className = 'opt' + (pick.part === id ? ' on' : '');
+    b.innerHTML = '<span class="ic">' + P.icon + '</span><span><b>' + P.name + '</b><small>' + P.sub + '</small></span>' +
+      '<span class="n">' + MANGGAK[id].length + '음</span>';
+    b.onclick = () => { pick.part = id; paintMenu(); };
+    pb.appendChild(b);
+  });
+  const sb = el('styleBox');
+  sb.innerHTML = '';
+  STYLE_ORDER.forEach(id => {
+    const S = STYLES[id];
+    const b = document.createElement('button');
+    b.className = 'opt' + (pick.style === id ? ' on' : '');
+    b.innerHTML = '<span class="ic">' + S.icon + '</span><span><b>' + S.name + '</b><small>' + S.sub + '</small></span>' +
+      '<span class="n">' + noteCount(pick.part, id) + '타</span>';
+    b.onclick = () => { pick.style = id; paintMenu(); };
+    sb.appendChild(b);
+  });
+  const cb = el('comboBox');
+  cb.innerHTML = '<div class="h">파트 / 스타일</div>';
+  STYLE_ORDER.forEach(id => {
+    const d = document.createElement('div');
+    d.className = 'h';
+    d.textContent = STYLES[id].icon;
+    cb.appendChild(d);
+  });
+  PART_ORDER.forEach(inst => {
+    const d = document.createElement('div');
+    d.className = 'h p';
+    d.textContent = PARTS[inst].icon + ' ' + PARTS[inst].name;
+    cb.appendChild(d);
+    STYLE_ORDER.forEach(st => {
+      const n = document.createElement('button');
+      const on = pick.part === inst && pick.style === st;
+      n.className = 'cell' + (on ? ' on' : '');
+      n.innerHTML = noteCount(inst, st) + '<span>노트</span>';
+      n.onclick = () => { pick.part = inst; pick.style = st; paintMenu(); start(inst, st); };
+      cb.appendChild(n);
+    });
+  });
+  const P = PARTS[pick.part], S = STYLES[pick.style];
+  const sbBtn = el('startBtn');
+  sbBtn.innerHTML = '시작하기<small>' + P.icon + ' ' + P.name + ' 노트 · ' + S.icon + ' ' + S.name +
+    ' · 노트 ' + noteCount(pick.part, pick.style) + '개</small>';
+  sbBtn.onclick = () => start(pick.part, pick.style);
+}
+
+el('quit').onclick = quitToMenu;
+el('againBtn').onclick = () => start(RH.inst, RH.style);
+el('otherBtn').onclick = quitToMenu;
+el('resumeBtn').onclick = () => {
+  el('pauseCard').classList.remove('show');
+  RH.paused = false;
+  const at = Math.max(0, RH.now);
+  RH.t0 = performance.now() - at * 1000;
+  if (RH.handle) { try { RH.handle.stop(0.02); } catch (e) { } }
+  RH.handle = playBuffer({ offset: at });
+  requestAnimationFrame(loop);
+};
+el('stopBtn').onclick = quitToMenu;
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && RH.running && !RH.ended) {
+    RH.paused = true;
+    if (RH.handle) { try { RH.handle.stop(0.05); } catch (e) { } }
+    el('pauseCard').classList.add('show');
+  }
+});
+window.addEventListener('resize', () => { if (RH.open) resize(); });
+
+/* 시작 전에 음원을 미리 받아 둔다 (아이폰 첫 탭이 곧 소리 시작) */
+let warmed = false;
+function warmAudio() {
+  if (warmed) return;
+  warmed = true;
+  const a = ac();
+  if (a && a.state === 'suspended') a.resume().catch(() => { });
+  Bank.load().catch(() => { });
+}
+document.addEventListener('touchstart', warmAudio, { once: true, passive: true });
+document.addEventListener('mousedown', warmAudio, { once: true });
+
+window.addEventListener('error', ev => {
+  const b = document.getElementById('errBar');
+  if (!b) return;
+  b.style.display = 'block';
+  b.textContent = '⚠️ ' + (ev.message || 'script error') + '\n' + (ev.filename || '') + ':' + (ev.lineno || '');
+});
+
+paintMenu();
+window.__manggak = { RH, chartFor, MANGGAK, MANGGAK_META, Bank, start, songTime };
+</script>
+</body>
+</html>
