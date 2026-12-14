@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0616">
+<title>🎸 「망각선」 리듬게임 테스트 · ToRi_Town</title>
+<style>
+  :root{
+    --bg:#0b0616; --panel:rgba(28,16,48,.86); --line:rgba(169,139,255,.28);
+    --cyan:#5ff0ff; --magenta:#ff5fd2; --violet:#a98bff; --gold:#ffd166; --mint:#8ef0c4;
+    --ink:#f2ecff; --dim:#b9a8d8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    overscroll-behavior:none;}
+  body{background:
+     radial-gradient(80% 60% at 12% 8%, rgba(255,95,210,.16), transparent 60%),
+     radial-gradient(80% 60% at 88% 92%, rgba(95,240,255,.14), transparent 60%),
+     linear-gradient(180deg,#1b0f33,#130a25 55%,#07040f);}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;}
+  .hidden{display:none !important;}
+
+  /* ---------------- menu ---------------- */
+  #menu{overflow-y:auto; padding:calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:15px;letter-spacing:.02em}
+  .brand .pill{font-size:10px;font-weight:800;color:#0b0616;background:var(--mint);border-radius:999px;padding:3px 8px}
+  h1{margin:10px 0 2px;font-size:23px;line-height:1.22;font-weight:900}
+  h1 em{font-style:normal;color:var(--gold)}
+  .sub{margin:0;color:var(--dim);font-size:12.5px;line-height:1.5}
+  .card{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .card h2{margin:0 0 9px;font-size:12px;letter-spacing:.14em;color:var(--dim);font-weight:800}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{
+    position:relative;display:flex;align-items:center;gap:9px;text-align:left;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);
+    border-radius:13px;padding:9px 10px;color:var(--ink);font:inherit;cursor:pointer;
+  }
+  .opt .ic{font-size:19px;line-height:1}
+  .opt b{display:block;font-size:13.5px;font-weight:800}
+  .opt small{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
+  .opt.on{border-color:var(--cyan);background:rgba(95,240,255,.14);box-shadow:0 0 0 1px rgba(95,240,255,.35) inset,0 6px 20px rgba(95,240,255,.12)}
+  .opt.on b{color:#eafcff}
+  .opt .n{position:absolute;top:7px;right:9px;font-size:9.5px;font-weight:800;color:var(--dim)}
+  .start{
+    margin-top:12px;width:100%;border:0;border-radius:15px;padding:15px;
+    font:900 16px/1 inherit;color:#12081f;
+    background:linear-gradient(100deg,var(--cyan),var(--mint) 45%,var(--gold));
+    box-shadow:0 10px 26px rgba(95,240,255,.22);cursor:pointer;
+  }
+  .start small{display:block;font:700 10.5px/1 inherit;color:#2a1840;opacity:.72;margin-top:6px;letter-spacing:.02em}
+  .combos{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;font-size:10px}
+  .combos .h{color:var(--dim);font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+  .combos .h.p{justify-content:flex-start}
+  .cell{
+    border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);border-radius:9px;
+    padding:7px 0;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;
+  }
+  .cell.on{border-color:var(--magenta);background:rgba(255,95,210,.18)}
+  .cell span{display:block;font-weight:700;font-size:9px;color:var(--dim);margin-top:1px}
+  .memo{margin:12px 0 0;font-size:11px;line-height:1.65;color:var(--dim)}
+  .memo b{color:#dcd2f5}
+
+  /* ---------------- play ---------------- */
+  #play{background:#07040f}
+  .hud{display:flex;align-items:center;gap:10px;
+       padding:calc(7px + env(safe-area-inset-top)) 12px 7px;background:rgba(10,6,20,.72)}
+  #quit{width:34px;height:34px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);
+        background:rgba(255,255,255,.05);color:var(--ink);font:800 15px/1 inherit}
+  .hud-mid{flex:1;min-width:0}
+  .hud-mid .t{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud-mid .s{font-size:9.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #score{font-size:17px;font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums}
+  #stage{position:relative;flex:1;min-height:0}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .bar{height:4px;background:rgba(255,255,255,.08)}
+  #prog{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--magenta))}
+  .rh-judge{position:absolute;left:0;right:0;top:19%;text-align:center;font-weight:900;
+    font-size:20px;letter-spacing:.06em;opacity:0;transition:opacity .12s;pointer-events:none}
+  .rh-judge.show{opacity:1}
+  .rh-judge.sp{color:#fff3c4;text-shadow:0 0 18px #ffd166}
+  .rh-judge.p{color:#9ef0ff;text-shadow:0 0 16px #5ff0ff}
+  .rh-judge.g{color:#c9ffe8;text-shadow:0 0 14px #8ef0c4}
+  .rh-judge.m{color:#ff9c9c;text-shadow:0 0 14px #ff5f5f}
+  .rh-combo{position:absolute;left:0;right:0;top:26%;text-align:center;font-weight:900;
+    font-size:15px;color:rgba(240,235,255,.72);pointer-events:none}
+  .rh-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:96px;color:#fff;opacity:0;pointer-events:none;
+    text-shadow:0 0 40px rgba(95,240,255,.65)}
+  .rh-count.show{animation:cd .85s ease-out}
+  @keyframes cd{0%{opacity:0;transform:scale(1.5)}25%{opacity:1;transform:scale(1)}100%{opacity:.15;transform:scale(.9)}}
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    padding:18px;background:rgba(6,3,14,.78);backdrop-filter:blur(6px);z-index:9}
+  .overlay.show{display:flex}
+  .panel{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);
+    border-radius:20px;padding:18px;text-align:center}
+  .panel .cap{font-size:10.5px;letter-spacing:.16em;color:var(--dim);font-weight:800}
+  .panel .rank{font-size:64px;font-weight:900;line-height:1.05;margin:4px 0 0}
+  .panel .sc{font-size:27px;font-weight:900;font-variant-numeric:tabular-nums}
+  .panel .line{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;
+    font-size:11px;color:var(--dim);margin-top:10px}
+  .panel .line b{color:var(--ink)}
+  .panel .btns{display:flex;gap:8px;margin-top:16px}
+  .panel button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.06);
+    color:var(--ink);border-radius:12px;padding:12px 8px;font:800 13px/1 inherit}
+  .panel button.pri{background:linear-gradient(100deg,var(--cyan),var(--mint));color:#12081f;border:0}
+  .keys{display:flex;gap:6px;justify-content:center;padding:6px 12px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(10,6,20,.72)}
+  .keys .k{flex:1;max-width:64px;text-align:center;font-size:10px;color:var(--dim);
+    border:1px solid rgba(255,255,255,.10);border-radius:9px;padding:8px 0;background:rgba(255,255,255,.04)}
+  .keys .k.on{background:rgba(95,240,255,.22);color:#eafcff;border-color:var(--cyan)}
+</style>
+</head>
+<body>
+<div id="errBar" style="display:none;position:fixed;left:0;right:0;top:0;z-index:99;background:#5a0f2a;
+  color:#ffe3ec;font:700 11px/1.45 ui-monospace,monospace;padding:8px 10px;white-space:pre-wrap"></div>
+<div id="app">
+
+  <!-- ============ MENU ============ -->
+  <div id="menu" class="screen">
+    <div class="brand">🎸 ToRi_Town <span class="pill">TEST</span></div>
+    <h1>「망각선」 <em>리듬게임</em><br>4파트 × 4스타일 · 16조합</h1>
+    <p class="sub">인마이포켓 · 0:00~1:51 (111초) · 노래는 원곡 한 트랙<br>
+      라이브 <b style="color:#dcd2f5">ToRi_Town</b> 은 건드리지 않은 <b style="color:#dcd2f5">임시 테스트 페이지</b>예요.</p>
+
+    <div class="card">
+      <h2>① 어떤 악기 노트를 칠까요?</h2>
+      <div class="grid" id="partBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>② 어떻게 칠까요?</h2>
+      <div class="grid" id="styleBox"></div>
+    </div>
+
+    <button class="start" id="startBtn">시작하기<small>…</small></button>
+
+    <div class="card">
+      <h2>16조합 바로 시작</h2>
+      <div class="combos" id="comboBox"></div>
+      <p class="memo">셀의 작은 숫자는 그 조합의 <b>노트 수</b>예요. 아무 조합이나 눌러 바로 쳐 볼 수 있어요.</p>
+    </div>
+
+    <p class="memo">
+      · <b>16조합(4파트 × 4스타일) 전부 노트 240개</b>로 맞췄어요 — 파트·스타일을 바꿔도 같은 밀도예요.<br>
+      · 채보는 <b>demucs로 나눈 4개 스템</b>(일렉·보컬·드럼·베이스)의 실제 어택·피치·대역을 분석해 만들었어요.<br>
+      · 베이스는 8분음표 그루브까지, 일렉·보컬은 센 소리·긴 소리·주요 멜로디를 남기고 약한 잔타를 솎아 240개로 맞췄어요.<br>
+      · 보컬 파트는 보컬이 비는 <b>인트로 0:00~0:26 · 아웃트로 1:43~1:51</b>을 기타 멜로디 노트로 채웠어요.<br>
+      · 드럼 파트는 필인 구간에서도 <b>1초 최대 4타</b>를 넘지 않게 솎고, 12패드에 고르게 나눠 담았어요.<br>
+      · 판정은 라이브 게임과 같아요 — PERFECT 110ms · GOOD 230ms · MISS 250ms, 낙하 2.45초.
+    </p>
+  </div>
+
+  <!-- ============ PLAY ============ -->
+  <div id="play" class="screen hidden">
+    <div class="hud">
+      <button id="quit">✕</button>
+      <div class="hud-mid">
+        <div class="t" id="hudTitle">망각선</div>
+        <div class="s" id="hudSrc">💿 원곡 · 망각선 (The Line of Oblivion)</div>
+      </div>
+      <div id="score">0</div>
+    </div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="judge" class="rh-judge"></div>
+      <div id="combo" class="rh-combo"></div>
+      <div id="count" class="rh-count"></div>
+      <div id="pauseCard" class="overlay">
+        <div class="panel">
+          <div class="cap">PAUSED</div>
+          <div style="font-size:15px;font-weight:800;margin-top:8px">잠깐 멈췄어요</div>
+          <p class="sub" style="margin-top:8px">돌아오면 그 자리에서 이어져요.</p>
+          <div class="btns">
+            <button class="pri" id="resumeBtn">계속하기</button>
+            <button id="stopBtn">그만두기</button>
+          </div>
+        </div>
+      </div>
+      <div id="resultCard" class="overlay">
+        <div class="panel">
+          <div class="cap" id="resCap">STAGE CLEAR</div>
+          <div class="rank" id="resRank">S</div>
+          <div class="sc" id="resScore">0</div>
+          <div class="line" id="resLine"></div>
+          <div class="line" id="resExtra"></div>
+          <div class="btns">
+            <button class="pri" id="againBtn">다시 하기</button>
+            <button id="otherBtn">다른 조합</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bar"><div id="prog"></div></div>
+    <div class="keys" id="keys"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   「망각선」 리듬게임 — 임시 테스트 페이지
+   라이브 ToRi_Town(index.html)의 공연장 리듬게임과 같은 엔진 규칙을
+   독립 페이지로 옮긴 것. index.html 은 이 페이지 때문에 수정되지 않았다.
+   채보: analyze_manggak.py (demucs 4스템 실제 파형 분석) → MANGGAK
+   ============================================================ */
+'use strict';
+
+const MANGGAK = /*__CHARTS__*/;
+const MANGGAK_META = /*__META__*/;
+
+const SONG_LEN = 111.0;                    /* 0:00 – 1:51 */
+const AUDIO_URL = 'assets/audio/manggakseon/web128/manggakseon_full_cut.mp3';
+const SONG_TITLE = '망각선 (The Line of Oblivion)';
+
+/* 판정·낙하 — 라이브 게임 v27.18 과 같은 값 */
+const APPROACH = 2.45;
+const PERFECT_MS = 0.11, GOOD_MS = 0.23, MISS_MS = 0.25;
+const CD_SEC = 3;
+const BEAT = 60 / 105.3;
+const TILE_BAND = 0.75;
+const MIC_LANES = 5;
+const DRUM_GRID = { cols: 4, rows: 3, x0: 0.15, x1: 0.85, y0: 0.28, y1: 0.80 };
+
+const PARTS = {
+  bass:   { id:'bass',   name:'베이스', icon:'🎵', sub:'저음 리듬·멜로디', color:'#7fb4ff' },
+  guitar: { id:'guitar', name:'일렉',   icon:'🎸', sub:'리프·솔로',        color:'#ff7ab6' },
+  drums:  { id:'drums',  name:'드럼',   icon:'🥁', sub:'킥·스네어·심벌',   color:'#ffb35c' },
+  mic:    { id:'mic',    name:'보컬',   icon:'🎤', sub:'노래 + 빈 곳 기타', color:'#a98bff' },
+};
+const PART_ORDER = ['bass', 'guitar', 'drums', 'mic'];
+
+const STYLES = {
+  tile: { id:'tile', name:'피아노타일', sub:'4레인 타일', icon:'🎹', board:'bass', lanes:4,
+          howto:'타일이 아래 75% 밴드에 닿을 때 그 칸을 탭!' },
+  fret: { id:'fret', name:'6프렛', sub:'지판 6줄', icon:'🎛', board:'guitar', lanes:6,
+          howto:'6줄 지판을 따라 내려오는 노트를 그 칸에서 탭!' },
+  mix:  { id:'mix', name:'터치믹스', sub:'12패드', icon:'🥁', board:'drums', lanes:12,
+          howto:'패드가 나타나면 수렴 링이 닿는 순간 탭!' },
+  star: { id:'star', name:'슈퍼스타', sub:'5레인 곡선', icon:'⭐', board:'mic', lanes:5,
+          howto:'노트가 판정선에 닿을 때 그 칸을 탭 · 긴 노트는 꾹!' },
+};
+const STYLE_ORDER = ['tile', 'fret', 'mix', 'star'];
+
+/* ---------- 차트: 파트 노트 → 고른 스타일의 칸 ---------- */
+function rhNoteCol(inst, n) {
+  if (inst === 'drums') {
+    if (n.pad) return Math.max(0, Math.min(1, ((n.pad.c | 0) + 0.5) / 4));
+    return Math.max(0, Math.min(1, ((n.lane | 0) + 0.5) / 2));
+  }
+  if (inst === 'guitar') return Math.max(0, Math.min(1, ((n.lane | 0) + 0.5) / 6));
+  if (inst === 'mic') return Math.max(0, Math.min(1, (n.x != null ? n.x : ((n.lane | 0) + 0.5) / MIC_LANES)));
+  return Math.max(0, Math.min(1, ((n.lane | 0) + 0.5) / 4));
+}
+
+function fitChartToStyle(src, inst, style) {
+  const S = STYLES[style] || STYLES.tile;
+  const board = S.board;
+  const minGap = board === 'drums' ? 0.075 : board === 'guitar' ? 0.09 : board === 'mic' ? 0.10 : 0.11;
+  const maxHold = board === 'mic' ? 2.2 : board === 'drums' ? 0 : 1.9;
+  let fmin = 0, fmax = 0;
+  if (board === 'drums' && inst !== 'drums') {
+    const fs = src.map(n => +n.f || 0).filter(v => v > 20);
+    if (fs.length) { fmin = Math.min.apply(null, fs); fmax = Math.max.apply(null, fs); }
+  }
+  const kept = [];
+  const lastAt = {};
+  let lastT = -9;
+  const padAt = {};
+  const PAD_QUIET = 0.8;
+  const padFree = (lane, t) => (padAt[lane] == null || t - padAt[lane] >= PAD_QUIET);
+  const padUse = {};
+  /* 12패드 균등 분포 — 줄(3등분)과 칸(4등분)을 따로 음높이 순서로 나눈다 */
+  let padPlan = null;
+  if (board === 'drums') {
+    const items = [];
+    for (let i = 0; i < src.length; i++) {
+      const s = src[i];
+      const p0 = Math.max(0, Math.min(1, rhNoteCol(inst, s)));
+      const f = +s.f || 0;
+      let rowKey, colKey;
+      if (s.pad) {
+        const pr = Math.max(0, Math.min(2, s.pad.r | 0));
+        const pc = Math.max(0, Math.min(3, s.pad.c | 0));
+        rowKey = (2 - pr) / 2 + (f > 20 && fmax > fmin ? 0.0005 * (Math.log(f / fmin) / Math.log(fmax / fmin)) : 0);
+        colKey = (pc + 0.5) / 4 + 0.0005 * p0;
+      } else if (f > 20 && fmax > fmin) {
+        rowKey = Math.log(f / fmin) / Math.log(fmax / fmin);
+        colKey = p0;
+      } else {
+        rowKey = p0; colKey = p0;
+      }
+      items.push({ i: i, t: +s.t || 0, rowKey: rowKey, colKey: colKey, r: 1, c: 0 });
+    }
+    const byRow = items.slice().sort((a, b) => (a.rowKey - b.rowKey) || (a.t - b.t) || (a.i - b.i));
+    const n3 = byRow.length / 3;
+    for (let k = 0; k < byRow.length; k++) {
+      const third = n3 > 0 ? Math.min(2, Math.floor(k / n3)) : 1;
+      byRow[k].r = 2 - third;
+    }
+    for (let r2 = 0; r2 < 3; r2++) {
+      const rowItems = byRow.filter(it => it.r === r2)
+        .sort((a, b) => (a.colKey - b.colKey) || (a.t - b.t) || (a.i - b.i));
+      const n4 = rowItems.length / 4;
+      for (let k = 0; k < rowItems.length; k++) {
+        rowItems[k].c = n4 > 0 ? Math.min(3, Math.floor(k / n4)) : 1;
+      }
+    }
+    padPlan = {};
+    for (const it of byRow) padPlan[it.i] = { c: it.c, r: it.r };
+  }
+  let srcIdx = -1;
+  for (const s of src) {
+    srcIdx++;
+    const n = Object.assign({ t: s.t, dur: s.dur || 0, v: s.v || 0, f: s.f || 0,
+      hit: false, judged: false, holding: false, big: (s.v || 0) >= 0.85 }, s);
+    if (s.pad) n.pad = { c: s.pad.c | 0, r: s.pad.r | 0 };
+    const p = rhNoteCol(inst, n);
+    let cell;
+    if (board === 'drums') {
+      const plan = padPlan ? padPlan[srcIdx] : null;
+      const c0 = plan ? plan.c : Math.max(0, Math.min(3, Math.floor(p * 4)));
+      const r0 = plan ? plan.r : (p > 0.66 ? 0 : p > 0.33 ? 1 : 2);
+      let c = c0, rr = r0;
+      if (padAt[r0 * 4 + c0] != null && n.t - padAt[r0 * 4 + c0] < PAD_QUIET) {
+        let best = null, bestScore = 1e9;
+        for (let r2 = 0; r2 < 3; r2++) {
+          for (let c2 = 0; c2 < 4; c2++) {
+            const lane2 = r2 * 4 + c2;
+            if (!padFree(lane2, n.t)) continue;
+            const d = Math.abs(c2 - c0) + 1.2 * Math.abs(r2 - r0);
+            const score = d + 0.08 * (padUse[lane2] || 0);
+            if (score < bestScore) { bestScore = score; best = { c: c2, r: r2 }; }
+          }
+        }
+        if (best) { c = best.c; rr = best.r; }
+      }
+      n.pad = { c: c, r: rr };
+      n.lane = rr * 4 + c;
+      n.kind = rr === 2 ? 0 : 1;
+      n.dur = 0;
+      const lane = n.lane;
+      if (!padFree(lane, n.t)) continue;
+      padAt[lane] = n.t;
+      padUse[lane] = (padUse[lane] || 0) + 1;
+      cell = lane;
+    } else if (board === 'mic') {
+      n.lane = Math.max(0, Math.min(MIC_LANES - 1, Math.floor(p * MIC_LANES)));
+      n.x = Math.round((0.1 + n.lane * 0.2) * 1000) / 1000;
+      n.dur = Math.min(maxHold, +n.dur || 0);
+      cell = n.lane;
+    } else {
+      const lanes = board === 'guitar' ? 6 : 4;
+      n.lane = Math.max(0, Math.min(lanes - 1, Math.floor(p * lanes)));
+      n.dur = Math.min(maxHold, +n.dur || 0);
+      cell = n.lane;
+    }
+    if (cell >= 0) {
+      const prev = lastAt[cell];
+      if (prev != null && n.t - prev < minGap) continue;
+      lastAt[cell] = n.t;
+    } else if (n.t - lastT < 0.06) continue;
+    lastT = n.t;
+    kept.push(n);
+  }
+  /* 한순간에 셋 이상은 두 손으로도 안 된다 */
+  const out = [];
+  for (const n of kept) {
+    let same = 0;
+    for (let i = out.length - 1; i >= 0 && out[i].t > n.t - 0.045; i--) {
+      if (Math.abs(out[i].t - n.t) < 0.045) same++;
+    }
+    if (same >= 2) continue;
+    out.push(n);
+  }
+  /* 4·6·5칸 보드는 마지막에 한 번 더 — 옆 칸으로 번갈아 */
+  if (board === 'bass' || board === 'guitar' || board === 'mic') {
+    staggerLanes(out, board === 'guitar' ? 6 : board === 'mic' ? MIC_LANES : 4);
+    if (board === 'mic') {
+      for (const n of out) n.x = Math.round((0.1 + n.lane * 0.2) * 1000) / 1000;
+    }
+  }
+  return out;
+}
+
+/* 같은 칸을 연달아 두드리지 않게 — 파트의 6칸을 4칸·5칸으로 옮기면서 생기는
+   몰림을 바로잡는다 (피치 순서는 그대로, 손가락만 옆 칸으로) */
+function staggerLanes(notes, lanes) {
+  let prev = null, prevT = -9, dirn = 1;
+  const laneTime = {};
+  for (const n of notes) {
+    if (prev != null && n.lane === prev && (n.t - prevT) < 0.75) {
+      for (const step of [dirn, -dirn, 2 * dirn, -2 * dirn]) {
+        const cand = n.lane + step;
+        const last = laneTime[cand] == null ? -9 : laneTime[cand];
+        if (cand >= 0 && cand < lanes && (n.t - last) >= 0.11) {
+          n.lane = cand;
+          dirn = -dirn;
+          break;
+        }
+      }
+    }
+    laneTime[n.lane] = n.t;
+    prev = n.lane; prevT = n.t;
+  }
+  return notes;
+}
+
+const CHART_CACHE = {};
+function chartFor(inst, style) {
+  const key = inst + '|' + style;
+  if (!CHART_CACHE[key]) {
+    const src = (MANGGAK[inst] || []).map(n => Object.assign({}, n));
+    CHART_CACHE[key] = fitChartToStyle(src, inst, style);
+  }
+  return CHART_CACHE[key].map(n => Object.assign({}, n, { hit: false, judged: false, holding: false }));
+}
+
+/* ---------- 오디오 (iOS 포함) ---------- */
+let AC = null;
+function ac() {
+  if (!AC) {
+    try { const C = window.AudioContext || window.webkitAudioContext; AC = new C(); } catch (e) { AC = null; }
+  }
+  return AC;
+}
+const Bank = {
+  buf: null, pending: null, failed: false,
+  load() {
+    if (this.buf) return Promise.resolve(this.buf);
+    if (this.pending) return this.pending;
+    const self = this;
+    this.pending = (async () => {
+      const a = ac();
+      if (!a) throw new Error('no audiocontext');
+      const res = await fetch(AUDIO_URL, { cache: 'force-cache' });
+      if (!res.ok) throw new Error('audio ' + res.status);
+      const raw = await res.arrayBuffer();
+      const buf = await new Promise((ok, bad) => {
+        let done = false;
+        const good = b => { if (!done) { done = true; ok(b); } };
+        const fail = e => { if (!done) { done = true; bad(e || new Error('decode')); } };
+        try {
+          const r = a.decodeAudioData(raw, good, fail);
+          if (r && r.then) r.then(good, fail);
+        } catch (e) { fail(e); }
+      });
+      self.buf = buf;
+      return buf;
+    })();
+    this.pending.catch(() => { self.failed = true; });
+    return this.pending;
+  }
+};
+
+function playBuffer(opts) {
+  opts = opts || {};
+  const h = { started: false, stopped: false, failed: false, src: null, gain: null,
+              startedAt: 0, offset: opts.offset || 0, duration: 0 };
+  h.ready = Bank.load().then(buf => {
+    if (h.stopped) return h;
+    const a = ac();
+    if (!a) { h.failed = true; return h; }
+    const src = a.createBufferSource();
+    const gain = a.createGain();
+    src.buffer = buf;
+    src.connect(gain); gain.connect(a.destination);
+    const now = a.currentTime;
+    const vol = 0.9;
+    const lead = Math.max(0, +opts.lead || 0);
+    const when = now + lead;
+    gain.gain.setValueAtTime(0.0001, lead > 0 ? when : now);
+    gain.gain.exponentialRampToValueAtTime(vol, (lead > 0 ? when : now) + 0.06);
+    const off = Math.max(0, Math.min(h.offset, Math.max(0, buf.duration - 0.05)));
+    try { src.start(when, off); } catch (e) { h.failed = true; return h; }
+    h.src = src; h.gain = gain; h.startedAt = when - off; h.duration = buf.duration; h.started = true;
+    if (opts.onStart) { try { opts.onStart(h); } catch (e) { } }
+    return h;
+  }).catch(() => { h.failed = true; return h; });
+  h.time = () => {
+    const a = ac();
+    if (!h.src || !a || !h.started) return 0;
+    return a.currentTime - h.startedAt;
+  };
+  h.stop = (fade) => {
+    if (h.stopped) return;
+    h.stopped = true;
+    const a = ac();
+    const f = fade == null ? 0.08 : fade;
+    if (!h.src || !a) return;
+    try {
+      const t = a.currentTime;
+      h.gain.gain.cancelScheduledValues(t);
+      h.gain.gain.setValueAtTime(Math.max(0.0001, h.gain.gain.value), t);
+      h.gain.gain.exponentialRampToValueAtTime(0.0001, t + f);
+      h.src.stop(t + f + 0.02);
+    } catch (e) { try { h.src.stop(); } catch (err) { } }
+  };
+  return h;
+}
+
+/* ---------- 게임 상태 ---------- */
+const RH = {
+  open: false, running: false, ended: false, paused: false,
+  inst: 'guitar', style: 'fret', board: 'guitar',
+  notes: [], now: -3, t0: 0, lead: 2.9, lastT: null,
+  score: 0, combo: 0, maxCombo: 0, superP: 0, perfect: 0, good: 0, miss: 0, judged: 0,
+  hold: null, holdPtr: null, cdDone: false, cdMin: 9,
+  handle: null, useAudio: true, aligned: false, audioTried: false, waitT0: 0,
+  cw: 360, ch: 480, dpr: 1, ctx: null, raf: 0,
+  pops: [], bursts: [], flash: [0, 0, 0, 0, 0, 0], keys: {},
+};
+
+const el = id => document.getElementById(id);
+const cv = el('cv');
+const els = {
+  judge: el('judge'), combo: el('combo'), count: el('count'), score: el('score'),
+  prog: el('prog'), hudTitle: el('hudTitle'), hudSrc: el('hudSrc'),
+};
+
+let judgeTimer = 0;
+function showJudge(text, cls) {
+  els.judge.textContent = text;
+  els.judge.className = 'rh-judge show ' + cls;
+  clearTimeout(judgeTimer);
+  judgeTimer = setTimeout(() => { els.judge.className = 'rh-judge'; }, 240);
+}
+
+function latency() {
+  let l = 0;
+  try {
+    const a = ac();
+    if (a) l = (+a.outputLatency) > 0 ? +a.outputLatency : (+a.baseLatency || 0);
+  } catch (e) { l = 0; }
+  return Math.min(0.065, Math.max(0, l));
+}
+
+function songTime() {
+  if (RH.useAudio && RH.handle && RH.handle.started) return RH.handle.time() - latency();
+  if (RH.useAudio && RH.handle && !RH.handle.failed && !RH.cdDone) {
+    if (performance.now() - RH.waitT0 < 2600) return -(RH.lead || 0);
+    RH.useAudio = false;
+  }
+  return (performance.now() - RH.t0) / 1000;
+}
+
+function paintScore() { els.score.textContent = RH.score.toLocaleString('ko-KR'); }
+function paintCombo() {
+  els.combo.textContent = RH.combo > 1 ? (RH.combo + ' COMBO') : '';
+}
+
+function judgeNote(n, d) {
+  n.hit = true; n.judged = true;
+  RH.judged++;
+  const superP = d <= 0.055;
+  const perfect = d <= PERFECT_MS;
+  if (perfect) RH.perfect++; else RH.good++;
+  if (superP) RH.superP++;
+  RH.combo++; RH.maxCombo = Math.max(RH.maxCombo, RH.combo);
+  RH.score += (superP ? 140 : perfect ? 100 : 60) + Math.min(50, RH.combo) * (perfect ? 2 : 1);
+  paintScore(); paintCombo();
+  n.hitT = RH.now;
+  try {
+    const p = noteXY(n);
+    RH.pops.push({ x: p.x, y: p.y, t: performance.now(), v: superP ? 140 : perfect ? 100 : 60, life: 0.65 });
+    if (RH.board === 'drums') RH.bursts.push({ x: p.x, y: p.y, t: performance.now(), kind: n.kind });
+  } catch (e) { }
+  showJudge(superP ? 'SUPER PERFECT' : perfect ? 'PERFECT' : 'GOOD', superP ? 'sp' : perfect ? 'p' : 'g');
+}
+
+function nearestNote(now, lane, opts) {
+  opts = opts || {};
+  let best = null, bestD = 1e9;
+  for (const n of RH.notes) {
+    if (n.judged || n.holding) continue;
+    if (lane != null && n.lane !== lane) continue;
+    if (opts.tapOnly && n.dur > 0.08) continue;
+    if (opts.padOK) {
+      const p = padXY(n);
+      if (Math.hypot(opts.padOK.x - p.x, opts.padOK.y - p.y) > p.r * 1.35) continue;
+    }
+    const d = Math.abs(n.t - now);
+    if (d < bestD) { bestD = d; best = n; }
+    if (n.t > now + 0.9) break;
+  }
+  return { n: best, d: bestD };
+}
+
+function press(t, lane) {
+  if (!RH.running || RH.ended) return;
+  const now = songTime();
+  if (now < -0.1) return;
+  if (lane != null && RH.flash[lane] != null) RH.flash[lane] = 1; else RH.flash[0] = 1;
+  if (RH.hold) return;
+  const r = nearestNote(now, lane, {});
+  if (!r.n || r.d > GOOD_MS + 0.06) return;
+  if (r.n.dur > 0.08) {
+    r.n.holding = true; r.n.holdProgress = 0;
+    RH.hold = { n: r.n, lastTick: now, ptr: t };
+    showJudge('HOLD', 'g');
+    return;
+  }
+  judgeNote(r.n, r.d);
+}
+
+function holdTick() {
+  if (!RH.hold) return;
+  const n = RH.hold.n;
+  const t = songTime();
+  n.holdProgress = Math.min(1, Math.max(0, (t - n.t) / Math.max(0.001, n.dur)));
+  RH.score += 6 + Math.round(14 * n.holdProgress);
+  paintScore();
+  if (RH.flash[n.lane] != null) RH.flash[n.lane] = 1;
+}
+
+function completeHold(n) {
+  n.holding = false; n.hit = true; n.judged = true; n.holdProgress = 1;
+  RH.judged++; RH.perfect++; RH.combo++;
+  RH.maxCombo = Math.max(RH.maxCombo, RH.combo);
+  RH.score += 160 + Math.min(50, RH.combo) * 2;
+  paintScore(); paintCombo();
+  showJudge('HOLD!', 'sp');
+}
+
+function release() {
+  if (!RH.hold) return;
+  const n = RH.hold.n;
+  const now = songTime();
+  RH.hold = null;
+  if (now < n.t + n.dur * 0.85 - 0.06) {
+    n.judged = true; n.holding = false; n.holdProgress = 0;
+    RH.judged++; RH.miss++; RH.combo = 0; paintCombo();
+    showJudge('MISS', 'm');
+  } else completeHold(n);
+}
+
+/* ---------- 좌표 ---------- */
+function tileGeo(w, h) {
+  const bandY = h * TILE_BAND;
+  const tileH = Math.max(26, (bandY / APPROACH) * BEAT * 0.98);
+  return { bandY: bandY, tileH: tileH, laneW: w / 4 };
+}
+function fretGeo(w, h) {
+  const top = 8, lineY = h * 0.86;
+  const laneW = Math.min(84, w / 6);
+  const totalW = laneW * 6, x0 = (w - totalW) / 2;
+  return { top, lineY, laneW, totalW, x0, travel: lineY - top };
+}
+function padXY(n) {
+  const w = RH.cw, h = RH.ch;
+  const c0 = n && n.pad ? n.pad.c : 0;
+  const r0 = n && n.pad ? n.pad.r : 0;
+  const x = (DRUM_GRID.x0 + (DRUM_GRID.x1 - DRUM_GRID.x0) * (c0 / (DRUM_GRID.cols - 1))) * w;
+  const y = (DRUM_GRID.y0 + (DRUM_GRID.y1 - DRUM_GRID.y0) * (r0 / (DRUM_GRID.rows - 1))) * h;
+  return { x: x, y: y, r: Math.min(w, h) * 0.105 };
+}
+function micGeo(w, h) {
+  const lineY = h * 0.845, top = -h * 0.10, vy = -h * 0.30;
+  const travel = lineY - top;
+  const depth = y => Math.max(0, Math.min(1, (y - vy) / (lineY - vy)));
+  const half = y => (w * 0.085) + (w * 0.285) * depth(y);
+  const xAt = (nx, y) => w / 2 + (nx - 0.5) * 2 * half(y);
+  return { lineY, top, vy, travel, depth, half, xAt };
+}
+function noteXY(n) {
+  const w = RH.cw, h = RH.ch;
+  if (RH.board === 'drums') return padXY(n);
+  if (RH.board === 'guitar') {
+    const g = fretGeo(w, h);
+    return { x: g.x0 + n.lane * g.laneW + g.laneW / 2, y: g.lineY };
+  }
+  if (RH.board === 'mic') {
+    const g = micGeo(w, h);
+    return { x: g.xAt(n.x != null ? n.x : 0.5, g.lineY), y: g.lineY };
+  }
+  const g = tileGeo(w, h);
+  return { x: (n.lane + 0.5) * g.laneW, y: g.bandY };
+}
+function laneAt(x, y) {
+  const w = RH.cw, h = RH.ch;
+  if (RH.board === 'drums') return null;
+  if (RH.board === 'guitar') {
+    const g = fretGeo(w, h);
+    if (x < g.x0 || x > g.x0 + g.totalW) return null;
+    return Math.max(0, Math.min(5, Math.floor((x - g.x0) / g.laneW)));
+  }
+  if (RH.board === 'mic') {
+    const g = micGeo(w, h);
+    const hw = g.half(g.lineY);
+    const nx = (x - w / 2) / (2 * hw) + 0.5;
+    return Math.max(0, Math.min(MIC_LANES - 1, Math.floor(nx * MIC_LANES)));
+  }
+  return Math.max(0, Math.min(3, Math.floor(x / (w / 4))));
+}
+
+/* ---------- 그리기 ---------- */
+function rgb(hex) {
+  let s = String(hex || '').replace('#', '');
+  if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+  const n = parseInt(s || 'ffffff', 16);
+  return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+}
+function neonTile(c, x, y, w, h, col) {
+  const R = rgb(col);
+  const rr = Math.min(h * 0.42, w * 0.28);
+  const path = () => {
+    c.beginPath();
+    c.moveTo(x + rr, y); c.lineTo(x + w - rr, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rr);
+    c.lineTo(x + w, y + h - rr);
+    c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    c.lineTo(x + rr, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rr);
+    c.lineTo(x, y + rr);
+    c.quadraticCurveTo(x, y, x + rr, y);
+    c.closePath();
+  };
+  c.save();
+  const halo = c.createRadialGradient(x + w / 2, y + h / 2, h * 0.2, x + w / 2, y + h / 2, h * 1.5);
+  halo.addColorStop(0, 'rgba(' + R + ',.20)');
+  halo.addColorStop(1, 'rgba(' + R + ',0)');
+  c.fillStyle = halo;
+  c.fillRect(x - h * 0.7, y - h * 0.7, w + h * 1.4, h + h * 1.4);
+  const g = c.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, 'rgba(' + R + ',.50)');
+  g.addColorStop(0.52, 'rgba(' + R + ',.16)');
+  g.addColorStop(1, 'rgba(' + R + ',.38)');
+  c.fillStyle = g;
+  path(); c.fill();
+  c.shadowColor = col; c.shadowBlur = 12;
+  c.strokeStyle = 'rgba(' + R + ',.95)'; c.lineWidth = 1.8;
+  path(); c.stroke();
+  c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(255,255,255,.42)'; c.lineWidth = 1;
+  path(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.62)';
+  c.fillRect(x + rr * 0.7, y + 1.4, w - rr * 1.4, 1.6);
+  c.restore();
+}
+function holdTail(c, cx, bw, yHead, yTail, col, n, lineY) {
+  const top = Math.min(yHead, yTail);
+  const bot = Math.min(lineY, Math.max(yHead, yTail));
+  if (bot - top < 2) return;
+  const R = rgb(col);
+  const held = n.holding ? Math.max(0.02, Math.min(1, n.holdProgress || 0)) : 0;
+  const x = cx - bw / 2;
+  c.save();
+  const g = c.createLinearGradient(0, top, 0, bot);
+  g.addColorStop(0, 'rgba(' + R + ',.16)');
+  g.addColorStop(1, 'rgba(' + R + ',.46)');
+  c.fillStyle = g;
+  c.fillRect(x, top, bw, bot - top);
+  c.strokeStyle = 'rgba(' + R + ',.85)'; c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(x, top + 1); c.lineTo(x, bot);
+  c.moveTo(x + bw, top + 1); c.lineTo(x + bw, bot);
+  c.stroke();
+  if (held > 0) {
+    const yHeld = bot - (bot - top) * held;
+    c.fillStyle = 'rgba(255,234,160,.92)';
+    c.fillRect(x, yHeld, bw, bot - yHeld);
+    c.fillStyle = 'rgba(255,255,255,.75)';
+    c.fillRect(x, yHeld, bw, 1.4);
+  }
+  c.restore();
+}
+function drawStage(c, w, h) {
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#1b0f33'); g.addColorStop(0.55, '#130a25'); g.addColorStop(1, '#07040f');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  let gm = c.createRadialGradient(w * 0.18, h * 0.12, w * 0.02, w * 0.18, h * 0.12, w * 0.85);
+  gm.addColorStop(0, 'rgba(255,95,210,.16)'); gm.addColorStop(1, 'rgba(255,95,210,0)');
+  c.fillStyle = gm; c.fillRect(0, 0, w, h);
+  let gc = c.createRadialGradient(w * 0.86, h * 0.78, w * 0.02, w * 0.86, h * 0.78, w * 0.85);
+  gc.addColorStop(0, 'rgba(95,240,255,.14)'); gc.addColorStop(1, 'rgba(95,240,255,0)');
+  c.fillStyle = gc; c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(12,8,22,.55)';
+  c.fillRect(0, 0, w, 6);
+  const bulbs = ['#ff5fd2', '#5ff0ff', '#a98bff', '#ffd166'];
+  for (let i = 0; i < 14; i++) {
+    c.fillStyle = bulbs[i % 4];
+    c.globalAlpha = 0.45 + 0.35 * Math.sin(performance.now() / 900 + i);
+    c.beginPath(); c.arc((i + 0.5) * (w / 14), 3, 1.8, 0, Math.PI * 2); c.fill();
+  }
+  c.globalAlpha = 1;
+}
+function drawPopups(c) {
+  const now = performance.now();
+  for (const pop of RH.pops) {
+    const a = (now - pop.t) / 1000;
+    if (a > pop.life) continue;
+    const k = 1 - a / pop.life;
+    c.save();
+    c.globalAlpha = Math.min(1, k * 1.6);
+    c.fillStyle = '#7df6ff';
+    c.font = '900 ' + Math.round(15 + 8 * k) + 'px system-ui,sans-serif';
+    c.textAlign = 'center';
+    c.fillText('+' + pop.v, pop.x, pop.y - 24 - 26 * (1 - k));
+    c.restore();
+  }
+}
+
+function drawTileBoard(c, w, h) {
+  const g = tileGeo(w, h);
+  const laneW = g.laneW, bandY = g.bandY, tileH = g.tileH;
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#241046'); bg.addColorStop(0.5, '#150a2c'); bg.addColorStop(1, '#08040f');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const NEON = ['#5ff0ff', '#ff5fd2', '#a98bff', '#5ff0ff'];
+  for (let i = 0; i < 4; i++) {
+    const wg = c.createLinearGradient(0, 0, 0, h);
+    wg.addColorStop(0, 'rgba(0,0,0,0)');
+    wg.addColorStop(0.55, NEON[i] + '14');
+    wg.addColorStop(1, NEON[i] + '2e');
+    c.fillStyle = wg;
+    c.fillRect(i * laneW, 0, laneW, h);
+  }
+  c.save();
+  for (let i = 0; i < 26; i++) {
+    const bx = (((i * 97) % 101) / 101) * w;
+    const by = (((i * 61) % 89) / 89) * h;
+    c.globalAlpha = 0.05 + (i % 4) * 0.025;
+    c.fillStyle = NEON[i % 4];
+    c.beginPath(); c.arc(bx, by, (4 + (i * 7) % 14) * (w / 390), 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+  const band = c.createLinearGradient(0, bandY - 20, 0, bandY + 22);
+  band.addColorStop(0, 'rgba(95,240,255,0)');
+  band.addColorStop(0.5, 'rgba(150,240,255,.34)');
+  band.addColorStop(1, 'rgba(255,95,210,0)');
+  c.fillStyle = band; c.fillRect(0, bandY - 20, w, 42);
+  c.fillStyle = 'rgba(255,255,255,.80)'; c.fillRect(0, bandY - 1, w, 2);
+  for (let i = 0; i <= 4; i++) {
+    const col = (i === 0 || i === 4) ? '#ff5fd2' : '#5ff0ff';
+    c.save();
+    c.globalAlpha = 0.5; c.fillStyle = col;
+    c.fillRect(Math.min(w - 3, Math.round(i * laneW)) - 1, 0, 3, h);
+    c.globalAlpha = 0.95;
+    c.fillRect(Math.min(w - 1, Math.round(i * laneW)), 0, 1, h);
+    c.restore();
+  }
+  const nowT = RH.now;
+  for (const n of RH.notes) {
+    const dt = n.t - nowT;
+    const age = (n.judged && n.hitT != null) ? (nowT - n.hitT) : 99;
+    if (!n.judged && (dt > APPROACH + 0.05 || (dt < -0.30 && !n.holding))) continue;
+    if (n.judged && age > 0.42) continue;
+    let y = bandY - (dt / APPROACH) * bandY - tileH;
+    if (n.holding) y = Math.min(y, bandY - tileH);
+    if (y > bandY + 4 || y + tileH < -8) continue;
+    const x = n.lane * laneW + 1, tw = laneW - 2;
+    const rr = Math.min(tw * 0.5, tileH * 0.5);
+    if (n.dur > 0.08 && !n.judged) {
+      const yTail = bandY - ((n.t + n.dur - nowT) / APPROACH) * bandY - tileH;
+      const yHead = n.holding ? Math.min(y + tileH, bandY) : y + tileH;
+      holdTail(c, x + tw / 2, Math.max(5, tw * 0.30), yHead, yTail, NEON[n.lane % 4], n, bandY);
+    }
+    const tile = () => {
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + tw, y);
+      c.lineTo(x + tw, y + tileH - rr);
+      c.quadraticCurveTo(x + tw, y + tileH, x + tw - rr, y + tileH);
+      c.lineTo(x + rr, y + tileH);
+      c.quadraticCurveTo(x, y + tileH, x, y + tileH - rr);
+      c.closePath();
+    };
+    if (n.judged) {
+      const k = Math.max(0, 1 - age / 0.42);
+      c.save();
+      c.globalAlpha = 0.30 + 0.70 * k; c.fillStyle = '#5ff0ff'; tile(); c.fill();
+      c.globalAlpha = 0.55 + 0.45 * k; c.fillStyle = '#d8fbff'; tile(); c.fill();
+      c.globalAlpha = 1;
+      c.strokeStyle = 'rgba(255,255,255,' + (0.45 + 0.55 * k) + ')';
+      c.lineWidth = 2; tile(); c.stroke();
+      c.restore();
+    } else {
+      c.fillStyle = '#170d2b'; tile(); c.fill();
+      const laneCol = NEON[n.lane % 4];
+      c.save();
+      c.globalAlpha = 0.85; c.fillStyle = laneCol;
+      c.fillRect(x + 1, y + tileH - 3, tw - 2, 3);
+      c.globalAlpha = 0.35;
+      c.fillRect(x + 1, y, tw - 2, 2);
+      c.globalAlpha = 0.20; c.fillStyle = laneCol;
+      c.fillRect(x + 1, y + 2, tw - 2, tileH - 5);
+      c.restore();
+      c.fillStyle = 'rgba(255,255,255,.16)';
+      c.fillRect(x + rr * 0.2, y + 1, tw - rr * 0.4, 1);
+    }
+  }
+  drawPopups(c);
+}
+
+function drawFretBoard(c, w, h) {
+  const g = fretGeo(w, h);
+  const { top, lineY, laneW, totalW, x0, travel } = g;
+  const fb = c.createLinearGradient(x0, 0, x0 + totalW, 0);
+  fb.addColorStop(0, 'rgba(26,14,48,.94)');
+  fb.addColorStop(0.5, 'rgba(39,20,66,.94)');
+  fb.addColorStop(1, 'rgba(26,14,48,.94)');
+  c.fillStyle = fb; c.fillRect(x0, 0, totalW, lineY);
+  for (let i = 0; i <= 6; i++) {
+    const outer = (i === 0 || i === 6);
+    c.save();
+    c.globalAlpha = outer ? 0.85 : 0.42;
+    c.fillStyle = outer ? '#5ff0ff' : '#a98bff';
+    c.fillRect(x0 + i * laneW - 1, 0, outer ? 2 : 1, lineY);
+    c.restore();
+  }
+  const halo = c.createLinearGradient(x0, lineY - 140, x0, lineY);
+  halo.addColorStop(0, 'rgba(255,95,210,0)');
+  halo.addColorStop(1, 'rgba(255,95,210,.14)');
+  c.fillStyle = halo; c.fillRect(x0, lineY - 140, totalW, 140);
+  for (let f = 1; f <= 7; f++) {
+    const yy = lineY - (f / 8) * travel;
+    if (yy < 10) continue;
+    c.fillStyle = 'rgba(160,240,255,.55)';
+    c.beginPath(); c.arc(x0 + totalW / 2, yy, 3, 0, Math.PI * 2); c.fill();
+  }
+  /* 비트 격자 */
+  const k0 = Math.floor(RH.now / BEAT) - 1;
+  for (let k = 0; k < 32; k++) {
+    const idx = k0 + k, dt = idx * BEAT - RH.now;
+    if (dt > APPROACH || dt < -0.30) continue;
+    const y = lineY - (dt / APPROACH) * travel;
+    if (y < -4 || y > lineY) continue;
+    const strong = idx % 4 === 0;
+    c.strokeStyle = strong ? 'rgba(255,226,150,.26)' : 'rgba(255,236,180,.10)';
+    c.lineWidth = strong ? 1.4 : 1;
+    c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + totalW, y); c.stroke();
+  }
+  for (let i = 0; i < 6; i++) {
+    const lx = x0 + i * laneW;
+    if (RH.flash[i] > 0.02) {
+      c.fillStyle = 'rgba(255,170,220,' + (RH.flash[i] * 0.16) + ')';
+      c.fillRect(lx, lineY - 150, laneW, 150);
+    }
+    c.fillStyle = 'rgba(200,170,255,.13)';
+    c.fillRect(lx + laneW / 2, 0, 1, lineY);
+  }
+  const LANE = ['#ff7ab6', '#ffb3d1', '#ffd166', '#8ef0c4', '#7fb4ff', '#c9a4ff'];
+  for (let i = 0; i < 6; i++) {
+    const lx = x0 + i * laneW;
+    c.fillStyle = 'rgba(0,0,0,.55)';
+    c.fillRect(lx + 3, lineY - 13, laneW - 6, 28);
+    c.fillStyle = LANE[i];
+    c.globalAlpha = 0.3 + RH.flash[i] * 0.7;
+    c.fillRect(lx + 3, lineY - 13, laneW - 6, 3);
+    c.fillRect(lx + 3, lineY + 12, laneW - 6, 3);
+    c.globalAlpha = 1;
+  }
+  c.fillStyle = 'rgba(255,255,255,.12)';
+  c.fillRect(x0, lineY, totalW, 2);
+
+  const nowT = RH.now;
+  for (const n of RH.notes) {
+    if (n.judged) continue;
+    const dt = n.t - nowT;
+    if (dt > APPROACH + 0.2 || (dt < -0.25 && !n.holding)) continue;
+    const y = lineY - (dt / APPROACH) * travel;
+    if (y < -30) continue;
+    const lx = x0 + n.lane * laneW + 6, nw = laneW - 12, nh = 15;
+    const col = LANE[n.lane];
+    if (n.dur > 0.08) {
+      const yTail = lineY - ((n.t + n.dur - nowT) / APPROACH) * travel;
+      const yHead = n.holding ? Math.min(y + nh, lineY) : y + nh;
+      holdTail(c, lx + nw / 2, Math.max(6, nw * 0.44), yHead, yTail, col, n, lineY);
+    }
+    neonTile(c, lx, n.holding ? Math.min(y, lineY - nh) : y, nw, nh, col);
+    if (n.big) {
+      c.save();
+      c.strokeStyle = 'rgba(255,243,196,.9)';
+      c.shadowColor = '#fff3c4'; c.shadowBlur = 10; c.lineWidth = 2;
+      c.strokeRect(lx - 2, y - 2, nw + 4, nh + 4);
+      c.restore();
+    }
+  }
+  /* 관객 */
+  c.fillStyle = 'rgba(16,12,6,.55)';
+  c.fillRect(0, lineY + 30, w, h - lineY - 30);
+  for (let i = 0; i < Math.ceil(w / 22); i++) {
+    const hx = i * 22 + ((i * 37) % 11);
+    const hh = 12 + ((i * 13) % 9);
+    c.fillStyle = 'rgba(46,36,22,.92)';
+    c.beginPath(); c.arc(hx + 9, lineY + 38 - hh * 0.2, 6, 0, Math.PI * 2); c.fill();
+    c.fillRect(hx + 2, lineY + 38 - hh * 0.2, 14, hh);
+  }
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  c.font = '900 10px ui-monospace,monospace';
+  c.textAlign = 'center';
+  ['A', 'S', 'D', 'F', 'G', 'H'].forEach((k, i) => c.fillText(k, x0 + i * laneW + laneW / 2, lineY + 22));
+  c.textAlign = 'left';
+  drawPopups(c);
+}
+
+function drawMixBoard(c, w, h) {
+  const now = performance.now();
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#2c1840'); bg.addColorStop(0.55, '#1e1130'); bg.addColorStop(1, '#0f0918');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const glow = c.createRadialGradient(w * 0.5, h * 0.46, w * 0.05, w * 0.5, h * 0.46, w * 0.75);
+  glow.addColorStop(0, 'rgba(150,110,220,.22)');
+  glow.addColorStop(1, 'rgba(60,30,90,0)');
+  c.fillStyle = glow; c.fillRect(0, 0, w, h);
+  c.save();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = 'rgba(220,214,255,.18)';
+  c.font = '900 ' + Math.round(Math.min(w, h) * 0.098) + 'px system-ui,sans-serif';
+  c.fillText('COMBO', w / 2, h * 0.40);
+  if (RH.combo > 0) {
+    c.fillStyle = 'rgba(242,240,255,.26)';
+    c.font = '900 ' + Math.round(Math.min(w, h) * 0.20) + 'px system-ui,sans-serif';
+    c.fillText(String(RH.combo), w / 2, h * 0.52);
+  }
+  c.restore();
+  const live = [], nextOn = {};
+  for (const n of RH.notes) {
+    if (n.judged) continue;
+    const dt = n.t - RH.now;
+    if (dt > 0.55 || dt < -0.26) continue;
+    const key = n.pad ? (n.pad.r * 4 + n.pad.c) : (n.lane | 0);
+    if (nextOn[key] == null) nextOn[key] = n;
+    live.push({ n: n, dt: dt, key: key });
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    for (const it of live) {
+      const n = it.n, dt = it.dt;
+      const isNext = (nextOn[it.key] === n);
+      if (pass === 0 ? isNext : !isNext) continue;
+      const p = padXY(n);
+      const k = Math.max(0, Math.min(1, dt / 0.55));
+      const neon = n.kind ? '#7ff3ff' : '#ff7ce2';
+      const neonDim = n.kind ? 'rgba(20,120,150,' : 'rgba(140,28,110,';
+      c.save();
+      if (!isNext) {
+        c.globalAlpha = 0.34;
+        c.strokeStyle = neon;
+        c.setLineDash([5, 6]); c.lineWidth = 1.8;
+        c.beginPath(); c.arc(p.x, p.y, p.r * (1 + 0.72 * k), 0, Math.PI * 2); c.stroke();
+        c.setLineDash([]);
+        c.globalAlpha = 0.45;
+        c.fillStyle = neonDim + '0.5)';
+        c.beginPath(); c.arc(p.x, p.y, p.r * 0.22, 0, Math.PI * 2); c.fill();
+        c.restore();
+        continue;
+      }
+      const halo = c.createRadialGradient(p.x, p.y, p.r * 0.6, p.x, p.y, p.r * 1.9);
+      halo.addColorStop(0, n.kind ? 'rgba(90,235,255,.26)' : 'rgba(255,110,225,.24)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = halo;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 1.9, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 0.45 + 0.55 * (1 - k);
+      c.strokeStyle = neon; c.lineWidth = 3.0;
+      c.beginPath(); c.arc(p.x, p.y, p.r * (1 + 0.72 * k), 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 1;
+      const fill = c.createRadialGradient(p.x - p.r * 0.28, p.y - p.r * 0.34, p.r * 0.12, p.x, p.y, p.r * 0.95);
+      fill.addColorStop(0, neonDim + '0.68)');
+      fill.addColorStop(0.72, neonDim + '0.38)');
+      fill.addColorStop(1, neonDim + '0.18)');
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.94, 0, Math.PI * 2);
+      c.fillStyle = fill; c.fill();
+      const pulse = 0.5 + 0.5 * Math.sin(now / 150);
+      c.globalAlpha = 0.20 + 0.28 * pulse;
+      c.strokeStyle = '#ffffff'; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.99, 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 1;
+      c.shadowColor = neon; c.shadowBlur = 22;
+      c.strokeStyle = neon; c.lineWidth = 4.4;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.94, 0, Math.PI * 2); c.stroke();
+      c.shadowBlur = 0;
+      c.globalAlpha = 0.75; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.94 - 2, 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 1;
+      const core = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 0.30);
+      core.addColorStop(0, n.kind ? 'rgba(220,252,255,.95)' : 'rgba(255,226,250,.95)');
+      core.addColorStop(0.55, neonDim + '0.55)');
+      core.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = core;
+      c.beginPath(); c.arc(p.x, p.y, p.r * 0.30, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+  }
+  for (let i = RH.bursts.length - 1; i >= 0; i--) {
+    const b = RH.bursts[i];
+    const age = (now - b.t) / 1000;
+    if (age > 0.42) { RH.bursts.splice(i, 1); continue; }
+    const k = age / 0.42;
+    c.save();
+    c.globalAlpha = 1 - k;
+    c.strokeStyle = b.kind ? '#a8f4ff' : '#ff9ce6';
+    c.lineWidth = 5 * (1 - k) + 1;
+    c.beginPath();
+    c.arc(b.x, b.y, Math.min(w, h) * 0.105 * (1 + 1.5 * k), 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+  }
+  drawPopups(c);
+}
+
+function drawStarBoard(c, w, h) {
+  const G = micGeo(w, h);
+  const { lineY, travel, depth, half, xAt } = G;
+  c.save();
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#190d2e'); bg.addColorStop(0.55, '#20102f'); bg.addColorStop(1, '#0a0513');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const beam = c.createLinearGradient(w / 2, 0, w / 2, lineY);
+  beam.addColorStop(0, 'rgba(255,190,255,.16)');
+  beam.addColorStop(0.7, 'rgba(190,140,255,.07)');
+  beam.addColorStop(1, 'rgba(120,80,200,.02)');
+  c.fillStyle = beam;
+  c.beginPath();
+  c.moveTo(w / 2 - w * 0.06, -h * 0.02);
+  c.lineTo(w / 2 + w * 0.06, -h * 0.02);
+  c.lineTo(w / 2 + half(lineY), lineY);
+  c.lineTo(w / 2 - half(lineY), lineY);
+  c.closePath(); c.fill();
+  const laneGrad = c.createLinearGradient(0, 0, 0, lineY);
+  laneGrad.addColorStop(0, 'rgba(150,110,230,.05)');
+  laneGrad.addColorStop(0.75, 'rgba(255,95,210,.12)');
+  laneGrad.addColorStop(1, 'rgba(120,244,255,.24)');
+  c.beginPath();
+  c.moveTo(xAt(0, 0), 0); c.lineTo(xAt(1, 0), 0);
+  c.lineTo(xAt(1, lineY), lineY); c.lineTo(xAt(0, lineY), lineY);
+  c.closePath();
+  c.fillStyle = laneGrad; c.fill();
+  c.strokeStyle = 'rgba(120,244,255,.55)'; c.lineWidth = 2;
+  c.shadowColor = 'rgba(95,240,255,.55)'; c.shadowBlur = 8;
+  c.stroke(); c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(255,225,255,.16)'; c.lineWidth = 1;
+  for (const f of [0.2, 0.4, 0.6, 0.8]) {
+    c.beginPath(); c.moveTo(xAt(f, 0), 0); c.lineTo(xAt(f, lineY), lineY); c.stroke();
+  }
+  c.restore();
+  /* 비트선 */
+  const k0 = Math.floor(RH.now / BEAT) - 1;
+  c.save();
+  for (let k = 0; k < 40; k++) {
+    const idx = k0 + k, dt = idx * BEAT - RH.now;
+    if (dt > APPROACH || dt < -0.30) continue;
+    const y = lineY - (dt / APPROACH) * travel;
+    if (y < -4 || y > lineY + 2) continue;
+    const strong = idx % 4 === 0;
+    const hw = half(y);
+    c.strokeStyle = strong ? 'rgba(255,226,150,.34)' : 'rgba(255,236,180,.13)';
+    c.lineWidth = strong ? 1.6 : 1;
+    c.beginPath(); c.moveTo(w / 2 - hw, y); c.lineTo(w / 2 + hw, y); c.stroke();
+  }
+  c.restore();
+  /* 판정선 + 5 수용부 */
+  c.save();
+  const gl = c.createLinearGradient(0, lineY - 26, 0, lineY + 22);
+  gl.addColorStop(0, 'rgba(255,190,255,0)');
+  gl.addColorStop(0.55, 'rgba(255,190,255,.16)');
+  gl.addColorStop(1, 'rgba(255,230,255,0)');
+  c.fillStyle = gl;
+  c.fillRect(w / 2 - half(lineY) - 8, lineY - 26, half(lineY) * 2 + 16, 48);
+  c.strokeStyle = 'rgba(255,235,255,' + (0.55 + RH.flash[0] * 0.45) + ')';
+  c.lineWidth = 3 + RH.flash[0] * 3;
+  c.beginPath();
+  c.moveTo(w / 2 - half(lineY), lineY); c.lineTo(w / 2 + half(lineY), lineY);
+  c.stroke();
+  for (let i = 0; i < 5; i++) {
+    const x = xAt(0.1 + i * 0.2, lineY);
+    c.beginPath(); c.ellipse(x, lineY, 12, 5, 0, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255,240,255,' + (0.10 + RH.flash[0] * 0.35) + ')';
+    c.fill();
+    c.strokeStyle = 'rgba(255,210,255,.35)'; c.lineWidth = 1.4; c.stroke();
+  }
+  c.restore();
+
+  const nowT = RH.now;
+  const headY = t => lineY - ((t - nowT) / APPROACH) * travel;
+  for (const n of RH.notes) {
+    if (n.judged || n.dur < 0.08) continue;
+    const y0 = headY(n.t), y1 = headY(n.t + n.dur);
+    if (y1 > lineY + 24 || y0 < -60) continue;
+    const held = n.holding ? Math.max(0.06, n.holdProgress || 0) : 0;
+    const ribW = y => Math.max(5, 16 * depth(y));
+    c.save();
+    c.lineCap = 'round';
+    for (let pass = 0; pass < 3; pass++) {
+      c.strokeStyle = pass === 0 ? 'rgba(255,150,255,.20)' : pass === 1 ? 'rgba(255,190,255,.45)' : 'rgba(255,245,255,.95)';
+      for (let i = 0; i < 14; i++) {
+        let ya = y0 + (y1 - y0) * (i / 14);
+        let yb = y0 + (y1 - y0) * ((i + 1) / 14);
+        if (held > 0) { ya = Math.min(ya, lineY); yb = Math.min(yb, lineY); }
+        if (yb < -40 || ya > lineY + 20) continue;
+        const ww = ribW((ya + yb) / 2) * (pass === 0 ? 2.0 : pass === 1 ? 1.25 : 0.62);
+        c.lineWidth = ww;
+        c.beginPath();
+        c.moveTo(xAt(n.x, ya), ya); c.lineTo(xAt(n.x, yb), yb);
+        c.stroke();
+      }
+    }
+    if (held > 0) {
+      const yA = Math.min(y0, lineY);
+      const yHeld = Math.min(lineY, y0 + (y1 - y0) * held);
+      if (yHeld > yA + 1) {
+        c.strokeStyle = 'rgba(255,232,150,.85)';
+        c.lineWidth = ribW(yA) * 0.9;
+        c.beginPath(); c.moveTo(xAt(n.x, yA), yA); c.lineTo(xAt(n.x, yHeld), yHeld); c.stroke();
+      }
+    }
+    c.restore();
+  }
+  for (const n of RH.notes) {
+    if (n.judged) continue;
+    const yRaw = headY(n.t);
+    const y = n.holding ? Math.min(yRaw, lineY) : yRaw;
+    if (y < -34 || y > lineY + 24) continue;
+    const x = xAt(n.x, y);
+    const dep = depth(y);
+    const isHold = n.dur > 0.08;
+    const r = 7 + 10 * dep;
+    c.save();
+    const R = isHold ? '255,128,232' : '169,139,255';
+    const rim = isHold ? '#ff7ce6' : '#a98bff';
+    const hg = c.createRadialGradient(x, y, r * 0.4, x, y, r * 2.5);
+    hg.addColorStop(0, 'rgba(' + R + ',.34)');
+    hg.addColorStop(1, 'rgba(' + R + ',0)');
+    c.fillStyle = hg;
+    c.beginPath(); c.arc(x, y, r * 2.5, 0, Math.PI * 2); c.fill();
+    const gg = c.createRadialGradient(x - r * 0.3, y - r * 0.38, r * 0.12, x, y, r);
+    gg.addColorStop(0, 'rgba(255,255,255,.62)');
+    gg.addColorStop(0.55, 'rgba(' + R + ',.45)');
+    gg.addColorStop(1, 'rgba(' + R + ',.22)');
+    c.fillStyle = gg;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    c.shadowColor = rim; c.shadowBlur = 14;
+    c.strokeStyle = rim; c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+    c.shadowBlur = 0;
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1;
+    c.beginPath(); c.arc(x, y, r * 0.96, 0, Math.PI * 2); c.stroke();
+    c.restore();
+  }
+  drawPopups(c);
+}
+
+function draw(now) {
+  const c = RH.ctx;
+  if (!c) return;
+  const w = RH.cw, h = RH.ch;
+  c.setTransform(RH.dpr, 0, 0, RH.dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  drawStage(c, w, h);
+  if (RH.board === 'bass') drawTileBoard(c, w, h);
+  else if (RH.board === 'guitar') drawFretBoard(c, w, h);
+  else if (RH.board === 'drums') drawMixBoard(c, w, h);
+  else drawStarBoard(c, w, h);
+  for (let i = 0; i < RH.flash.length; i++) RH.flash[i] = Math.max(0, RH.flash[i] - 0.075);
+}
+
+/* ---------- 판 갱신 ---------- */
+function update(now) {
+  if (RH.paused || RH.ended) return;
+  let t = songTime();
+  /* 음원 디코드가 늦으면 오디오 시계가 lead 만큼 뒤에서 새로 시작한다 —
+     그때 판을 되감지 않고 그 자리에 세워 두었다가, 음원이 따라오면 이어 간다 */
+  if (RH.lastT != null && t < RH.lastT - 0.35) {
+    t = RH.lastT;
+    els.hudSrc.textContent = '⏳ 음원 준비 중…';
+  }
+  RH.lastT = t;
+  RH.now = t;
+  if (!RH.cdDone) {
+    if (t >= 0) {
+      RH.cdDone = true;
+      els.count.classList.remove('show');
+    } else {
+      const left = Math.min(RH.cdMin, -t);
+      RH.cdMin = left;
+      const val = left <= CD_SEC ? String(Math.min(CD_SEC, Math.max(1, Math.ceil(left)))) : '♪';
+      if (els.count.textContent !== val) {
+        els.count.textContent = val;
+        els.count.classList.remove('show');
+        void els.count.offsetWidth;
+        els.count.classList.add('show');
+      }
+    }
+  }
+  if (t > 0.1 && !RH.audioTried) {
+    RH.audioTried = true;
+    els.hudSrc.textContent = (RH.handle && !RH.handle.failed)
+      ? '💿 원곡 · ' + SONG_TITLE
+      : '⚠️ 음원을 불러오지 못했어요 — 노트만 진행';
+  }
+  /* 놓친 노트 */
+  for (const n of RH.notes) {
+    if (n.judged || n.holding) continue;
+    if (t - n.t > MISS_MS) {
+      n.judged = true; RH.judged++; RH.miss++; RH.combo = 0; paintCombo();
+      showJudge('MISS', 'm');
+    }
+  }
+  if (RH.hold) {
+    const hn = RH.hold.n;
+    if (t >= hn.t + hn.dur - 0.02) { completeHold(hn); RH.hold = null; }
+    else if (now - (RH.hold.lastTick || 0) > 110) { RH.hold.lastTick = now; holdTick(); }
+  }
+  if (RH.pops.length && now - RH.pops[RH.pops.length - 1].t > 900) RH.pops.length = 0;
+  const p = Math.max(0, Math.min(100, (t / SONG_LEN) * 100));
+  els.prog.style.width = p.toFixed(1) + '%';
+  if (t >= SONG_LEN) finish();
+}
+
+function loop() {
+  const now = performance.now();
+  update(now);
+  draw(now);
+  if (RH.running && !RH.ended) RH.raf = requestAnimationFrame(loop);
+}
+
+/* ---------- 시작/종료 ---------- */
+function resize() {
+  const r = cv.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const bw = Math.max(1, Math.round(r.width * dpr));
+  const bh = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== bw) cv.width = bw;
+  if (cv.height !== bh) cv.height = bh;
+  RH.dpr = dpr; RH.cw = r.width; RH.ch = r.height;
+  RH.ctx = cv.getContext('2d');
+}
+
+function start(inst, style) {
+  RH.inst = PARTS[inst] ? inst : 'guitar';
+  RH.style = STYLES[style] ? style : 'fret';
+  RH.board = STYLES[RH.style].board;
+  RH.notes = chartFor(RH.inst, RH.style);
+  RH.lead = Math.round((APPROACH + 0.45) * 100) / 100;
+  RH.open = true; RH.running = true; RH.ended = false; RH.paused = false;
+  RH.score = 0; RH.combo = 0; RH.maxCombo = 0; RH.superP = 0; RH.perfect = 0;
+  RH.good = 0; RH.miss = 0; RH.judged = 0;
+  RH.hold = null; RH.holdPtr = null; RH.useAudio = true; RH.cdDone = false; RH.cdMin = 9;
+  RH.lastT = null; RH.aligned = false; RH.audioTried = false; RH.pops = []; RH.bursts = [];
+  RH.flash = [0, 0, 0, 0, 0, 0]; RH.keys = {};
+  els.score.textContent = '0';
+  els.combo.textContent = '';
+  els.judge.className = 'rh-judge';
+  els.prog.style.width = '0%';
+  els.count.textContent = '♪';
+  els.count.classList.add('show');
+  const P = PARTS[RH.inst], S = STYLES[RH.style];
+  els.hudTitle.textContent = P.icon + ' ' + P.name + ' 노트 · ' + S.icon + ' ' + S.name;
+  els.hudSrc.textContent = '💿 원곡 · ' + SONG_TITLE;
+
+  el('menu').classList.add('hidden');
+  el('play').classList.remove('hidden');
+  const eb = el('errBar'); if (eb) eb.style.display = 'none';
+  el('resultCard').classList.remove('show');
+  el('pauseCard').classList.remove('show');
+  paintKeys();
+  resize();
+
+  RH.t0 = performance.now() + RH.lead * 1000;
+  RH.waitT0 = performance.now();
+  if (RH.handle) { try { RH.handle.stop(0.02); } catch (e) { } }
+  RH.handle = null;
+  const a = ac();
+  if (a && a.state === 'suspended') { a.resume().catch(() => { }); }
+  RH.handle = playBuffer({ lead: RH.lead, offset: 0 });
+  cancelAnimationFrame(RH.raf);
+  RH.raf = requestAnimationFrame(loop);
+}
+
+function quitToMenu() {
+  RH.running = false; RH.ended = true; RH.open = false;
+  cancelAnimationFrame(RH.raf);
+  if (RH.handle) { try { RH.handle.stop(0.06); } catch (e) { } }
+  RH.handle = null;
+  el('play').classList.add('hidden');
+  el('resultCard').classList.remove('show');
+  el('pauseCard').classList.remove('show');
+  el('menu').classList.remove('hidden');
+}
+
+function finish() {
+  if (RH.ended) return;
+  RH.ended = true; RH.running = false;
+  if (RH.handle) { try { RH.handle.stop(0.5); } catch (e) { } }
+  const total = RH.notes.length;
+  const acc = total ? (RH.perfect + RH.good * 0.55) / total : 0;
+  let rank = 'D';
+  if (acc >= 0.97) rank = 'S';
+  else if (acc >= 0.9) rank = 'A';
+  else if (acc >= 0.8) rank = 'B';
+  else if (acc >= 0.65) rank = 'C';
+  const P = PARTS[RH.inst], S = STYLES[RH.style];
+  el('resCap').textContent = 'STAGE CLEAR · ' + P.icon + ' ' + P.name + ' × ' + S.icon + ' ' + S.name;
+  const rk = el('resRank');
+  rk.textContent = rank;
+  rk.style.color = { S: '#ffd166', A: '#8ef0c4', B: '#7fb4ff', C: '#c9a4d8', D: '#ff9c9c' }[rank];
+  el('resScore').textContent = RH.score.toLocaleString('ko-KR');
+  el('resLine').innerHTML =
+    '<span>SUPER <b>' + RH.superP + '</b></span><span>PERFECT <b>' + RH.perfect + '</b></span>' +
+    '<span>GOOD <b>' + RH.good + '</b></span><span>MISS <b>' + RH.miss + '</b></span>' +
+    '<span>MAX <b>' + RH.maxCombo + '</b></span>';
+  el('resExtra').innerHTML = '<span>정확도 <b>' + Math.round(acc * 100) + '%</b></span>' +
+    '<span>노트 <b>' + total + '</b></span>';
+  el('resultCard').classList.add('show');
+}
+
+/* ---------- 입력 ---------- */
+function padHit(x, y) {
+  const now = songTime();
+  if (now < -0.1) return;
+  const r = nearestNote(now, null, { padOK: { x: x, y: y } });
+  if (r.n && r.d <= GOOD_MS + 0.10) { judgeNote(r.n, r.d); return; }
+  RH.bursts.push({ x: x, y: y, t: performance.now(), kind: 0 });
+}
+
+cv.addEventListener('pointerdown', ev => {
+  ev.preventDefault();
+  if (!RH.running || RH.ended || RH.paused) return;
+  const r = cv.getBoundingClientRect();
+  const x = ev.clientX - r.left, y = ev.clientY - r.top;
+  if (RH.board === 'drums') { padHit(x, y); return; }
+  const lane = laneAt(x, y);
+  if (lane == null) return;
+  press(ev.pointerId, lane);
+}, { passive: false });
+
+function pointerUp(ev) {
+  if (!RH.hold) return;
+  if (RH.hold.ptr != null && ev && RH.hold.ptr !== ev.pointerId) return;
+  release();
+}
+window.addEventListener('pointerup', pointerUp);
+window.addEventListener('pointercancel', pointerUp);
+window.addEventListener('blur', () => { if (RH.hold) release(); });
+
+const KEYSETS = {
+  bass: ['d', 'f', 'j', 'k'],
+  guitar: ['a', 's', 'd', 'f', 'g', 'h'],
+  mic: [' ', 'a', 's', 'd', 'f'],
+  drums: ['f', 'j'],
+};
+function paintKeys() {
+  const box = el('keys');
+  const set = KEYSETS[RH.board] || KEYSETS.bass;
+  box.innerHTML = '';
+  set.forEach(k => {
+    const d = document.createElement('div');
+    d.className = 'k';
+    d.textContent = k === ' ' ? 'SPACE' : k.toUpperCase();
+    d.dataset.k = k;
+    box.appendChild(d);
+  });
+}
+window.addEventListener('keydown', ev => {
+  if (!RH.running || RH.ended) return;
+  const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+  const set = KEYSETS[RH.board] || KEYSETS.bass;
+  const idx = set.indexOf(k);
+  if (idx < 0) return;
+  ev.preventDefault();
+  if (RH.board === 'drums') {
+    const now = songTime();
+    const r = nearestNote(now, null, {});
+    if (r.n && r.d <= GOOD_MS) judgeNote(r.n, r.d);
+    return;
+  }
+  press('kb', idx);
+});
+window.addEventListener('keyup', ev => { if (RH.hold && RH.hold.ptr === 'kb') release(); });
+
+/* ---------- 메뉴 ---------- */
+let pick = { part: 'guitar', style: 'fret' };
+
+function noteCount(inst, style) {
+  return chartFor(inst, style).length;
+}
+function paintMenu() {
+  const pb = el('partBox');
+  pb.innerHTML = '';
+  PART_ORDER.forEach(id => {
+    const P = PARTS[id];
+    const b = document.createElement('button');
+    b.className = 'opt' + (pick.part === id ? ' on' : '');
+    b.innerHTML = '<span class="ic">' + P.icon + '</span><span><b>' + P.name + '</b><small>' + P.sub + '</small></span>' +
+      '<span class="n">' + MANGGAK[id].length + '음</span>';
+    b.onclick = () => { pick.part = id; paintMenu(); };
+    pb.appendChild(b);
+  });
+  const sb = el('styleBox');
+  sb.innerHTML = '';
+  STYLE_ORDER.forEach(id => {
+    const S = STYLES[id];
+    const b = document.createElement('button');
+    b.className = 'opt' + (pick.style === id ? ' on' : '');
+    b.innerHTML = '<span class="ic">' + S.icon + '</span><span><b>' + S.name + '</b><small>' + S.sub + '</small></span>' +
+      '<span class="n">' + noteCount(pick.part, id) + '타</span>';
+    b.onclick = () => { pick.style = id; paintMenu(); };
+    sb.appendChild(b);
+  });
+  const cb = el('comboBox');
+  cb.innerHTML = '<div class="h">파트 / 스타일</div>';
+  STYLE_ORDER.forEach(id => {
+    const d = document.createElement('div');
+    d.className = 'h';
+    d.textContent = STYLES[id].icon;
+    cb.appendChild(d);
+  });
+  PART_ORDER.forEach(inst => {
+    const d = document.createElement('div');
+    d.className = 'h p';
+    d.textContent = PARTS[inst].icon + ' ' + PARTS[inst].name;
+    cb.appendChild(d);
+    STYLE_ORDER.forEach(st => {
+      const n = document.createElement('button');
+      const on = pick.part === inst && pick.style === st;
+      n.className = 'cell' + (on ? ' on' : '');
+      n.innerHTML = noteCount(inst, st) + '<span>노트</span>';
+      n.onclick = () => { pick.part = inst; pick.style = st; paintMenu(); start(inst, st); };
+      cb.appendChild(n);
+    });
+  });
+  const P = PARTS[pick.part], S = STYLES[pick.style];
+  const sbBtn = el('startBtn');
+  sbBtn.innerHTML = '시작하기<small>' + P.icon + ' ' + P.name + ' 노트 · ' + S.icon + ' ' + S.name +
+    ' · 노트 ' + noteCount(pick.part, pick.style) + '개</small>';
+  sbBtn.onclick = () => start(pick.part, pick.style);
+}
+
+el('quit').onclick = quitToMenu;
+el('againBtn').onclick = () => start(RH.inst, RH.style);
+el('otherBtn').onclick = quitToMenu;
+el('resumeBtn').onclick = () => {
+  el('pauseCard').classList.remove('show');
+  RH.paused = false;
+  const at = Math.max(0, RH.now);
+  RH.t0 = performance.now() - at * 1000;
+  if (RH.handle) { try { RH.handle.stop(0.02); } catch (e) { } }
+  RH.handle = playBuffer({ offset: at });
+  requestAnimationFrame(loop);
+};
+el('stopBtn').onclick = quitToMenu;
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && RH.running && !RH.ended) {
+    RH.paused = true;
+    if (RH.handle) { try { RH.handle.stop(0.05); } catch (e) { } }
+    el('pauseCard').classList.add('show');
+  }
+});
+window.addEventListener('resize', () => { if (RH.open) resize(); });
+
+/* 시작 전에 음원을 미리 받아 둔다 (아이폰 첫 탭이 곧 소리 시작) */
+let warmed = false;
+function warmAudio() {
+  if (warmed) return;
+  warmed = true;
+  const a = ac();
+  if (a && a.state === 'suspended') a.resume().catch(() => { });
+  Bank.load().catch(() => { });
+}
+document.addEventListener('touchstart', warmAudio, { once: true, passive: true });
+document.addEventListener('mousedown', warmAudio, { once: true });
+
+window.addEventListener('error', ev => {
+  const b = document.getElementById('errBar');
+  if (!b) return;
+  b.style.display = 'block';
+  b.textContent = '⚠️ ' + (ev.message || 'script error') + '\n' + (ev.filename || '') + ':' + (ev.lineno || '');
+});
+
+paintMenu();
+window.__manggak = { RH, chartFor, MANGGAK, MANGGAK_META, Bank, start, songTime };
+</script>
+</body>
+</html>
