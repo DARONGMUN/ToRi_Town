@@ -6091,12 +6091,10 @@ const plaza = makeScene({
     }
 
     /* ---------- housing district (south) ---------- */
-    /* zone sign */
-    px(c, 22.2 * T, 29.9 * T, 4, 18, '#6b472e');
-    px(c, 20.2 * T, 29.1 * T, 78, 26, '#8a5f3d');
-    px(c, 20.25 * T, 29.15 * T, 76, 24, '#e2cfa4');
-    px(c, 20.3 * T, 29.2 * T, 74, 1, '#f4e8cb');
-    S.block(21, 29, 2, 1);
+    /* v27.20 — 다롱 님(#10266): "없애줘!"
+       집터 입구에 글자 없는 빈 판자(구역 표지판)가 떠 있고, 그 아래 세로 울타리가
+       통로를 막고 있었다. 판자 그림·충돌 블록과 tx=23 울타리를 함께 없애
+       입구를 깨끗하게 비운다. */
 
     for (const p of HOME_PLOTS) {
       if (p.mine) continue;
@@ -6121,7 +6119,7 @@ const plaza = makeScene({
       c.fillStyle = g; c.fillRect(cx - 40, fy - 10, 80, 56);
     }
     /* fences + lamps along the housing streets */
-    for (const tx of [2, 23]) fenceRun(c, tx, 31, 1, 4);
+    for (const tx of [2]) fenceRun(c, tx, 31, 1, 4);   /* v27.20 — 23(집터 입구) 울타리는 제거 */
     for (const tx of [49]) fenceRun(c, tx, 31, 1, 4);
     for (const [lx, ly] of [[24.2, 34.4], [28.8, 34.4], [24.2, 41.4], [28.8, 41.4], [24.2, 46.6], [28.8, 46.6], [44.2, 33.4], [10.2, 46.6]]) {
       sprLamp(c, lx * T, ly * T);
