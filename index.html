@@ -2416,8 +2416,25 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <button class="xbtn" id="houseClose">닫기 ✕</button>
       </div>
       <div class="modal-body">
-        <div class="wm-hint">고른 외관은 마을의 내 집에 바로 반영되고 저장돼요.</div>
+        <div class="wm-hint">고른 외관은 마을의 내 집에 바로 반영되고 저장돼요. · 새 외관은 [구매하기]를 눌렀을 때만 결제돼요.</div>
         <div class="house-grid" id="houseGrid"></div>
+      </div>
+      <!-- v27.21 · 집 외관 구매 확인 — 다롱 님(#10348·#10371) "확인창 없이 바로 사졌다" -->
+      <div class="mr-ask" id="houseAsk" hidden>
+        <div class="mr-ask-card">
+          <div class="ma-head"><span class="ma-ic" id="haIc">🏠</span>
+            <div class="ma-name"><b id="haName">블루</b><small id="haDesc">내 집 외관</small></div></div>
+          <div class="ma-rows">
+            <div><span>가격</span><b id="haPrice">300 리프</b></div>
+            <div><span>지금</span><b id="haNow">500 리프</b></div>
+            <div><span>구매 후</span><b id="haAfter">200 리프</b></div>
+          </div>
+          <div class="ma-msg" id="haMsg"></div>
+          <div class="ma-row">
+            <button class="ma-cancel" id="haCancel" type="button">취소</button>
+            <button class="ma-buy" id="haBuy" type="button">300 리프로 구매하기</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -13245,6 +13262,31 @@ function maybeGiftV20Riff() {
   return true;
 }
 
+/* v27.21 — 다롱 님(#10348 · #10371): "아 나 외관 블루 그냥 사진것같은데..??" /
+   "음.. 리프만 돌려줘..^^"
+   집 외관 확인창이 없던 동안 [블루]를 누른 순간 300 리프가 결제됐다. 그 300만
+   한 번 돌려주고 외관(블루)은 그대로 둔다.
+   · 닉네임이 '배토리'일 때만, 그리고 블루 외관을 실제로 가진 기기에서만 지급한다
+     (사고가 난 곳과 다른 기기·다른 사람 계정에 리프가 새지 않게).
+   · 가드 키(tori.refund.bluehouse.v1)는 계정 저장본(ACCT_KEYS)에도 함께 올라가
+     다른 폰에서 불러오기해도 두 번 지급되지 않고, 복구된 잔액이 그대로 따라간다. */
+const BLUE_REFUND_KEY = 'tori.refund.bluehouse.v1';
+function maybeRefundBlueHouse() {
+  if (state.name !== '배토리') return false;
+  let done = false;
+  try { done = localStorage.getItem(BLUE_REFUND_KEY) === '1'; } catch (e) { done = false; }
+  if (done) return false;
+  /* 블루 외관을 산 기기가 맞는지 — 아니면 가드도 찍지 않고 그대로 둔다 */
+  let bought = false;
+  try { bought = Leaf.has('house', 'blue'); } catch (e) { bought = false; }
+  if (!bought) return false;
+  state.riff = Math.max(0, (state.riff | 0) + 300);
+  saveRiff();
+  try { localStorage.setItem(BLUE_REFUND_KEY, '1'); } catch (e) { }
+  state.blueRefundNotice = true;
+  return true;
+}
+
 /* v14 (사용자 요청): 배토리 님의 리프를 한 번만 되돌려 준다.
    리프는 기기에만 저장되므로, 이 기기에서 배토리로 접속했고 아직 복구한 적이
    없으며 리프가 500 미만이면 500 으로 올린다. 이후 구매·보상에는 손대지 않는다. */
@@ -21851,6 +21893,18 @@ function enterWorld() {
     toast('🎁 리프 600 선물이 도착했어요!', 3600);
     Chat.add('안내', '🎁 리프 600 선물이 도착했어요! 잡화점에서 써 보세요.', false);
   }
+  /* v27.21 — 블루 외관을 확인창 없이 사며 쓴 300 리프를 한 번만 복구 (외관은 유지) */
+  if (maybeRefundBlueHouse()) {
+    toast('🏠 블루 외관 실수 구매분 300리프가 복구됐어요', 4200);
+    Chat.add('안내', '🏠 블루 외관 실수 구매분 300리프가 복구됐어요. 블루 외관은 그대로 두었어요!', false);
+    updateRiffHud(true);
+    /* 서버(town_accounts)에 저장된 계정이면 복구된 잔액을 그대로 올린다 */
+    setTimeout(() => {
+      try {
+        if (typeof Account !== 'undefined' && Account.me && Account.me.nick === state.name && !Account.paused) Account.pushNow();
+      } catch (e) { }
+    }, 2600);
+  }
   updateRiffHud(true);
 }
 
@@ -22625,12 +22679,13 @@ function renderHouseStyles() {
     if (!owned) card.classList.add('locked');
     card.onclick = () => {
       if (!owned) {
-        if (!Leaf.buy('house', st.id)) return;
-        House.apply(st.id);
-        rebuildScene('plaza');
-        renderHouseStyles();
-        toast('🏠 ' + st.name + ' 외관을 샀어요! 내 집에 바로 적용했어요');
-        sfxBlip();
+        /* v27.21 — 바로 결제하지 않고 확인창을 거친다 */
+        HouseAsk.ask(st.id, () => {
+          House.apply(st.id);
+          rebuildScene('plaza');
+          renderHouseStyles();
+          toast('🏠 ' + st.name + ' 외관을 샀어요! 내 집에 바로 적용했어요');
+        });
         return;
       }
       House.apply(st.id);
@@ -22642,6 +22697,82 @@ function renderHouseStyles() {
     box.appendChild(card);
   });
 }
+
+/* ---------- v27.21 · 집 외관 구매 확인 ---------- */
+/* 다롱 님(#10348) "아 나 외관 블루 그냥 사진것같은데..??" · (#10371) "음.. 리프만 돌려줘..^^"
+   · 집 외관만 유일하게 확인 없이 누르는 즉시 결제되던 상점이었다.
+   · 잡화점·미니룸과 같게 항목명 · 가격 · 지금 리프 · 구매 후 리프를 보여 주고
+     [취소] [구매하기] 가운데 구매하기를 눌렀을 때만 Leaf.buy 로 리프가 나간다.
+   · 이미 가진 외관은 이 창을 거치지 않고 바로 적용된다. */
+const HouseAsk = {
+  open_: false, id: '', onBuy: null,
+
+  el() { return document.getElementById('houseAsk'); },
+  won(n) { return String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); },
+
+  ask(id, onBuy) {
+    const price = LEAF_HOUSES[id] || 0;
+    const st = HOUSE_STYLE_MAP[id] || { name: id, desc: '' };
+    if (!price || price <= 0 || Leaf.has('house', id)) {
+      Leaf.grant('house', id);
+      if (onBuy) onBuy();
+      return;
+    }
+    const box = this.el();
+    if (!box) return;
+    this.id = id; this.onBuy = onBuy || null;
+    const set = (k, v) => { const e = document.getElementById(k); if (e) e.textContent = v; };
+    set('haName', st.name);
+    set('haDesc', st.desc || '내 집 외관');
+    set('haPrice', this.won(price) + ' 리프');
+    set('haNow', this.won(state.riff) + ' 리프');
+    const poor = state.riff < price;
+    const af = document.getElementById('haAfter');
+    if (af) {
+      af.textContent = poor ? (this.won(price - state.riff) + ' 리프 부족') : (this.won(state.riff - price) + ' 리프');
+      af.className = poor ? 'bad' : '';
+    }
+    const msg = document.getElementById('haMsg');
+    if (msg) { msg.textContent = ''; msg.className = 'ma-msg'; }
+    const buy = document.getElementById('haBuy');
+    if (buy) {
+      buy.disabled = poor;
+      buy.classList.toggle('off', poor);
+      buy.textContent = poor ? '리프 부족' : (this.won(price) + ' 리프로 구매하기');
+    }
+    box.hidden = false;
+    this.open_ = true;
+    try { sfxBlip(); } catch (e) { }
+  },
+
+  buy() {
+    if (!this.open_) return;
+    const id = this.id, cb = this.onBuy;
+    const price = LEAF_HOUSES[id] || 0;
+    if (state.riff < price) {
+      const msg = document.getElementById('haMsg');
+      if (msg) { msg.textContent = '리프가 조금 부족해요'; msg.className = 'ma-msg'; }
+      const buy = document.getElementById('haBuy');
+      if (buy) { buy.disabled = true; buy.classList.add('off'); buy.textContent = '리프 부족'; }
+      try { sfxBlip(); } catch (e) { }
+      return;
+    }
+    const ok = Leaf.buy('house', id, { quiet: true });
+    if (!ok) { return; }
+    this.close(true);
+    try { addSparkle(player.x, player.y - 20); } catch (e) { }
+    try { sfxCheer(); } catch (e) { }
+    if (cb) { try { cb(); } catch (e) { } }
+  },
+
+  close() {
+    if (!this.open_) return;
+    this.open_ = false;
+    const box = this.el();
+    if (box) box.hidden = true;
+    this.id = ''; this.onBuy = null;
+  },
+};
 
 /* ---------- help / sound ---------- */
 function showHelp() {
@@ -23633,6 +23764,14 @@ function wireUi() {
   bindTap($('maCancel'), () => LeafAsk.close(false));
   bindTap($('maBuy'), () => LeafAsk.buy());
   bindTap($('maPrev'), () => LeafAsk.togglePreview());
+  /* v27.21 — 집 외관 구매 확인창 [취소][구매하기] */
+  bindTap($('haCancel'), () => HouseAsk.close());
+  bindTap($('haBuy'), () => HouseAsk.buy());
+  (function () {
+    const ask = $('houseAsk');
+    if (!ask) return;
+    ask.addEventListener('click', e => { if (e.target === ask) HouseAsk.close(); });
+  })();
   (function () {
     const ask = $('mrAsk');
     if (!ask) return;
@@ -23663,7 +23802,7 @@ function wireUi() {
   bindTap($('lbClose'), closeModal);
   bindTap($('csClose'), closeModal);
   bindTap($('helpClose'), closeModal);
-  bindTap($('houseClose'), closeModal);
+  bindTap($('houseClose'), () => { try { HouseAsk.close(); } catch (e) { } closeModal(); });
   bindTap($('openHouse'), () => openHouseModal());
   bindTap($('decoHouse'), () => openHouseModal());
   bindTap($('csBoard'), () => { const i = csInst, st = csStyle; closeModal(); setTimeout(() => openLeaderboard(i, st), 30); });
@@ -23882,10 +24021,11 @@ const _v27HouseApply = House.apply;
 House.apply = function (id) {
   const price = LEAF_HOUSES[id] || 0;
   if (price && !Leaf.has('house', id)) {
-    if (!Leaf.buy('house', id)) return false;
-  } else {
-    Leaf.grant('house', id);
+    /* v27.21 — 확인창(HouseAsk)을 거치지 않은 결제는 하지 않는다.  리프가 나가는
+       곳은 오직 HouseAsk.buy 한 곳이고, 여기서는 이미 산 외관만 적용한다. */
+    return false;
   }
+  Leaf.grant('house', id);
   return _v27HouseApply.call(House, id);
 };
 
@@ -24393,6 +24533,7 @@ const ACCT_KEYS = [
   'pixelmusic.arcade.v1',     /* 인형뽑기로 모은 인형·소품 */
   'pixelmusic.deco.v2',       /* 방 꾸미기 도구 상태 */
   'pixelmusic.sheets.v1',     /* 찾은 악보 */
+  'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
 ];
 
 function acctHex(bytes) {
