@@ -10339,6 +10339,13 @@ const RH_BPM = 119, RH_BEAT = 60 / RH_BPM, RH_OFFSET = 0.436;
 /* v27.22 — 곡마다 박자가 다르다 (괴인 119 · 망각선 105.3).  박자선·타일 높이만
    고른 곡의 BPM 을 따라가고, 노트는 이미 구운 채보를 그대로 쓴다. */
 function rhBeatNow() { const b = (typeof RH !== 'undefined' && +RH.bpm) || RH_BPM; return 60 / b; }
+/* v27.22 — 화면의 박자선은 '이 곡'의 박자를 따른다.  예전에 두드려 맞춰 둔
+   내 박자(RhythmSync)는 「괴인」에서만 쓰고, 「망각선」은 곡의 105.3 BPM 으로 그린다. */
+function rhBeatGrid() {
+  const g = (typeof RH !== 'undefined' && RH.song) || 'goyin';
+  if (g === 'goyin' && typeof RhythmSync !== 'undefined' && RhythmSync.on) return RhythmSync.beat();
+  return rhBeatNow();
+}
 /* v13: much slower fall so a thumb has time to react (v12 was 1.9 s) */
 const RH_APPROACH_SHOW = 2.45;
 const RH_APPROACH_PRACTICE = 2.95;
@@ -11928,8 +11935,8 @@ function rhToggleSource() { /* v25.9 — 음원 선택은 없다 (원곡 고정)
 
 /* the beat grid the notes ride on, drawn on the lane */
 function rhDrawBeatLines(c, x0, x1, lineY, travel) {
-  const beat = RhythmSync.on ? RhythmSync.beat() : rhBeatNow();
-  const off = RhythmSync.on ? RhythmSync.offSec() : 0;
+  const beat = rhBeatGrid();
+  const off = (RhythmSync.on && rhSongId(RH.song) === 'goyin') ? RhythmSync.offSec() : 0;
   const k0 = Math.floor((RH.now - off) / beat) - 1;
   c.save();
   c.globalCompositeOperation = 'lighter';
@@ -11968,7 +11975,7 @@ function startBacking() {
   stopBacking();
   if (!state.sound) return;
   let beat = 0;
-  const step = (RhythmSync.on ? RhythmSync.beat() : rhBeatNow()) * 1000;
+  const step = rhBeatGrid() * 1000;
   RH.backing = setInterval(() => {
     if (!RH.running || !state.sound) return;
     const a = ac(); if (!a || a.state !== 'running') return;
@@ -13176,7 +13183,7 @@ function rhDrawMic(c, w, h) {
   c.restore();
 
   /* ---- beat lines ride the perspective too ---- */
-  const beat = (typeof RhythmSync !== 'undefined' && RhythmSync.on) ? RhythmSync.beat() : rhBeatNow();
+  const beat = rhBeatGrid();
   const off = (typeof RhythmSync !== 'undefined' && RhythmSync.on) ? RhythmSync.offSec() : 0;
   const k0 = Math.floor((RH.now - off) / beat) - 1;
   c.save();
@@ -22219,7 +22226,7 @@ function runInteract(it) {
       addBubble('player', '💧', 1.4);
       showDialog('분수', '물소리가 시원해요. 동전을 던지면 오늘 공연이 잘 풀릴지도? 🪙'); break;
     case 'rhythm': openConcert(); break;
-    case 'leaderboard': openLeaderboard(RH.inst, RH.style); break;
+    case 'leaderboard': openLeaderboard(RH.song || 'goyin', RH.inst, RH.style); break;
     case 'spot':
       state.perfT = 4; sfxCheer(); addSparkle(player.x, player.y - 20);
       showDialog('스포트라이트', '무대 조명이 켜졌어요! 이제 리듬 스테이지에서 공연을 시작해 보세요. 🎤'); break;
@@ -22554,7 +22561,7 @@ function rhModeLoad() {
 }
 function rhModeSave() { try { localStorage.setItem(RH_MODE_KEY, csMode); } catch (e) { } }
 /* 악기 카드의 한 줄 설명 — 다롱 님의 말 그대로 (리프·솔로 / 저음 리듬 / 킥·스네어 / 노래·기타) */
-const CS_INST_SUB = { electric: '리프·솔로', guitar: '리프·솔로', bass: '저음 리듬', drums: '킥·스네어', mic: '노래·기타' };
+const CS_INST_SUB = { guitar: '리프·솔로', bass: '저음 리듬', drums: '킥·스네어', mic: '노래·기타' };
 const CS_SONG_ART = { goyin: '🎸', manggak: '🌙' };
 function openConcert() {
   csSong = RH_SONGS[RH.song] ? RH.song : RhythmSong.pick;
