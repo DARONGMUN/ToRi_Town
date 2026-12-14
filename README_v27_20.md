@@ -20,6 +20,12 @@
 ## 확인
 
 - 로컬(390×844 모바일, 오프라인) 그림 캡처: 표지판·울타리 모두 사라지고 입구가 비었음.
-- 충돌 확인: `solidAt(21,29)` · `solidAt(22,29)` `false` (예전 `true`), `23,31` · `23,32` `false`.
+- 충돌 확인: `solidAt(21,29)` · `solidAt(22,29)` `false` (예전 `true`) — 판자 자리로 걸어 들어갈 수 있음.
+  (`fenceRun` 은 그림만 그리고 충돌은 넣지 않으므로, 실제로 길을 막던 것은 판자의 `S.block` 하나였다.
+  23열 33~34행은 울타리가 아니라 그 옆 덤불이 막는 자리 — 울타리와 무관.)
 - 길 통행 확인: x=26 세로 길 y 27.5 → 37 막힘 없음. JS 오류 없음.
-- 라이브 `https://darongmun.github.io/ToRi_Town/` 배포 후 같은 자리 스크린샷: `downloads/v27_20_cleared_path.png`.
+- 그림 비교: v27.19 ↔ v27.20 같은 영역(타일 x14~34 · y26~36) 픽셀 차이는 판자·울타리 자리만
+  (`bbox 297,150–531,432`) — 주변 집·덤불·가로등은 그대로.
+- 라이브 `https://darongmun.github.io/ToRi_Town/` (Pages build `93b7c74` = built) 에서 확인한 파일:
+  `downloads/v27_20_cleared_path.png` (플레이 화면) · `v27_20_cleared_path_zoom.png` (같은 자리 3배 확대) ·
+  `v27_20_before_after.png` (전/후 비교).
