@@ -14834,7 +14834,12 @@ function drawNameTag(c, x, y, name, col, badge) {
   /* v27.13 — 다롱 님: "왕관뱃지 위치 조정해야겠다 중앙이 아니야".  뱃지 이모지 폭을
      13px 로 찍어 두고 이름만 bw/2 만큼 밀어서 알약과 내용이 같이 왼쪽으로
      치우쳐 있었다.  이제 이모지·이름을 실제로 재서 그 묶음을 알약 정중앙에 앉힌다. */
-  const bd = Array.from(String(badge || '')).slice(0, 1).join('');
+  /* v27.16 — 🕊️ 처럼 변이 선택자(U+FE0F)가 붙은 뱃지는 그 선택자까지 붙여야
+     컬러 이모지로 그려진다.  예전에는 '🕊' 만 남아 흑백 글자로 찍혔다. */
+  const _bdChars = Array.from(String(badge || ''));
+  let _bd = _bdChars.length ? _bdChars[0] : '';
+  if (_bdChars[1] === '\uFE0F') _bd += _bdChars[1];
+  const bd = _bd;
   const h = 15, y0 = y - 13;
   const NAME_FONT = '900 10px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   const BADGE_FONT = '11px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
@@ -23491,6 +23496,16 @@ const LEAF_BADGES = [
   { id: 'star', em: '🌟', name: '반짝 뱃지', price: 200 },
   { id: 'cat', em: '🐱', name: '고양이 뱃지', price: 220 },
   { id: 'crown', em: '👑', name: '왕관 뱃지', price: 300 },
+  /* v27.16 — 다롱 님(2026-12-14): "아 그리고 뱃지 🐯🐦🦄🕊️🎶🎤🎼🥁 추가!"
+     기존 5종과 같은 잡화점·같은 가격대(120~300)로 8종을 더 단다. */
+  { id: 'tiger', em: '🐯', name: '호랑이 뱃지', price: 240 },
+  { id: 'bird', em: '🐦', name: '새 뱃지', price: 140 },
+  { id: 'unicorn', em: '🦄', name: '유니콘 뱃지', price: 280 },
+  { id: 'dove', em: '🕊️', name: '비둘기 뱃지', price: 150 },
+  { id: 'note', em: '🎶', name: '음표 뱃지', price: 130 },
+  { id: 'mic', em: '🎤', name: '마이크 뱃지', price: 170 },
+  { id: 'staff', em: '🎼', name: '오선지 뱃지', price: 180 },
+  { id: 'drum', em: '🥁', name: '드럼 뱃지', price: 210 },
 ];
 const LEAF_BGM = [
   { id: 'village', name: '마을 BGM', price: 0, file: null },
