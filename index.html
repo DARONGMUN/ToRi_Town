@@ -23066,49 +23066,47 @@ const Garden = {
     /* 그림자 */
     c.save();
     c.fillStyle = 'rgba(40,30,16,.24)';
-    c.beginPath(); c.ellipse(cx, cy, 9, 3.4, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(cx, cy, 12, 4, 0, 0, Math.PI * 2); c.fill();
     c.restore();
     /* 화분 — 위가 넓고 아래로 좁아지는 테라코타 */
     const potCol = crop ? crop.pot : '#cf7b52';
-    for (let i = 0; i < 8; i++) {
-      const w2 = 15 - Math.round(i * 0.55);
-      px(c, Math.round(cx - w2 / 2), cy - 9 + i, w2, 1, potCol);
+    for (let i = 0; i < 10; i++) {
+      const w2 = 21 - Math.round(i * 0.7);
+      px(c, Math.round(cx - w2 / 2), cy - 12 + i, w2, 1, potCol);
     }
-    px(c, cx - 7, cy - 9, 1, 8, shade(potCol, 26));
-    px(c, cx + 6, cy - 9, 1, 8, shade(potCol, -20));
-    px(c, cx - 6, cy - 1, 12, 1, shade(potCol, -26));
-    /* 아래 모서리 깎기 (항아리 느낌) */
-    px(c, cx - 8, cy - 2, 1, 2, 'rgba(0,0,0,0)');
+    px(c, cx - 10, cy - 12, 2, 11, shade(potCol, 26));
+    px(c, cx + 8, cy - 12, 2, 11, shade(potCol, -20));
+    px(c, cx - 9, cy - 2, 18, 2, shade(potCol, -26));
     /* 테두리 + 흙 */
-    px(c, cx - 9, cy - 13, 18, 4, '#e0a06f');
-    px(c, cx - 9, cy - 13, 18, 1, '#f6c9a3');
-    px(c, cx - 9, cy - 10, 18, 1, '#a35d3c');
-    px(c, cx - 6, cy - 12, 12, 2, '#4a3322');
+    px(c, cx - 12, cy - 17, 24, 5, '#e0a06f');
+    px(c, cx - 12, cy - 17, 24, 1, '#f6c9a3');
+    px(c, cx - 12, cy - 13, 24, 1, '#a35d3c');
+    px(c, cx - 9, cy - 16, 18, 3, '#4a3322');
     if (!crop) {
       /* 빈 화분: 흙 위에 씨앗 하나 + 작은 초록 점 (여기 심을 수 있어요) */
-      px(c, cx - 1, cy - 12, 2, 2, '#d9b483');
-      px(c, cx - 4, cy - 12, 1, 1, '#7fc46a');
-      px(c, cx + 3, cy - 12, 1, 1, '#7fc46a');
+      px(c, cx - 1, cy - 16, 2, 2, '#d9b483');
+      px(c, cx - 5, cy - 16, 1, 1, '#7fc46a');
+      px(c, cx + 4, cy - 16, 1, 1, '#7fc46a');
       return;
     }
     if (st.frac <= 0.02) {
       /* 막 심음: 새싹 한 점 */
-      px(c, cx - 1, cy - 16, 2, 3, '#6aa85a');
-      px(c, cx - 1, cy - 17, 2, 1, '#8fd06a');
-      px(c, cx + 1, cy - 15, 2, 1, '#7fc46a');
+      px(c, cx - 1, cy - 20, 2, 4, '#6aa85a');
+      px(c, cx - 1, cy - 21, 2, 1, '#8fd06a');
+      px(c, cx + 1, cy - 19, 2, 1, '#7fc46a');
       return;
     }
     const h = 6 + Math.round(17 * Math.min(1, st.frac));
-    const topY = cy - 12 - h;
+    const topY = cy - 17 - h;
     /* 줄기 */
-    px(c, cx - 1, topY, 2, h + 2, shade(crop.leaf, -12));
-    px(c, cx, topY, 1, h + 2, crop.leaf);
+    px(c, cx - 1, topY, 2, h + 3, shade(crop.leaf, -12));
+    px(c, cx, topY, 1, h + 3, crop.leaf);
     /* 잎 (성장 단계에 따라 2~4장) */
     const leaves = st.ready ? 4 : (st.frac > 0.55 ? 3 : (st.frac > 0.3 ? 2 : 1));
     for (let k = 0; k < leaves; k++) {
-      const ly = cy - 13 - Math.round(h * (0.24 + k * 0.22));
+      const ly = cy - 18 - Math.round(h * (0.24 + k * 0.22));
       const left = k % 2 === 0;
-      const lw = 4 + (k % 3);
+      const lw = 5 + (k % 3);
       const sw = Math.round(sway * (left ? 1 : -1));
       if (left) px(c, cx - 1 - lw + sw, ly, lw, 2, crop.leaf);
       else px(c, cx + 1 + sw, ly, lw, 2, crop.leaf);
@@ -23156,7 +23154,7 @@ const Garden = {
       c.fillStyle = '#fff8e2';
       c.strokeStyle = '#5b3d28';
       c.lineWidth = 1;
-      const bx = cx - 7, by = cy - 37 + bob;
+      const bx = cx - 7, by = cy - 44 + bob;
       c.beginPath();
       c.roundRect ? c.roundRect(bx, by, 14, 13, 4) : c.rect(bx, by, 14, 13);
       c.fill(); c.stroke();
@@ -23169,8 +23167,8 @@ const Garden = {
     } else if (st.frac > 0.15) {
       /* 성장 게이지 — 화분 아래에 얇은 막대 (숫자는 탭했을 때 창에서) */
       const bw = 16, bh = 3;
-      px(c, cx - bw / 2, cy + 1, bw, bh, 'rgba(255,248,226,.72)');
-      px(c, cx - bw / 2 + 1, cy + 2, Math.max(1, Math.round((bw - 2) * st.frac)), bh - 2, '#5fae4a');
+      px(c, cx - bw / 2, cy + 1, bw, bh, 'rgba(30,22,12,.45)');
+      px(c, cx - bw / 2 + 1, cy + 2, Math.max(1, Math.round((bw - 2) * st.frac)), bh - 2, '#8fd06a');
     }
     /* 이웃 마당: 내가 아직 물을 안 준 자라는 화분에 💧 표시 */
     if (!Yard.isMine() && !st.ready && st.frac > 0.02) {
