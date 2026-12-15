@@ -2007,7 +2007,9 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #5a2140,0 0 12px rgba(255,190,120,.35);}
 .hk-mid span{font-size:7.5px;font-weight:900;color:#b39ad0;letter-spacing:.06em;}
 .hk-stage{position:relative;flex:1 1 auto;min-height:0;border-radius:16px;overflow:hidden;
-  border:2px solid #0c0710;box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07);
+  border:2px solid rgba(255,140,225,.45);
+  box-shadow:0 0 18px rgba(255,110,210,.32),0 0 34px rgba(110,220,255,.16),0 10px 30px rgba(0,0,0,.55),
+    inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 26px rgba(120,220,255,.10);
   background:#0f0a1a;}
 #hkCanvas{width:100%;height:100%;display:block;touch-action:none;}
 .hk-msg{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:27px;font-weight:900;
@@ -2015,26 +2017,72 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   pointer-events:none;opacity:0;transition:opacity .14s;}
 .hk-msg.show{opacity:1;animation:hkpop .3s ease-out;}
 @keyframes hkpop{from{transform:scale(.75);opacity:.2;}to{transform:scale(1);opacity:1;}}
-.hk-lobby{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;padding:12px;
-  overflow:auto;background:rgba(9,5,16,.90);}
+/* v27.36 — 다롱 님(IMG_3656): "처음 이 화면 정가운데에 둬줘 + 리듬게임처럼 반부명 네온으로 통일" */
+.hk-lobby{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:7px;padding:14px;overflow:auto;
+  background:radial-gradient(130% 85% at 50% 42%,rgba(46,28,78,.62),rgba(12,7,22,.80) 74%);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
 .hk-lobby:empty{display:none;}
-.hk-lobby .fl-cmds{display:flex;flex-direction:column;gap:3px;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:6px 8px;}
-.hk-lobby .fl-cmds span{font-size:9px;font-weight:800;color:#c5b6df;line-height:1.45;}
-.hk-lobby .fl-cmds b{color:#ffe6a8;}
+.hk-lobby > *{width:100%;max-width:352px;}
+.hk-lobby .fl-title{text-align:center;font-size:18px;color:#fff;letter-spacing:.03em;
+  text-shadow:0 0 9px rgba(255,120,220,.9),0 0 20px rgba(120,225,255,.6),0 2px 0 #3d1249;}
+.hk-lobby .fl-sub{text-align:center;color:#d6c8f4;}
+.hk-lobby .fl-fee{text-align:center;color:#eafcff;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+  border:1px solid rgba(140,235,255,.55);border-radius:12px;
+  box-shadow:0 0 14px rgba(110,220,255,.28),inset 0 0 14px rgba(140,235,255,.10);}
+.hk-lobby .fl-fee b{color:#fff;text-shadow:0 0 8px rgba(255,150,230,.8);}
+.hk-lobby .fl-fee .fl-have{color:#a8f0ff;}
+.hk-lobby .fl-cmds{display:flex;flex-direction:column;gap:3px;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  border:1px solid rgba(255,140,225,.42);border-radius:12px;padding:7px 9px;
+  box-shadow:0 0 14px rgba(255,120,220,.20),inset 0 0 14px rgba(255,140,225,.08);}
+.hk-lobby .fl-cmds span{font-size:9px;font-weight:800;color:#dcccf6;line-height:1.45;}
+.hk-lobby .fl-cmds b{color:#fff;text-shadow:0 0 7px rgba(140,235,255,.85);}
+.hk-lobby .fl-btn{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  border:2px solid rgba(140,235,255,.62);color:#eafcff;
+  box-shadow:0 0 14px rgba(110,220,255,.30),0 3px 0 rgba(0,0,0,.35),
+    inset 0 0 12px rgba(140,235,255,.10);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);}
+.hk-lobby .fl-btn.pri{background:linear-gradient(180deg,rgba(255,146,230,.34),rgba(122,86,255,.22));
+  border-color:rgba(255,150,230,.88);color:#fff;
+  box-shadow:0 0 18px rgba(255,120,220,.45),0 3px 0 rgba(0,0,0,.35),
+    inset 0 0 14px rgba(255,150,230,.15);}
+.hk-lobby .fl-lab{text-align:center;color:#b7a6d8;}
+.hk-lobby .fl-room{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid rgba(140,235,255,.30);border-radius:10px;
+  box-shadow:inset 0 0 10px rgba(120,220,255,.10);}
+.hk-lobby .fl-code{color:#8ef0ff;text-shadow:0 0 7px rgba(110,220,255,.75);}
+.hk-lobby .fl-mini{background:rgba(255,255,255,.09);border:1px solid rgba(140,235,255,.62);
+  color:#eafcff;box-shadow:0 0 10px rgba(110,220,255,.30);}
+.hk-lobby .fl-empty{text-align:center;color:#a294c4;}
+.hk-lobby .fl-wait{margin-top:4px;text-align:center;color:#eafcff;
+  background:linear-gradient(180deg,rgba(140,235,255,.14),rgba(140,235,255,.04));
+  border:1px solid rgba(140,235,255,.55);border-radius:10px;
+  box-shadow:0 0 14px rgba(110,220,255,.26);}
+.hk-lobby .fl-wait b{color:#fff;text-shadow:0 0 8px rgba(140,235,255,.9);}
 .hk-over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
-  justify-content:center;gap:7px;padding:16px;background:rgba(7,3,13,.88);}
+  justify-content:center;gap:7px;padding:16px;
+  background:radial-gradient(130% 85% at 50% 45%,rgba(44,26,76,.80),rgba(9,5,16,.88) 76%);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
 .hk-over.show{display:flex;}
 .hk-res{font-size:31px;font-weight:900;color:#fff3d6;text-shadow:0 3px 0 #8a2f45,0 0 26px rgba(255,140,170,.7);
   animation:hkpop .3s ease-out;}
 .hk-rescore{font-size:16px;font-weight:900;color:#ffd166;font-variant-numeric:tabular-nums;letter-spacing:.06em;}
 .hk-reward{font-size:11px;font-weight:900;color:#bfe9c6;text-align:center;line-height:1.45;}
 .hk-rerow{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:5px;}
-.hk-btn{background:linear-gradient(180deg,#3a2f52,#241a38);border:2px solid #6a5686;border-radius:999px;
-  color:#f2e9ff;font:inherit;font-size:11px;font-weight:900;padding:8px 13px;cursor:pointer;
-  touch-action:manipulation;box-shadow:0 3px 0 rgba(0,0,0,.4);white-space:nowrap;flex:0 0 auto;}
+.hk-btn{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+  border:2px solid rgba(140,235,255,.52);border-radius:999px;
+  color:#eafcff;font:inherit;font-size:11px;font-weight:900;padding:8px 13px;cursor:pointer;
+  touch-action:manipulation;white-space:nowrap;flex:0 0 auto;
+  box-shadow:0 0 12px rgba(110,220,255,.24),0 3px 0 rgba(0,0,0,.4),
+    inset 0 0 12px rgba(140,235,255,.10);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);}
 .hk-btn:active{transform:translateY(2px);box-shadow:none;}
-.hk-btn.pri{background:linear-gradient(180deg,#ffe6a8,#f0b552);border-color:#a8792f;color:#4a2f12;}
+.hk-btn.pri{background:linear-gradient(180deg,rgba(255,146,230,.34),rgba(122,86,255,.22));
+  border-color:rgba(255,150,230,.88);color:#fff;
+  box-shadow:0 0 16px rgba(255,120,220,.42),0 3px 0 rgba(0,0,0,.4),
+    inset 0 0 14px rgba(255,150,230,.15);}
 .hk-foot{display:flex;align-items:center;gap:6px;padding:0 4px;}
 .hk-tip{font-size:9px;font-weight:800;color:#a396bd;line-height:1.3;}
 .hk-grow{flex:1;}
@@ -2071,6 +2119,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="tr-row">
         <button class="round-btn" id="soundBtn" title="설정" aria-label="설정"><span>⚙️</span></button>
         <button class="round-btn" id="helpBtn" title="도움말"><span>?</span></button>
+        <!-- v27.36 — 다롱 님(IMG_3659): "공연장도 물음표 옆에 버튼 눌러서 창 띄우게" -->
+        <button class="round-btn" id="concertBtn" title="리듬게임 열기" style="display:none"><span>🎤</span></button>
         <button class="round-btn" id="cinemaBtn" title="기타토리 영상 보기" style="display:none"><span>🎬</span></button>
         <button class="round-btn" id="shopBtn" title="잡화점 코디" style="display:none"><span>🛍</span></button>
         <button class="round-btn" id="instBtn" title="악기 연주" style="display:none"><span>🎛</span></button>
@@ -3404,6 +3454,23 @@ const SEAT_CODE = '.#ABCDEFGHIJKLMNOP';
 /* where the hips rest, as a fraction of the drawing's height — measured from
    the top of the trousers in each drawing (v24 drawings, 280 rows) */
 const SEAT_LINE = { a: 0.875, b: 0.890, c: 0.860 };
+/* v27.36 — 다롱 님: "턱 괴고 앉는거 조금 더 낮춰줄 수 있어? 딱 의자에 엉덩이가
+   닿게".  같은 포즈라도 그림마다 엉덩이가 닿는 줄이 다르다 — 턱 괴고 다리 꼰
+   그림은 아래쪽 다리가 길게 내려와 있어 포즈별 기준선(SEAT_LINE)만 쓰면
+   엉덩이가 좌판 위로 떠 보인다.  코디·포즈별로 실측한 엉덩이 줄을 둔다
+   (280행 그림에서 엉덩이가 닿는 행 / 280).  값이 없으면 SEAT_LINE 을 쓴다. */
+const SEAT_HIP = {
+  plain: { a: 0.805, b: 0.890 },
+  m: { a: 0.805, b: 0.890 },
+  b: { a: 0.805, b: 0.890 },
+  n: { a: 0.875, b: 0.805 },
+  h: { a: 0.875, b: 0.805 },
+};
+function seatHipLine(set, pose) {
+  const row = SEAT_HIP[set || 'plain'];
+  const v = row ? row[pose] : null;
+  return (typeof v === 'number') ? v : (SEAT_LINE[pose] || 0.70);
+}
 
 const SEAT_GRIDS = (() => {
   const out = {};
@@ -3505,7 +3572,7 @@ function seatDraw(c, x, y, o) {
      bench; 1.10 puts the seated head and build next to the standing sprite */
   const u = spr5Unit(o.scale) * SEAT_SCALE * (SEAT_POSE_SCALE[pose] || 1);
   const w = cv.width * u, h = cv.height * u;
-  const seat = (SEAT_LINE[pose] || 0.70) * cv.height;
+  const seat = seatHipLine('plain', pose) * cv.height;
   const x0 = Math.round(x - w / 2);
   const y0 = Math.round(y - seat * u);
   /* a soft shadow on the seat, not on the floor */
@@ -3914,7 +3981,7 @@ function outfitSeatDraw(c, x, y, o) {
   const u = spr5Unit(o.scale) * (typeof SEAT_SCALE === 'number' ? SEAT_SCALE : 1.10)
     * ((typeof SEAT_POSE_SCALE === 'object' && SEAT_POSE_SCALE[pose]) || 1);
   const w = cv.width * u, h = cv.height * u;
-  const seat = (SEAT_LINE[pose] || 0.70) * cv.height;
+  const seat = seatHipLine(set, pose) * cv.height;
   const x0 = Math.round(x - w / 2);
   const y0 = Math.round(y - seat * u);
   const k = u / 2;
@@ -14471,6 +14538,9 @@ function updateZoneHud() {
     const show = state.entered && S.id === 'cinema';
     cb.style.display = show ? 'inline-flex' : 'none';
   }
+  /* v27.36 — 공연장 안에서는 🎤 버튼으로 곡·악기 창을 언제든 다시 연다 */
+  const ccb = document.getElementById('concertBtn');
+  if (ccb) ccb.style.display = (state.entered && S.id === 'concert') ? 'inline-flex' : 'none';
   /* v17: a 🛍 button keeps the coordi shop one tap away inside the store */
   const shb = document.getElementById('shopBtn');
   if (shb) shb.style.display = (state.entered && S.id === 'shop') ? 'inline-flex' : 'none';
@@ -20853,9 +20923,13 @@ const Hockey = {
       c.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
     }
 
-    /* 테이블 테두리 */
+    /* 테이블 테두리 — v27.36 다롱 님: 리듬게임처럼 반투명 네온 (보랏빛 유리 + 시안/마젠타 선) */
     hkRound(c, tx0 - 3, ty0 - 3, tw + 6, th + 6, 11 * sc);
-    c.fillStyle = '#2a1d40'; c.fill();
+    c.fillStyle = 'rgba(58,36,92,.72)'; c.fill();
+    c.save();
+    c.shadowColor = 'rgba(255,110,210,.65)'; c.shadowBlur = 10;
+    c.strokeStyle = 'rgba(255,150,230,.72)'; c.lineWidth = Math.max(1, 1.6 * sc); c.stroke();
+    c.restore();
     const g = c.createLinearGradient(tx0, ty0, tx0, ty0 + th);
     g.addColorStop(0, '#28365c'); g.addColorStop(0.5, '#1c2740'); g.addColorStop(1, '#182136');
     c.fillStyle = g;
@@ -20965,7 +21039,7 @@ const Hockey = {
       const a = Math.max(0, 1 - t.t / 0.22) * 0.32;
       c.beginPath();
       c.arc(X(t.x), Y(t.y), HK_PR * sc * (0.5 + a), 0, Math.PI * 2);
-      c.fillStyle = 'rgba(255,224,102,' + a.toFixed(3) + ')';
+      c.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
       c.fill();
     }
 
@@ -21004,14 +21078,15 @@ const Hockey = {
     c.quadraticCurveTo(-pr * 0.92, pr * 1.06, -pr * 1.0, pr * 0.26);
     c.quadraticCurveTo(-pr * 0.86, -pr * 0.55, 0, -pr * 1.3);
     c.closePath();
+    /* 피크 퍽 — v27.36 다롱 님(IMG_3656): "피크색 하얀색으로" */
     const pg = c.createLinearGradient(0, -pr, 0, pr);
-    pg.addColorStop(0, '#fffbe0'); pg.addColorStop(1, '#f7c948');
+    pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.62, '#f4f8ff'); pg.addColorStop(1, '#dbe4ef');
     c.save();
-    c.shadowColor = 'rgba(255,225,110,.9)'; c.shadowBlur = 12;
+    c.shadowColor = 'rgba(235,245,255,.95)'; c.shadowBlur = 13;
     c.fillStyle = pg; c.fill();
-    c.strokeStyle = '#fffdf0'; c.lineWidth = 1.7; c.stroke();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 1.7; c.stroke();
     c.restore();
-    c.fillStyle = 'rgba(120,70,10,.35)';
+    c.fillStyle = 'rgba(96,112,134,.32)';
     c.beginPath(); c.arc(0, pr * 0.05, pr * 0.3, 0, Math.PI * 2); c.fill();
     c.restore();
 
@@ -25709,6 +25784,11 @@ function wireUi() {
   bindTap($('sheetClose'), closeModal);
   bindTap($('sheetPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openSheetBook(); });
   bindTap($('cinemaBtn'), () => { if (state.scene === 'cinema') openCinema(); });
+  bindTap($('concertBtn'), () => {
+    if (state.scene !== 'concert') return;
+    if (state.modal || state.traveling) return;
+    try { openConcert(); } catch (e) { }
+  });
   /* shop: every purchase goes through the preview panel's [구매하기] */
   bindTap($('sdBuy'), () => { const it = shopBuySel(); if (it) renderShop(); });
   bindTap($('sdEquip'), () => {
