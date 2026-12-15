@@ -2258,6 +2258,19 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   touch-action:manipulation;box-shadow:0 3px 0 rgba(59,51,40,.28);}
 .gd-btn:active{transform:translateY(2px);box-shadow:none;}
 .gd-btn.pri{background:linear-gradient(180deg,#ffe6a8,#f0b552);border-color:#a8792f;color:#4a2f12;}
+/* ---- v27.48 🌱 화분 확장 · 💧 자동 스프링클러 (화분 창 아래 늘 붙은 칸) ---- */
+.gd-grow{display:flex;flex-direction:column;gap:6px;padding:9px 12px 54px;
+  border-top:2px dashed rgba(107,74,46,.22);background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,246,222,.62));}
+.gd-grow .gd-gh{font-size:9px;font-weight:900;color:var(--brown2);letter-spacing:.06em;}
+.gd-grow .gd-gr{display:flex;gap:6px;flex-wrap:wrap;}
+.gd-grow .gd-btn{flex:1 1 140px;min-width:0;font-size:10.5px;padding:8px 10px;}
+.gd-grow .gd-btn.off{opacity:.5;}
+.gd-grow .gd-own{flex:1 1 100%;font-size:9.5px;font-weight:900;color:#2f7a46;text-align:center;
+  background:rgba(140,220,150,.22);border-radius:999px;padding:8px 10px;line-height:1.35;}
+.gd-seed.gold{background:linear-gradient(180deg,#fff8dc,#ffeaa8);border-color:#c79a2e;}
+.gd-seed.gold .gd-cost{color:#a8730f;}
+.gd-goldtag{display:inline-block;margin-left:4px;font-size:8.5px;font-weight:900;color:#8a5a12;
+  background:#ffe08a;border-radius:999px;padding:1px 6px;vertical-align:middle;}
 
 /* ---- 5) v27.38 ☕ 토리 카페 · 커피(거대·미니) · 초콜릿(물체 변신) 버프 ---- */
 .cf-card{width:min(430px,100%);}
@@ -2723,6 +2736,12 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
             <span class="am-tx"><b>뱃지</b><small>이름표 옆에 달아요</small></span>
             <span class="am-go">▶</span>
           </button>
+          <!-- v27.48 — 🐾 펫: 사면 졸졸 따라다니는 픽셀 친구 -->
+          <button class="am-game" id="shopGoPet">
+            <span class="am-ic">🐾</span>
+            <span class="am-tx"><b>펫</b><small>치즈 냥이 · 크림 댕댕이 · 햄토리 · 음표 요정</small></span>
+            <span class="am-go">▶</span>
+          </button>
         </div>
       </div>
       <!-- 2단계 · 고른 상점 -->
@@ -2847,7 +2866,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         </button>
         <button class="am-game" id="amClaw">
           <span class="am-ic">🧸</span>
-          <span class="am-tx"><b>PICK CLAW</b><small id="amClawCount">미니룸을 꾸밀 인형을 뽑아 보세요!</small></span>
+          <span class="am-tx"><b>PICK CLAW</b><small id="amClawCount">음악 소품을 뽑아 미니룸을 꾸며 보세요!</small></span>
           <span class="am-go">▶</span>
         </button>
         <button class="am-game prize" id="amPrize">
@@ -2860,11 +2879,11 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     </div>
   </div>
 
-  <!-- v19.3: 인형뽑기 -->
+  <!-- v19.3: 소품뽑기 -->
   <div class="modal" id="clawModal">
     <div class="modal-card am-card" style="width:min(420px,100%)">
       <div class="modal-head">
-        <div><h2>🧸 PICK CLAW</h2><div class="sub"><span id="clawRiff">0</span> 리프 · 한 번 150 리프</div></div>
+        <div><h2>🎸 PICK CLAW</h2><div class="sub"><span id="clawRiff">0</span> 리프 · 한 번 50 리프 · 성공 확률 50%</div></div>
         <div class="grow"></div>
         <button class="xbtn" id="clawClose">닫기 ✕</button>
       </div>
@@ -2875,7 +2894,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <button class="claw-btn drop" id="clawDrop">집게 내리기</button>
           <button class="claw-btn" id="clawRight">▶</button>
         </div>
-        <div class="claw-note">뽑은 인형·소품은 <b>미니룸 가구</b>로 들어가요</div>
+        <div class="claw-note">뽑은 <b>음악 소품</b>은 <b>미니룸 가구</b>로 들어가요 · 집게에 걸려도 절반은 미끄러져요</div>
       </div>
     </div>
   </div>
@@ -2997,6 +3016,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <button class="xbtn" id="gdClose">닫기 ✕</button>
       </div>
       <div class="modal-body gd-body" id="gdBody"></div>
+      <!-- v27.48 — 화분 늘리기 · 자동 스프링클러 (늘 보이는 아래 칸) -->
+      <div class="gd-grow" id="gdGrow"></div>
     </div>
   </div>
 
@@ -7580,7 +7601,7 @@ const arcade = makeScene({
     { x: 7, y: 2.6, w: 1, h: 3.4, name: "ToRi's Pick! 오락기", act: 'arcade' },
     { x: 3, y: 2.6, w: 1, h: 3.4, name: 'PICK BROS 오락기', act: 'arcade2' },
     { x: 11, y: 2.6, w: 1, h: 3.4, name: 'ToRi FIGHT 오락기', act: 'fight' },
-    { x: 15, y: 2.6, w: 1, h: 3.4, name: '인형뽑기', act: 'claw' },
+    { x: 15, y: 2.6, w: 1, h: 3.4, name: '소품뽑기', act: 'claw' },
     { x: 2.4, y: 15.1, w: 6.8, h: 3.6, name: '피크 에어하키', act: 'hockey', reach: 26 },
     { x: 2, y: 11, w: 4, h: 1, name: '경품 카운터', act: 'prize' },
   ],
@@ -9163,6 +9184,25 @@ const SHOP_ITEMS = {
     id: 'c4', cat: 'coordi', name: '헤드폰 세트', price: 480, ic: '🎧', spr: 'h',
     desc: '헤드폰 + 화이트 후드티 + 트랙 팬츠',
   },
+  /* v27.48 — 🐾 졸졸 따라다니는 픽셀 펫 4종 (다롱 님 선택: 리프 소비 컨텐츠 2번)
+     사면 바로 데리고 다니고, 걸으면 총총 뒤따라온다. 데이터(어떤 펫인가)는
+     SHOP_KEY 안에 owned·equipped 로 남고, town_minirooms.avatar.pet 에도 함께 실린다. */
+  p_cat: {
+    id: 'p_cat', cat: 'pet', name: '치즈 냥이', price: 300, ic: '🐱', pet: 'cat',
+    desc: '노란 치즈빛 냥이 · 총총 뒤따라와요',
+  },
+  p_dog: {
+    id: 'p_dog', cat: 'pet', name: '크림 댕댕이', price: 300, ic: '🐶', pet: 'dog',
+    desc: '크림색 댕댕이 · 걷는 박자에 폴짝',
+  },
+  p_ham: {
+    id: 'p_ham', cat: 'pet', name: '작은 햄토리', price: 400, ic: '🐹', pet: 'ham',
+    desc: '볼주머니 햄스터 · 뒤뚱뒤뚱 따라와요',
+  },
+  p_note: {
+    id: 'p_note', cat: 'pet', name: '음표 요정 ♪', price: 500, ic: '🎵', pet: 'fairy',
+    desc: '음표 날개 요정 · 반짝이며 따라와요',
+  },
 };
 /* v27.30 — 잡화점 첫 화면의 네 가게 (게임방 선택창 느낌) */
 const SHOP_CATS = [
@@ -9170,6 +9210,7 @@ const SHOP_CATS = [
   { id: 'coordi', name: '코디', ic: '🧥', sub: '코디를 사서 갈아입어요', hint: '코디를 누르면 입은 모습을 먼저 볼 수 있어요.' },
   { id: 'dye', name: '염색', ic: '🎨', sub: '머리색을 바꾸는 염색약', hint: '염색약을 누르면 머리색을 미리 볼 수 있어요.' },
   { id: 'badge', name: '뱃지', ic: '🏷️', sub: '이름표 옆에 달아요', hint: '뱃지를 누르면 이름표 옆 모습을 미리 볼 수 있어요.' },
+  { id: 'pet', name: '펫', ic: '🐾', sub: '졸졸 따라다니는 픽셀 친구', hint: '펫을 누르면 따라다니는 모습을 먼저 볼 수 있어요.' },
 ];
 /* v18: the shop key moved up — the five old sets are gone and their saved
    ownership has to go with them */
@@ -9230,6 +9271,8 @@ const Shop = {
     /* v27 — a dye changes the hair colour and a badge rides beside the name */
     if (it.cat === 'dye' && it.dye) { state.hairColor = it.dye; saveProfile(); }
     if (it.cat === 'badge') { state.badge = it.badge || ''; saveProfile(); }
+    /* v27.48 — 펫을 갈아 타면 바로 발치로 불러오고, 다른 화면에도 알린다 */
+    if (it.cat === 'pet') { try { Pet.sync(); } catch (e) { } }
     return { ok: true, item: it };
   },
   unequip(cat) {
@@ -9239,7 +9282,177 @@ const Shop = {
     this.save();
     if (cat === 'dye' && was) { state.hairColor = HAIR_COLORS[1] ? HAIR_COLORS[1].v : '#2a2422'; saveProfile(); }
     if (cat === 'badge') { state.badge = ''; saveProfile(); }
+    if (cat === 'pet') { try { Pet.sync(); } catch (e) { } }
     return { ok: true, cat };
+  },
+};
+
+/* ============================================================
+   v27.48 · 🐾 졸졸 따라다니는 픽셀 펫
+   ------------------------------------------------------------
+   다롱 님이 고른 리프 소비 컨텐츠 2번 — "졸졸 따라다니는 픽셀 펫".
+     · 잡화점 🐾 펫: 치즈 냥이 300 · 크림 땅땅이 300 · 작은 햄토리 400 · 음표 요정 500
+     · 사면 바로 데리고 다니고, 걸으면 발치 뒤로 총총 따라오며 통통 튄다.
+       멈추면 엽에 조용히 앉아 주인 쪽을 본다.
+     · 장착/해제는 잡화점 펫 카드에서. 산 것·입은 것은 pixelmusic.shop.v3 에 남고,
+       어떤 펫인지는 town_minirooms avatar.pet 에도 함께 실린다.
+     · NetPlay 위치 패킷에 pet 을 실어 다른 접속자 화면에서도 같이 따라온다.
+     · ⚠ 카페 마법 초콜릿으로 물체 변신(morph) 중에는 펫도 함께 숨긴다 —
+       둔갑술이 들키지 않게.
+   ============================================================ */
+/* 12×11 픽셀 도트 — (가운데 아래 = 발밑) */
+const PET_PIX = {
+  cat: [
+    '..oo....oo..',
+    '..oYo..oYo..',
+    '..oYYooYYo..',
+    '.oYYyYYyYYo.',
+    '.oYkYYYYkYo.',
+    '.oYYYYppYYo.',
+    '..oYYyyYYo..',
+    '..oYYYYYYo..',
+    '.oYYYYYYYYo.',
+    '.oYwYYYYwYo.',
+    '..o.o..o.o..',
+  ],
+  dog: [
+    '..oo....oo..',
+    '.oCCo..oCCo.',
+    'oCCCCooCCCCo',
+    'ocCCCCCCCCco',
+    'ocCkCCCCkCco',
+    'ocCCwwwwCCco',
+    'ocCCwkkwCCco',
+    '.oCCwwwwCCo.',
+    '.oCCCCCCCCo.',
+    '.oCCwCCwCCo.',
+    '..o.o..o.o..',
+  ],
+  ham: [
+    '...oo..oo...',
+    '..oHHooHHo..',
+    '.oHHHHHHHHo.',
+    '.oHkHHHHkHo.',
+    '.oHHHppHHHo.',
+    '.oHHHHHHHHo.',
+    '.oHppHHppHo.',
+    '.oHHHHHHHHo.',
+    '.oHwHHHHwHo.',
+    '..oHHHHHHo..',
+    '...oo..oo...',
+  ],
+  fairy: [
+    '.....oo.....',
+    '....oFFo....',
+    '.....oo.....',
+    '...ooFFoo...',
+    '..oFkFFkFo..',
+    '..oFFppFFo..',
+    '...oFFFFo...',
+    '.ggoFFFFogg.',
+    '..goFFFFog..',
+    '....oFFo....',
+    '.....oo.....',
+  ],
+};
+const PET_COLS = {
+  cat: { o: '#4a2f18', Y: '#f7d9a0', y: '#e8b96a', k: '#2f2418', p: '#ff9ab0', w: '#fffaf0' },
+  dog: { o: '#5a4228', C: '#f6e3c2', c: '#e2c79a', k: '#33261a', p: '#ff9ab0', w: '#fffdf5' },
+  ham: { o: '#6b4a2c', H: '#f2c68e', h: '#e0a866', k: '#33241a', p: '#ff9ab0', w: '#fff6ea' },
+  fairy: { o: '#4a3a1a', F: '#fff3b8', f: '#ffd166', k: '#3a2a10', p: '#ff9ab0', w: '#ffffff', g: '#a8f0ff' },
+};
+const PET_BACK = { down: [0, -1], up: [0, 1], left: [1, 0], right: [-1, 0] };
+
+/* 펫 한 마리 그리기 — x,y = 발밑(월드 px), u = art 1px 의 월드 크기 */
+function petDraw(c, x, y, key, u, t, moving, hopY, dir) {
+  const rows = PET_PIX[key];
+  if (!rows) return;
+  const cols = PET_COLS[key] || {};
+  const bob = hopY || 0;
+  /* 발밑 그림자 */
+  c.save();
+  c.fillStyle = 'rgba(28,26,16,.22)';
+  c.beginPath(); c.ellipse(x, y - 1, 6 * u, 2 * u, 0, 0, Math.PI * 2); c.fill();
+  c.restore();
+  const flip = (dir === 'right') ? 1 : 0;      /* 도트는 왼쪽을 보고 그렸다 */
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (ch === '.') continue;
+      const col = cols[ch];
+      if (!col) continue;
+      const ci = flip ? (row.length - 1 - i) : i;
+      const X0 = Math.round(x + (ci - 6) * u), X1 = Math.round(x + (ci - 5) * u);
+      const Y0 = Math.round(y + (r - rows.length) * u - bob);
+      const Y1 = Math.round(y + (r - rows.length + 1) * u - bob);
+      c.fillStyle = col;
+      c.fillRect(X0, Y0, Math.max(1, X1 - X0), Math.max(1, Y1 - Y0));
+    }
+  }
+  /* 음표 요정은 반짝이를 달고 다닌다 */
+  if (key === 'fairy') {
+    const k2 = 0.5 + 0.5 * Math.sin((t || 0) * 4);
+    c.save();
+    c.globalAlpha = 0.35 + 0.55 * k2;
+    px(c, x + 7 * u, y - 12 * u - bob, Math.max(1, u), Math.max(1, u), '#fffbe0');
+    px(c, x - 8 * u, y - 8 * u - bob, Math.max(1, u * 0.8), Math.max(1, u * 0.8), '#d9f6ff');
+    c.restore();
+  }
+}
+
+const Pet = {
+  x: 0, y: 0, dir: 'down', moving: 0, hop: 0, scene: '', started: false,
+  item() {
+    try { const id = Shop.equippedIn('pet'); return id ? SHOP_ITEMS[id] : null; } catch (e) { return null; }
+  },
+  id() { const it = this.item(); return it ? it.id : null; },
+  keyOf() { const it = this.item(); return it ? it.pet : ''; },
+  has() { return !!this.keyOf(); },
+  /* 몸을 물체로 바꿨을 땐 펫도 숨긴다 */
+  hidden() {
+    try { return !!(typeof Cafe !== 'undefined' && Cafe.morph && Cafe.morph()); } catch (e) { return false; }
+  },
+  /* 펫을 바꾸거나 보냈을 때 — 발치로 다시 부르고 다른 화면에도 알린다 */
+  sync() {
+    this.started = false; this.scene = '';
+    try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
+    try { if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave(); } catch (e) { }
+  },
+  place() {
+    const b = PET_BACK[player.dir] || PET_BACK.down;
+    this.x = player.x + b[0] * 13; this.y = player.y + b[1] * 7;
+    this.scene = state.scene; this.started = true;
+    this.dir = player.dir || 'down';
+  },
+  update(dt) {
+    if (!state.entered) return;
+    if (!this.has()) { this.started = false; return; }
+    if (!this.started || this.scene !== state.scene) this.place();
+    const b = PET_BACK[player.dir] || PET_BACK.down;
+    const tx = player.x + b[0] * 13, ty = player.y + b[1] * 7;
+    const dx = tx - this.x, dy = ty - this.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 2.2) {
+      const step = Math.min(d, 118 * dt);        /* 주인 걷기(94)보다 살짝 빠르게 */
+      this.x += (dx / d) * step;
+      this.y += (dy / d) * step;
+      this.moving = 1;
+      this.hop += dt * 11;
+      if (Math.abs(dx) > Math.abs(dy) * 0.7) this.dir = dx < 0 ? 'left' : 'right';
+      else this.dir = dy < 0 ? 'up' : 'down';
+    } else {
+      this.moving = 0; this.hop = 0;
+      const px2 = player.x - this.x, py2 = player.y - this.y;
+      if (Math.abs(px2) > 4 && Math.abs(px2) > Math.abs(py2)) this.dir = px2 < 0 ? 'right' : 'left';
+      else this.dir = py2 < 0 ? 'up' : 'down';
+    }
+  },
+  draw(c, t) {
+    const key = this.keyOf();
+    if (!key) return;
+    const hop = this.moving ? Math.abs(Math.sin(this.hop)) * 2.4 : 0;
+    petDraw(c, this.x, this.y, key, CHAR_U * 0.92, t, this.moving, hop, this.dir);
   },
 };
 
@@ -15531,9 +15744,10 @@ function nearestInteract() {
   if (S.id === 'plaza' && typeof Garden !== 'undefined' && typeof Garden.villageInteracts === 'function') {
     try {
       const hb = BUILDING_BY_SCENE.home;
+      /* v27.48 — 화분을 먼저 넣는다: 두 줄 화분 위에 서면 화분이 집 문보다 먼저 잡힌다 */
+      const gp = Garden.villageInteracts(); if (gp.length) all.push.apply(all, gp);
       all.push({ id: 'home-door', x: hb.x + hb.w / 2 - 1.4, y: hb.y + hb.h - 0.6, w: 2.8, h: 1.6,
         name: '🏠 내 미니룸', act: 'yard-room', reach: 34 });
-      const gp = Garden.villageInteracts(); if (gp.length) all.push.apply(all, gp);
     } catch (e) { }
   }
   for (const it of all) {
@@ -15541,7 +15755,7 @@ function nearestInteract() {
     const cy = Math.max(it.y * T, Math.min(player.y - 4, (it.y + it.h) * T));
     const d = Math.hypot(player.x - cx, (player.y - 4) - cy);
     /* small hidden score sheets win ties against the furniture they hide behind */
-    const rank = d * (it.act === 'sheet' ? 0.7 : (it.act === 'seat' ? 0.85 : (it.act === 'yard-room' ? 0.9 : 1)));
+    const rank = d * (it.act === 'sheet' ? 0.7 : (it.act === 'seat' ? 0.85 : (it.act === 'yard-room' ? 0.9 : (it.act === 'garden-pot' ? 0.8 : 1))));
     /* v18.1: a bench is solid, so the player can only come within about
        20-26 px of its middle — give seats a proper reach (v21: a hall chair
        is a single solid tile, so the reach is wider still) */
@@ -16424,6 +16638,18 @@ function render(t, dt) {
       /* v27.38 — 그 사람에게 걸린 카페 버프(배율·변신)도 함께 보인다 */
       const qMul = (typeof q.bs === 'number' && q.bs > 0.1) ? q.bs : 1;
       const qMorph = (q.bm && typeof CAFE_MORPH_BY_ID !== 'undefined' && CAFE_MORPH_BY_ID[q.bm]) ? q.bm : null;
+      /* v27.48 — 이웃의 펫도 그 사람 뒤로 따라온다 (변신 중엔 숨김) */
+      if (q.pet && PET_PIX[q.pet] && !qMorph && !q.sit) {
+        const pb = PET_BACK[q.dir] || PET_BACK.down;
+        const px2 = q.x + pb[0] * 13, py2 = q.y + pb[1] * 7;
+        list.push({
+          y: py2,
+          draw: () => {
+            const ph = q.moving ? Math.abs(Math.sin(performance.now() / 150)) * 2.4 : 0;
+            try { petDraw(ctx, px2, py2, q.pet, CHAR_U * 0.92, t, q.moving, ph, q.dir); } catch (e) { }
+          },
+        });
+      }
       if (q.sit) {
         list.push({
           y: q.y + 8,
@@ -16517,6 +16743,13 @@ function render(t, dt) {
             drawChar(ctx, player.x, player.y, pose);
           });
         },
+      });
+    }
+    /* v27.48 — 🐾 내 펫 (물체로 변신 중에는 함께 숨긴다) */
+    if (typeof Pet !== 'undefined' && Pet.has() && !Pet.hidden()) {
+      list.push({
+        y: Pet.y,
+        draw: () => { try { Pet.draw(ctx, t); } catch (e) { } },
       });
     }
   }
@@ -16989,6 +17222,8 @@ function loop(now) {
   updateSheetSpawns(dt, now);
   updateNPCs(dt);
   if (typeof NetPlay !== 'undefined') NetPlay.update(dt);
+  /* v27.48 — 🐾 펫은 주인 발치를 졸졸 따라온다 */
+  if (typeof Pet !== 'undefined') { try { Pet.update(dt); } catch (e) { } }
   render(elapsed, dt);
   drawMini();
   updatePrompt();
@@ -17274,6 +17509,8 @@ const NetPlay = {
       /* v27.38 — 카페 버프: 배율(거대/미니)·변신 물체도 다른 화면에 보인다 */
       bs: (typeof Cafe !== 'undefined') ? Math.round(Cafe.scale() * 100) / 100 : 1,
       bm: (typeof Cafe !== 'undefined') ? Cafe.morph() : null,
+      /* v27.48 — 🐾 데리고 다니는 펫 (변신 중에는 null → 상대 화면에서도 숨김) */
+      pet: (typeof Pet !== 'undefined' && Pet.has() && !Pet.hidden()) ? Pet.keyOf() : null,
     };
   },
 
@@ -17363,6 +17600,8 @@ const NetPlay = {
     /* v27.38 — 그 사람에게 걸린 카페 버프 (배율·변신) */
     p.bs = Math.max(0.2, Math.min(2.5, +d.bs || 1));
     p.bm = d.bm || null;
+    /* v27.48 — 그 사람이 데리고 다니는 펫 */
+    p.pet = (typeof d.pet === 'string' && PET_PIX[d.pet]) ? d.pet : null;
     p.last = performance.now();
   },
 
@@ -22257,6 +22496,8 @@ const MiniRoom = {
       skin: l.skin, shoe: l.shoe, glasses: l.glasses !== false,
       bgm: (this.data && this.data.bgm) || 'village',
       badge: state.badge || '',
+      /* v27.48 — 데리고 다니는 펫 (다른 폰·친구 마당에서도 같이 보이게) */
+      pet: (typeof Pet !== 'undefined' && Pet.has()) ? Pet.keyOf() : '',
     };
   },
 
@@ -23045,6 +23286,8 @@ const MiniRoomNet = {
       glasses: av.glasses !== false,
       bgm: typeof av.bgm === 'string' ? av.bgm.slice(0, 12) : 'village',
       badge: typeof av.badge === 'string' ? av.badge.slice(0, 4) : '',
+      /* v27.48 — 데리고 다니는 펫 키(cat·dog·ham·fairy) */
+      pet: (typeof av.pet === 'string' && PET_PIX[av.pet]) ? av.pet : '',
     };
     const hs = String(row.house_style || '');
     const house = (typeof HOUSE_STYLE_MAP !== 'undefined' && HOUSE_STYLE_MAP[hs]) ? hs : 'cream';
@@ -23396,15 +23639,15 @@ const MiniRoomNet = {
 
 
 /* ============================================================
-   v19.3 · 아케이드 — 게임 선택 팝업 · 경품 카운터 · 인형뽑기
+   v19.3 · 아케이드 — 게임 선택 팝업 · 경품 카운터 · 소품뽑기
    ------------------------------------------------------------
    · 아케이드 오락기(어느 것이든)에 닿으면 크림/브라운 톤의 게임 목록
      팝업(arcadeMenuModal)이 뜨고, 큰 카드를 눌러 고른다.
    · ToRi's Pick!   → 기존 아케이드 창(iframe)  [건물 이름은 v27.30 부터 GAME ZONE]
    · ToRi FIGHT     → 격투 게임 로비 (Fight.start)
-   · PICK CLAW      → 크레인 인형뽑기 (Claw)
+   · PICK CLAW      → 크레인 소품뽑기 (Claw) — v27.48 부터 한 번 50리프 · 성공 50%
    · 경품 카운터     → 하루 3번, 20~100 리프 랜덤 (Prize)
-   뽑은 인형은 미니룸 가구 목록에 들어가 방에 놓을 수 있다.
+   뽑은 소품은 미니룸 가구 목록에 들어가 방에 놓을 수 있다.
    ============================================================ */
 'use strict';
 
@@ -23430,7 +23673,10 @@ const MiniRoomNet = {
      → 내가 접속을 끊어도 이웃이 내 마당에 놀러 와 물을 줄 수 있다.
    ============================================================ */
 const GARDEN_KEY = 'pixelmusic.garden.v1';
-const GARDEN_SLOTS = 4;
+const GARDEN_MAX = 8;              /* v27.48 — 화분은 4칸에서 6칸·8칸까지 늘어난다 */
+const GARDEN_SLOTS = 4;            /* 예전 이름(기본 4칸) — 다른 곳에서 쓰고 있어 남겨 둔다 */
+const GARDEN_SLOT_COST = [400, 800];   /* 5~6번 400 · 7~8번 800 */
+const GARDEN_SPR_PRICE = 1200;         /* 자동 스프링클러(영구) */
 const GARDEN_CROPS = [
   /* v27.38 — 다롱 님: "음표 새싹 5리프 수확 50리프 커피콩 10리프 100리프
      별빛 꽃 15리프 150리프 기타나무 20리프 200리프 이렇게 넉넉하게 주자" */
@@ -23438,6 +23684,8 @@ const GARDEN_CROPS = [
   { id: 'bean', name: '커피콩', em: '☕', min: 15, seed: 10, harvest: 100, pot: '#b9794e', leaf: '#6fae5a', flower: '#c98a5a', note: '☕' },
   { id: 'star', name: '별빛 꽃', em: '🌟', min: 30, seed: 15, harvest: 150, pot: '#a9788f', leaf: '#7fbf72', flower: '#ffd166', note: '✦' },
   { id: 'guitar', name: '미니 기타나무', em: '🎸', min: 60, seed: 20, harvest: 200, pot: '#8a6a9a', leaf: '#6aa85a', flower: '#ff9ccb', note: '🎸' },
+  /* v27.48 — 희귀 황금 씨앗: 250리프 · 60분 · 수확 700리프 */
+  { id: 'gold', name: '황금 기타나무', em: '🪙', min: 60, seed: 250, harvest: 700, pot: '#c9a24a', leaf: '#e0b84e', flower: '#ffe08a', note: '🎸', rare: 1 },
 ];
 const GARDEN_CROP_BY_ID = {};
 GARDEN_CROPS.forEach(c => { GARDEN_CROP_BY_ID[c.id] = c; });
@@ -23447,13 +23695,17 @@ const GARDEN_BONUS = 1.20;         /* 수확 +20% */
 
 function gardenCrop(id) { return GARDEN_CROP_BY_ID[id] || null; }
 
-/* 서버·기기 어디서 왔든 이상한 값은 버리고 화분 4칸 모양으로 맞춘다 */
+/* 서버·기기 어디서 왔든 이상한 값은 버리고 화분 8칸 모양으로 맞춘다
+   v27.48 — slots(열린 칸수 4·6·8) · spr(스프링클러) 도 함께 맞춘다. */
 function gardenNorm(raw) {
-  const out = { v: 1, at: 0, pots: [] };
+  const out = { v: 2, at: 0, slots: GARDEN_SLOTS, spr: 0, pots: [] };
   const src = (raw && typeof raw === 'object') ? raw : {};
   out.at = Math.max(0, +src.at || 0);
+  const sl = +src.slots || 0;
+  out.slots = (sl <= 4) ? 4 : (sl <= 6 ? 6 : GARDEN_MAX);
+  out.spr = src.spr ? 1 : 0;
   const list = Array.isArray(src.pots) ? src.pots : [];
-  for (let i = 0; i < GARDEN_SLOTS; i++) {
+  for (let i = 0; i < GARDEN_MAX; i++) {
     const p = (list[i] && typeof list[i] === 'object') ? list[i] : null;
     const crop = p ? gardenCrop(p.c) : null;
     if (!crop) { out.pots.push(null); continue; }
@@ -23558,8 +23810,72 @@ const Garden = {
     if (typeof MiniRoomNet === 'undefined') return false;
     try { return await MiniRoomNet.saveGarden(this.payload()); } catch (e) { return false; }
   },
-  payload() { const d = this.load(); return { v: 1, at: d.at || Date.now(), pots: d.pots }; },
+  payload() { const d = this.load(); return { v: 2, at: d.at || Date.now(), slots: d.slots || 4, spr: d.spr ? 1 : 0, pots: d.pots }; },
   pots() { return this.load().pots; },
+  /* v27.48 — 열린 화분 칸수(4·6·8)와 스프링클러 보유 */
+  slots() { return this.load().slots || 4; },
+  sprinkler() { return !!this.load().spr; },
+  unlockCost() {
+    const n = this.slots();
+    if (n >= GARDEN_MAX) return 0;
+    return n <= 4 ? GARDEN_SLOT_COST[0] : GARDEN_SLOT_COST[1];
+  },
+  /* 5~6번 400리프 · 7~8번 800리프 — 영구 해금 */
+  buySlots() {
+    const d = this.load();
+    const n = d.slots || 4;
+    if (n >= GARDEN_MAX) { toast('🌱 화분은 이미 8칸이에요', 2200); return false; }
+    const cost = n <= 4 ? GARDEN_SLOT_COST[0] : GARDEN_SLOT_COST[1];
+    if ((state.riff | 0) < cost) {
+      toast('🎵 리프가 부족해요 · 화분 ' + (n + 1) + '~' + (n + 2) + '번 해금 ' + cost + ' 리프', 2600);
+      sfxBlip();
+      return false;
+    }
+    addRiff(-cost, true);
+    d.slots = Math.min(GARDEN_MAX, n + 2);
+    this.save();
+    try { sfxCheer(); } catch (e) { }
+    toast('🌱 화분 ' + (n + 1) + '~' + d.slots + '번을 열었어요! 마을 내 집 앞에 새 화분이 생겼어요', 3000);
+    try { GardenUI.paint(); } catch (e) { }
+    return true;
+  },
+  /* 자동 스프링클러 — 사면 심을 때 자동으로 물이 준다 */
+  buySprinkler() {
+    const d = this.load();
+    if (d.spr) { toast('💧 스프링클러는 이미 있어요', 2200); return false; }
+    if ((state.riff | 0) < GARDEN_SPR_PRICE) {
+      toast('🎵 리프가 부족해요 · 자동 스프링클러 ' + GARDEN_SPR_PRICE + ' 리프', 2600);
+      sfxBlip();
+      return false;
+    }
+    addRiff(-GARDEN_SPR_PRICE, true);
+    d.spr = 1;
+    this.save();
+    try { sfxCheer(); } catch (e) { }
+    toast('💧 자동 스프링클러를 놓았어요! 이제 씨앗을 심으면 알아서 물을 줘요', 3200);
+    try { GardenUI.paint(); } catch (e) { }
+    return true;
+  },
+  /* 스프링클러의 1클릭 전체 물주기 — 자라고 있는 모든 화분에 물 효과 */
+  waterAll() {
+    const d = this.load();
+    if (!d.spr) { toast('💧 먼저 자동 스프링클러를 놓아 주세요', 2400); return 0; }
+    let n = 0;
+    d.pots.forEach(p => {
+      if (!p || p.b) return;
+      const st = gardenPotState(p, Date.now());
+      if (st.ready || st.empty) return;
+      p.cut = Math.max(0, Math.min(p.d - 1000, (p.cut || 0) + Math.round(st.left * GARDEN_CUT_RATE)));
+      p.b = 1;
+      n++;
+    });
+    if (!n) { toast('💧 물을 줄 화분이 없어요', 2200); sfxBlip(); return 0; }
+    this.save();
+    try { noiseHit(0.2, 0.04, 0, 1100); tone(880, 0.12, 'sine', 0.03, 0.02, 1320); } catch (e) { }
+    toast('💧 화분 ' + n + '개에 물을 줬어요 · 남은 시간 30% 단축 + 수확 20%', 3000);
+    try { GardenUI.paint(); } catch (e) { }
+    return n;
+  },
   pot(i) { return this.load().pots[i] || null; },
 
   /* ---------- 내 화분 ---------- */
@@ -23567,6 +23883,13 @@ const Garden = {
     const crop = gardenCrop(cropId);
     if (!crop) return false;
     const d = this.load();
+    const slots = d.slots || 4;
+    /* v27.48 — 열린 화분에만 심을 수 있다 */
+    if ((i | 0) < 0 || (i | 0) >= slots) {
+      toast('🌱 아직 열리지 않은 화분이에요 · 화분 창에서 늘릴 수 있어요', 2600);
+      sfxBlip();
+      return false;
+    }
     if (d.pots[i]) { toast('🌱 이미 자라고 있어요'); return false; }
     if ((state.riff | 0) < crop.seed) {
       toast('🎵 리프가 부족해요 · ' + crop.name + ' 씨앗 ' + crop.seed + ' 리프');
@@ -23574,11 +23897,16 @@ const Garden = {
       return false;
     }
     addRiff(-crop.seed, true);
-    d.pots[i] = { c: crop.id, t: Date.now(), d: crop.min * 60000, cut: 0, b: 0, w: [] };
+    const dur = crop.min * 60000;
+    const pot = { c: crop.id, t: Date.now(), d: dur, cut: 0, b: 0, w: [] };
+    /* v27.48 — 자동 스프링클러가 있으면 심는 순간 물을 준다 (시간 30% 단축 + 수확 20%) */
+    if (d.spr) { pot.cut = Math.round(dur * GARDEN_CUT_RATE); pot.b = 1; }
+    d.pots[i] = pot;
     this.save();
     try { sfxPluck(); } catch (e) { }
     try { addSparkle(YARD_POTS[i].tx * T, YARD_POTS[i].ty * T - 12); } catch (e) { }
-    toast('🌱 ' + crop.name + ' 씨앗을 심었어요 · ' + gardenTimeText(crop.min * 60000) + ' 뒤 수확!', 2600);
+    toast('🌱 ' + crop.name + ' 씨앗을 심었어요 · ' + gardenTimeText(dur - pot.cut) + ' 뒤 수확!' +
+      (d.spr ? ' · 💧 스프링클러가 물을 줬어요' : ''), d.spr ? 3200 : 2600);
     return true;
   },
   harvest(i) {
@@ -23649,14 +23977,70 @@ const Garden = {
      별도 앞마당 씬 없이 마을 화면 집 앞에 바로 화분 4칸을 놓는다.
      v27.42 — 이웃 집터가 5칸(80px)으로 돌아가 화분이 집 폭을 넘지 않게
      아담하게(0.70배 · 20px 간격) 놓는다. 내 집(7칸=112px)은 0.85배로 좀 더 넉넉하게. */
-  villageSpots(centerX, frontY, plotW) {
+  /* ---------- v27.48 — 마을 집 앞 화분 4·6·8칸 자리 ----------
+     4칸은 한 줄, 6칸·8칸은 앞뒤 두 줄(3+3 / 4+4)로 집 폭 안에 깔끔하게. */
+  villageSpots(centerX, frontY, plotW, count) {
     const w = plotW || (T * PLOT_W);
-    const k = (w >= 100) ? 0.85 : 0.70;
-    const off = (w >= 100) ? [-44, -19, 19, 44] : [-32, -12, 12, 32];
-    return off.map(o => ({ cx: centerX + o, cy: frontY, k: k }));
+    const wide = w >= 100;
+    const k = wide ? 0.85 : 0.70;
+    const n = Math.max(4, Math.min(GARDEN_MAX, (count | 0) || 4));
+    const out = [];
+    if (n <= 4) {
+      const off = wide ? [-44, -19, 19, 44] : [-32, -12, 12, 32];
+      for (let i = 0; i < n; i++) out.push({ cx: centerX + off[i], cy: frontY, k: k, row: 'one' });
+      return out;
+    }
+    const per = n === 6 ? 3 : 4;                 /* 6칸 3+3 · 8칸 4+4 */
+    const gap = wide ? 30 : 22;
+    const k2 = k * 0.90;                         /* 두 줄일 때는 조금 작게 */
+    for (let i = 0; i < per; i++) {              /* 뒤줄(먼저 그려져 뒤에 선다) */
+      out.push({ cx: centerX + (i - (per - 1) / 2) * gap, cy: frontY - 20, k: k2, row: 'back' });
+    }
+    const rest = n - per;
+    for (let i = 0; i < rest; i++) {             /* 앞줄 */
+      out.push({ cx: centerX + (i - (rest - 1) / 2) * gap, cy: frontY + 1, k: k2, row: 'front' });
+    }
+    return out;
   },
   houseFront(b) { return { cx: (b.x + b.w / 2) * T, cy: (b.y + b.h) * T + 40, w: b.w * T }; },
   plotFront(p) { return { cx: (p.tx + p.w / 2) * T, cy: (p.ty + p.h) * T + 40, w: p.w * T }; },
+  /* v27.48 — 자동 스프링클러 자리: 화분 줄 오른 끝 옆 */
+  sprinklerSpot(centerX, frontY, plotW, count) {
+    const w = plotW || (T * PLOT_W);
+    const k = (w >= 100) ? 0.85 : 0.70;
+    const half = (w >= 100) ? 52 : 38;
+    return { x: centerX + half + 5, y: frontY + 2, k: k * 0.9 };
+  },
+  /* 작은 픽셀 스프링클러 + 물방울 (자라는 화분이 있을 때만 팡팡) */
+  drawSprinkler(c, cx, cy, k, now, active) {
+    const u = k || 0.9;
+    c.save();
+    c.translate(cx, cy); c.scale(u, u);
+    c.fillStyle = 'rgba(30,26,14,.24)';
+    c.beginPath(); c.ellipse(0, 0, 9, 3, 0, 0, Math.PI * 2); c.fill();
+    px(c, -5, -2, 10, 2, '#54646f');        /* 받침 */
+    px(c, -4, -9, 8, 8, '#8fa6b6');         /* 몸통 */
+    px(c, -4, -9, 8, 1, '#c2d6e2');
+    px(c, -4, -6, 8, 1, '#6f8b9c');
+    px(c, -3, -12, 6, 4, '#c9dbe6');        /* 머리 */
+    px(c, -2, -14, 4, 2, '#a8c0d0');
+    px(c, 2, -13, 5, 2, '#d8e6ee');         /* 노즐 */
+    px(c, 6, -14, 2, 2, '#b8ccd8');
+    if (active) {
+      for (let i = 0; i < 5; i++) {
+        const ph = (((now || 0) / 700) + i * 0.2) % 1;
+        const dx = 6 - ph * 26;
+        const dy = -15 - Math.sin(ph * Math.PI) * 9 + ph * 11;
+        c.globalAlpha = 0.3 + 0.55 * (1 - ph);
+        px(c, dx, dy, 1.4, 1.6, i % 2 ? '#bfeaff' : '#8ed6f8');
+        c.globalAlpha = 1;
+      }
+      c.globalAlpha = 0.20;
+      px(c, -24, 1, 28, 1.2, '#bfeaff');
+      c.globalAlpha = 1;
+    }
+    c.restore();
+  },
   /* 마을에 그리는 화분 — 내 집 4칸 + 이웃 집 4칸씩 (화면 밖은 건너뛴다) */
   drawVillage(c, t, list) {
     const now = Date.now();
@@ -23671,12 +24055,22 @@ const Garden = {
     if (hb) {
       const f = this.houseFront(hb);
       const mine = this.pots();
-      this.villageSpots(f.cx, f.cy, f.w).forEach((s, i) => {
+      const myN = this.slots();
+      this.villageSpots(f.cx, f.cy, f.w, myN).forEach((s, i) => {
         if (!near(s)) return;
         const pot = mine[i] || null;
         const it = { y: s.cy, draw: () => this.drawPot(c, s.cx, s.cy, pot, now, i, false, s.k) };
         if (list) list.push(it); else it.draw();
       });
+      /* v27.48 — 💧 자동 스프링클러는 화분 옆에 작게 서서 물방울을 팡팡 */
+      if (this.sprinkler()) {
+        const sp = this.sprinklerSpot(f.cx, f.cy, f.w, myN);
+        if (near({ cx: sp.x, cy: sp.y })) {
+          const anyGrowing = mine.slice(0, myN).some(p => p && !gardenPotState(p, now).ready);
+          const it = { y: sp.y, draw: () => this.drawSprinkler(c, sp.x, sp.y, sp.k, now, anyGrowing) };
+          if (list) list.push(it); else it.draw();
+        }
+      }
     }
     if (typeof MiniRoomNet === 'undefined' || typeof HOME_PLOTS === 'undefined') return;
     for (const p of HOME_PLOTS) {
@@ -23684,13 +24078,21 @@ const Garden = {
       const f = this.plotFront(p);
       if (f.cy < vy0 || f.cy > vy1 || f.cx < vx0 - 80 || f.cx > vx1 + 80) continue;
       const room = MiniRoomNet.byNick[p.owner];
-      const pots = gardenNorm(room && room.garden).pots;
-      this.villageSpots(f.cx, f.cy, f.w).forEach((s, i) => {
+      const g = gardenNorm(room && room.garden);
+      const pots = g.pots;
+      this.villageSpots(f.cx, f.cy, f.w, g.slots).forEach((s, i) => {
         if (!near(s)) return;
         const pot = pots[i] || null;
         const it = { y: s.cy, draw: () => this.drawPot(c, s.cx, s.cy, pot, now, i + 7, true, s.k) };
         if (list) list.push(it); else it.draw();
       });
+      if (g.spr) {
+        const sp = this.sprinklerSpot(f.cx, f.cy, f.w, g.slots);
+        if (near({ cx: sp.x, cy: sp.y })) {
+          const it = { y: sp.y, draw: () => this.drawSprinkler(c, sp.x, sp.y, sp.k, now, false) };
+          if (list) list.push(it); else it.draw();
+        }
+      }
     }
   },
   /* 마을에서 누를 수 있는 화분 — 내 집은 심기·수확, 이웃 집은 바로 물 주기 */
@@ -23698,13 +24100,17 @@ const Garden = {
     const out = [];
     const hb = (typeof BUILDING_BY_SCENE !== 'undefined') ? BUILDING_BY_SCENE.home : null;
     const box = (s, id, name, extra) => {
-      const hw = Math.max(9, 12 * (s.k || 1));        /* v27.42 — 작아진 화분에 맞춘 탭 칸 */
-      out.push(Object.assign({ id: id, x: (s.cx - hw) / T, y: (s.cy - 44 * (s.k || 1)) / T,
-        w: (hw * 2) / T, h: (46 * (s.k || 1)) / T, name: name, reach: 30 }, extra));
+      const kk = s.k || 1;
+      const hw = Math.max(9, 12 * kk);              /* v27.42 — 작아진 화분에 맞춘 탭 칸 */
+      /* v27.48 — 두 줄일 땐 줄 사이가 겹치지 않게 높이를 줄인다 */
+      const hh = (s.row === 'front' ? 26 : (s.row === 'back' ? 22 : 44)) * kk;
+      out.push(Object.assign({ id: id, x: (s.cx - hw) / T, y: (s.cy - hh) / T,
+        w: (hw * 2) / T, h: (hh + 2) / T, name: name, reach: 30 }, extra));
     };
     if (hb) {
       const f = this.houseFront(hb);
-      this.villageSpots(f.cx, f.cy, f.w).forEach((s, i) => {
+      const myN = this.slots();
+      this.villageSpots(f.cx, f.cy, f.w, myN).forEach((s, i) => {
         box(s, 'gpot-me-' + i, '🌱 화분 ' + (i + 1), { act: 'garden-pot', pot: i });
       });
     }
@@ -23712,7 +24118,8 @@ const Garden = {
     for (const p of HOME_PLOTS) {
       if (p.mine || !p.owner || p.owner === 'me') continue;
       const f = this.plotFront(p);
-      this.villageSpots(f.cx, f.cy, f.w).forEach((s, i) => {
+      const g = gardenNorm(MiniRoomNet.byNick[p.owner] && MiniRoomNet.byNick[p.owner].garden);
+      this.villageSpots(f.cx, f.cy, f.w, g.slots).forEach((s, i) => {
         box(s, 'gpot-' + p.id + '-' + i, '💧 ' + p.owner + ' 님 화분 ' + (i + 1),
           { act: 'garden-neighbor', owner: p.owner, pot: i });
       });
@@ -23910,6 +24317,57 @@ const Garden = {
         px(c, cx - 2 + sw, soil - 17, 4, 2, '#ffffff');
         px(c, cx - 1 + sw, soil - 17, 2, 2, '#fff6c8');
         top = soil - 27;
+      } else if (crop.id === 'gold') {
+        /* v27.48 — 희귀 **황금 기타나무**: 반짝이는 금빛 일렉기타 (수확 700리프) */
+        const G0 = '#7a4f0c', G1 = '#c9932a', G2 = '#f0c65a', G3 = '#ffe08a', G4 = '#fff6d2';
+        const gl0 = 0.32 + 0.28 * Math.abs(Math.sin((now || 0) / 520 + idx));
+        circ(c, cx + sw, soil - 16, 25, 'rgba(255,214,110,' + (gl0 * 0.30).toFixed(2) + ')');
+        circ(c, cx + sw, soil - 16, 15, 'rgba(255,236,170,' + (gl0 * 0.42).toFixed(2) + ')');
+        const GB = [14, 22, 28, 32, 34, 34, 34, 33, 31, 28, 26, 26, 26, 28, 30, 30, 28, 24, 20, 16];
+        const gRow = (i, w, inset, col) => {
+          const ww = w - inset * 2;
+          if (ww > 0) px(c, cx - (ww >> 1) + sw, soil - 2 - i, ww, 1, col);
+        };
+        for (let i = 0; i < GB.length; i++) {
+          const w = GB[i];
+          gRow(i, w, 0, G0);
+          gRow(i, w, 1, G1);
+          gRow(i, w, 3, G2);
+          gRow(i, w, 5, G3);
+          gRow(i, w, 7, G4);
+        }
+        /* 금빛 세로 하이라이트 */
+        for (let i = 3; i <= 16; i++) {
+          px(c, cx - 4 + sw, soil - 2 - i, 1, 1, '#fff9dd');
+          px(c, cx + 4 + sw, soil - 2 - i, 1, 1, '#ffe9a8');
+        }
+        /* 픽업 2 · 브리지 */
+        for (const yy of [-16, -12]) { px(c, cx - 5 + sw, soil + yy, 10, 2, '#6b4308'); px(c, cx - 5 + sw, soil + yy, 10, 1, '#ffd166'); }
+        px(c, cx - 4 + sw, soil - 7, 9, 2, '#6b4308');
+        px(c, cx - 4 + sw, soil - 7, 9, 1, '#ffd166');
+        /* 줄 두 가닥 */
+        for (const dxs of [-2, 2]) px(c, cx + dxs + sw, soil - 38, 1, 17, 'rgba(255,249,220,.8)');
+        /* 넥 · 지판 · 프렛 */
+        px(c, cx - 3 + sw, soil - 38, 7, 20, G0);
+        px(c, cx - 2 + sw, soil - 38, 5, 20, '#e0a93a');
+        for (let i = 0; i < 5; i++) px(c, cx - 2 + sw, soil - 35 + i * 4, 5, 1, '#8a5a12');
+        /* 각진 머리 + 줄감개 */
+        px(c, cx - 5 + sw, soil - 45, 11, 8, G0);
+        px(c, cx - 4 + sw, soil - 44, 9, 6, G2);
+        px(c, cx - 3 + sw, soil - 45, 7, 1, G0);
+        for (let i = 0; i < 3; i++) { px(c, cx - 6 + sw, soil - 42 + i * 2, 1, 1, '#fff9dd'); px(c, cx + 6 + sw, soil - 42 + i * 2, 1, 1, '#fff9dd'); }
+        /* 네 갈래 반짝이 */
+        for (let i = 0; i < 3; i++) {
+          const tw = 0.35 + 0.65 * Math.abs(Math.sin((now || 0) / 340 + i * 2.1 + idx));
+          const sx2 = cx - 14 + i * 13, sy2 = soil - 30 + (i % 2 ? 9 : -2);
+          c.save();
+          c.globalAlpha = tw;
+          px(c, sx2, sy2, 2, 2, '#fffbe0');
+          px(c, sx2 - 2, sy2 + 1, 6, 1, 'rgba(255,246,200,.8)');
+          px(c, sx2 + 1, sy2 - 2, 1, 6, 'rgba(255,246,200,.8)');
+          c.restore();
+        }
+        top = soil - 48;
       } else {
         /* v27.44 — 흙에서 쏙 자란 미니 기타나무를 **PRS Mark Holcomb SE** 로.
            다크 블루·차콜 퀼트 버스트 몸통 + 검정 가장자리 · 더블 컷어웨이 ·
@@ -24036,7 +24494,9 @@ const Garden = {
     if (state.scene !== 'home') return;
     const now = Date.now();
     const pots = this.view();
-    for (let i = 0; i < GARDEN_SLOTS; i++) {
+    const myN = this.slots();
+    for (let i = 0; i < GARDEN_MAX; i++) {
+      if (i >= myN) break;
       const p = YARD_POTS[i];
       if (!p) continue;
       const cx = p.tx * T, cy = p.ty * T;
@@ -24121,6 +24581,7 @@ const GardenUI = {
     const title = document.getElementById('gdTitle');
     const sub = document.getElementById('gdSub');
     if (!body) return;
+    this.paintGrow();
     const mine = Yard.isMine();
     const pots = Garden.view();
     const now = Date.now();
@@ -24139,9 +24600,9 @@ const GardenUI = {
       body.innerHTML =
         '<div class="gd-seeds">' + GARDEN_CROPS.map(c => {
           const poor = have < c.seed;
-          return '<button class="gd-seed' + (poor ? ' poor' : '') + '" data-gd="plant" data-crop="' + c.id + '">' +
+          return '<button class="gd-seed' + (poor ? ' poor' : '') + (c.rare ? ' gold' : '') + '" data-gd="plant" data-crop="' + c.id + '">' +
             '<span class="gd-ic">' + c.em + '</span>' +
-            '<span class="gd-tx"><b>' + c.name + '</b>' +
+            '<span class="gd-tx"><b>' + c.name + (c.rare ? '<span class="gd-goldtag">희귀</span>' : '') + '</b>' +
             '<small>' + gardenTimeText(c.min * 60000) + ' 뒤 수확 · 수확 ' + c.harvest + ' 리프' +
             (poor ? ' · 리프 부족' : '') + '</small></span>' +
             '<span class="gd-cost">씨앗 ' + c.seed + '</span></button>';
@@ -24177,6 +24638,39 @@ const GardenUI = {
           (!mine && !st.ready ? '<button class="gd-btn pri" data-gd="water" data-pot="' + this.slot + '">💧 물 주기 (+10 리프)</button>' : '') + '</div>'
         : '');
   },
+  /* v27.48 — 화분 창 아래에 늘 붙어 있는 확장 칸 (화분 늘리기 · 자동 스프링클러) */
+  paintGrow() {
+    const box = document.getElementById('gdGrow');
+    if (!box) return;
+    const mine = Yard.isMine();
+    const d = Garden.load();
+    const n = d.slots || 4;
+    const spr = !!d.spr;
+    if (!mine) {
+      box.innerHTML = '<div class="gd-gh">🌱 ' + escapeHtml(String(Yard.owner).slice(0, 12)) + ' 님의 화분</div>' +
+        '<div class="gd-gr"><div class="gd-own">화분 ' + n + '칸 · 친구가 물을 주면 30% 빨라져요</div></div>';
+      return;
+    }
+    const have = state.riff | 0;
+    const rows = [];
+    if (n < GARDEN_MAX) {
+      const cost = Garden.unlockCost();
+      const poor = have < cost;
+      rows.push('<button class="gd-btn pri' + (poor ? ' off' : '') + '" data-gd="grow">🌱 화분 ' + (n + 1) + '~' + (n + 2) + '번 열기 · ' + cost.toLocaleString('ko-KR') + ' 리프</button>');
+    } else {
+      rows.push('<div class="gd-own">🌱 화분 8칸을 모두 열었어요</div>');
+    }
+    if (!spr) {
+      const poor2 = have < GARDEN_SPR_PRICE;
+      rows.push('<button class="gd-btn' + (poor2 ? ' off' : '') + '" data-gd="spr">💧 자동 스프링클러 · ' + GARDEN_SPR_PRICE.toLocaleString('ko-KR') + ' 리프</button>');
+    } else {
+      const can = d.pots.slice(0, n).some(p => p && !p.b && !gardenPotState(p, Date.now()).ready);
+      if (can) rows.push('<button class="gd-btn" data-gd="waterall">💧 전체 물주기</button>');
+      rows.push('<div class="gd-own">💧 스프링클러 보유 · 심으면 알아서 물을 줘요</div>');
+    }
+    box.innerHTML = '<div class="gd-gh">🌱 화분 ' + n + '칸 / ' + GARDEN_MAX + '칸 · 확장</div>' +
+      '<div class="gd-gr">' + rows.join('') + '</div>';
+  },
 };
 
 function gardenInit() {
@@ -24198,6 +24692,10 @@ function gardenInit() {
         return;
       }
       if (a === 'harvest') { Garden.harvest(GardenUI.slot); GardenUI.close(); return; }
+      /* v27.48 — 화분 늘리기 · 스프링클러 · 전체 물주기 */
+      if (a === 'grow') { Garden.buySlots(); return; }
+      if (a === 'spr') { Garden.buySprinkler(); return; }
+      if (a === 'waterall') { Garden.waterAll(); return; }
       if (a === 'water') {
         const i = +(b.dataset.pot || 0);
         GardenUI.close();
@@ -24213,7 +24711,11 @@ function gardenInit() {
 /* ---------- arcade keys ---------- */
 const ARCADE_KEY = 'pixelmusic.arcade.v1';
 
-/* ---------- what the crane hands out: 6 dolls + 12 mini-room props ------- */
+/* ---------- what the crane hands out: 음악·밴드 소품만 (v27.48) ----------
+   다롱 님: "그리고 인형 대신 소품으로만 채워줘"
+   — 집게 안에는 인형·동물 인형을 하나도 넣지 않고, 토리타운 분위기의
+   음악 소품 12종 중 8종을 매판 섞어 놓는다. (예전에 모은 인형은 그대로
+   미니룸 가구로 남겨 둔다 — 아래 syncDolls 가 함께 훑는다) */
 const CLAW_DOLLS = [
   { id: 'doll_tori', name: '토리 인형', ic: '🧸', body: '#c98b62', face: '#f7e2c8', accent: '#e0542a' },
   { id: 'doll_pick', name: '픽 인형', ic: '🎸', body: '#f0c24a', face: '#fff6da', accent: '#d2532f' },
@@ -24421,16 +24923,131 @@ const CLAW_PROPS = [
       clawPx(c, 7.5, 7.4, 1, 1.2, '#a8792f');
     }
   },
+  /* ---- v27.48 — 집게 안에 새로 들어온 음악 소품 ---- */
+  {
+    id: 'prop_pick', name: '별 피크', ic: '🔺',
+    draw: (c) => {
+      const rows = [[2, 4], [3, 6], [4, 8], [5, 10], [6, 10], [7, 9], [8, 9], [9, 8], [10, 8], [11, 7], [12, 7], [13, 6], [14, 5]];
+      for (const [y, w] of rows) clawPx(c, 8 - w / 2, y, w, 1, '#f0c65a');
+      for (const [y, w] of rows.slice(0, 8)) clawPx(c, 8 - w / 2, y, Math.max(1, w * 0.35), 1, '#ffe9a8');
+      clawPx(c, 7.4, 5.4, 1.2, 4, '#fff9dd');
+      clawPx(c, 5.6, 7, 4.8, 1.2, '#fff9dd');
+      clawPx(c, 8.1, 8.2, 0.8, 1.2, '#c9932a');
+    }
+  },
+  {
+    id: 'prop_guitar', name: '미니 일렉기타', ic: '🎸',
+    draw: (c) => {
+      /* 다크 블루 컷어웨이 일렉기타 — 비스듬히 세워 둔 모습 */
+      c.save();
+      c.translate(8, 8.6);
+      c.rotate(-0.5);
+      clawPx(c, -3.2, -2.4, 6.4, 5.4, '#0c1626');
+      clawPx(c, -2.6, -2.0, 5.2, 4.6, '#1f3558');
+      clawPx(c, -1.8, -1.4, 3.6, 3.4, '#2e4a71');
+      clawPx(c, -1.2, -0.6, 2.4, 1.8, '#465f88');
+      clawPx(c, -2.2, 0.6, 4.4, 1.2, '#08080b');   /* 픽업·브리지 */
+      clawPx(c, -1.0, -9.4, 2, 7.4, '#17171d');   /* 넥 */
+      clawPx(c, -0.4, -9.2, 0.7, 7, '#dde2e8');   /* 줄 */
+      clawPx(c, -1.8, -11.6, 3.6, 2.4, '#0e0e15'); /* 헤드 */
+      clawPx(c, -1.2, -11.4, 2.4, 0.8, '#c9ced6');
+      clawPx(c, 2.2, -1.2, 0.9, 0.9, '#c9ced6');  /* 노브/브리지 */
+      c.restore();
+    }
+  },
+  {
+    id: 'prop_keyring', name: '헤드폰 키링', ic: '🔑',
+    draw: (c) => {
+      c.strokeStyle = '#c9ced6'; c.lineWidth = 1.2;
+      c.beginPath(); c.arc(8, 4.2, 2.6, 0, Math.PI * 2); c.stroke();
+      clawPx(c, 7.4, 6.4, 1.2, 1.6, '#8f8aa8');
+      c.strokeStyle = '#3b3348'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(8, 11.4, 3.4, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+      clawPx(c, 4.0, 10.2, 2, 3, '#2f2940');
+      clawPx(c, 10.0, 10.2, 2, 3, '#2f2940');
+      clawPx(c, 4.5, 10.7, 1.2, 2.1, '#c86a8a');
+      clawPx(c, 10.3, 10.7, 1.2, 2.1, '#c86a8a');
+    }
+  },
+  {
+    id: 'prop_metronome', name: '나무 메트로놈', ic: '⏱',
+    draw: (c) => {
+      clawPx(c, 5, 3, 6, 1, '#7a5a3c');
+      clawPx(c, 4.2, 4, 7.6, 10, '#8a6a48');
+      clawPx(c, 5.4, 5, 5.2, 6.6, '#e8dcc0');
+      clawPx(c, 3.6, 13.4, 8.8, 1.4, '#5a4230');
+      clawPx(c, 7.7, 9, 0.6, 5.4, '#3a2b48');   /* 추 */
+      clawPx(c, 8.5, 10.6, 1.8, 1, '#c9a24a');
+      clawPx(c, 6.2, 4.4, 3.6, 0.9, '#b08a5e');
+      clawPx(c, 5.6, 5.6, 0.8, 5, '#d8c8a8');
+    }
+  },
+  {
+    id: 'prop_capo', name: '기타 카포', ic: '🗜',
+    draw: (c) => {
+      clawPx(c, 2, 5.4, 10, 1.8, '#2f2a3c');      /* 집게 머리 */
+      clawPx(c, 2.4, 3.6, 1.6, 2, '#3b3348');
+      clawPx(c, 3.4, 7.2, 6.4, 1.6, '#c9ced6');    /* 누르는 판 */
+      clawPx(c, 9.6, 7.6, 2.2, 5.4, '#5a5068');    /* 손잡이 */
+      clawPx(c, 10, 12, 1.4, 1.4, '#ff9ccb');
+      clawPx(c, 2.2, 5.8, 1.2, 1.2, '#dde2e8');
+    }
+  },
+  {
+    id: 'prop_sheet', name: '악보 노트', ic: '🎼',
+    draw: (c) => {
+      c.save();
+      c.translate(8, 8);
+      c.rotate(-0.14);
+      clawPx(c, -4.6, -5.4, 9.2, 10.8, '#fbf6e6');
+      clawPx(c, -4.6, -5.4, 9.2, 0.9, '#e6dcc6');
+      for (let i = 0; i < 4; i++) clawPx(c, -3.4, -3.0 + i * 1.9, 6.8, 0.5, '#c9bda4');
+      clawPx(c, 0.2, -3.4, 1.5, 1.5, '#3a2b48');
+      clawPx(c, 1.5, -5.4, 0.6, 3.6, '#3a2b48');
+      clawPx(c, -2.6, 1.2, 1.4, 1.4, '#c9532f');
+      clawPx(c, -1.4, 1.4, 0.5, 2.4, '#c9532f');
+      c.restore();
+    }
+  },
+  {
+    id: 'prop_amp', name: '미니 앰프', ic: '🔊',
+    draw: (c) => {
+      clawPx(c, 2.6, 4.6, 10.8, 8.6, '#2a2433');
+      clawPx(c, 2.6, 4.6, 10.8, 1, '#4d4560');
+      clawPx(c, 3.6, 6.2, 8.8, 5.2, '#3b3348');
+      clawCirc(c, 6, 8.8, 2, '#1b1622');
+      clawCirc(c, 6, 8.8, 1.1, '#6b5c8e');
+      clawCirc(c, 10, 8.8, 2, '#1b1622');
+      clawCirc(c, 10, 8.8, 1.1, '#6b5c8e');
+      clawPx(c, 3.6, 12, 8.8, 0.8, '#201a2a');
+      clawCirc(c, 4.2, 12.9, 0.8, '#ff9ccb');
+      clawCirc(c, 6.2, 12.9, 0.8, '#ffd166');
+      clawCirc(c, 8.2, 12.9, 0.8, '#8ef0c4');
+    }
+  },
 ];
 
-const CLAW_PRIZES = CLAW_DOLLS.concat(CLAW_PROPS);
+/* v27.48 — 집게 안에는 음악·밴드 소품만. 예전 인형은 CLAW_DOLLS 에 남겨 두고
+   (이미 산 인형이 미니룸 가구로 그대로 보이도록) reserve 풀에는 넣지 않는다. */
+const CLAW_PRIZES = CLAW_PROPS;
+const CLAW_OLD_ITEMS = CLAW_DOLLS;
+/* 집게에 깔리는 풀 — 한 번에 8종이 섞인다 */
+const CLAW_PILE_POOL = [
+  'prop_cassette', 'prop_turntable', 'prop_gstand', 'prop_micstand',
+  'prop_headphones', 'prop_pick', 'prop_guitar', 'prop_keyring',
+  'prop_metronome', 'prop_capo', 'prop_sheet', 'prop_amp',
+];
+
+const CLAW_ALL_ITEMS = CLAW_OLD_ITEMS.concat(CLAW_PROPS);
 const CLAW_BY_ID = {};
-CLAW_PRIZES.forEach(d => CLAW_BY_ID[d.id] = d);
+CLAW_ALL_ITEMS.forEach(d => CLAW_BY_ID[d.id] = d);
+const CLAW_COST = 50;          /* v27.48 — 한 번 50 리프 */
+const CLAW_SUCCESS = 0.5;      /* v27.48 — 위치가 맞아도 50%는 집게에서 미끄러진다 */
 
 const Claw = {
   open_: false, raf: 0, x: 160, tx: 160, phase: 'idle', t: 0,
-  held: null, pile: [], score: 0, last: 0, craneY: 0, msg: '', msgT: 0,
-  cost: 150,
+  held: null, pile: [], score: 0, last: 0, craneY: 0, msg: '', msgT: 0, slip: null,
+  cost: CLAW_COST,
 
   store() {
     try {
@@ -24448,11 +25065,12 @@ const Claw = {
     this.save(s);
     this.syncDolls();
   },
-  /* everything she wins — dolls AND props — becomes mini-room furniture */
+  /* everything she wins — props (and the dolls she won before v27.48) —
+     becomes mini-room furniture */
   syncDolls() {
     if (typeof MR_ITEMS === 'undefined' || typeof DECO_MAP === 'undefined') return;
     const own = this.owned();
-    for (const d of CLAW_PRIZES) {
+    for (const d of CLAW_ALL_ITEMS) {
       if (!own[d.id] || MR_ITEM_BY_ID[d.id]) continue;
       MR_ITEMS.push({ id: d.id, name: d.name, ic: d.ic });
       MR_ITEM_BY_ID[d.id] = MR_ITEMS[MR_ITEMS.length - 1];
@@ -24468,20 +25086,19 @@ const Claw = {
 
   reset() {
     this.pile = [];
-    /* a mixed pile: the five dolls plus three props, all different */
-    const dolls = CLAW_DOLLS.map((_, i) => i);
-    const props = CLAW_PROPS.map((_, i) => CLAW_DOLLS.length + i);
+    /* v27.48 — 인형 없이 음악 소품만. 풀 12종 중 8종을 매번 새로 섞는다 */
     const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const kinds = shuffle(dolls.slice()).slice(0, 5).concat(shuffle(props.slice()).slice(0, 3));
-    /* v26 — 왼쪽 출구 기둥(24~70px) 뒤로 인형이 끼지 않도록, 인형은 기둥
-       오른쪽 여백(79px)부터 두 줄로 늘어놓는다. 인형 폭 30px의 절반이 15px이라
-       가장 왼쪽 인형의 왼쪽 끝이 81px = 기둥(70px)보다 11px 오른쪽에 선다. */
+    const pool = CLAW_PILE_POOL.map(id => CLAW_BY_ID[id]).filter(Boolean);
+    const kinds = shuffle(pool.slice()).slice(0, 8);
+    /* v26 — 왼쪽 출구 기둥(24~70px) 뒤로 소품이 끼지 않도록, 소품은 기둥
+       오른쪽 여백(79px)부터 두 줄로 늘어놓는다. 소품 폭 30px의 절반이 15px이라
+       가장 왼쪽 소품의 왼쪽 끝이 81px = 기둥(70px)보다 11px 오른쪽에 선다. */
     const CLAW_ROW1 = [96, 148, 200, 252];   /* 앞줄 — 96-15 = 81px 부터 */
     const CLAW_ROW2 = [122, 174, 226, 278];  /* 뒷줄 — 반 칸 엇갈리게, 오른쪽 끝 293px */
-    kinds.forEach((k, i) => {
+    kinds.forEach((d, i) => {
       const back = i >= 4;
       this.pile.push({
-        d: CLAW_PRIZES[k],
+        d: d,
         x: (back ? CLAW_ROW2 : CLAW_ROW1)[i % 4],
         y: back ? 296 : 268,
         r: (i % 3 - 1) * 0.12,
@@ -24527,7 +25144,7 @@ const Claw = {
   drop() {
     if (this.phase !== 'idle') return;
     if (state.riff < this.cost) {
-      this.say('리프가 모자라요 · ' + this.cost + ' 리프 필요');
+      this.say('🎸 리프가 모자라요 · 한 번 ' + this.cost + ' 리프 필요');
       return;
     }
     state.riff -= this.cost;
@@ -24535,15 +25152,24 @@ const Claw = {
     const rv = document.getElementById('clawRiff');
     if (rv) rv.textContent = String(state.riff);
     try { updateRiffHud(); } catch (e) { }
-    this.phase = 'down'; this.t = 0; this.held = null;
+    this.phase = 'down'; this.t = 0; this.held = null; this.slipped = 0; this.slip = null;
     try { tone(320, 0.08, 'square', 0.02); } catch (e) { }
   },
 
-  say(t) { this.msg = t; this.msgT = 2.2; },
+  say(t) { this.msg = t; this.msgT = 2.4; },
 
   step(dt) {
     this.t += dt;
     if (this.msgT > 0) this.msgT -= dt;
+    /* 미끄러진 소품은 팔짝 튀었다가 제자리로 떨어진다 */
+    if (this.slip) {
+      this.slip.vy += 780 * dt;
+      this.slip.y += this.slip.vy * dt;
+      if (this.slip.y >= this.slip.gy) {
+        this.pile.push({ d: this.slip.d, x: this.slip.x, y: this.slip.gy, r: 0 });
+        this.slip = null;
+      }
+    }
     if (this.phase === 'idle') { this.x += (this.tx - this.x) * Math.min(1, dt * 12); return; }
     if (this.phase === 'down') {
       this.craneY = Math.min(176, this.craneY + dt * 210);
@@ -24552,15 +25178,25 @@ const Claw = {
     }
     if (this.phase === 'close') {
       if (this.t > 0.35) {
-        /* the claw closes on whatever sits under it */
+        /* 집게가 닫히며 바로 아래 소품을 문다 — 다만 물리면 절반은 미끄러진다 */
         const beneath = this.pile.filter(p => Math.abs(p.x - this.x) < 30);
         const pick = beneath.sort((a, b) => Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0];
         if (pick) {
           const dx = Math.abs(pick.x - this.x);
-          const p = dx < 9 ? 0.95 : dx < 17 ? 0.62 : dx < 25 ? 0.3 : 0.08;
-          if (Math.random() < p) {
-            this.held = pick;
-            this.pile = this.pile.filter(q => q !== pick);
+          if (dx < 26) {                       /* 집게 아래에 걸리는 거리 */
+            const roll = (typeof window !== 'undefined' && typeof window.__clawLuck === 'number') ? window.__clawLuck : Math.random();
+            if (roll < CLAW_SUCCESS) {
+              this.held = pick;
+              this.pile = this.pile.filter(q => q !== pick);
+              this.say('🎯 걸렸다! 조심조심… ');
+            } else {
+              /* v27.48 — 다롱 님: "위치가 맞아도 50%는 미끄러지게" */
+              this.pile = this.pile.filter(q => q !== pick);
+              this.slip = { d: pick, x: pick.x, y: pick.y, gy: pick.y, vy: -70 };
+              this.slipped = 1;
+              this.say('😵 아깝다! 집게에서 미끄러졌어요');
+              try { tone(248, 0.16, 'sawtooth', 0.02, 0.05, 150); } catch (e) { }
+            }
           }
         }
         this.phase = 'up'; this.t = 0;
@@ -24582,8 +25218,11 @@ const Claw = {
           this.held = null;
           try { sfxCheer(); } catch (e) { }
           if (!this.pile.length) this.reset();
+        } else if (this.slipped) {
+          this.say('😵 아깝다! 집게에서 미끄러졌어요 · ' + this.cost + ' 리프는 그대로 썼어요');
+          this.slipped = 0;
         } else {
-          this.say('아쉽다! 다음에 다시 도전해요');
+          this.say('🫥 집게가 허공을 지나갔어요 · 다음엔 소품 위로 맞춰 봐요');
         }
         this.phase = 'idle';
         this.tx = 160;
@@ -24605,7 +25244,7 @@ const Claw = {
     c.fillStyle = '#e7cfa6'; c.fillRect(10, 10, w - 20, 34);
     c.fillStyle = '#6b4a2e';
     c.font = '900 15px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('🧸 PICK CLAW', w / 2, 28);
+    c.fillText('🎸 PICK CLAW', w / 2, 28);
     c.fillStyle = '#d8c39c'; c.fillRect(10, 44, w - 20, 290);
     c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(14, 48, w - 28, 282);
     /* rail + crane */
@@ -24622,10 +25261,19 @@ const Claw = {
       c.lineTo(cx + s * (4 + 6 * open), cy + 40);
       c.stroke();
     }
-    /* the doll in the claw */
+    /* the prop in the claw */
     if (this.held) clawPrizeSprite(c, cx - 15, cy + 34, this.held.d, 30);
     /* pile */
     for (const p of this.pile) clawPrizeSprite(c, p.x - 15, p.y, p.d, 30);
+    /* v27.48 — 집게에서 미끄러지는 중인 소품 */
+    if (this.slip) {
+      c.save();
+      c.translate(this.slip.x, this.slip.y + 15);
+      c.rotate(Math.sin(this.slip.y / 16) * 0.22);
+      c.translate(-this.slip.x, -(this.slip.y + 15));
+      clawPrizeSprite(c, this.slip.x - 15, this.slip.y, this.slip.d, 30);
+      c.restore();
+    }
     /* chute */
     c.fillStyle = '#c2a578'; c.fillRect(24, 250, 46, 80);
     c.fillStyle = '#8a6a48'; c.fillRect(24, 250, 46, 6);
@@ -24634,7 +25282,7 @@ const Claw = {
       c.fillStyle = 'rgba(60,40,20,.85)';
       c.fillRect(20, 320, w - 40, 26);
       c.fillStyle = '#ffe9b8'; c.font = '900 11px system-ui,sans-serif';
-      c.fillText(this.msg.slice(0, 30), w / 2, 333);
+      c.fillText(this.msg.slice(0, 34), w / 2, 333);
     }
   },
 };
@@ -24749,7 +25397,7 @@ const ArcadeMenu = {
     const own = Claw.owned();
     const n = Object.keys(own).reduce((a, k) => a + own[k], 0);
     const el = document.getElementById('amClawCount');
-    if (el) el.textContent = n ? ('모은 상품 ' + n + '개 · 미니룸에서 꾸미기') : '미니룸을 꾸밀 인형·소품을 뽑아 보세요!';
+    if (el) el.textContent = n ? ('모은 소품 ' + n + '개 · 미니룸에서 꾸미기') : '음악 소품을 뽑아 미니룸을 꾸며 보세요!';
   },
   close() { if (typeof closeModal === 'function') closeModal(); },
   playPick() {
@@ -25615,7 +26263,7 @@ function runInteract(it) {
     case 'fight': openFight(); break;
     case 'hockey': openHockey(); break;      /* v27.35 — 피크 에어하키 부스 */
     case 'arcade2': openArcade(); break;
-    case 'claw': try { ArcadeMenu.playClaw(); } catch (e) { showDialog('인형뽑기', '픽 모양 인형이 잔뜩 들어 있어요! 🧸'); } break;
+    case 'claw': try { ArcadeMenu.playClaw(); } catch (e) { showDialog('소품뽑기', '음악 소품이 잔뜩 들어 있어요! 🎸'); } break;
     case 'prize':
       /* v19.3: 경품 카운터 — 하루 3번 랜덤 리프 */
       try { Prize.draw(); } catch (e) { showDialog('경품 카운터', '오늘의 경품을 뽑아 보세요! 🎁'); }
@@ -26221,6 +26869,22 @@ function drawShopChar(cv, it, emo) {
   c.setTransform(s, 0, 0, s, 0, 0);
   const W = cv.width / s, H = cv.height / s;
   drawChar(c, W / 2, H * 0.955, Object.assign({ dir: 'down', frame: 0, scale: 1.72 }, lookWithItem(it), { emo: emo || 'smile' }));
+  /* v27.48 — 펫 카드에서는 옆에 그 펫이 서 있다 */
+  if (it && it.cat === 'pet' && PET_PIX[it.pet]) {
+    try { petDraw(c, W / 2 + 16, H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left'); } catch (e) { }
+  }
+}
+/* 잡화점 카드의 펫 그림 */
+function petThumb(key, px) {
+  const rows = PET_PIX[key];
+  if (!rows) return null;
+  const cv = document.createElement('canvas');
+  cv.width = px; cv.height = Math.round(px * 1.34);
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const u = Math.min(cv.width / 15, cv.height / 14);
+  try { petDraw(c, cv.width / 2, cv.height - 5, key, u, 0, 0, 0, 'down'); } catch (e) { return null; }
+  return cv;
 }
 function renderShop() {
   const grid = $('shopGrid'), bal = $('shopBal'), balHome = $('shopBalHome');
@@ -26267,6 +26931,10 @@ function renderShop() {
         sw.className = 'si-swatch badge';
         sw.textContent = it.badge || '🎸';
         div.insertBefore(sw, div.firstChild.nextSibling);
+      } else if (it.cat === 'pet') {
+        /* v27.48 — 펫 카드에는 그 펫 도트를 그대로 */
+        const th = petThumb(it.pet, 112);
+        if (th) { th.className = 'si-thumb'; div.insertBefore(th, div.firstChild.nextSibling); }
       } else {
         const thumb = outfitThumb(it.spr, 112);
         if (thumb) {
@@ -26298,14 +26966,25 @@ function renderShopDetail() {
     buy.textContent = poor ? ('리프 부족 · ' + it.price) : ('구매하기 (' + it.price + ' 리프)');
     buy.classList.toggle('off', poor);
   }
-  if (eqb) { eqb.style.display = (owned && !on) ? '' : 'none'; eqb.textContent = it.cat === 'dye' ? '물들이기' : (it.cat === 'badge' ? '달기' : '입기'); }
-  if (off) { off.style.display = (owned && on) ? '' : 'none'; off.textContent = it.cat === 'dye' ? '기본색으로' : (it.cat === 'badge' ? '떼기' : '벗기'); }
+  if (eqb) {
+    eqb.style.display = (owned && !on) ? '' : 'none';
+    eqb.textContent = it.cat === 'dye' ? '물들이기' : (it.cat === 'badge' ? '달기' : (it.cat === 'pet' ? '데리고 다니기' : '입기'));
+  }
+  if (off) {
+    off.style.display = (owned && on) ? '' : 'none';
+    off.textContent = it.cat === 'dye' ? '기본색으로' : (it.cat === 'badge' ? '떼기' : (it.cat === 'pet' ? '보내기' : '벗기'));
+  }
   if (note) note.textContent = owned
-    ? (it.cat === 'dye' ? '지금 이 염색약을 쓰고 있어요.' : (it.cat === 'badge' ? '이 뱃지를 달고 있어요.' : (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.')))
-    : (it.cat === 'dye' ? '미리보기 — 사면 머리색이 이 색으로 바뀌어요.' : (it.cat === 'badge' ? '사면 이름표 옆에 달려요.' : '미리보기 중이에요.'));
+    ? (it.cat === 'dye' ? '지금 이 염색약을 쓰고 있어요.'
+      : (it.cat === 'badge' ? '이 뱃지를 달고 있어요.'
+        : (it.cat === 'pet' ? (on ? '이 펫과 함께 마을을 걸어다니고 있어요.' : '보유한 펫이에요 · 데리고 다닐 수 있어요.')
+          : (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.'))))
+    : (it.cat === 'dye' ? '미리보기 — 사면 머리색이 이 색으로 바뀌어요.'
+      : (it.cat === 'badge' ? '사면 이름표 옆에 달려요.'
+        : (it.cat === 'pet' ? '사면 졸졸 뒤따라와요 · 언제든 보내거나 다시 부를 수 있어요.' : '미리보기 중이에요.')));
   drawShopChar($('shopPrevBig'), it, 'smile');
   const cap = $('shopPrevCap');
-  if (cap) cap.textContent = '내 캐릭터';
+  if (cap) cap.textContent = it.cat === 'pet' ? '함께 다니는 모습' : '내 캐릭터';
 }
 function shopBuySel() {
   const it = shopSel ? SHOP_ITEMS[shopSel] : null;
@@ -26314,7 +26993,7 @@ function shopBuySel() {
   if (!r.ok) { toast('⚠ ' + r.msg); sfxBlip(); return null; }
   Shop.equip(it.id);
   addSparkle(player.x, player.y - 20);
-  toast('🛍 ' + it.name + ' 구매 완료! ' + it.price + ' 리프를 썼어요 · 바로 입었어요');
+  toast('🛍 ' + it.name + ' 구매 완료! ' + it.price + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? '바로 데리고 다녀요' : '바로 입었어요'));
   sfxCheer();
   return it;
 }
@@ -27640,6 +28319,7 @@ function wireUi() {
   bindTap($('shopGoCoordi'), () => shopGo('coordi'));
   bindTap($('shopGoDye'), () => shopGo('dye'));
   bindTap($('shopGoBadge'), () => shopGo('badge'));
+  bindTap($('shopGoPet'), () => shopGo('pet'));
   /* v17: sitting shows a [일어나기] card — always get up without hunting for [액션] */
   bindTap($('sitStand'), () => { if (player.sitting) standUp(); });
   bindTap($('sheetClose'), closeModal);
@@ -27654,11 +28334,15 @@ function wireUi() {
   bindTap($('sdBuy'), () => { const it = shopBuySel(); if (it) renderShop(); });
   bindTap($('sdEquip'), () => {
     const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
-    Shop.equip(it.id); toast('✔ ' + it.name + ' 입었어요!'); renderShop(); renderPreview(); sfxBlip();
+    Shop.equip(it.id);
+    toast('✔ ' + it.name + (it.cat === 'pet' ? ' 데리고 다녀요!' : ' 입었어요!'));
+    renderShop(); renderPreview(); sfxBlip();
   });
   bindTap($('sdTakeOff'), () => {
     const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
-    Shop.unequip(it.cat); toast(it.name + '을(를) 벗었어요'); renderShop(); renderPreview(); sfxBlip();
+    Shop.unequip(it.cat);
+    toast(it.cat === 'pet' ? (it.name + ' 보내줬어요') : (it.name + '을(를) 벗었어요'));
+    renderShop(); renderPreview(); sfxBlip();
   });
   bindTap($('sdClose'), () => { shopSel = null; renderShop(); sfxBlip(); });
   bindTap($('lbClose'), closeModal);
@@ -29627,8 +30311,58 @@ window.__pxw = {
     ui: () => GardenUI,
     saved: () => Garden.payload(),
     sync: () => Garden.syncMine(),
+    /* v27.48 — 확장 · 스프링클러 · 황금 씨앗 */
+    slots: () => Garden.slots(),
+    sprinkler: () => Garden.sprinkler(),
+    unlockCost: () => Garden.unlockCost(),
+    buySlots: () => Garden.buySlots(),
+    buySprinkler: () => Garden.buySprinkler(),
+    waterAll: () => Garden.waterAll(),
+    crops: () => GARDEN_CROPS.map(c => ({ id: c.id, name: c.name, seed: c.seed, harvest: c.harvest, min: c.min, rare: !!c.rare })),
+    spots: () => {
+      const hb = BUILDING_BY_SCENE.home; if (!hb) return [];
+      const f = Garden.houseFront(hb);
+      return Garden.villageSpots(f.cx, f.cy, f.w, Garden.slots());
+    },
+    uiOpen: (i, m) => { GardenUI.open(i | 0, m || 'seed'); },
+    uiMode: () => GardenUI.mode,
+    growHtml: () => (document.getElementById('gdGrow') || {}).innerHTML || '',
   },
   miniroomRefresh: () => MiniRoomNet.refresh(),
+  /* v27.48 — 🐾 펫 */
+  pet: {
+    items: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'pet').map(it => ({ id: it.id, name: it.name, price: it.price, key: it.pet, owned: Shop.has(it.id), on: Shop.equippedIn('pet') === it.id })),
+    id: () => Pet.id(),
+    key: () => Pet.keyOf(),
+    has: () => Pet.has(),
+    hidden: () => Pet.hidden(),
+    at: () => ({ x: +Pet.x.toFixed(1), y: +Pet.y.toFixed(1), scene: Pet.scene, moving: Pet.moving, dir: Pet.dir }),
+    buy: (id) => Shop.buy(id),
+    equip: (id) => Shop.equip(id),
+    off: () => Shop.unequip('pet'),
+    sync: () => Pet.sync(),
+    pix: () => Object.keys(PET_PIX),
+    stored: () => { try { return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null'); } catch (e) { return null; } },
+    roomPet: () => { try { return MiniRoomNet.byNick[MiniRoomNet.myNick()] ? MiniRoomNet.byNick[MiniRoomNet.myNick()].avatar.pet : null; } catch (e) { return null; } },
+  },
+  /* v27.48 — 🎸 소품뽑기 (한 번 50리프 · 성공 50%) */
+  claw: {
+    open: () => Claw.open(), close: () => Claw.close(),
+    cost: () => Claw.cost, success: () => CLAW_SUCCESS,
+    drop: () => Claw.drop(), move: (d) => Claw.move(d | 0),
+    phase: () => Claw.phase,
+    x: () => Claw.x, tx: () => Claw.tx, held: () => (Claw.held ? Claw.held.d.id : null),
+    pile: () => Claw.pile.map(p => ({ id: p.d.id, x: p.x, y: p.y })),
+    pool: () => CLAW_PILE_POOL.slice(),
+    prizes: () => CLAW_PRIZES.map(d => ({ id: d.id, name: d.name })),
+    msg: () => Claw.msg,
+    slip: () => (Claw.slip ? Claw.slip.d.id : null),
+    owned: () => Claw.owned(),
+    /* 검수용: 집게를 특정 소품 위로 바로 옮긴다 */
+    aim: (id) => { const p = Claw.pile.find(q => q.d.id === id); if (!p) return false; Claw.x = Claw.tx = p.x; return true; },
+    /* 검수용: 확률을 고정해 성공/실패를 한 번씩 본다 */
+    luck: (v) => { window.__clawLuck = v; },
+  },
   /* v27.38 — ☕ 토리 카페 · 커피(거대·미니) · 초콜릿(물체 변신) 버프 */
   cafe: {
     open: () => Cafe.open(), close: () => closeModal(),
