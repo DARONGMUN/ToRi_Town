@@ -4707,13 +4707,42 @@ const HOUSE_KEY = 'pixelmusic.house.v1';
 
 const House = {
   _id: null,
+  /* v27.33 — 리프 가격이 없던 v27 이전부터 쓰던 외관 3종(크림·민트·라벤더).
+     v27 에서 민트 300·라벤더 400 이 붙었지만, 그 전에 이미 내 집으로 쓰던
+     기기는 그대로 인정한다(Leaf.ensure 의 옛 사용자 배려). */
+  LEGACY_FREE: { cream: 1, mint: 1, violet: 1 },
+  /* v27.33 — 값이 있는데 아직 사지 않은 외관인가.  다롱 님(#11427) "새로고침을
+     해도 적용버튼이 있어서 미보유 상태로 바꿔줘!" — 집 외관이 어떤 경로로든
+     '적용만' 남으면 아래 load() 가 그 외관을 내 집으로 계속 쓰고,
+     Leaf.ensure() 가 보유로 올려 주던 것이 원인이었다. */
+  paidUnowned(id) {
+    try {
+      if (!id) return false;
+      if (typeof LEAF_HOUSES === 'undefined' || typeof Leaf === 'undefined') return false;
+      if (!(LEAF_HOUSES[id] > 0)) return false;
+      if (this.LEGACY_FREE[id]) return false;
+      return !Leaf.has('house', id);
+    } catch (e) { return false; }
+  },
   load() {
-    if (this._id) return this._id;
+    if (this._id) {
+      if (this.paidUnowned(this._id)) this.bootHeal(this._id);
+      return this._id;
+    }
     let id = null;
     try { id = localStorage.getItem(HOUSE_KEY); } catch (e) { }
     if (!HOUSE_STYLE_MAP[id]) id = HOUSE_STYLES[0].id;
+    if (this.paidUnowned(id)) { this.bootHeal(id); id = HOUSE_STYLES[0].id; }
     this._id = id;
     return id;
+  },
+  /* 안 산 유료 외관이 적용 중이면 기본 크림으로 되돌려 저장한다.
+     (산 외관은 Leaf 에 보유가 남아 있으므로 이 길로 오지 않는다) */
+  bootHeal(id) {
+    this.healedFrom = id;
+    this._id = HOUSE_STYLES[0].id;
+    try { localStorage.setItem(HOUSE_KEY, this._id); } catch (e) { }
+    return this._id;
   },
   style() { return HOUSE_STYLE_MAP[this.load()] || HOUSE_STYLES[0]; },
   apply(id) {
@@ -13632,6 +13661,52 @@ function maybeRefundBlueHouse() {
   return true;
 }
 
+/* v27.33 — 다롱 님(#11427): "지금 새로고침을 해도 적용버튼이 있어서 미보유 상태로
+   바꿔줘!"  은색(500리프)을 사지 않았는데 내 집이 은색이 되고, 새로고침을 해도
+   '보유(적용)' 로 남아 있던 상태를 닉네임 '배토리' 에서 딱 한 번 정리한다.
+   · Leaf 보유 목록에서 'silver' 를 뺀다(리프 잔액은 건드리지 않는다 — 이미 결제된 기록이 없다).
+   · 적용 중이던 은색은 원래 쓰던 블루로 되돌리고(블루를 안 가졌으면 기본 크림),
+     마을 장면과 미니룸 저장(house_style)에도 올린다.
+   · 가드 키(tori.fix.silverhouse.v1)는 ACCT_KEYS 에도 올라가 다른 폰에서 불러와도
+     두 번 정리하지 않는다. */
+const SILVER_FIX_KEY = 'tori.fix.silverhouse.v1';
+function maybeFixSilverHouse() {
+  if (state.name !== '배토리') return false;
+  let done = false;
+  try { done = localStorage.getItem(SILVER_FIX_KEY) === '1'; } catch (e) { done = false; }
+  if (done) return false;
+  let owned = false;
+  try { owned = Leaf.has('house', 'silver'); } catch (e) { owned = false; }
+  let stored = '';
+  try { stored = localStorage.getItem(HOUSE_KEY) || ''; } catch (e) { }
+  /* House.bootHeal 이 먼저 크림으로 되돌렸을 수 있으므로 그 기록도 함께 본다 */
+  const applied = (stored === 'silver') || (House.healedFrom === 'silver');
+  if (!owned && !applied) return false;
+  let changed = false;
+  if (owned) {
+    try {
+      const d = Leaf.load();
+      const i = d.house.indexOf('silver');
+      if (i >= 0) { d.house.splice(i, 1); Leaf.save(); changed = true; }
+    } catch (e) { }
+  }
+  if (applied) {
+    let target = HOUSE_STYLES[0].id;                 /* 기본 크림(무료) */
+    try { if (Leaf.has('house', 'blue')) target = 'blue'; } catch (e) { }
+    try {
+      House._id = target;
+      House.healedFrom = '';
+      localStorage.setItem(HOUSE_KEY, target);
+      changed = true;
+      if (typeof rebuildScene === 'function') rebuildScene('plaza');
+      if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave();
+    } catch (e) { }
+  }
+  if (!changed) return false;
+  try { localStorage.setItem(SILVER_FIX_KEY, '1'); } catch (e) { }
+  return true;
+}
+
 /* v14 (사용자 요청): 배토리 님의 리프를 한 번만 되돌려 준다.
    리프는 기기에만 저장되므로, 이 기기에서 배토리로 접속했고 아직 복구한 적이
    없으며 리프가 500 미만이면 500 으로 올린다. 이후 구매·보상에는 손대지 않는다. */
@@ -22253,6 +22328,17 @@ function enterWorld() {
       } catch (e) { }
     }, 2600);
   }
+  /* v27.33 — 사지 않은 은색 외관이 적용·보유로 남아 있던 것을 한 번만 정리 */
+  if (maybeFixSilverHouse()) {
+    toast('🏠 은색 외관을 미보유 상태로 되돌렸어요', 4000);
+    Chat.add('안내', '🏠 사지 않은 은색 외관을 정리했어요. 내 집은 원래 쓰던 외관으로 돌아갔어요.', false);
+    /* 서버(town_accounts)에 저장된 계정이면 정리된 상태를 그대로 올린다 */
+    setTimeout(() => {
+      try {
+        if (typeof Account !== 'undefined' && Account.me && Account.me.nick === state.name && !Account.paused) Account.pushNow();
+      } catch (e) { }
+    }, 2600);
+  }
   updateRiffHud(true);
 }
 
@@ -23132,7 +23218,12 @@ function buildStaticLinks() {
 }
 
 /* ---------- house exterior ---------- */
-function openHouseModal() { renderHouseStyles(); openModal('houseModal'); }
+function openHouseModal() {
+  /* v27.33 — 지난번에 열린 확인창이 남아 있으면 먼저 닫고 연다 */
+  try { HouseAsk.t = 0; HouseAsk.close(); } catch (e) { }
+  renderHouseStyles();
+  openModal('houseModal');
+}
 function renderHouseStyles() {
   const box = $('houseGrid');
   if (!box) return;
@@ -23165,7 +23256,10 @@ function renderHouseStyles() {
     card.appendChild(badge);
     if (!owned) card.classList.add('locked');
     card.onclick = () => {
-      if (!owned) {
+      /* v27.33 — 그린 뒤에 보유가 바뀌었을 수 있으므로 누를 때 다시 본다.
+         안 산 유료 외관은 이 자리에서도 절대 적용하지 않는다. */
+      const mine = !price || Leaf.has('house', st.id);
+      if (!mine) {
         /* v27.21 — 바로 결제하지 않고 확인창을 거친다 */
         HouseAsk.ask(st.id, () => {
           House.apply(st.id);
@@ -23192,16 +23286,25 @@ function renderHouseStyles() {
      [취소] [구매하기] 가운데 구매하기를 눌렀을 때만 Leaf.buy 로 리프가 나간다.
    · 이미 가진 외관은 이 창을 거치지 않고 바로 적용된다. */
 const HouseAsk = {
-  open_: false, id: '', onBuy: null,
+  open_: false, id: '', onBuy: null, t: 0,
 
   el() { return document.getElementById('houseAsk'); },
   won(n) { return String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); },
+  /* v27.33 — 창이 열린 그 탭의 뒤따르는 click(터치 고스트클릭)이 [구매하기]나
+     바탕에 떨어져 확인도 못 하고 결제되거나 창이 바로 닫히던 문제.
+     열린 뒤 0.4초는 누름을 받지 않는다. */
+  settling() {
+    const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    return (now - (this.t || 0)) < 400;
+  },
 
   ask(id, onBuy) {
     const price = LEAF_HOUSES[id] || 0;
     const st = HOUSE_STYLE_MAP[id] || { name: id, desc: '' };
     if (!price || price <= 0 || Leaf.has('house', id)) {
-      Leaf.grant('house', id);
+      /* v27.33 — 무료 외관만 여기서 보유로 올린다.  유료 외관은 이미 가진
+         경우뿐이므로 grant 할 것이 없다. */
+      if (!price || price <= 0) Leaf.grant('house', id);
       if (onBuy) onBuy();
       return;
     }
@@ -23229,11 +23332,13 @@ const HouseAsk = {
     }
     box.hidden = false;
     this.open_ = true;
+    this.t = (typeof performance !== 'undefined') ? performance.now() : Date.now();
     try { sfxBlip(); } catch (e) { }
   },
 
   buy() {
     if (!this.open_) return;
+    if (this.settling()) return;
     const id = this.id, cb = this.onBuy;
     const price = LEAF_HOUSES[id] || 0;
     if (state.riff < price) {
@@ -23254,6 +23359,7 @@ const HouseAsk = {
 
   close() {
     if (!this.open_) return;
+    if (this.settling()) return;
     this.open_ = false;
     const box = this.el();
     if (box) box.hidden = true;
@@ -24463,7 +24569,14 @@ const Leaf = {
       if (!id) return;
       if (d[kind].indexOf(id) < 0) { d[kind].push(id); changed = true; }
     };
-    try { add('house', House.load()); } catch (e) { }
+    /* v27.33 — 내 집 외관은 '값이 없던 시절부터 쓰던 3종'만 그대로 인정한다.
+       예전에는 적용 중인 외관을 무엇이든 보유로 올려 줘서, 어떤 경로로든 유료
+       외관(은색·금색·블루·레드·블랙·화이트)이 적용만 남으면 새로고침해도 계속
+       '적용/보유'로 보였다.  다롱 님(#11427)이 짚은 바로 그 자국이다. */
+    try {
+      const cur = House.load();
+      if (House.LEGACY_FREE[cur]) add('house', cur);
+    } catch (e) { }
     try {
       const room = MiniRoom.load();
       add('theme', room.theme);
@@ -24646,15 +24759,21 @@ const Jukebox = {
    · 주크박스 곡은 [▶ 미리듣기]로 먼저 들어 볼 수 있고, 취소하면 방의 원래 곡으로 돌아간다.
    · 이미 보유한 항목은 이 창을 거치지 않고 바로 적용된다. */
 const LeafAsk = {
-  open_: false, kind: '', id: '', onBuy: null, prevBgm: '', preview: false,
+  open_: false, kind: '', id: '', onBuy: null, prevBgm: '', preview: false, t: 0,
 
   el() { return document.getElementById('mrAsk'); },
   won(n) { return String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); },
+  /* v27.33 — 집 외관 확인창과 같은 이유.  미니룸 확인창도 열린 그 탭의 고스트클릭이
+     [구매]에 떨어지면 확인도 없이 결제됐다. */
+  settling() {
+    const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    return (now - (this.t || 0)) < 400;
+  },
 
   ask(kind, id, onBuy) {
     const price = Leaf.price(kind, id);
     /* 무료·이미 가진 것은 그냥 쓴다 */
-    if (!price || price <= 0 || Leaf.has(kind, id)) { Leaf.grant(kind, id); if (onBuy) onBuy(); return; }
+    if (!price || price <= 0 || Leaf.has(kind, id)) { if (!price || price <= 0) Leaf.grant(kind, id); if (onBuy) onBuy(); return; }
     const box = this.el();
     if (!box) return;
     this.kind = kind; this.id = id; this.onBuy = onBuy || null;
@@ -24685,6 +24804,7 @@ const LeafAsk = {
     if (pv) { pv.style.display = (kind === 'bgm') ? '' : 'none'; pv.textContent = '▶ 미리듣기'; }
     box.hidden = false;
     this.open_ = true;
+    this.t = (typeof performance !== 'undefined') ? performance.now() : Date.now();
     try { sfxBlip(); } catch (e) { }
     /* 곡은 사기 전에 들어 볼 수 있게 — 취소하면 원래 곡으로 돌아간다 */
     if (kind === 'bgm') {
@@ -24696,6 +24816,7 @@ const LeafAsk = {
 
   togglePreview() {
     if (!this.open_ || this.kind !== 'bgm') return;
+    if (this.settling()) return;
     const pv = document.getElementById('maPrev');
     this.preview = !this.preview;
     if (this.preview) {
@@ -24710,6 +24831,7 @@ const LeafAsk = {
 
   buy() {
     if (!this.open_) return;
+    if (this.settling()) return;
     const kind = this.kind, id = this.id, cb = this.onBuy;
     const price = Leaf.price(kind, id);
     const ok = Leaf.buy(kind, id);
@@ -24728,6 +24850,7 @@ const LeafAsk = {
 
   close(keepSound) {
     if (!this.open_) return;
+    if (!keepSound && this.settling()) return;
     this.open_ = false;
     const box = this.el();
     if (box) box.hidden = true;
@@ -25028,6 +25151,7 @@ const ACCT_KEYS = [
   'pixelmusic.deco.v2',       /* 방 꾸미기 도구 상태 */
   'pixelmusic.sheets.v1',     /* 찾은 악보 */
   'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
+  'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
 ];
 
 function acctHex(bytes) {
