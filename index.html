@@ -11062,25 +11062,57 @@ function buildManggakChart(inst, style, mode) {
   return notes;
 }
 
+/* v27.31 — 롱노트 꼬리가 같은 칸의 다음 노트를 덮어 버리던 것.
+   다롱 님: "긴 노트 다음 그 칸에 짧은 노트 나올 때 긴노트 꼬리(?)가 겹쳐서 나오는데
+   그래서 살짝 헷갈리더라고!"
+   꼬리 끝(t + dur)과 같은 칸의 다음 노트(t) 사이에 최소 RH_TAIL_GAP(0.22초 ≈ 화면
+   25~35px)을 두고 꼬리를 먼저 끊는다.  자리가 0.12초도 안 남으면 꼬리 없이 짧은
+   노트로 바꾼다 (같은 칸에서 누른 채 다음 노트를 칠 수는 없으니까 손맛도 같이 좋아진다).
+   곡(괴인·망각선) · 방식(피아노타일·6프렛·터치믹스·슈퍼스타) 모두 차트를 만든 뒤
+   여기서 한 번에 다듬으므로 그리는 쪽(꼬리)과 판정 쪽(누르는 끝)이 같은 값을 쓴다. */
+const RH_TAIL_GAP = 0.22;
+const RH_TAIL_MIN = 0.12;
+function clampLongTails(notes) {
+  if (!notes || !notes.length) return notes;
+  const lanes = new Map();
+  for (const n of notes) {
+    const k = n.lane | 0;
+    let a = lanes.get(k);
+    if (!a) { a = []; lanes.set(k, a); }
+    a.push(n);
+  }
+  for (const a of lanes.values()) {
+    if (a.length < 2) continue;
+    a.sort((x, y) => x.t - y.t);
+    for (let i = 0; i < a.length - 1; i++) {
+      const n = a[i], nx = a[i + 1];
+      if (!(n.dur > 0.05)) continue;
+      const room = nx.t - n.t - RH_TAIL_GAP;
+      if (n.dur > room) n.dur = (room >= RH_TAIL_MIN) ? Math.round(room * 1000) / 1000 : 0;
+    }
+  }
+  return notes;
+}
+
 function buildChart(inst, mode, style) {
   const st = style || (typeof RH !== 'undefined' && RH.style) || RhythmStyle.pick;
   /* v27.22 — 고른 곡이 「망각선」이면 그 곡의 채보를 먼저 쓴다 */
   const song = (typeof RH !== 'undefined' && RH.song) || (typeof RhythmSong !== 'undefined' ? RhythmSong.pick : 'goyin');
   if (song === 'manggak') {
     const mg = buildManggakChart(inst, st, mode);
-    if (mg && mg.length > 8) return mg;
+    if (mg && mg.length > 8) return clampLongTails(mg);
   }
   /* v25.8: the stems first — then the old onset chart, then the synth net */
   const stem = buildStemChart(inst, mode);
   if (stem && stem.length > 8) {
     stem.sort((a, b) => a.t - b.t);
-    return fitChartToStyle(stem, inst, st);
+    return clampLongTails(fitChartToStyle(stem, inst, st));
   }
   /* v19: the real song first — the old seeded chart is only the offline net */
   const live = (() => { try { return buildChartFromOnsets(inst, mode); } catch (e) { return null; } })();
   if (live && live.length > 8) {
     live.sort((a, b) => a.t - b.t);
-    return fitChartToStyle(live, inst, st);
+    return clampLongTails(fitChartToStyle(live, inst, st));
   }
   const rng = seeded(SEED[inst] || 7);
   const notes = [];
@@ -11160,7 +11192,7 @@ function buildChart(inst, mode, style) {
     const clash = out.some(o => o.lane === n.lane && Math.abs(o.t - n.t) < (n.dur ? 0.3 : 0.2) && (o.dur || 0) < 0.01 && n.dur < 0.01);
     if (!clash) out.push(n);
   }
-  return fitChartToStyle(out, inst, st);
+  return clampLongTails(fitChartToStyle(out, inst, st));
 }
 
 /* ---------- leaderboard (v27.22 — 곡 2 × 파트 4 × 스타일 4 = 순위표 32개) ----------
