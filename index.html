@@ -2254,6 +2254,70 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .gd-btn:active{transform:translateY(2px);box-shadow:none;}
 .gd-btn.pri{background:linear-gradient(180deg,#ffe6a8,#f0b552);border-color:#a8792f;color:#4a2f12;}
 
+/* ---- 5) v27.38 ☕ 토리 카페 · 커피(거대·미니) · 초콜릿(물체 변신) 버프 ---- */
+.cf-card{width:min(430px,100%);}
+.cf-body{display:flex;flex-direction:column;gap:8px;}
+.cf-top{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:900;color:var(--brown2);}
+.cf-top b{color:#b5731c;font-size:12.5px;}
+.cf-top .cf-now{margin-left:auto;font-size:9.5px;color:#2f7a46;}
+.cf-list{display:flex;flex-direction:column;gap:7px;}
+.cf-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+  background:linear-gradient(180deg,#fdf8ea,#f5e8cf);border:2px solid var(--brown3);border-radius:13px;
+  padding:9px 10px;font:inherit;color:var(--brown);cursor:pointer;touch-action:manipulation;
+  box-shadow:0 3px 0 rgba(59,51,40,.16);}
+.cf-item:active{transform:translateY(2px);background:#fff2d6;box-shadow:none;}
+.cf-item.poor{opacity:.55;}
+.cf-item.on{border-color:#c98a2e;box-shadow:0 0 0 2px rgba(255,196,90,.55),0 3px 0 rgba(59,51,40,.16);}
+.cf-ic{font-size:24px;line-height:1;flex:0 0 auto;font-family:'Noto Color Emoji','Apple Color Emoji',sans-serif;}
+.cf-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.cf-tx b{font-size:12.5px;font-weight:900;}
+.cf-tx small{font-size:9.5px;color:var(--brown2);line-height:1.35;}
+.cf-cost{font-size:10.5px;font-weight:900;color:#8a5f3d;white-space:nowrap;background:#fff6e2;
+  border:1.5px solid #d8c39a;border-radius:999px;padding:4px 8px;}
+.cf-note{font-size:9.5px;line-height:1.55;color:var(--brown2);background:rgba(255,255,255,.5);
+  border-radius:10px;padding:7px 9px;}
+.cf-note b{color:#b5731c;}
+.cf-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.cf-pick button{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fdf8ea;
+  border:2px solid var(--brown3);border-radius:12px;padding:8px 4px;font:inherit;font-size:9.5px;
+  font-weight:900;color:var(--brown);cursor:pointer;touch-action:manipulation;}
+.cf-pick button:active{transform:translateY(2px);background:#fff2d6;}
+.cf-pick .cp-em{font-size:20px;line-height:1;font-family:'Noto Color Emoji','Apple Color Emoji',sans-serif;}
+.cf-btns{display:flex;gap:6px;}
+.cf-btns button{flex:1;background:var(--cream2);border:2px solid var(--brown);border-radius:999px;
+  color:var(--brown);font:inherit;font-size:11px;font-weight:900;padding:8px 10px;cursor:pointer;
+  box-shadow:0 3px 0 rgba(59,51,40,.28);touch-action:manipulation;}
+.cf-btns button:active{transform:translateY(2px);box-shadow:none;}
+
+/* 버프 알약 — 오른쪽 위 HUD 아래에 뜬다 */
+#buffPill{display:none;align-items:center;gap:6px;background:linear-gradient(180deg,#fff3d4,#f2d79a);
+  border:2.5px solid #8a5f2e;border-radius:999px;padding:3px 6px 3px 9px;
+  box-shadow:0 3px 0 rgba(59,51,40,.3),0 0 14px rgba(255,205,110,.55);
+  color:#5a3a12;font-weight:900;white-space:nowrap;pointer-events:auto;}
+#buffPill.show{display:inline-flex;}
+#buffPill .bf-ic{font-size:14px;line-height:1;font-family:'Noto Color Emoji','Apple Color Emoji',sans-serif;}
+#buffPill .bf-tx{display:flex;flex-direction:column;line-height:1.12;}
+#buffPill .bf-tx b{font-size:10px;letter-spacing:.2px;}
+#buffPill .bf-tx small{font-size:9px;color:#8a5f2e;font-variant-numeric:tabular-nums;font-weight:900;}
+#buffPill .bf-clear{background:var(--cream);border:2px solid #8a5f2e;border-radius:999px;
+  color:#5a3a12;font:inherit;font-size:9.5px;font-weight:900;padding:4px 8px;cursor:pointer;
+  touch-action:manipulation;box-shadow:0 2px 0 rgba(59,51,40,.25);}
+#buffPill .bf-clear:active{transform:translateY(2px);box-shadow:none;}
+
+/* ---- 6) v27.38 ToRi's Pick! 진짜 전체화면 (머리글·게임 탭 없이 iframe 이 화면을 꽉) ---- */
+#arcadeModal .modal-card{padding:0;height:100%;max-height:100dvh;background:#08050f;}
+#arcadeModal .ap-tabs{display:none;}
+#arcadeModal .modal-body{padding:0;gap:0;background:#08050f;}
+#arcadeModal .arcadeframe{flex:1 1 auto;width:100%;height:auto;border:0;border-radius:0;box-shadow:none;
+  aspect-ratio:auto;max-height:none;min-height:0;}
+#arcadeModal .ap-bar{display:flex;align-items:center;gap:6px;flex:0 0 auto;
+  padding:5px max(8px,env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));
+  background:linear-gradient(180deg,rgba(26,16,44,.96),rgba(8,5,15,1));
+  border-top:2px solid rgba(255,140,225,.45);box-shadow:0 -6px 18px rgba(255,110,210,.18);}
+#arcadeModal .ap-bar .am-btn{flex:0 0 auto;font-size:10.5px;padding:6px 12px;border-radius:999px;}
+#arcadeModal .ap-bar .ap-out{margin-left:auto;flex:0 0 auto;font-size:11px;padding:5px 10px;border-radius:999px;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
+
 </style>
 </head>
 <body>
@@ -2291,6 +2355,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <button class="round-btn" id="shopBtn" title="잡화점 코디" style="display:none"><span>🛍</span></button>
         <button class="round-btn" id="instBtn" title="악기 연주" style="display:none"><span>🎛</span></button>
         <button class="round-btn" id="arcadeBtn" title="게임 선택" style="display:none"><span>🕹️</span></button>
+        <!-- v27.38 · 카페 안에서 메뉴 바로 열기 -->
+        <button class="round-btn" id="cafeBtn" title="카페 메뉴" style="display:none"><span>☕</span></button>
         <button class="round-btn" id="roomBtn" title="내 미니룸" style="display:none"><span>🏠</span></button>
       </div>
       <div id="soundPop" class="sound-pop">
@@ -2321,6 +2387,12 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <!-- v25.12 — 서울 실시간 날씨 (다롱 님: "날씨가 동기화되는게 가능할까?") -->
       <button id="wxPill" class="wx-pill" title="서울 실시간 날씨">🌤️ 날씨 …</button>
       <button class="mini-pill" id="exitBtn">↩ 마을로</button>
+      <!-- v27.38 · 지금 걸린 카페 버프 (남은 시간 + 원래대로) -->
+      <div id="buffPill" aria-hidden="true">
+        <span class="bf-ic" id="bfIc">☕</span>
+        <span class="bf-tx"><b id="bfName">거대 아메리카노</b><small id="bfTime">1:30</small></span>
+        <button class="bf-clear" id="bfClear">원래대로</button>
+      </div>
     </div>
 
     <button id="enterCard">
@@ -2789,23 +2861,20 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 
   <!-- arcade modal -->
   <div class="modal" id="arcadeModal">
-    <div class="modal-card" style="width:min(520px,100%)">
-      <div class="modal-head">
-        <div><h2>🕹️ ToRi's Pick!</h2><div class="sub">픽을 던져 관객을 모으는 리듬 액션</div></div>
-        <div class="grow"></div>
-        <button class="xbtn" id="arcadeClose">닫기 ✕</button>
-      </div>
+    <div class="modal-card">
       <div class="modal-body">
-        <div class="arcade-menu">
-          <button class="am-btn" id="arcadeListBtn">◀ 메뉴</button>
+        <!-- v27.38 — 다롱 님이 "게임 이름들 없이 전체화면"이라고 해서 게임 전환 탭은 숨기고
+             아래 작은 바로 [◀ 메뉴]·[↗]·[닫기 ✕]만 남긴다 (게임은 iframe이 화면을 꽉 채운다) -->
+        <div class="arcade-menu ap-tabs" aria-hidden="true">
           <button class="am-btn sel" id="amPick">🎯 ToRi's Pick!</button>
           <button class="am-btn" id="amFight">🤜 ToRi FIGHT</button>
           <button class="am-btn" id="amHockeyM">🏒 PICK HOCKEY</button>
         </div>
         <div class="arcadeframe"><iframe id="arcadeFrame" allow="autoplay;fullscreen" title="ToRi's Pick!"></iframe></div>
-        <div class="arcade-actions">
-          <span class="arcade-note">여기서 바로 플레이하거나 새 창에서 크게 즐겨요.</span>
-          <a class="yt-link" id="arcadeOpen" href="https://darongmun.github.io/tori-pick/" target="_blank" rel="noopener">↗ 새 창으로 열기</a>
+        <div class="arcade-actions ap-bar">
+          <button class="am-btn" id="arcadeListBtn">◀ 메뉴</button>
+          <a class="yt-link ap-out" id="arcadeOpen" href="https://darongmun.github.io/tori-pick/" target="_blank" rel="noopener" title="새 창으로 열기">↗</a>
+          <button class="am-btn" id="arcadeClose">닫기 ✕</button>
         </div>
       </div>
     </div>
@@ -2907,6 +2976,22 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <button class="xbtn" id="gdClose">닫기 ✕</button>
       </div>
       <div class="modal-body gd-body" id="gdBody"></div>
+    </div>
+  </div>
+
+  <!-- v27.38 · ☕ 토리 카페 — 커피(거대·미니) · 초콜릿(물체 변신) 버프 -->
+  <div class="modal" id="cafeModal">
+    <div class="modal-card cf-card">
+      <div class="modal-head">
+        <div><h2>☕ 토리 카페</h2><div class="sub">한 잔에 50 리프 · 버프는 90초</div></div>
+        <div class="grow"></div>
+        <button class="xbtn" id="cafeClose">닫기 ✕</button>
+      </div>
+      <div class="modal-body cf-body">
+        <div class="cf-top">내 리프 <b id="cafeRiff">0</b><span class="cf-now" id="cafeNow"></span></div>
+        <div class="cf-list" id="cafeList"></div>
+        <div class="cf-note" id="cafeNote">의자에 앉아 주문하면 한 모금 마시는 모습이 보여요. 버프는 언제든 <b>원래대로</b>로 풀 수 있어요.</div>
+      </div>
     </div>
   </div>
 
@@ -5323,6 +5408,14 @@ const BUILDINGS = [
     accent: '#6ff0ff', window: '#bff6ff', sign: 'GAME ZONE',
   },
   {
+    /* v27.38 — 다롱 님: "카페 하나 만들어서 앉아서 커피마시기, 초콜릿 먹기".
+       영화관(23~31)과 GAME ZONE(43~51) 사이의 빈 자리(x 34~41)에 앉힌다. */
+    id: 'cafe', scene: 'cafe', name: '토리 카페', sub: 'TORI CAFE', icon: '☕',
+    x: 34, y: 2, w: 8, h: 7, kind: 'cafe',
+    wall: '#eddfc4', wall2: '#dccdae', trim: '#8a6a4a', roof: '#b0794c',
+    accent: '#c9a06a', window: '#ffe9c9', sign: 'TORI CAFE',
+  },
+  {
     id: 'studio', scene: 'studio', name: '작업실', sub: 'STUDIO', icon: '🎧',
     x: 3, y: 15, w: 8, h: 6, kind: 'studio',
     wall: '#474258', wall2: '#373246', trim: '#232030', roof: '#2e2a3b',
@@ -5890,6 +5983,48 @@ function drawBuilding(c, b) {
     // open sign
     px(c, x + w / 2 + 22, y + 36, 22, 10, '#2a1f38');
     signText(c, 'OPEN', x + w / 2 + 33, y + 43, '#8ef0c4', 5.5);
+  } else if (b.kind === 'cafe') {
+    /* v27.38 · ☕ 토리 카페 — 포근한 크림·우드 톤 (다롱 님: "카페 하나 만들어서
+       앉아서 커피마시기, 초콜릿 먹기") */
+    // wooden name board
+    px(c, x + 10, y + 21, w - 20, 12, '#6b472e');
+    px(c, x + 10, y + 21, w - 20, 2, '#8a5f3d');
+    px(c, x + 10, y + 31, w - 20, 2, '#4e3323');
+    signText(c, 'TORI CAFE', x + w / 2, y + 30, '#fff2d6', 7);
+    // cream & coffee striped awning with scalloped hem
+    for (let i = 0; i < 10; i++) px(c, x + 6 + i * (w - 12) / 10, y + 33, (w - 12) / 10, 9, i % 2 ? '#efe4cf' : '#b0794c');
+    for (let i = 0; i < 10; i++) circ(c, x + 6 + (i + 0.5) * (w - 12) / 10, y + 42, 4, i % 2 ? '#efe4cf' : '#b0794c');
+    px(c, x + 4, y + 32, w - 8, 2, '#8a5f3d');
+    // left window: coffee cup + cake on the sill
+    bWindow(c, x + 10, y + 50, 34, 22, '#ffe9c9', (cc, wx, wy, ww, wh) => {
+      px(cc, wx + 3, wy + wh - 7, 11, 2, '#efe4cf');
+      px(cc, wx + 5, wy + wh - 12, 7, 5, '#fbf8f0');
+      px(cc, wx + 6, wy + wh - 12, 5, 2, '#6b4226');
+      px(cc, wx + 12, wy + wh - 11, 2, 3, '#fbf8f0');
+      px(cc, wx + 21, wy + wh - 9, 9, 4, '#f2e3c0');
+      px(cc, wx + 21, wy + wh - 13, 9, 4, '#ffd9e8');
+      px(cc, wx + 24, wy + wh - 16, 2, 3, '#e05a7a');
+    });
+    // right window: cups hanging over the counter
+    bWindow(c, x + w - 42, y + 50, 32, 22, '#ffe9c9', (cc, wx, wy, ww, wh) => {
+      for (let i = 0; i < 3; i++) {
+        px(cc, wx + 6 + i * 8, wy + 5, 5, 5, '#fbf8f0');
+        px(cc, wx + 7 + i * 8, wy + 5, 3, 1, '#d8c9a8');
+        px(cc, wx + 11 + i * 8, wy + 7, 1, 2, '#fbf8f0');
+      }
+      px(cc, wx + 2, wy + wh - 6, ww - 4, 2, '#a9744a');
+    });
+    // chalkboard by the door
+    px(c, x + 7, y + h - 24, 15, 16, '#6b472e');
+    px(c, x + 8, y + h - 23, 13, 13, '#2a2a26');
+    signText(c, '50', x + 14.5, y + h - 16, '#ffe9c9', 5);
+    signText(c, '리프', x + 14.5, y + h - 10.5, '#8ef0c4', 3.6);
+    // warm lamps each side of the door
+    for (const lx of [x + w / 2 - 28, x + w / 2 + 24]) {
+      circ(c, lx, y + 66, 11, 'rgba(255,205,130,.16)');
+      px(c, lx - 2, y + 60, 5, 7, '#ffe0a0');
+      px(c, lx - 1, y + 61, 3, 4, '#fff4cc');
+    }
   }
 }
 
@@ -6077,7 +6212,7 @@ function paintVillagePlanInto(c, W, H, pad, top, bottom) {
 'use strict';
 
 const SCENES = {};
-const SCENE_ORDER = ['plaza', 'concert', 'studio', 'cinema', 'arcade', 'knit', 'shop', 'home'];
+const SCENE_ORDER = ['plaza', 'concert', 'studio', 'cinema', 'arcade', 'knit', 'shop', 'cafe', 'home'];
 
 function signText(c, text, x, y, col, size, align) {
   c.save();
@@ -6206,6 +6341,7 @@ function wallPalette(kind) {
     arcade: { base: '#332a52', dk: '#241d3c', lt: '#4f4276', trim: '#1a142c' },
     knit: { base: '#9a6b58', dk: '#7f5444', lt: '#bd8a72', trim: '#5f3d30' },
     shop: { base: '#7a5a4a', dk: '#5e4236', lt: '#9c7760', trim: '#432d24' },
+    cafe: { base: '#e6d3b0', dk: '#cdb690', lt: '#f7ead0', trim: '#8a6a4a' },
     home: { base: '#7e5b8e', dk: '#674878', lt: '#9c75ac', trim: '#4a3254' },
   };
   return P[kind] || P.studio;
@@ -6718,8 +6854,8 @@ const plaza = makeScene({
     grassHill(c, 40 * T, 34 * T, 64, 22);
     for (const [tx, ty] of [
       [12.4, 5.2], [13.6, 8.6], [12.2, 12.4], [13.4, 18.6], [12.2, 24.4],
-      [39.2, 5.2], [40.4, 8.4], [39.4, 12.6], [40.2, 19.2], [39.6, 24.4],
-      [33.2, 4.8], [19.4, 4.8], [17.2, 27.4], [34.2, 27.4], [21.2, 26.4],
+      [39.4, 12.6], [40.2, 19.2], [39.6, 24.4],
+      [32.6, 6.4], [42.4, 6.6], [19.4, 4.8], [17.2, 27.4], [34.2, 27.4], [21.2, 26.4],
       [5.4, 11.4], [48.6, 11.6], [7.2, 31.2], [27.2, 30.2], [23.2, 34.2],
     ]) {
       villageTree(c, tx, ty, 1);
@@ -7556,6 +7692,221 @@ const shop = makeScene({
     { x: 2, y: 3, w: 3, h: 5, name: '헤어 · 액세서리 선반', act: 'shop' },
     { x: 21, y: 3, w: 3, h: 5, name: '의상 선반', act: 'shop' },
   ],
+});
+
+/* ============================================================
+   v27.38 · ☕ 토리 카페 (CAFE)
+   ------------------------------------------------------------
+   다롱 님(2026-12-15): "카페 하나 만들어서 앉아서 커피마시기, 초콜릿 먹기
+     그런데 커피에는 캐릭터가 커진다던지 작아진다던지
+     초콜릿에는 다른 물체로 변신한다든지 / 버프효과를 주는거지"
+   · 카운터 + 에스프레소 머신 + 디저트 진열대 + 테이블 4개(의자 8석)
+   · 의자에 앉으면 카페 메뉴가 저절로 뜼다. 한 잔에 50 리프 · 90초 버프.
+   ============================================================ */
+/* 카페 의자: 남쪽 의자는 등받이가 아래로 가게 뒤집어 그린다 */
+function cafeChair(c, x, y, flip, pal) {
+  const p = pal || { a: '#c99565', b: '#7a4c31', c: '#e2b98a' };
+  const R = (ax, ay, aw, ah, col) => px(c, x + ax, y + (flip ? (20 - ay - ah) : ay), aw, ah, col);
+  R(2, 15, 22, 4, 'rgba(0,0,0,.18)');          /* 그림자 */
+  R(2, 0, 22, 4, shade(p.c, -26));             /* 등받이 위테두리 */
+  R(3, 1, 20, 3, p.c);
+  R(3, 4, 20, 5, shade(p.b, -16));              /* 등받이 판 */
+  R(3, 4, 20, 3, p.b);
+  R(1, 9, 24, 6, shade(p.a, -30));              /* 좌판 */
+  R(1, 9, 24, 4, p.a);
+  R(1, 9, 24, 1, shade(p.a, 24));
+  R(2, 15, 3, 4, '#4a2f1e');                   /* 다리 */
+  R(21, 15, 3, 4, '#4a2f1e');
+}
+const CAFE_TABLES = [
+  { tx: 5, ty: 10 }, { tx: 20, ty: 10 }, { tx: 13, ty: 12 },
+  { tx: 5, ty: 16 }, { tx: 20, ty: 16 },
+];
+const cafe = makeScene({
+  id: 'cafe', name: '토리 카페', sub: 'TORI CAFE', icon: '☕',
+  w: 26, h: 24,
+  spawn: { tx: 13, ty: 21, dir: 'up' },
+  paint(c, S) {
+    const P = baseShell(S, 'cafe', floorWood);
+    /* 벽 아래 몰딩 */
+    px(c, 0, 2 * T - 6, S.w * T, 6, '#8a6a4a');
+    px(c, 0, 2 * T - 6, S.w * T, 2, '#d8b284');
+    /* 나무 몰딩 위 크림 벽 */
+    px(c, 0, 1 * T, S.w * T, 10, '#efe0c2');
+    px(c, 0, 1 * T, S.w * T, 2, '#f8efda');
+    /* 전구 줄 */
+    sprStringLights(c, 2.2 * T, 12.2 * T, 3);
+    sprStringLights(c, 14 * T, 24 * T, 3);
+
+    /* ---------- 벽면 ---------- */
+    /* 메뉴 칠판 */
+    px(c, 13.4 * T, 4, 6.2 * T, 25, '#6b472e');
+    px(c, 13.4 * T + 2, 6, 6.2 * T - 4, 21, '#2c2c27');
+    signText(c, '☕ TORI CAFE', 16.5 * T, 16, '#ffe9c9', 6);
+    px(c, 13.8 * T, 20, 5.2 * T, 1, 'rgba(255,255,255,.26)');
+    px(c, 13.8 * T, 24, 3.8 * T, 1, 'rgba(255,255,255,.18)');
+    /* 컵 진열 선반 */
+    px(c, 2 * T, 15, 5 * T, 2, '#a9744a');
+    px(c, 2 * T, 15, 5 * T, 1, '#c99565');
+    for (let i = 0; i < 5; i++) {
+      px(c, 2.4 * T + i * 15, 6, 8, 8, '#fbf8f0');
+      px(c, 2.4 * T + i * 15, 6, 8, 2, '#e0d6c0');
+      px(c, 2.4 * T + i * 15 + 8, 8, 2, 4, '#fbf8f0');
+    }
+    /* 원두 자루 */
+    for (const [bx, by] of [[7.6, 4], [8.9, 4]]) {
+      px(c, bx * T, by + 7, 17, 18, '#a9744a');
+      px(c, bx * T, by + 7, 17, 3, '#3a2a20');
+      px(c, bx * T + 5, by + 13, 7, 2, '#f4ead2');
+    }
+    /* 창문 — 마을이 보이는 큰 창 */
+    px(c, 21 * T - 3, 2, 3.4 * T + 6, 28, '#8a6a4a');
+    px(c, 21 * T, 4, 3.4 * T, 24, '#a9d8ef');
+    px(c, 21 * T, 4, 3.4 * T, 9, '#cfe9f8');
+    px(c, 21 * T + 6, 14, 12, 7, '#8fbb6c');
+    px(c, 21 * T + 24, 12, 9, 9, '#6fae5a');
+    px(c, 21 * T + 2, 24, 3.4 * T - 4, 2, '#c9a06a');
+    px(c, 22.2 * T, 4, 2, 24, '#8a6a4a');
+    /* 문 위 종 */
+    px(c, 12.9 * T, 4, 2, 5, '#6b472e');
+    circ(c, 13.1 * T, 12, 4, '#ffd166');
+
+    /* ---------- 카운터 · 에스프레소 머신 ---------- */
+    /* 바 뒤쪽은 막아 두어 손님이 카운터 뒤로 들어가지 않게 */
+    S.block(3, 2, 8, 3);
+    sprCounter(c, 3 * T, 5.0 * T, 8 * T, 2.4 * T);
+    S.block(3, 5, 8, 3);
+    /* 위에 엎어 둔 잔 */
+    for (let i = 0; i < 3; i++) px(c, 4.2 * T + i * 12, 45, 6, 5, '#dfe4ea');
+    for (let i = 0; i < 3; i++) px(c, 4.2 * T + i * 12, 45, 6, 1, '#f4f7fa');
+    /* 머신 몸통 (카운터 상판 위) */
+    px(c, 3.6 * T, 3.15 * T, 2.8 * T, 30, '#3a3a44');
+    px(c, 3.7 * T, 3.3 * T, 2.6 * T, 11, '#cfd4dd');
+    px(c, 3.9 * T, 3.55 * T, 2.2 * T, 6, '#8c93a0');
+    px(c, 3.6 * T, 3.15 * T, 2.8 * T, 2, '#eef1f6');
+    /* 그룹 헤드 · 스팀 완드 · 받침 · 온도계 */
+    for (let i = 0; i < 2; i++) {
+      px(c, 4.1 * T + i * 26, 4.45 * T, 10, 8, '#2a2a33');
+      px(c, 4.1 * T + i * 26 + 3, 4.75 * T, 4, 4, '#b9b1a0');
+    }
+    px(c, 6.4 * T, 3.5 * T, 2, 16, '#b9b1a0');
+    px(c, 6.0 * T, 4.8 * T, 8, 2, '#b9b1a0');
+    circ(c, 4.9 * T, 3.9 * T, 4, '#1d1d22');
+    circ(c, 4.9 * T, 3.9 * T, 2, '#ff9d5c');
+    /* 금전등록기 */
+    px(c, 9.2 * T, 4.0 * T, 15, 14, '#3c3648');
+    px(c, 9.4 * T, 4.2 * T, 11, 6, '#8ef0c4');
+    px(c, 9.4 * T, 4.9 * T, 11, 1, '#22202c');
+    /* 컵 세 개 걸이 */
+    for (let i = 0; i < 3; i++) {
+      px(c, 3.9 * T + i * 12, 4.62 * T, 7, 6, '#fbf8f0');
+      px(c, 3.9 * T + i * 12, 4.62 * T, 7, 1, '#d8c9a8');
+    }
+
+    /* ---------- 디저트 진열대 ---------- */
+    S.block(17, 2, 6, 3);
+    px(c, 17 * T, 3 * T, 6 * T, 3.2 * T, 'rgba(150,210,235,.20)');
+    px(c, 17 * T, 3 * T, 6 * T, 2, '#cbe9f8');
+    px(c, 17 * T, 4.4 * T, 6 * T, 1, 'rgba(255,255,255,.35)');
+    px(c, 17 * T, 3 * T, 2, 3.4 * T, '#cbe9f8');
+    px(c, 22.8 * T, 3 * T, 2, 3.4 * T, '#cbe9f8');
+    for (let i = 0; i < 5; i++) {
+      const dx = 17.3 * T + i * 17;
+      const cy = 3.4 * T + (i % 2) * 16;
+      px(c, dx, cy, 12, 9, ['#ffd9e8', '#f2e3c0', '#c98a5a', '#ffb3c9', '#f7d9a0'][i]);
+      px(c, dx, cy, 12, 2, ['#fff3f8', '#fff8e6', '#e0b183', '#ffd9e8', '#fff0c8'][i]);
+      px(c, dx + 4, cy - 3, 3, 3, '#e05a7a');
+    }
+    px(c, 17 * T, 5.9 * T, 6 * T, 10, '#8a6a4a');
+    px(c, 17 * T, 5.9 * T, 6 * T, 2, '#a9744a');
+    S.block(17, 5, 6, 1);
+
+    /* ---------- 러그 (테이블 아래) ---------- */
+    sprRug(c, 9.4 * T, 10.9 * T, 7.2 * T, 3.6 * T, '#a9736a');
+
+    /* ---------- 테이블 · 의자 ---------- */
+    for (const t of CAFE_TABLES) {
+      const tx = t.tx * T, ty = t.ty * T, cx = tx + 1;
+      /* 의자 (북 · 남) — 탁자 상판에 가리지 않게 바깥으로 벌려 놓는다 */
+      cafeChair(c, tx - 12, ty - 19, false, { a: '#c99565', b: '#7a4c31', c: '#e2b98a' });
+      cafeChair(c, tx - 12, ty + 17, true, { a: '#c99565', b: '#7a4c31', c: '#e2b98a' });
+      S.block(t.tx, t.ty - 1, 1, 1);
+      S.block(t.tx, t.ty + 1, 1, 1);
+      /* 기둥 · 발 */
+      px(c, cx - 2, ty + 12, 5, 9, '#7a5238');
+      px(c, cx - 6, ty + 19, 13, 3, '#6b472e');
+      /* 둥근 테이블 + 체크 식탁보 (아기자기한 카페 느낌) */
+      c.fillStyle = 'rgba(40,24,10,.20)';
+      c.beginPath(); c.ellipse(cx, ty + 15, 17, 5.5, 0, 0, Math.PI * 2); c.fill();
+      /* 보 끝자락이 아래로 늘어지는 부분 */
+      c.fillStyle = '#e6d2b0';
+      c.beginPath(); c.ellipse(cx, ty + 9, 16, 10, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#f8efdb';
+      c.beginPath(); c.ellipse(cx, ty + 8, 15.5, 9.5, 0, 0, Math.PI * 2); c.fill();
+      px(c, cx - 15, ty + 12, 30, 5, '#f3e6c8');
+      /* 체크 무늬 */
+      for (let gx = -12; gx <= 12; gx += 6) {
+        for (let gy = -6; gy <= 6; gy += 6) {
+          if ((gx + 3) * (gx + 3) / 169 + (gy + 3) * (gy + 3) / 72 > 1) continue;
+          px(c, cx + gx, ty + 8 + gy, 3, 3, '#f0c3bd');
+        }
+      }
+      px(c, cx - 14, ty + 1, 13, 1, 'rgba(255,255,255,.75)');
+      S.blockPx(tx - 16, ty - 3, 34, 21);
+      /* 까페라떼 한 잔 + 접시 */
+      c.fillStyle = '#e2d2b2';
+      c.beginPath(); c.ellipse(cx, ty + 7, 7, 2.8, 0, 0, Math.PI * 2); c.fill();
+      px(c, cx - 3, ty + 2, 7, 5, '#ffffff');
+      px(c, cx - 2, ty + 2, 5, 2, '#8a5f3d');
+      px(c, cx + 4, ty + 3, 1, 3, '#ffffff');
+      px(c, cx - 1, ty + 1, 2, 1, 'rgba(255,255,255,.7)');
+    }
+
+    /* ---------- 바닥 소품 ---------- */
+    sprPlant(c, 2.2 * T, 17.4 * T, 'flower'); S.block(2, 17, 1, 1);
+    sprPlant(c, 22.6 * T, 17.4 * T, 'cactus'); S.block(22, 17, 1, 1);
+    sprPlant(c, 2.2 * T, 20.4 * T, 'cactus'); S.block(2, 20, 1, 1);
+    /* 진열 장식: 원두 · 시럽 병 */
+    px(c, 22.4 * T, 20.4 * T, 14, 20, '#a9744a');
+    px(c, 22.4 * T, 20.4 * T, 14, 3, '#c99565');
+    for (let i = 0; i < 3; i++) px(c, 22.6 * T + i * 5, 19.9 * T, 3, 6, ['#8a4a2e', '#c9a06a', '#6b3a20'][i]);
+    S.block(22, 20, 1, 1);
+    /* 매달린 램프 */
+    for (const tx of [7, 13, 19]) {
+      px(c, tx * T + 7, 0, 2, 22, '#2a2436');
+      circ(c, tx * T + 8, 26, 13, 'rgba(255,225,160,.10)');
+      px(c, tx * T + 2, 20, 13, 7, '#ffd98a');
+      px(c, tx * T + 3, 18, 11, 3, '#fff0c4');
+    }
+    /* 칠판 A자 — 오늘의 커피 (카운터 옆 벽 아래) */
+    px(c, 12.3 * T, 3.3 * T, 32, 38, '#6b472e');
+    px(c, 12.3 * T + 2, 3.3 * T + 2, 28, 34, '#2c2c27');
+    signText(c, 'TODAY', 13.3 * T, 4.3 * T, '#ffe9c9', 5);
+    signText(c, '50', 13.3 * T, 5.0 * T, '#ffd166', 8);
+    signText(c, '리프', 13.3 * T, 5.5 * T, '#8ef0c4', 3.8);
+    px(c, 12.4 * T, 5.9 * T, 3, 14, '#5a3a24');
+    px(c, 14.2 * T, 5.9 * T, 3, 14, '#5a3a24');
+    S.block(12, 3, 2, 2);
+    /* 벽시계 · 액자 */
+    sprClock(c, 19.4 * T, 4);
+    sprPoster(c, 8.4 * T, 3, '#8a5f3d', '☕');
+    finishShell(c, S);
+  },
+  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,215,150,.28)', spawn: { tx: 15, ty: 8.4, dir: 'down' } }],
+  interacts: [
+    { x: 3, y: 5, w: 8, h: 3, name: '☕ 카페 카운터', act: 'cafe-menu' },
+    { x: 17, y: 3, w: 6, h: 4, name: '🍰 디저트 진열대', act: 'cafe-menu' },
+  ],
+  seats: (() => {
+    const out = [];
+    for (const t of CAFE_TABLES) {
+      /* 북쪽 의자 — 탁자를 바라보며 앉아 얼굴이 보인다 */
+      out.push({ tx: t.tx, ty: t.ty - 1, back: false, seatY: t.ty * T - 9, cafeSeat: true });
+      /* 남쪽 의자 — 탁자를 바라보며 앉아 뒷모습 */
+      out.push({ tx: t.tx, ty: t.ty + 1, back: true, seatY: t.ty * T + 23, cafeSeat: true });
+    }
+    return out;
+  })(),
 });
 
 /* ============================================================
@@ -14736,6 +15087,17 @@ function enterScene(id, spawn) {
       }
     }, 800);
   }
+  /* v27.38 — 카페에 들어서면 메뉴가 저절로 뜼다 (잡화점·뜨개방과 같은 방식).
+     창을 닫아도 카페 안에 그대로 있고, 의자에 앉거나 ☕ 버튼·카운터로 다시 열 수 있다. */
+  if (state.entered && id === 'cafe') {
+    clearTimeout(state.cafeOpenT);
+    state.cafeOpenT = setTimeout(() => {
+      if (state.scene === 'cafe' && state.entered && !state.modal && !state.traveling) {
+        try { Cafe.open(); } catch (e) { }
+        try { toast('☕ 의자에 앉아 한 잔 주문해 보세요', 2600); } catch (e) { }
+      }
+    }, 750);
+  }
   /* v21 — 아케이드도 문을 열면 게임 목록이 스스로 뜨게 (다롱 님: "아케이드 창
      띄우기로 했었는데 안 떠져") — 잡화점·뜨개방과 같은 방식 */
   if (state.entered && id === 'arcade') {
@@ -14846,6 +15208,9 @@ function updateZoneHud() {
   /* v21 — 아케이드 안에서는 [🕹️ 게임 선택]이 늘 손 닿는 곳에 */
   const ab = document.getElementById('arcadeBtn');
   if (ab) ab.style.display = (state.entered && S.id === 'arcade') ? 'inline-flex' : 'none';
+  /* v27.38 — 카페 안에서는 ☕ 버튼으로 메뉴를 언제든 다시 연다 */
+  const cfb = document.getElementById('cafeBtn');
+  if (cfb) cfb.style.display = (state.entered && S.id === 'cafe') ? 'inline-flex' : 'none';
   const rb = document.getElementById('roomBtn');
   /* v27.37 — 마당에서는 '내 방' 바로가기. 이웃 마당이면 그 집 방은 안쪽 문으로. */
   const rbShow = state.entered && (S.id === 'plaza' || (S.id === 'home' && (typeof Yard === 'undefined' || Yard.isMine())));
@@ -15208,6 +15573,13 @@ function sitDown(seat) {
   sfxBlip();
   updateSitCard(true);
   if (typeof NetPlay !== 'undefined') NetPlay.forceSend();
+  /* v27.38 — 카페 의자에 앉으면 메뉴가 바로 뜼다 (앉아서 한 잔) */
+  if (state.scene === 'cafe' && seat.cafeSeat && typeof Cafe !== 'undefined') {
+    clearTimeout(state.cafeSitT);
+    state.cafeSitT = setTimeout(() => {
+      if (player.sitting && state.scene === 'cafe' && !state.modal) { try { Cafe.open(); } catch (e) { } }
+    }, 320);
+  }
 }
 
 /* v18.1: of a bench's two places, the one nearest the tap (or the seat itself) */
@@ -15255,6 +15627,8 @@ function seatTopY(seat) {
      +5 는 등받이(y+4~6) 높이라 엉덩이가 등받이에 얹혔다.  좌판은
      y+8~11(상판 y+8~10 · 다리 y+11~15)이므로 좌판 위(+10)에 앉힌다. */
   if (seat.benchY) return seat.benchY + 10;   /* sprBench 좌판 위 */
+  /* v27.38 — 카페 의자는 좌판 높이를 자리마다 직접 적어 둔다 (북쪽/남쪽 의자) */
+  if (seat.seatY != null) return seat.seatY;
   if (seat.back) return seat.ty * T + 9;      /* sprChair 좌판 위 */
   return seat.ty * T + 24;
 }
@@ -15870,6 +16244,18 @@ function w2s(x, y) {
   return { x: (x - cam.x) * cam.zoom, y: (y - cam.y) * cam.zoom };
 }
 
+/* v27.38 — 버프 배율(거대/미니)만큼 발밑을 기준으로 그림을 키우거나 줄인다.
+   이동·점프·알기·채팅은 그대로고 그림만 커지므로 충돌상자·이름표 위치가
+   흔들리지 않는다. */
+function buffWrap(c, x, y, mul, fn) {
+  if (!mul || Math.abs(mul - 1) < 0.004) { fn(); return; }
+  c.save();
+  c.translate(x, y);
+  c.scale(mul, mul);
+  c.translate(-x, -y);
+  fn();
+  c.restore();
+}
 function render(t, dt) {
   setCharScale(cam.zoom, cam.vh);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -15915,20 +16301,26 @@ function render(t, dt) {
   if (typeof NetPlay !== 'undefined' && state.entered) {
     for (const q of NetPlay.othersInScene()) {
       const look = NetPlay.peerLook(q);
+      /* v27.38 — 그 사람에게 걸린 카페 버프(배율·변신)도 함께 보인다 */
+      const qMul = (typeof q.bs === 'number' && q.bs > 0.1) ? q.bs : 1;
+      const qMorph = (q.bm && typeof CAFE_MORPH_BY_ID !== 'undefined' && CAFE_MORPH_BY_ID[q.bm]) ? q.bm : null;
       if (q.sit) {
         list.push({
           y: q.y + 8,
           draw: () => {
-            /* v18.1: a peer in a coordi sits down in that coordi too */
-            if (look.coordi && typeof outfitSeatDraw === 'function') {
-              try {
-                if (outfitSeatDraw(ctx, q.x, q.y - 4, Object.assign({}, look, { seatPose: q.seat || 'a' }))) return;
-              } catch (e) { }
-            }
-            if (typeof seatDraw === 'function') {
-              try { seatDraw(ctx, q.x, q.y - 4, Object.assign({}, look, { pose: q.seat || 'a' })); return; } catch (e) { }
-            }
-            drawChar(ctx, q.x, q.y, Object.assign({}, look, { dir: 'up', frame: 0, sitting: true }));
+            if (qMorph) { Cafe.drawMorph(ctx, q.x, q.y + 4, qMorph, t); return; }
+            buffWrap(ctx, q.x, q.y - 4, qMul, () => {
+              /* v18.1: a peer in a coordi sits down in that coordi too */
+              if (look.coordi && typeof outfitSeatDraw === 'function') {
+                try {
+                  if (outfitSeatDraw(ctx, q.x, q.y - 4, Object.assign({}, look, { seatPose: q.seat || 'a' }))) return;
+                } catch (e) { }
+              }
+              if (typeof seatDraw === 'function') {
+                try { seatDraw(ctx, q.x, q.y - 4, Object.assign({}, look, { pose: q.seat || 'a' })); return; } catch (e) { }
+              }
+              drawChar(ctx, q.x, q.y, Object.assign({}, look, { dir: 'up', frame: 0, sitting: true }));
+            });
           },
         });
       } else {
@@ -15936,20 +16328,23 @@ function render(t, dt) {
         list.push({
           y: q.y,
           draw: () => {
-            /* v19: 다른 사람이 연주하는 중이면 그 사람도 기타를 든 모습
-               v27.13 — 악보 연주(busk)는 곡 전체 동안 유지하고, 다롱 님이 보낸
-               방향으로 몸을 돌린다 (예전에는 1.4초만 기타를 들었다) */
-            if (peerPlaying && typeof perfDraw === 'function') {
-              try {
-                const pose = Object.assign({}, look, {
-                  dir: q.busk ? 'down' : (q.dir === 'left' ? 'left' : 'right'),
-                  frame: 0, play: 1,
-                  playFrame: q.busk ? (Math.floor(((performance.now() - (q.busk.at || 0)) / 1000) * 7) % 3) : 0,
-                });
-                if (perfDraw(ctx, q.x, q.y, pose)) return;
-              } catch (e) { }
-            }
-            drawChar(ctx, q.x, q.y, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: q.z || 0 }));
+            if (qMorph) { Cafe.drawMorph(ctx, q.x, q.y - (q.z || 0), qMorph, t); return; }
+            buffWrap(ctx, q.x, q.y, qMul, () => {
+              /* v19: 다른 사람이 연주하는 중이면 그 사람도 기타를 든 모습
+                 v27.13 — 악보 연주(busk)는 곡 전체 동안 유지하고, 다롱 님이 보낸
+                 방향으로 몸을 돌린다 (예전에는 1.4초만 기타를 들었다) */
+              if (peerPlaying && typeof perfDraw === 'function') {
+                try {
+                  const pose = Object.assign({}, look, {
+                    dir: q.busk ? 'down' : (q.dir === 'left' ? 'left' : 'right'),
+                    frame: 0, play: 1,
+                    playFrame: q.busk ? (Math.floor(((performance.now() - (q.busk.at || 0)) / 1000) * 7) % 3) : 0,
+                  });
+                  if (perfDraw(ctx, q.x, q.y, pose)) return;
+                } catch (e) { }
+              }
+              drawChar(ctx, q.x, q.y, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: q.z || 0 }));
+            });
           },
         });
       }
@@ -15958,6 +16353,8 @@ function render(t, dt) {
   // player
   if (state.entered) {
     const look = charLook();
+    /* v27.38 — 내 카페 버프 (배율·변신) */
+    const pc = (typeof Cafe !== 'undefined') ? Cafe.look() : { mul: 1, morph: null };
     if (player.sitting && player.sit) {
       const s = player.sit;
       /* v16: the seated drawing from the sheets — four front angles at
@@ -15966,16 +16363,19 @@ function render(t, dt) {
       list.push({
         y: seatTopY(s) + 6,
         draw: () => {
-          /* v18.1: sitting down keeps the coordi (front pose / hall back view) */
-          if (look.coordi && typeof outfitSeatDraw === 'function') {
-            try {
-              if (outfitSeatDraw(ctx, seatCX(s), seatTopY(s), Object.assign({}, look, { seatPose: pose }))) return;
-            } catch (e) { }
-          }
-          if (typeof seatDraw === 'function') {
-            try { seatDraw(ctx, seatCX(s), seatTopY(s), Object.assign({}, look, { pose: pose })); return; } catch (e) { }
-          }
-          drawChar(ctx, (s.tx + 0.5) * T, (s.ty + 1.05) * T, Object.assign({}, look, { dir: 'up', frame: 0, sitting: true }));
+          if (pc.morph) { Cafe.drawMorph(ctx, seatCX(s), seatTopY(s) + 14, pc.morph, t); return; }
+          buffWrap(ctx, seatCX(s), seatTopY(s), pc.mul, () => {
+            /* v18.1: sitting down keeps the coordi (front pose / hall back view) */
+            if (look.coordi && typeof outfitSeatDraw === 'function') {
+              try {
+                if (outfitSeatDraw(ctx, seatCX(s), seatTopY(s), Object.assign({}, look, { seatPose: pose }))) return;
+              } catch (e) { }
+            }
+            if (typeof seatDraw === 'function') {
+              try { seatDraw(ctx, seatCX(s), seatTopY(s), Object.assign({}, look, { pose: pose })); return; } catch (e) { }
+            }
+            drawChar(ctx, (s.tx + 0.5) * T, (s.ty + 1.05) * T, Object.assign({}, look, { dir: 'up', frame: 0, sitting: true }));
+          });
         },
       });
     } else {
@@ -15986,11 +16386,14 @@ function render(t, dt) {
       list.push({
         y: player.y,
         draw: () => {
-          /* v19: 버스킹 중에는 기타를 든 그림 (코디에 따라 그림이 바뀐다) */
-          if (playing && typeof perfDraw === 'function') {
-            try { if (perfDraw(ctx, player.x, player.y, pose)) return; } catch (e) { }
-          }
-          drawChar(ctx, player.x, player.y, pose);
+          if (pc.morph) { Cafe.drawMorph(ctx, player.x, player.y - (player.z || 0), pc.morph, t); return; }
+          buffWrap(ctx, player.x, player.y, pc.mul, () => {
+            /* v19: 버스킹 중에는 기타를 든 그림 (코디에 따라 그림이 바뀐다) */
+            if (playing && typeof perfDraw === 'function') {
+              try { if (perfDraw(ctx, player.x, player.y, pose)) return; } catch (e) { }
+            }
+            drawChar(ctx, player.x, player.y, pose);
+          });
         },
       });
     }
@@ -16063,7 +16466,9 @@ function drawOverlay(t) {
 
   // name tag & bubbles
   const look = charLook();
-  const chPx = charScreenH() * cam.zoom;           /* avatar height on screen (px) */
+  /* v27.38 — 카페 버프로 커지거나 작아지면 이름표·말픙선도 그 머리 위로 따라간다 */
+  const pcOv = (typeof Cafe !== 'undefined') ? Cafe.look() : { mul: 1, morph: null };
+  const chPx = charScreenH() * cam.zoom * (pcOv.mul || 1);           /* avatar height on screen (px) */
   /* v27.8 — 점프: 몸이 z 만큼 들면 이름표·말풍선도 같은 높이로 따라 올라간다.
      몸은 월드 좌표에서 z 만큼 들고(y0 - jz) 화면에서는 z×zoom 이 되므로,
      여기서도 zoom 을 곱해 머리 위 간격이 점프 중에도 똑같이 유지된다.
@@ -16093,11 +16498,12 @@ function drawOverlay(t) {
       const sp0 = w2s(q.x, q.y);
       /* v27.8 — 다른 사람이 떠 있으면 그 사람 이름표·말풍선도 같이 올라간다 */
       const qLift = (q.perfT || 0) > 0 ? 0 : liftOf(q.z);
-      if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - chPx - qLift < -50 || sp0.y > cam.vh + 60) continue;
-      drawNameTag(uctx, sp0.x, sp0.y - chPx - 3 - qLift, q.nick, '#7fb4ff', q.badge);
+      const qChPx = chPx * ((typeof q.bs === 'number' && q.bs > 0.1) ? q.bs : 1);
+      if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - qChPx - qLift < -50 || sp0.y > cam.vh + 60) continue;
+      drawNameTag(uctx, sp0.x, sp0.y - qChPx - 3 - qLift, q.nick, '#7fb4ff', q.badge);
       if (q.bubble) {
         const a = Math.min(1, q.bubble.t / 0.6);
-        drawBubble(uctx, sp0.x, sp0.y - chPx - 22 - qLift, q.bubble.text, a);
+        drawBubble(uctx, sp0.x, sp0.y - qChPx - 22 - qLift, q.bubble.text, a);
       }
     }
   }
@@ -16444,6 +16850,8 @@ function loop(now) {
     if (state.emoteT <= 0) { state.emoteT = 0; state.emoteId = 'neutral'; }
   }
   updatePlayer(dt);
+  /* v27.38 — 카페 버프 남은 시간·HUD 갱신·자동 해제 */
+  if (typeof Cafe !== 'undefined') { try { Cafe.update(); } catch (e) { } }
   /* v27.32 — 분수 물소리 꺼짐: 여기서 fountainAmbience(dt) 를 부르지 않는다 */
   if (typeof Busk !== 'undefined') Busk.update(dt);
   checkDoors();
@@ -16674,6 +17082,7 @@ const NetPlay = {
           id: st.id, nick: '플레이어', scene: 'plaza', x: null, y: null, tx: null, ty: null,
           dir: 'down', frame: 0, moving: 0, sit: 0, seat: null, emo: 'neutral',
           coordi: null, colors: null, bubble: null, emoT: 0, last: 0, perfT: 0,
+          bs: 1, bm: null,
         });
         if (st.nick) {
           peer.nick = String(st.nick).slice(0, 12);
@@ -16733,6 +17142,9 @@ const NetPlay = {
       badge: s.badge || '',
       /* v27.13 — 다른 화면에서도 이웃의 연주 모습이 보이게 */
       busk: (typeof Busk !== 'undefined' && Busk.sheet) ? 1 : 0,
+      /* v27.38 — 카페 버프: 배율(거대/미니)·변신 물체도 다른 화면에 보인다 */
+      bs: (typeof Cafe !== 'undefined') ? Math.round(Cafe.scale() * 100) / 100 : 1,
+      bm: (typeof Cafe !== 'undefined') ? Cafe.morph() : null,
     };
   },
 
@@ -16819,6 +17231,9 @@ const NetPlay = {
     }
     if (d.emo && d.emo !== 'neutral') { p.emo = d.emo; p.emoT = 2.6; }
     else if (!d.emo) p.emo = 'neutral';
+    /* v27.38 — 그 사람에게 걸린 카페 버프 (배율·변신) */
+    p.bs = Math.max(0.2, Math.min(2.5, +d.bs || 1));
+    p.bm = d.bm || null;
     p.last = performance.now();
   },
 
@@ -21344,33 +21759,43 @@ const Hockey = {
       const a = Math.max(0, 1 - t.t / 0.22) * 0.32;
       c.beginPath();
       c.arc(X(t.x), Y(t.y), HK_PR * sc * (0.5 + a), 0, Math.PI * 2);
-      c.fillStyle = 'rgba(255,214,130,' + a.toFixed(3) + ')';
+      c.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
       c.fill();
     }
 
-    /* 패들 */
+    /* 패들 — v27.38 다롱 님: "손잡이 반투명 동그라미 레드 블루 피크는 하얀 피크!
+       동그라미 색상은 우리 리듬게임 노트 느낌으로"
+       → 위(상대) 반투명 네온 레드/핑크 · 아래(나) 반투명 네온 블루/시안 유리 동그라미 */
     const mallet = (m, isMe) => {
       const x = X(m.x), y = Y(m.y), r = HK_R * sc;
+      const R2 = isMe ? '140,235,255' : '255,120,180';
       c.beginPath(); c.arc(x + 1.5, y + 2.5, r, 0, Math.PI * 2);
-      c.fillStyle = 'rgba(0,0,0,.38)'; c.fill();
-      const gg = c.createRadialGradient(x - r * 0.32, y - r * 0.36, r * 0.16, x, y, r);
-      if (isMe) { gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.55, '#f4f8ff'); gg.addColorStop(1, '#c9d6e8'); }
-      else { gg.addColorStop(0, '#ffd9ef'); gg.addColorStop(0.55, '#d5477f'); gg.addColorStop(1, '#6e1c40'); }
+      c.fillStyle = 'rgba(0,0,0,.30)'; c.fill();
+      /* 안쪽은 반투명 유리 — 뒤 격자·센터라인이 비친다 */
+      const gg = c.createRadialGradient(x, y, r * 0.08, x, y, r);
+      gg.addColorStop(0, 'rgba(' + R2 + ',.34)');
+      gg.addColorStop(0.70, 'rgba(' + R2 + ',.16)');
+      gg.addColorStop(1, 'rgba(' + R2 + ',.34)');
       c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
       c.fillStyle = gg; c.fill();
+      /* 바깥 링 + 네온 글로우 */
       c.save();
-      c.shadowColor = isMe ? 'rgba(255,255,255,.95)' : 'rgba(255,140,210,.8)';
-      c.shadowBlur = isMe ? 14 : 12;
-      c.strokeStyle = isMe ? '#ffffff' : '#ffc2e8'; c.lineWidth = 1.8; c.stroke();
+      c.shadowColor = 'rgba(' + R2 + ',.95)'; c.shadowBlur = 16;
+      c.strokeStyle = 'rgba(' + R2 + ',.95)'; c.lineWidth = Math.max(1.6, 2.2 * sc);
+      c.beginPath(); c.arc(x, y, r * 0.94, 0, Math.PI * 2); c.stroke();
       c.restore();
-      c.beginPath(); c.arc(x, y, r * 0.40, 0, Math.PI * 2);
-      c.fillStyle = isMe ? 'rgba(255,255,255,.34)' : 'rgba(255,255,255,.22)'; c.fill();
-      c.strokeStyle = isMe ? 'rgba(150,170,196,.55)' : 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.stroke();
+      /* 안쪽 얇은 링 · 가운데 점 · 유리 반사 */
+      c.strokeStyle = 'rgba(' + R2 + ',.48)'; c.lineWidth = 1;
+      c.beginPath(); c.arc(x, y, r * 0.56, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.arc(x, y, r * 0.17, 0, Math.PI * 2);
+      c.fillStyle = isMe ? 'rgba(225,252,255,.88)' : 'rgba(255,225,242,.88)'; c.fill();
+      c.beginPath(); c.arc(x - r * 0.34, y - r * 0.36, r * 0.21, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(255,255,255,.38)'; c.fill();
     };
     mallet(this.foe, false);
     mallet(this.mine, true);
 
-    /* 피크 퍽 */
+    /* 피크 퍽 — 하얀 삼각형 기타 피크 (흰 네온 글로우·흰 잔상) */
     const p = this.puck;
     const px = X(p.x), py = Y(p.y), pr = HK_PR * sc;
     c.save();
@@ -21383,16 +21808,14 @@ const Hockey = {
     c.quadraticCurveTo(-pr * 0.92, pr * 1.06, -pr * 1.0, pr * 0.26);
     c.quadraticCurveTo(-pr * 0.86, -pr * 0.55, 0, -pr * 1.3);
     c.closePath();
-    /* 피크 퍽 — v27.37 다롱 님: "내가 움직이는 손잡이 말하는거였어" — 하얀색은
-       내 패들로 가고, 가운데 퍽은 삼각형 기타 피크 그대로 노랑/골드. */
     const pg = c.createLinearGradient(0, -pr, 0, pr);
-    pg.addColorStop(0, '#fff0b8'); pg.addColorStop(0.55, '#ffd166'); pg.addColorStop(1, '#e8942a');
+    pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.6, '#f5f9ff'); pg.addColorStop(1, '#dbe6f5');
     c.save();
-    c.shadowColor = 'rgba(255,205,110,.95)'; c.shadowBlur = 13;
+    c.shadowColor = 'rgba(255,255,255,.95)'; c.shadowBlur = 16;
     c.fillStyle = pg; c.fill();
-    c.strokeStyle = '#fff6dc'; c.lineWidth = 1.7; c.stroke();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 1.7; c.stroke();
     c.restore();
-    c.fillStyle = 'rgba(120,72,20,.32)';
+    c.fillStyle = 'rgba(120,150,190,.26)';
     c.beginPath(); c.arc(0, pr * 0.05, pr * 0.3, 0, Math.PI * 2); c.fill();
     c.restore();
 
@@ -22805,10 +23228,11 @@ const MiniRoomNet = {
    ------------------------------------------------------------
    · 화분 4칸: 내 앞마당(Yard.owner = '')과 이웃 앞마당(Yard.owner = 닉) 모두 같은 4칸.
    · 작물 4종 (분 → 리프)
-       🎵 음표 새싹   5분    씨앗 10 → 수확 25
-       ☕ 커피콩     15분    씨앗 20 → 수확 50
-       🌟 별빛 꽃    30분    씨앗 35 → 수확 90
-       🎸 미니 기타나무 60분  씨앗 60 → 수확 160
+       🎵 음표 새싹   5분    씨앗 5 → 수확 50
+       ☕ 커피콩     15분    씨앗 10 → 수확 100
+       🌟 별빛 꽃    30분    씨앗 15 → 수확 150
+       🎸 미니 기타나무 60분  씨앗 20 → 수확 200
+     (v27.38 — 다롱 님: "이렇게 넉넉하게 주자")
    · 친구 물주기: 이웃 마당의 자라는 화분에 💧 → 나는 +10 리프,
      그 작물은 남은 시간 30% 단축 + 수확 +20%, 누가 언제 물 줬는지 남는다.
    ------------------------------------------------------------
@@ -22819,10 +23243,12 @@ const MiniRoomNet = {
 const GARDEN_KEY = 'pixelmusic.garden.v1';
 const GARDEN_SLOTS = 4;
 const GARDEN_CROPS = [
-  { id: 'note', name: '음표 새싹', em: '🎵', min: 5, seed: 10, harvest: 25, pot: '#c98a5a', leaf: '#8fd06a', flower: '#ffe08a', note: '♪' },
-  { id: 'bean', name: '커피콩', em: '☕', min: 15, seed: 20, harvest: 50, pot: '#b9794e', leaf: '#6fae5a', flower: '#c98a5a', note: '☕' },
-  { id: 'star', name: '별빛 꽃', em: '🌟', min: 30, seed: 35, harvest: 90, pot: '#a9788f', leaf: '#7fbf72', flower: '#ffd166', note: '✦' },
-  { id: 'guitar', name: '미니 기타나무', em: '🎸', min: 60, seed: 60, harvest: 160, pot: '#8a6a9a', leaf: '#6aa85a', flower: '#ff9ccb', note: '🎸' },
+  /* v27.38 — 다롱 님: "음표 새싹 5리프 수확 50리프 커피콩 10리프 100리프
+     별빛 꽃 15리프 150리프 기타나무 20리프 200리프 이렇게 넉넉하게 주자" */
+  { id: 'note', name: '음표 새싹', em: '🎵', min: 5, seed: 5, harvest: 50, pot: '#c98a5a', leaf: '#8fd06a', flower: '#ffe08a', note: '♪' },
+  { id: 'bean', name: '커피콩', em: '☕', min: 15, seed: 10, harvest: 100, pot: '#b9794e', leaf: '#6fae5a', flower: '#c98a5a', note: '☕' },
+  { id: 'star', name: '별빛 꽃', em: '🌟', min: 30, seed: 15, harvest: 150, pot: '#a9788f', leaf: '#7fbf72', flower: '#ffd166', note: '✦' },
+  { id: 'guitar', name: '미니 기타나무', em: '🎸', min: 60, seed: 20, harvest: 200, pot: '#8a6a9a', leaf: '#6aa85a', flower: '#ff9ccb', note: '🎸' },
 ];
 const GARDEN_CROP_BY_ID = {};
 GARDEN_CROPS.forEach(c => { GARDEN_CROP_BY_ID[c.id] = c; });
@@ -24791,6 +25217,8 @@ function runInteract(it) {
     case 'knitgallery': openKnit('gallery'); break;
     case 'yarn': showDialog('털실 선반', '로즈·민트·라일락… 오늘은 무슨 색으로 떠 볼까요? 작업대에서 도안을 골라 색칠해 보세요 🧶'); sfxBlip(); break;
     case 'shop': openShop(); break;
+    /* v27.38 — ☕ 토리 카페 메뉴 (카운터·디저트 진열대·의자에 앉을 때) */
+    case 'cafe-menu': if (typeof Cafe !== 'undefined') Cafe.open(); break;
     case 'sheet': pickSheet(it.sheet); break;
     case 'guestbook': if (typeof Guestbook !== 'undefined') Guestbook.open(); break;
     /* v25.12 — 분수대 = 소원 분수 (방명록) */
@@ -24938,6 +25366,7 @@ const SCENE_DESC = {
   arcade: "GAME ZONE · 오락기와 댄스 패드",
   knit: '뜨개 컬러링북 · 작품 전시판',
   shop: '리프로 염색 · 의상 · 악기 구매',
+  cafe: '커피·초콜릿으로 버프를 받는 토리 카페',
   home: '가구로 내 방 꾸미기',
 };
 function openWorldMap() {
@@ -26694,6 +27123,10 @@ function wireUi() {
   bindTap($('wmClose2'), closeModal);
   bindTap($('cinemaClose'), () => { try { VillageBgm.release('cinema'); } catch (e) { } closeModal(); });
   bindTap($('arcadeClose'), closeModal);
+  /* v27.38 — ☕ 카페 메뉴 창 · 버프 [원래대로] */
+  bindTap($('cafeClose'), () => closeModal());
+  bindTap($('cafeBtn'), () => { if (state.scene === 'cafe') { try { Cafe.open(); } catch (e) { } } });
+  bindTap($('bfClear'), () => { if (typeof Cafe !== 'undefined') Cafe.clear(); });
   const amPick = $('amPick'), amFight = $('amFight');
   if (amPick) bindTap(amPick, () => sayArcade('pick'));
   bindTap($('arcadeListBtn'), () => { try { ArcadeMenu.open(); } catch (e) { } });
@@ -28024,6 +28457,283 @@ function acctAutoEnter() {
   } catch (e) { }
 }
 
+/* ============================================================
+   v27.38 · ☕ 토리 카페 — 커피(거대화·미니화) · 초콜릿(물체 변신) 버프
+   ------------------------------------------------------------
+   다롱 님(2026-12-15)
+     · "카페 하나 만들어서 앉아서 커피마시기, 초콜릿 먹기"
+     · "커피에는 캐릭터가 커진다던지 작아진다던지 / 초콜릿에는 다른 물체로 변신"
+     · "가격은 각 50리프"
+   ------------------------------------------------------------
+   · 세 버프 모두 90초. 하나만 걸린다(새로 주문하면 앞의 버프는 풀린다).
+   · 거대 1.6배 · 미니 0.62배 — 그림만 키우고 작아지므로 이동·점프·앉기·채팅은
+     그대로 돌아간다.
+   · 초콜릿은 물체 5종(일렉기타 · 화분 · 커피잔 · 별 · 앰프) 중에 골라 변신.
+   · 지속 시간 동안 HUD 오른쪽 위에 버프 알약(이름·남은 시간·원래대로)이 뜬다.
+   · NetPlay 위치 패킷에 bs(배율)·bm(변신)을 실어 다른 사람 화면에도 보인다.
+   ============================================================ */
+const CAFE_PRICE = 50;
+const CAFE_DUR = 90000;                 /* 90초 */
+const CAFE_BIG = 1.6;
+const CAFE_MINI = 0.62;
+const CAFE_MENU = [
+  { id: 'big', name: '거대 아메리카노', em: '☕', kind: 'scale', scale: CAFE_BIG,
+    desc: '한 모금에 몸집이 1.6배! 90초 동안 거인이 돼요' },
+  { id: 'mini', name: '미니 에스프레소', em: '🥃', kind: 'scale', scale: CAFE_MINI,
+    desc: '쪼그만 0.62배! 90초 동안 미니미가 돼요' },
+  { id: 'choco', name: '마법 초콜릿', em: '🍫', kind: 'morph',
+    desc: '90초 동안 다른 물체로 변신! 무엇이 될지 골라요' },
+];
+const CAFE_MORPHS = [
+  { id: 'guitar', name: '일렉기타', em: '🎸' },
+  { id: 'plant', name: '화분', em: '🌱' },
+  { id: 'cup', name: '커피잔', em: '☕' },
+  { id: 'star', name: '별', em: '⭐' },
+  { id: 'amp', name: '앰프', em: '🔊' },
+];
+const CAFE_MORPH_BY_ID = {};
+CAFE_MORPHS.forEach(m => { CAFE_MORPH_BY_ID[m.id] = m; });
+
+/* 변신 물체 그림 — 캐릭터와 같은 눈금(1 art px = CHAR_U world px), 발이 (x,y) */
+function cafeMorphArt(c, x, y, id, u, t) {
+  const k = u || 1;
+  const X = (ax) => x + (ax - 12) * k;
+  const Y = (ay) => y + (ay - 30) * k;
+  const R = (ax, ay, aw, ah, col) => px(c, X(ax), Y(ay), Math.max(0.5, aw * k), Math.max(0.5, ah * k), col);
+  /* 발밑 그림자 */
+  c.fillStyle = 'rgba(28,26,16,.26)';
+  c.beginPath(); c.ellipse(x, y - 1, 10 * k, 3 * k, 0, 0, Math.PI * 2); c.fill();
+
+  if (id === 'guitar') {
+    R(11, 4, 3, 11, '#3a2a1e');          /* 목 */
+    R(11, 4, 1, 11, '#5a432e');
+    R(10, 1, 5, 4, '#2a1e16');           /* 헤드 */
+    R(10, 1, 5, 1, '#4a3a2a');
+    R(11.6, 5, 0.8, 17, '#e8e2d0');      /* 줄 */
+    R(6, 14, 12, 5, '#c0392f');          /* 몸통 */
+    R(5, 18, 14, 6, '#d94b3f');
+    R(7, 23, 10, 4, '#a82f28');
+    R(5, 18, 1, 6, '#8e241f'); R(18, 18, 1, 6, '#8e241f');
+    R(8, 17, 5, 6, '#f2ece0');           /* 픽가드 */
+    R(9, 21, 7, 1, '#2a1e16');           /* 브리지 */
+    R(7, 14, 3, 1, '#ff8a7a');           /* 하이라이트 */
+  } else if (id === 'plant') {
+    R(7, 22, 10, 6, '#c98a5a');          /* 화분 */
+    R(6.4, 21, 11.2, 2, '#d99a6a');
+    R(8, 21.2, 8, 1, '#5a3a24');
+    R(11.2, 12, 1.6, 10, '#4e8a3a');     /* 줄기 */
+    circ(c, X(9), Y(14), 4 * k, '#6fae5a');
+    circ(c, X(15), Y(17), 3.4 * k, '#8fd06a');
+    circ(c, X(12.5), Y(9.5), 3 * k, '#7fbf72');
+    circ(c, X(8), Y(18), 2.6 * k, '#5f9e4a');
+  } else if (id === 'cup') {
+    R(4, 26, 16, 2, '#ece6d6');          /* 접시 */
+    R(6, 28, 12, 1.2, '#d8cfb8');
+    R(7, 17, 10, 9, '#fbf8f0');          /* 컵 */
+    R(7, 17, 10, 2, '#e6dcc6');
+    R(8, 18.5, 8, 2, '#6b4226');         /* 커피 */
+    R(8, 21, 8, 0.8, '#8a5a34');
+    R(17, 19, 2, 5, '#fbf8f0');          /* 손잡이 */
+    R(19, 20, 1, 3, '#fbf8f0');
+    for (let i = 0; i < 3; i++) {        /* 김 */
+      c.globalAlpha = Math.max(0, 0.34 - i * 0.08);
+      R(10 + i * 2.6 + Math.sin((t || 0) * 2 + i) * 0.7, 13.5 - i * 2 - ((t || 0) * 1.2 % 1) * 2, 1.1, 3, '#ffffff');
+      c.globalAlpha = 1;
+    }
+  } else if (id === 'star') {
+    c.save();
+    c.translate(x, y - 13 * k);
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = (i % 2 ? 5.2 : 12) * k;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    c.closePath();
+    c.shadowColor = 'rgba(255,214,120,.95)'; c.shadowBlur = 10;
+    const sg = c.createLinearGradient(0, -12 * k, 0, 12 * k);
+    sg.addColorStop(0, '#fff4c2'); sg.addColorStop(1, '#f0b552');
+    c.fillStyle = sg; c.fill();
+    c.shadowBlur = 0;
+    c.strokeStyle = '#fff7d6'; c.lineWidth = Math.max(1, 0.7 * k); c.stroke();
+    c.restore();
+    const tw = 0.5 + 0.5 * Math.sin((t || 0) * 3);
+    circ(c, X(19.5), Y(8), (1 + tw) * k, 'rgba(255,245,200,.75)');
+    circ(c, X(4.5), Y(15), (0.6 + tw * 0.7) * k, 'rgba(255,245,200,.6)');
+  } else if (id === 'amp') {
+    R(3, 10, 18, 19, '#2a2433');         /* 몸통 */
+    R(4, 12, 16, 16, '#3b3348');         /* 그릴 */
+    R(3, 10, 18, 2, '#4d4560');
+    circ(c, X(8.5), Y(19), 5 * k, '#1b1622');
+    circ(c, X(8.5), Y(19), 2.4 * k, '#6b5c8e');
+    circ(c, X(16), Y(19), 5 * k, '#1b1622');
+    circ(c, X(16), Y(19), 2.4 * k, '#6b5c8e');
+    R(4.5, 24, 15, 2.4, '#201a2a');
+    for (let i = 0; i < 3; i++) circ(c, X(6 + i * 4.6), Y(13), 1.5 * k, ['#ff9ccb', '#ffd166', '#8ef0c4'][i]);
+    R(4, 28.4, 4, 1.6, '#141018');
+    R(16, 28.4, 4, 1.6, '#141018');
+  }
+}
+
+const Cafe = {
+  buff: null,            /* { id, name, em, kind, scale, morph, until } */
+  _hudT: 0, _hudKey: '', _morphPick: null,
+
+  scale() { return (this.buff && this.buff.kind === 'scale') ? this.buff.scale : 1; },
+  morph() { return (this.buff && this.buff.kind === 'morph') ? this.buff.morph : null; },
+  look() { return { mul: this.scale(), morph: this.morph() }; },
+  left() { return this.buff ? Math.max(0, this.buff.until - performance.now()) : 0; },
+
+  /* 주문 → 결제 → 버프 */
+  drink(item, morphId) {
+    if (!item) return false;
+    if (state.riff < CAFE_PRICE) {
+      toast('🍃 리프가 모자라요 · ' + item.name + ' ' + CAFE_PRICE + ' 리프');
+      sfxBlip();
+      return false;
+    }
+    addRiff(-CAFE_PRICE, false);
+    this.buff = {
+      id: item.id, name: item.name, em: item.em, kind: item.kind,
+      scale: item.scale || 1, morph: morphId || null,
+      until: performance.now() + CAFE_DUR,
+    };
+    this._hudKey = '';
+    this.updateHud();
+    try { tone(660, 0.1, 'sine', 0.03, 0, 990); } catch (e) { }
+    toast(item.em + ' ' + item.name + ' 한 모금! ' + (item.kind === 'morph'
+      ? '✨ ' + ((CAFE_MORPH_BY_ID[morphId] || {}).name || '물체') + '(으)로 변신했어요'
+      : '몸집이 ' + item.scale + '배가 됐어요') + ' · 90초', 2800);
+    try { addSparkle(player.x, player.y - 20); } catch (e) { }
+    try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
+    this.render();
+    return true;
+  },
+
+  clear(silent) {
+    const had = this.buff;
+    this.buff = null;
+    this._hudKey = '';
+    this.updateHud();
+    if (had) {
+      if (!silent) { toast('✨ 원래대로 돌아왔어요', 1800); sfxBlip(); }
+      try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
+      if (state.modal === 'cafeModal') this.render();
+    }
+  },
+
+  /* 매 프레임: 남은 시간이 다 되면 스스로 풀린다 */
+  update() {
+    if (!this.buff) return;
+    if (performance.now() >= this.buff.until) {
+      const was = this.buff;
+      this.buff = null; this._hudKey = '';
+      this.updateHud();
+      toast(was.em + ' ' + was.name + ' 버프가 끝났어요', 2200);
+      try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
+      if (state.modal === 'cafeModal') this.render();
+      return;
+    }
+    this.updateHud();
+  },
+
+  updateHud() {
+    const pill = document.getElementById('buffPill');
+    if (!pill) return;
+    if (!this.buff) { pill.classList.remove('show'); pill.setAttribute('aria-hidden', 'true'); return; }
+    const now = performance.now();
+    const ms = Math.max(0, this.buff.until - now);
+    const key = this.buff.id + '|' + Math.ceil(ms / 1000);
+    if (key === this._hudKey) return;
+    this._hudKey = key;
+    const ic = document.getElementById('bfIc'), nm = document.getElementById('bfName'), tm = document.getElementById('bfTime');
+    if (ic) ic.textContent = this.buff.em;
+    if (nm) nm.textContent = this.buff.name + (this.buff.morph && CAFE_MORPH_BY_ID[this.buff.morph] ? ' · ' + CAFE_MORPH_BY_ID[this.buff.morph].name : '');
+    if (tm) {
+      const s = Math.ceil(ms / 1000);
+      tm.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' 남음';
+    }
+    pill.classList.add('show');
+    pill.setAttribute('aria-hidden', 'false');
+  },
+
+  /* ---------- 메뉴 창 ---------- */
+  open() {
+    if (typeof state === 'undefined' || !state.entered) return;
+    this._morphPick = null;              /* 열 때는 항상 메뉴부터 */
+    this.render();
+    openModal('cafeModal');
+    try { sfxBlip(); } catch (e) { }
+  },
+
+  render() {
+    const list = document.getElementById('cafeList');
+    const riff = document.getElementById('cafeRiff');
+    const now = document.getElementById('cafeNow');
+    if (riff) riff.textContent = String(Math.round(state.riff));
+    if (now) {
+      now.textContent = this.buff
+        ? '지금 ' + this.buff.em + ' ' + this.buff.name + ' · ' + Math.ceil(this.left() / 1000) + '초'
+        : '';
+    }
+    if (!list) return;
+    list.innerHTML = '';
+    /* 물체 고르기 단계 (초콜릿) */
+    if (this._morphPick) {
+      const head = document.createElement('div');
+      head.className = 'cf-note';
+      head.innerHTML = '🍫 <b>무엇으로 변신할까요?</b> 고른 물체로 90초 동안 변신해요 · ' + CAFE_PRICE + ' 리프';
+      list.appendChild(head);
+      const grid = document.createElement('div');
+      grid.className = 'cf-pick';
+      for (const m of CAFE_MORPHS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = '<span class="cp-em">' + m.em + '</span>' + m.name;
+        bindTap(b, () => { this._morphPick = null; this.drink(CAFE_MENU[2], m.id); });
+        grid.appendChild(b);
+      }
+      const rnd = document.createElement('button');
+      rnd.type = 'button';
+      rnd.innerHTML = '<span class="cp-em">🎲</span>랜덤';
+      bindTap(rnd, () => {
+        const m = CAFE_MORPHS[Math.floor(Math.random() * CAFE_MORPHS.length)];
+        this._morphPick = null;
+        this.drink(CAFE_MENU[2], m.id);
+      });
+      grid.appendChild(rnd);
+      list.appendChild(grid);
+      const row = document.createElement('div');
+      row.className = 'cf-btns';
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.textContent = '← 메뉴로';
+      bindTap(back, () => { this._morphPick = null; this.render(); });
+      row.appendChild(back);
+      list.appendChild(row);
+      return;
+    }
+    /* 메뉴 3종 */
+    for (const it of CAFE_MENU) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cf-item' + (state.riff < CAFE_PRICE ? ' poor' : '') + (this.buff && this.buff.id === it.id ? ' on' : '');
+      b.innerHTML = '<span class="cf-ic">' + it.em + '</span>' +
+        '<span class="cf-tx"><b>' + it.name + '</b><small>' + it.desc + '</small></span>' +
+        '<span class="cf-cost">' + CAFE_PRICE + ' 리프</span>';
+      bindTap(b, () => {
+        if (it.kind === 'morph') { this._morphPick = true; this.render(); return; }
+        this.drink(it);
+      });
+      list.appendChild(b);
+    }
+  },
+
+  /* 무대 위 변신 물체 그리기 (render 가 부른다) */
+  drawMorph(c, x, y, id, t) { cafeMorphArt(c, x, y, id, CHAR_U, t); },
+};
+
 /* ---------- boot ---------- */
 function startApp() {
   el.entry = $('entry');
@@ -28133,6 +28843,27 @@ window.__pxw = {
     sync: () => Garden.syncMine(),
   },
   miniroomRefresh: () => MiniRoomNet.refresh(),
+  /* v27.38 — ☕ 토리 카페 · 커피(거대·미니) · 초콜릿(물체 변신) 버프 */
+  cafe: {
+    open: () => Cafe.open(), close: () => closeModal(),
+    menu: () => CAFE_MENU.map(m => ({ id: m.id, name: m.name, kind: m.kind, price: CAFE_PRICE, dur: CAFE_DUR, scale: m.scale || 1 })),
+    drink: (id) => Cafe.drink(CAFE_MENU.find(m => m.id === id) || CAFE_MENU[0]),
+    drinkMorph: (mid) => Cafe.drink(CAFE_MENU[2], mid || 'guitar'),
+    pick: (on) => { Cafe._morphPick = (on === false) ? null : true; Cafe.render(); return Cafe._morphPick; },
+    buff: () => Cafe.buff ? { id: Cafe.buff.id, name: Cafe.buff.name, kind: Cafe.buff.kind,
+      scale: Cafe.buff.scale, morph: Cafe.buff.morph, left: Math.round(Cafe.left()) } : null,
+    scale: () => Cafe.scale(), morph: () => Cafe.morph(),
+    clear: (quiet) => Cafe.clear(quiet === true),
+    hud: () => { const p = document.getElementById('buffPill');
+      return p ? { show: p.classList.contains('show'),
+        name: (document.getElementById('bfName') || {}).textContent || '',
+        time: (document.getElementById('bfTime') || {}).textContent || '' } : null; },
+    morphs: () => CAFE_MORPHS.map(m => m.id),
+  },
+  seats: (sid) => ((SCENES[sid || state.scene].seats) || []).map(s => ({ tx: s.tx, ty: s.ty, back: !!s.back })),
+  sit: (i) => { const S = sceneOf(); const s = (S.seats || [])[i | 0]; if (s) sitDown(s); return player.sitting; },
+  stand: () => standUp(),
+  sitting: () => !!player.sitting,
   planLabels: (sc) => villagePlanLabels(sc || 8),
   spawns: () => SPAWNS.map(sp => ({ id: sp.id, tx: sp.tx, ty: sp.ty, age: performance.now() - sp.born })),
   sheetNet: () => SheetNet.state(), ensureSheetSpawns, worldTap: worldTapAt, tapMove: () => state.tapMove,
