@@ -2303,6 +2303,9 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 #buffPill .bf-tx{display:flex;flex-direction:column;line-height:1.12;}
 #buffPill .bf-tx b{font-size:10px;letter-spacing:.2px;}
 #buffPill .bf-tx small{font-size:9px;color:#8a5f2e;font-variant-numeric:tabular-nums;font-weight:900;}
+/* v27.47 — 두 칸(거대·미니 / 마법 초콜릿 변신)이 함께 걸리면 한 줄씩 나란히 */
+#buffPill .bf-line{display:flex;align-items:baseline;gap:5px;line-height:1.12;}
+#buffPill .bf-line[hidden]{display:none;}
 #buffPill .bf-clear{background:var(--cream);border:2px solid #8a5f2e;border-radius:999px;
   color:#5a3a12;font:inherit;font-size:9.5px;font-weight:900;padding:4px 8px;cursor:pointer;
   touch-action:manipulation;box-shadow:0 2px 0 rgba(59,51,40,.25);}
@@ -2402,7 +2405,10 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <!-- v27.38 · 지금 걸린 카페 버프 (남은 시간 + 원래대로) -->
       <div id="buffPill" aria-hidden="true">
         <span class="bf-ic" id="bfIc">☕</span>
-        <span class="bf-tx"><b id="bfName">거대 아메리카노</b><small id="bfTime">1:00</small></span>
+        <span class="bf-tx">
+          <span class="bf-line" id="bfR1"><b id="bfName">거대 아메리카노</b><small id="bfTime">1:00</small></span>
+          <span class="bf-line" id="bfR2" hidden><b id="bfName2">변신</b><small id="bfTime2">1:00</small></span>
+        </span>
         <button class="bf-clear" id="bfClear">해독약 50</button>
       </div>
     </div>
@@ -16422,7 +16428,8 @@ function render(t, dt) {
         list.push({
           y: q.y + 8,
           draw: () => {
-            if (qMorph) { Cafe.drawMorph(ctx, q.x, q.y + 4, qMorph, t); return; }
+            /* v27.47 — 변신 물체도 그 사람의 배율(거대·미니)만큼 같이 커지고 작아진다 */
+            if (qMorph) { buffWrap(ctx, q.x, q.y + 4, qMul, () => Cafe.drawMorph(ctx, q.x, q.y + 4, qMorph, t)); return; }
             buffWrap(ctx, q.x, q.y - 4, qMul, () => {
               /* v18.1: a peer in a coordi sits down in that coordi too */
               if (look.coordi && typeof outfitSeatDraw === 'function') {
@@ -16442,7 +16449,7 @@ function render(t, dt) {
         list.push({
           y: q.y,
           draw: () => {
-            if (qMorph) { Cafe.drawMorph(ctx, q.x, q.y - (q.z || 0), qMorph, t); return; }
+            if (qMorph) { buffWrap(ctx, q.x, q.y - (q.z || 0), qMul, () => Cafe.drawMorph(ctx, q.x, q.y - (q.z || 0), qMorph, t)); return; }
             buffWrap(ctx, q.x, q.y, qMul, () => {
               /* v19: 다른 사람이 연주하는 중이면 그 사람도 기타를 든 모습
                  v27.13 — 악보 연주(busk)는 곡 전체 동안 유지하고, 다롱 님이 보낸
@@ -16477,7 +16484,8 @@ function render(t, dt) {
       list.push({
         y: seatTopY(s) + 6,
         draw: () => {
-          if (pc.morph) { Cafe.drawMorph(ctx, seatCX(s), seatTopY(s) + 14, pc.morph, t); return; }
+          /* v27.47 — 거대·미니 + 변신이 같이 걸리면 변신 물체도 그 배율로 그린다 */
+          if (pc.morph) { buffWrap(ctx, seatCX(s), seatTopY(s) + 14, pc.mul, () => Cafe.drawMorph(ctx, seatCX(s), seatTopY(s) + 14, pc.morph, t)); return; }
           buffWrap(ctx, seatCX(s), seatTopY(s), pc.mul, () => {
             /* v18.1: sitting down keeps the coordi (front pose / hall back view) */
             if (look.coordi && typeof outfitSeatDraw === 'function') {
@@ -16500,7 +16508,7 @@ function render(t, dt) {
       list.push({
         y: player.y,
         draw: () => {
-          if (pc.morph) { Cafe.drawMorph(ctx, player.x, player.y - (player.z || 0), pc.morph, t); return; }
+          if (pc.morph) { buffWrap(ctx, player.x, player.y - (player.z || 0), pc.mul, () => Cafe.drawMorph(ctx, player.x, player.y - (player.z || 0), pc.morph, t)); return; }
           buffWrap(ctx, player.x, player.y, pc.mul, () => {
             /* v19: 버스킹 중에는 기타를 든 그림 (코디에 따라 그림이 바뀐다) */
             if (playing && typeof perfDraw === 'function') {
@@ -16591,8 +16599,13 @@ function drawOverlay(t) {
   const liftOf = (z) => Math.max(0, +z || 0) * cam.zoom;
   const playerLift = Busk.sheet ? 0 : liftOf(player.z);
   if (!player.sitting) {
-    const sp = w2s(player.x, player.y) ;
-    drawNameTag(uctx, sp.x, sp.y - chPx - 3 - playerLift, state.name, null, state.badge);
+    /* v27.47 — 다롱 님: "변신하고나서는 위에 닉네임 안 보이게ㅋㅋ"
+       마법 초콜릿으로 물체가 된 동안은 머리 위 닉네임을 그리지 않는다
+       (거대·미니 커피만 마신 때는 그대로 보인다) */
+    if (!pcOv.morph) {
+      const sp = w2s(player.x, player.y) ;
+      drawNameTag(uctx, sp.x, sp.y - chPx - 3 - playerLift, state.name, null, state.badge);
+    }
   }
   for (const n of NPCS) {
     if (n.scene !== state.scene) continue;
@@ -16613,8 +16626,10 @@ function drawOverlay(t) {
       /* v27.8 — 다른 사람이 떠 있으면 그 사람 이름표·말풍선도 같이 올라간다 */
       const qLift = (q.perfT || 0) > 0 ? 0 : liftOf(q.z);
       const qChPx = chPx * ((typeof q.bs === 'number' && q.bs > 0.1) ? q.bs : 1);
+      /* v27.47 — 그 사람도 물체로 변신 중이면 닉네임을 감춘다 */
+      const qMorphOv = (q.bm && typeof CAFE_MORPH_BY_ID !== 'undefined' && CAFE_MORPH_BY_ID[q.bm]) ? q.bm : null;
       if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - qChPx - qLift < -50 || sp0.y > cam.vh + 60) continue;
-      drawNameTag(uctx, sp0.x, sp0.y - qChPx - 3 - qLift, q.nick, '#7fb4ff', q.badge);
+      if (!qMorphOv) drawNameTag(uctx, sp0.x, sp0.y - qChPx - 3 - qLift, q.nick, '#7fb4ff', q.badge);
       if (q.bubble) {
         const a = Math.min(1, q.bubble.t / 0.6);
         drawBubble(uctx, sp0.x, sp0.y - qChPx - 22 - qLift, q.bubble.text, a);
@@ -29120,44 +29135,66 @@ function cafeMorphArt(c, x, y, id, u, t) {
 }
 
 const Cafe = {
-  buff: null,            /* { id, name, em, kind, scale, morph, until } */
+  /* v27.47 — ☕ 버프를 두 칸으로 나눈다: size(거대·미니) · morph(마법 초콜릿 변신).
+     다롱 님: "그 카페에서 크기변화랑 랜덤변신 동시에 적용되게 해줘!"
+     → 같은 칸끼리만 새 것으로 갈아치우고, 다른 칸은 그대로 남는다.
+       거대 아메리카노 + 마법 초콜릿 = 1.6배 거대한 물체 변신! (미니 + 초콜릿 = 0.62배 쪼끄만 물체) */
+  size: null,             /* { id, name, em, scale, until } — 거대 1.6배 · 미니 0.62배 */
+  morphBuf: null,         /* { id, name, em, morph, until } — 마법 초콜릿 물체 변신 */
   _hudT: 0, _hudKey: '', _cureAsk: false, _lastMorph: null,
   _ask: false, _askItem: null, _askT: 0,        /* v27.42 — 주문 확인창 */
 
-  scale() { return (this.buff && this.buff.kind === 'scale') ? this.buff.scale : 1; },
-  morph() { return (this.buff && this.buff.kind === 'morph') ? this.buff.morph : null; },
+  any() { return !!(this.size || this.morphBuf); },
+  scale() { return this.size ? this.size.scale : 1; },
+  morph() { return this.morphBuf ? this.morphBuf.morph : null; },
   look() { return { mul: this.scale(), morph: this.morph() }; },
-  left() { return this.buff ? Math.max(0, this.buff.until - performance.now()) : 0; },
+  leftOf(slot) { return slot ? Math.max(0, slot.until - performance.now()) : 0; },
+  left() { return Math.max(this.leftOf(this.size), this.leftOf(this.morphBuf)); },
+  morphName() { const m = this.morphBuf && CAFE_MORPH_BY_ID[this.morphBuf.morph]; return m ? m.name : ''; },
 
   /* ---------- v27.42 — 버프를 기기에 저장/복원 ----------
      다롱 님: "어 그런데 새로고침하면 효과가 사라지네?" → 남은 30분을 localStorage 에
-     (만료 시각 Date.now() 기준) 남겨, 페이지를 다시 열어도 같은 버프·같은 남은 시간. */
+     (만료 시각 Date.now() 기준) 남겨, 페이지를 다시 열어도 같은 버프·같은 남은 시간.
+     v27.47 — 두 칸(size·morph)을 각각 따로 저장한다. */
   save() {
     try {
-      if (!this.buff || this.buff.until <= performance.now()) { localStorage.removeItem(CAFE_KEY); return; }
-      const epoch = Date.now() + (this.buff.until - performance.now());
-      localStorage.setItem(CAFE_KEY, JSON.stringify({
-        id: this.buff.id, name: this.buff.name, em: this.buff.em, kind: this.buff.kind,
-        scale: this.buff.scale || 1, morph: this.buff.morph || null, until: epoch,
-      }));
+      const now = performance.now();
+      const pack = (slot) => (slot && slot.until > now)
+        ? Object.assign({}, slot, { until: Date.now() + (slot.until - now) }) : null;
+      const size = pack(this.size), morph = pack(this.morphBuf);
+      if (!size && !morph) { localStorage.removeItem(CAFE_KEY); return; }
+      localStorage.setItem(CAFE_KEY, JSON.stringify({ v: 2, size: size, morph: morph }));
     } catch (e) { }
   },
   wipe() { try { localStorage.removeItem(CAFE_KEY); } catch (e) { } },
   restore() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(CAFE_KEY) || 'null'); } catch (e) { d = null; }
-    if (!d || !d.until) return false;
-    if (d.until <= Date.now()) { this.wipe(); return false; }
-    const item = CAFE_MENU.find(m => m.id === d.id) || {};
-    this.buff = {
-      id: d.id || item.id || 'big',
-      name: d.name || item.name || '',
-      em: d.em || item.em || '☕',
-      kind: d.kind || item.kind || 'scale',
-      scale: d.scale || item.scale || 1,
-      morph: d.morph || null,
-      until: performance.now() + Math.max(0, d.until - Date.now()),
-    };
+    if (!d) return false;
+    /* v27.47 — 예전(한 칸) 저장 형식도 그대로 읽는다 */
+    let sz = null, mo = null;
+    if (d.v === 2 || d.size || d.morph) {
+      sz = d.size || null; mo = d.morph || null;
+    } else if (d.until) {
+      if (d.kind === 'morph') mo = { id: d.id, name: d.name, em: d.em, morph: d.morph, until: d.until };
+      else sz = { id: d.id, name: d.name, em: d.em, scale: d.scale || 1, until: d.until };
+    } else return false;
+    const now = performance.now();
+    const remain = (x) => (x && x.until) ? Math.max(0, x.until - Date.now()) : 0;
+    const ra = remain(sz), rb = remain(mo);
+    if (!ra) sz = null;
+    if (!rb) mo = null;
+    const itemOf = (id) => CAFE_MENU.find(m => m.id === id) || {};
+    this.size = sz ? {
+      id: sz.id || 'big', name: sz.name || itemOf(sz.id).name || '', em: sz.em || itemOf(sz.id).em || '☕',
+      scale: sz.scale || itemOf(sz.id).scale || 1, until: now + ra,
+    } : null;
+    if (mo && mo.morph && !CAFE_MORPH_BY_ID[mo.morph]) mo = null;
+    this.morphBuf = mo ? {
+      id: mo.id || 'choco', name: mo.name || itemOf(mo.id).name || '마법 초콜릿',
+      em: mo.em || itemOf(mo.id).em || '🍫', morph: mo.morph, until: now + rb,
+    } : null;
+    if (!this.any()) { this.wipe(); return false; }
     this._hudKey = '';
     this.updateHud();
     try { if (state.modal === 'cafeModal') this.render(); } catch (e) { }
@@ -29174,11 +29211,11 @@ const Cafe = {
       if (localStorage.getItem(CAFE_FIX_GIANT_KEY)) return false;
       const nick = String((typeof state !== 'undefined' && state.name) ? state.name : '').trim();
       if (nick !== '배토리') return false;        /* 닉네임이 확인되기 전에는 아무것도 하지 않는다 */
-      if (this.buff) { localStorage.setItem(CAFE_FIX_GIANT_KEY, String(Date.now())); return false; }
+      if (this.any()) { localStorage.setItem(CAFE_FIX_GIANT_KEY, String(Date.now())); return false; }
       const item = CAFE_MENU.find(m => m.id === 'big') || {};
-      this.buff = {
+      this.size = {
         id: 'big', name: item.name || '거대 아메리카노', em: item.em || '☕',
-        kind: 'scale', scale: CAFE_BIG, morph: null, until: performance.now() + CAFE_DUR,
+        scale: CAFE_BIG, until: performance.now() + CAFE_DUR,
       };
       this._hudKey = '';
       this.updateHud();
@@ -29192,7 +29229,7 @@ const Cafe = {
     } catch (e) { return false; }
   },
 
-  /* 주문 → 결제 → 버프 */
+  /* 주문 → 결제 → 버프 (v27.47 — 같은 칸만 갈아치우고 다른 칸은 그대로) */
   drink(item, morphId) {
     if (!item) return false;
     if (item.kind === 'cure') return this.askCure();     /* v27.39 — 해독약은 확인창부터 */
@@ -29207,19 +29244,23 @@ const Cafe = {
     if (item.kind === 'morph' && !mid) {
       mid = CAFE_MORPHS[Math.floor(Math.random() * CAFE_MORPHS.length)].id;
     }
-    if (item.kind === 'morph') this._lastMorph = mid;
-    this.buff = {
-      id: item.id, name: item.name, em: item.em, kind: item.kind,
-      scale: item.scale || 1, morph: mid,
-      until: performance.now() + CAFE_DUR,
-    };
+    const until = performance.now() + CAFE_DUR;
+    let msg = '';
+    if (item.kind === 'morph') {
+      this._lastMorph = mid;
+      this.morphBuf = { id: item.id, name: item.name, em: item.em, morph: mid, until: until };
+      msg = '🎲 마법 초콜릿! ✨ ' + ((CAFE_MORPH_BY_ID[mid] || {}).name || '물체') + '(으)로 변신했어요';
+      if (this.size) msg += ' · ' + this.size.em + ' ' + this.size.name + ' ' + this.size.scale + '배도 그대로!';
+    } else {
+      this.size = { id: item.id, name: item.name, em: item.em, scale: item.scale || 1, until: until };
+      msg = item.em + ' ' + item.name + ' 한 모금! 몸집이 ' + item.scale + '배가 됐어요';
+      if (this.morphBuf) msg += ' · ' + this.morphBuf.em + ' ' + (this.morphName() || '변신') + '도 그대로!';
+    }
     this._hudKey = '';
     this.updateHud();
     this.save();
     try { tone(660, 0.1, 'sine', 0.03, 0, 990); } catch (e) { }
-    toast(item.kind === 'morph'
-      ? '🎲 마법 초콜릿! ✨ ' + ((CAFE_MORPH_BY_ID[mid] || {}).name || '물체') + '(으)로 변신했어요 · 30분'
-      : item.em + ' ' + item.name + ' 한 모금! 몸집이 ' + item.scale + '배가 됐어요 · 30분', 2800);
+    toast(msg + ' · 30분', 2800);
     try { addSparkle(player.x, player.y - 20); } catch (e) { }
     try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
     this.render();
@@ -29289,8 +29330,9 @@ const Cafe = {
   },
 
   clear(silent) {
-    const had = this.buff;
-    this.buff = null;
+    const had = this.any();
+    this.size = null;
+    this.morphBuf = null;
     this._hudKey = '';
     this.closeCureAsk();
     this.closeOrder();
@@ -29303,9 +29345,17 @@ const Cafe = {
     }
   },
 
-  /* v27.39 — 🧪 해독약: 확인창 → 50 리프 → 즉시 해제. 버프가 없으면 안내만. */
+  /* 지금 걸린 두 칸을 사람이 읽는 말로 */
+  nowText() {
+    const parts = [];
+    if (this.size) parts.push(this.size.em + ' ' + this.size.name + ' ' + this.size.scale + '배');
+    if (this.morphBuf) parts.push(this.morphBuf.em + ' ' + (this.morphName() || '물체') + ' 변신');
+    return parts.join(' + ');
+  },
+
+  /* v27.39 — 🧪 해독약: 확인창 → 50 리프 → 두 칸 모두 해제. 버프가 없으면 안내만. */
   askCure() {
-    if (!this.buff) {
+    if (!this.any()) {
       toast('🧪 지금 걸려 있는 변신·버프가 없어요', 2200);
       sfxBlip();
       return false;
@@ -29313,10 +29363,9 @@ const Cafe = {
     const box = document.getElementById('cureAsk');
     if (!box) return false;
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-    const m = this.buff.morph && CAFE_MORPH_BY_ID[this.buff.morph];
-    set('cuIc', this.buff.em);
+    set('cuIc', (this.size && this.size.em) || (this.morphBuf && this.morphBuf.em) || '🧪');
     set('cuName', '해독약으로 풀기');
-    set('cuDesc', '지금 ' + this.buff.em + ' ' + this.buff.name + (m ? ' · ' + m.name : '') + ' → 원래 모습');
+    set('cuDesc', '지금 ' + this.nowText() + ' → 원래 모습');
     const won = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     set('cuPrice', won(CAFE_PRICE) + ' 리프');
     set('cuNow', won(state.riff) + ' 리프');
@@ -29347,7 +29396,7 @@ const Cafe = {
   },
 
   cure() {
-    if (!this.buff) {
+    if (!this.any()) {
       this.closeCureAsk();
       toast('🧪 지금 걸려 있는 변신·버프가 없어요', 2200);
       sfxBlip();
@@ -29359,30 +29408,34 @@ const Cafe = {
       return false;
     }
     addRiff(-CAFE_PRICE, false);
-    const was = this.buff;
+    const was = this.nowText();
     this.closeCureAsk();
-    this.buff = null;
+    this.size = null;
+    this.morphBuf = null;
     this._hudKey = '';
     this.wipe();                                  /* v27.42 — 해독하면 저장도 지운다 */
     this.updateHud();
     try { tone(520, 0.1, 'sine', 0.03, 0, 780); } catch (e) { }
-    toast('🧪 해독약을 마시고 원래대로! ' + was.em + ' ' + was.name + ' 해제 · -' + CAFE_PRICE + ' 리프', 2600);
+    toast('🧪 해독약을 마시고 원래대로! ' + was + ' 해제 · -' + CAFE_PRICE + ' 리프', 2600);
     try { addSparkle(player.x, player.y - 18); } catch (e) { }
     try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
     if (state.modal === 'cafeModal') this.render();
     return true;
   },
 
-  /* 매 프레임: 남은 시간이 다 되면 스스로 풀린다 */
+  /* 매 프레임: 남은 시간이 다 된 칸만 스스로 풀린다 (다른 칸은 그대로) */
   update() {
-    if (!this.buff) return;
-    if (performance.now() >= this.buff.until) {
-      const was = this.buff;
-      this.buff = null; this._hudKey = '';
+    if (!this.any()) return;
+    const now = performance.now();
+    const gone = [];
+    if (this.size && now >= this.size.until) { gone.push(this.size.em + ' ' + this.size.name); this.size = null; }
+    if (this.morphBuf && now >= this.morphBuf.until) { gone.push(this.morphBuf.em + ' ' + (this.morphName() || '변신')); this.morphBuf = null; }
+    if (gone.length) {
+      this._hudKey = '';
       this.closeCureAsk();
-      this.wipe();                                /* v27.42 — 만료되면 저장도 지운다 */
+      if (this.any()) this.save(); else this.wipe();   /* v27.42 — 만료되면 저장도 지운다 */
       this.updateHud();
-      toast(was.em + ' ' + was.name + ' 버프가 끝났어요', 2200);
+      toast(gone.join(' · ') + ' 버프가 끝났어요', 2200);
       try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
       if (state.modal === 'cafeModal') this.render();
       return;
@@ -29393,18 +29446,31 @@ const Cafe = {
   updateHud() {
     const pill = document.getElementById('buffPill');
     if (!pill) return;
-    if (!this.buff) { pill.classList.remove('show'); pill.setAttribute('aria-hidden', 'true'); return; }
+    if (!this.any()) { pill.classList.remove('show'); pill.setAttribute('aria-hidden', 'true'); return; }
     const now = performance.now();
-    const ms = Math.max(0, this.buff.until - now);
-    const key = this.buff.id + '|' + Math.ceil(ms / 1000);
+    /* v27.47 — 두 칸이 함께 걸리면 알약에 두 줄로 같이 보여 준다 */
+    const lines = [];
+    if (this.size) lines.push({ em: this.size.em, name: this.size.name, ms: Math.max(0, this.size.until - now) });
+    if (this.morphBuf) lines.push({ em: this.morphBuf.em, name: (this.morphName() || '물체') + ' 변신', ms: Math.max(0, this.morphBuf.until - now) });
+    const key = lines.map(l => l.name + '|' + Math.ceil(l.ms / 1000)).join('+');
     if (key === this._hudKey) return;
     this._hudKey = key;
-    const ic = document.getElementById('bfIc'), nm = document.getElementById('bfName'), tm = document.getElementById('bfTime');
-    if (ic) ic.textContent = this.buff.em;
-    if (nm) nm.textContent = this.buff.name + (this.buff.morph && CAFE_MORPH_BY_ID[this.buff.morph] ? ' · ' + CAFE_MORPH_BY_ID[this.buff.morph].name : '');
-    if (tm) {
-      const s = Math.ceil(ms / 1000);
-      tm.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' 남음';
+    const ic = document.getElementById('bfIc');
+    if (ic) ic.textContent = lines.map(l => l.em).join('');
+    const rows = [
+      [document.getElementById('bfR1'), document.getElementById('bfName'), document.getElementById('bfTime')],
+      [document.getElementById('bfR2'), document.getElementById('bfName2'), document.getElementById('bfTime2')],
+    ];
+    for (let i = 0; i < 2; i++) {
+      const row = rows[i][0], nm = rows[i][1], tm = rows[i][2];
+      const l = lines[i];
+      if (row) row.hidden = !l;
+      if (!l) continue;
+      if (nm) nm.textContent = l.name;
+      if (tm) {
+        const s = Math.ceil(l.ms / 1000);
+        tm.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' 남음';
+      }
     }
     pill.classList.add('show');
     pill.setAttribute('aria-hidden', 'false');
@@ -29424,9 +29490,10 @@ const Cafe = {
     const now = document.getElementById('cafeNow');
     if (riff) riff.textContent = String(Math.round(state.riff));
     if (now) {
-      now.textContent = this.buff
-        ? '지금 ' + this.buff.em + ' ' + this.buff.name + ' · ' + Math.ceil(this.left() / 1000) + '초'
-        : '';
+      const parts = [];
+      if (this.size) parts.push(this.size.em + ' ' + this.size.name + ' · ' + Math.ceil(this.leftOf(this.size) / 1000) + '초');
+      if (this.morphBuf) parts.push(this.morphBuf.em + ' ' + (this.morphName() || '물체') + ' 변신 · ' + Math.ceil(this.leftOf(this.morphBuf) / 1000) + '초');
+      now.textContent = parts.length ? '지금 ' + parts.join('  /  ') : '';
     }
     if (!list) return;
     list.innerHTML = '';
@@ -29434,7 +29501,8 @@ const Cafe = {
     for (const it of CAFE_MENU) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'cf-item' + (state.riff < CAFE_PRICE ? ' poor' : '') + (this.buff && this.buff.id === it.id ? ' on' : '');
+      const on = (this.size && this.size.id === it.id) || (this.morphBuf && this.morphBuf.id === it.id);
+      b.className = 'cf-item' + (state.riff < CAFE_PRICE ? ' poor' : '') + (on ? ' on' : '');
       b.innerHTML = '<span class="cf-ic">' + it.em + '</span>' +
         '<span class="cf-tx"><b>' + it.name + '</b><small>' + it.desc + '</small></span>' +
         '<span class="cf-cost">' + CAFE_PRICE + ' 리프</span>';
@@ -29568,8 +29636,15 @@ window.__pxw = {
     drink: (id) => Cafe.drink(CAFE_MENU.find(m => m.id === id) || CAFE_MENU[0]),
     drinkMorph: (mid) => Cafe.drink(CAFE_MENU[2], mid || null),
     lastMorph: () => Cafe._lastMorph,
-    buff: () => Cafe.buff ? { id: Cafe.buff.id, name: Cafe.buff.name, kind: Cafe.buff.kind,
-      scale: Cafe.buff.scale, morph: Cafe.buff.morph, left: Math.round(Cafe.left()) } : null,
+    buff: () => Cafe.any() ? { id: (Cafe.morphBuf || Cafe.size).id, name: Cafe.nowText(),
+      kind: Cafe.morphBuf ? 'morph' : 'scale', scale: Cafe.scale(), morph: Cafe.morph(),
+      left: Math.round(Cafe.left()) } : null,
+    /* v27.47 — 두 칸을 따로 본다 */
+    slots: () => ({
+      size: Cafe.size ? { id: Cafe.size.id, name: Cafe.size.name, scale: Cafe.size.scale, left: Math.round(Cafe.leftOf(Cafe.size)) } : null,
+      morph: Cafe.morphBuf ? { id: Cafe.morphBuf.id, name: Cafe.morphBuf.name, morph: Cafe.morphBuf.morph, left: Math.round(Cafe.leftOf(Cafe.morphBuf)) } : null,
+      saved: (() => { try { return JSON.parse(localStorage.getItem('pixelmusic.cafeBuff.v1') || 'null'); } catch (e) { return null; } })(),
+    }),
     scale: () => Cafe.scale(), morph: () => Cafe.morph(),
     clear: (quiet) => Cafe.clear(quiet === true),
     askCure: () => Cafe.askCure(), cure: () => Cafe.cure(), closeCure: () => Cafe.closeCureAsk(),
