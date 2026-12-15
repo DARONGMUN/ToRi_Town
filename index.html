@@ -2311,6 +2311,10 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .cure-ask{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
   background:rgba(28,22,14,.52);padding:18px;}
 .cure-ask[hidden]{display:none;}
+/* v27.42 — ☕ 카페 메뉴(거대·미니·초콜릿) 주문 확인창 — 해독약과 같은 모습 */
+.cafe-ask{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+  background:rgba(28,22,14,.52);padding:18px;}
+.cafe-ask[hidden]{display:none;}
 
 /* ---- 6) v27.38 ToRi's Pick! 진짜 전체화면 (머리글·게임 탭 없이 iframe 이 화면을 꽉) ---- */
 #arcadeModal .modal-card{padding:0;height:100%;max-height:100dvh;background:#08050f;}
@@ -3020,6 +3024,24 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="ma-row">
         <button class="ma-cancel" id="cuCancel" type="button">취소</button>
         <button class="ma-buy" id="cuBuy" type="button">🧪 50 리프로 해독</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v27.42 · ☕ 카페 메뉴 주문 확인창 — 거대 아메리카노·미니 에스프레소·마법 초콜릿 -->
+  <div class="cafe-ask" id="cafeAsk" hidden>
+    <div class="mr-ask-card">
+      <div class="ma-head"><span class="ma-ic" id="caIc">☕</span>
+        <div class="ma-name"><b id="caName">거대 아메리카노</b><small id="caDesc">한 모금에 몸집이 1.6배!</small></div></div>
+      <div class="ma-rows">
+        <div><span>가격</span><b id="caPrice">50 리프</b></div>
+        <div><span>지금</span><b id="caNow">0 리프</b></div>
+        <div><span>주문 후</span><b id="caAfter">0 리프</b></div>
+      </div>
+      <div class="ma-msg" id="caMsg"></div>
+      <div class="ma-row">
+        <button class="ma-cancel" id="caCancel" type="button">취소</button>
+        <button class="ma-buy" id="caBuy" type="button">☕ 50 리프로 주문</button>
       </div>
     </div>
   </div>
@@ -5425,19 +5447,19 @@ function drawHouse(c, x, y, w, h, styleOverride) {
 const BUILDINGS = [
   {
     id: 'concert', scene: 'concert', name: '공연장', sub: 'LIVE HALL', icon: '🎤',
-    x: 3, y: 4, w: 9, h: 7, kind: 'concert',
+    x: 3, y: 2, w: 8, h: 7, kind: 'concert',
     wall: '#41263f', wall2: '#331d33', trim: '#1f1222', roof: '#2a1628',
     accent: '#ff5fa2', window: '#ffd3ea', sign: 'LIVE HALL',
   },
   {
     id: 'cinema', scene: 'cinema', name: '기타토리 영화관', sub: 'TORI CINEMA', icon: '🎬',
-    x: 23, y: 2, w: 9, h: 7, kind: 'cinema',
+    x: 27, y: 2, w: 8, h: 7, kind: 'cinema',
     wall: '#57233f', wall2: '#451a33', trim: '#2a0f1f', roof: '#3a1229',
     accent: '#ff7ab6', window: '#ffd9e8', sign: 'TORI CINEMA',
   },
   {
     id: 'arcade', scene: 'arcade', name: 'GAME ZONE', sub: 'ARCADE', icon: '🕹️',
-    x: 43, y: 4, w: 9, h: 7, kind: 'arcade',
+    x: 51, y: 2, w: 8, h: 7, kind: 'arcade',
     wall: '#2b2447', wall2: '#211b38', trim: '#151027', roof: '#1c1633',
     accent: '#6ff0ff', window: '#bff6ff', sign: 'GAME ZONE',
   },
@@ -5445,33 +5467,35 @@ const BUILDINGS = [
     /* v27.38 — 다롱 님: "카페 하나 만들어서 앉아서 커피마시기, 초콜릿 먹기".
        v27.40 — 다롱 님: "카페 위치는 뜨개방 밑으로 옮겨줘!"
        뜨개질방(43~50, 15~21) 바로 아래, 잡화점(4, 23)과 좌우 대칭인 자리. */
+    /* v27.42 — 다롱 님: "카페랑 뜨개방 게임방 여기 간격도 뭔가 달라!"
+       오른쪽 열을 왼쪽 열(공연장·작업실·잡화점)의 거울상으로 맞절다:
+       x = 62 - (왼쪽 x + w) · 높이도 잡화점과 같은 h6(23~28). */
     id: 'cafe', scene: 'cafe', name: '토리 카페', sub: 'TORI CAFE', icon: '☕',
-    x: 43, y: 23, w: 8, h: 7, kind: 'cafe',
+    x: 51, y: 23, w: 8, h: 6, kind: 'cafe',
     wall: '#eddfc4', wall2: '#dccdae', trim: '#8a6a4a', roof: '#b0794c',
     accent: '#c9a06a', window: '#ffe9c9', sign: 'TORI CAFE',
   },
   {
     id: 'studio', scene: 'studio', name: '작업실', sub: 'STUDIO', icon: '🎧',
-    x: 3, y: 15, w: 8, h: 6, kind: 'studio',
+    x: 3, y: 13, w: 8, h: 6, kind: 'studio',
     wall: '#474258', wall2: '#373246', trim: '#232030', roof: '#2e2a3b',
     accent: '#a98bff', window: '#cfe0ff', sign: 'STUDIO',
   },
   {
     id: 'knit', scene: 'knit', name: '뜨개질방', sub: 'KNITTING ROOM', icon: '🧶',
-    x: 43, y: 15, w: 8, h: 6, kind: 'knit',
-    wall: '#b98a68', wall2: '#a17455', trim: '#7a5238', roof: '#8a5a44',
+    x: 51, y: 13, w: 8, h: 6, kind: 'knit',    wall: '#b98a68', wall2: '#a17455', trim: '#7a5238', roof: '#8a5a44',
     accent: '#ffb3c9', window: '#ffe9c9', sign: 'KNIT & WOOL',
   },
   {
     id: 'shop', scene: 'shop', name: '잡화점', sub: 'RIFF STORE', icon: '🛍️',
-    x: 4, y: 23, w: 8, h: 6, kind: 'shop',
+    x: 3, y: 23, w: 8, h: 6, kind: 'shop',
     wall: '#8f6547', wall2: '#7a5238', trim: '#5a3a26', roof: '#6b472e',
     accent: '#ffd166', window: '#ffe9c9', sign: 'RIFF STORE',
   },
   {
     /* the player's own house sits in the first row of the housing district */
     id: 'home', scene: 'home', name: '내 집', sub: 'MY HOME', icon: '🏠',
-    x: 33, y: 37, w: 7, h: 5, kind: 'home',
+    x: 36, y: 37, w: 7, h: 5, kind: 'home',
     accent: '#8ef0c4', window: '#bfeaf5', sign: 'MY HOME',
   },
 ];
@@ -5484,12 +5508,13 @@ BUILDINGS.forEach(b => BUILDING_BY_SCENE[b.scene] = b);
    multiplayer server can fill each plot with another player's
    house without touching the village painting code.
    ------------------------------------------------------------ */
-const PLOT_W = 7, PLOT_H = 4;
-/* v27.41 — 다롱 님(IMG_3669): "미니룸 단지를 아래로 더 내릴까? 맵도 더 넓게" +
-   "그럼 미니룸 간격을 좀더 넓게해야겠어" → 집 앞 화분 4칸을 놓을 자리를 만들고
-   집 사이 간격을 가로 3칸·세로 9칸 뜰으로 벌렸다.
-   · 가로: 5채 × 7칸, 사이 3칸 틈 (3·13·23·33·43)
-   · 세로: 집 4칸 + 화분·길 5칸 리듬 (37·46·55) → 맵 남쪽 58→64칸 */
+/* v27.42 — 다롱 님: "미니룸이 뭔가 납작해진 느낌이야..!!" — v27.41 에서 이웃 집터를
+   7×4 로 넓혀 납작해 보였다. 이웃 집터는 원래 비율(5×4)로 되돌리고, 내 집만 7×5.
+   "기존처럼 한 상태서 확장만" → 왼쪽 3열 + 중앙 길 + 내 집 + 오른쪽 2열의 6열 구도를
+   되살리되 집 사이 틈만 3칸(가로)·9칸(세로)으로 넓혀 맵을 62×64칸으로 키웠다.
+   · 가로: 3열(4·12·20) · 3칸 틈 · 중앙 큰길(28~32) · 3칸 틈 · 내 집(36~42) · 3칸 틈 · 2열(46·54)
+   · 세로: 집 4칸 + 화분·길 5칸 리듬 (37·46·55) */
+const PLOT_W = 5, PLOT_H = 4;
 const PLOT_ROWS = [37, 46, 55];
 /* v27.15 — 다롱 님(2026-12-13 22:37, IMG_3579): "여기 사이 말한건데" —
    내 집(7×5)은 옆 미니룸(5×4)보다 한 줄 더 내려와 문 앞 계단·발판이
@@ -5500,7 +5525,7 @@ const PLOT_ROWS = [37, 46, 55];
 /* v27.14 — 다롱 님(2026-12-13 21:54): "마이홈 하고 미니룸 거기 간격 벌려줘
    거기 사이도 지나가고싶어".  오른쪽 두 줄을 37·44 → 39·45 로 옮겨
    내 집(30~36)과 옆 미니룸 사이에 37·38 두 칸(40px) 통로를 비웠다. */
-const PLOT_COLS = [3, 13, 23, 33, 43];
+const PLOT_COLS = [4, 12, 20, 36, 46, 54];
 const NEIGHBOR_STYLES = [
   { wall: '#e8d6b8', wall2: '#d4bf9c', roof: '#b4553f', roof2: '#8f3f30', trim: '#8a6a4a', door: '#7a4f34', window: '#a9d8ef', accent: '#ffd166' },
   { wall: '#cfe8dc', wall2: '#b3d6c6', roof: '#3f7a6a', roof2: '#2f5c50', trim: '#6b8f7f', door: '#5a4030', window: '#bfeaf5', accent: '#8ef0c4' },
@@ -5513,7 +5538,7 @@ const HOME_PLOTS = [];
   let n = 0;
   PLOT_ROWS.forEach((ty, r) => {
     PLOT_COLS.forEach((tx) => {
-      if (r === 0 && tx === 33) return;            /* reserved for the player's house */
+      if (r === 0 && tx === 36) return;            /* reserved for the player's house */
       HOME_PLOTS.push({
         id: 'plot_' + r + '_' + tx, tx, ty, w: PLOT_W, h: PLOT_H,
         owner: null, mine: false, style: (r * 3 + n) % NEIGHBOR_STYLES.length,
@@ -6697,25 +6722,30 @@ function floorVillage(c, tx, ty, S) {
 }
 
 /* ============================================================
-   VILLAGE — 54 x 48 tiles: activity zone in the north,
+   VILLAGE — 62 x 64 tiles: activity zone in the north,
    housing district in the south. No water except the fountains.
+   v27.42 — 집터를 6열(3+중앙길+내 집+2)로 되살리며 가로를 54 → 62칸으로 넓혔다.
+   활동 구역은 좌우 완벽 대칭: 왼쪽 열 x3(공연장·작업실·잡화점) · 오른쪽 열 x51
+   (GAME ZONE·뜨개질방·토리 카페) · 영화관은 정중앙(x27, w8)에 놓고
+   세로는 2(높이7) → 4칸 틈 → 13(6) → 4칸 틈 → 23(6) 로 양쪽을 똑같이 맞췄다.
    ============================================================ */
-const VIL_W = 54, VIL_H = 64;
+const VIL_W = 62, VIL_H = 64;
 
 /* the plan shared by the world painter and the full map view */
 const VILLAGE_PLAN = {
-  paved: [[16, 9, 20, 14]],
+  paved: [[21, 9, 20, 14]],
   roads: [
-    [2, 29, 50, 2],      /* main east-west street */
-    [30, 22, 3, 31],     /* high street: 광장에서 집터까지 (집 사이 틈 30~32칸) */
-    [2, 44, 50, 1],      /* 집터 첫째 줄 화분 앞 길 */
-    [2, 53, 50, 1],      /* 집터 둘째 줄 화분 앞 길 */
+    [2, 29, 58, 2],      /* main east-west street */
+    [28, 22, 5, 33],     /* high street: 광장에서 집터까지 (왼쪽 3열과 내 집 사이 큰길) */
+    [2, 44, 58, 1],      /* 집터 첫째 줄 화분 앞 길 */
+    [2, 53, 58, 1],      /* 집터 둘째 줄 화분 앞 길 */
     [3, 9, 2, 20],       /* west lane */
-    [49, 9, 2, 20],      /* east lane */
-    [20, 2, 2, 8],       /* north lane to the cinema */
+    [57, 9, 2, 20],      /* east lane */
+    [24, 2, 2, 8],       /* north lane to the cinema */
+    [36, 2, 2, 8],       /* north lane — 영화관 오른쪽 (v27.42 좌우 대칭) */
   ],
-  fountain: { tx: 23, ty: 12, tw: 6, th: 6 },
-  zoneSplit: 35,        /* tiles: north = activity, south = homes (v27.41 — 집터가 37 부터) */
+  fountain: { tx: 28, ty: 12, tw: 6, th: 6 },
+  zoneSplit: 35,        /* tiles: north = activity, south = homes (집터가 37 부터) */
 };
 
 /* paved stone area (plaza floor) */
@@ -6826,7 +6856,7 @@ function flowerBed(c, tx, ty, tw) {
 const plaza = makeScene({
   id: 'plaza', name: '토리타운', sub: 'TORI TOWN', icon: '🏘️',
   w: VIL_W, h: VIL_H,
-  spawn: { tx: 26, ty: 21.6, dir: 'down' },
+  spawn: { tx: 31, ty: 21.6, dir: 'down' },
   fountain: VILLAGE_PLAN.fountain,
   /* v27.40 — 카페 문 앞 한 줄은 평지(걸을 수 있는 바닥)로 둔다. 건물 그림자와
      디딤돌이 바닥 칸을 solid 로 그려서, 카페에서 나올 때 문 앞이 아니라
@@ -6845,17 +6875,17 @@ const plaza = makeScene({
     /* stone ring detail around the fountain */
     for (let a = 0; a < 360; a += 7) {
       const rad = a * Math.PI / 180;
-      px(c, 26 * T + Math.cos(rad) * 78 - 1, 15 * T + Math.sin(rad) * 78 - 1, 3, 3, '#cfc8dc');
+      px(c, 31 * T + Math.cos(rad) * 78 - 1, 15 * T + Math.sin(rad) * 78 - 1, 3, 3, '#cfc8dc');
     }
-    sprGrandFountain(c, 23 * T, 12 * T + 4, 6 * T, 6 * T);
-    S.block(23, 12, 6, 6);
+    sprGrandFountain(c, 28 * T, 12 * T + 4, 6 * T, 6 * T);
+    S.block(28, 12, 6, 6);
 
     /* ---------- roads ---------- */
     for (const [rx, ry, rw, rh] of VILLAGE_PLAN.roads) dirtRoad(c, rx, ry, rw, rh);
 
     /* ---------- plaza furniture ---------- */
     /* v27.10 — 표지판은 낮은 소품: 걸으면 막히지만 점프하면 넘어간다 */
-    sprSignpost(c, 20 * T + 2, 19 * T + 6); S.blockLowPx(20 * T + 1, 19 * T + 5, 18, 17);
+    sprSignpost(c, 25 * T + 2, 19 * T + 6); S.blockLowPx(25 * T + 1, 19 * T + 5, 18, 17);
     /* v25.12 — 소원 분수: v25.11 의 나무 방명록 서가는 걷어냈다 (다롱 님:
        "분수가 있으니까 분수대에 동전 넣어서 소원비는 컨셉으로 방명록을
        표지판 대신"). 분수대 자체가 방명록이 된다. */
@@ -6868,21 +6898,21 @@ const plaza = makeScene({
        nobody could stand in front of that end to sit) */
     /* v27.10 — 벤치는 낮은 소품: 그림 자리(44x16 px)를 low 로 표시해 두고,
        점프로 떠 있는 동안만 그 위를 넘어간다 */
-    sprBench(c, 19.6 * T, 12.4 * T, 44); S.blockLowPx(19.6 * T - 1, 12.4 * T, 46, 17);
-    sprBench(c, 30.6 * T, 12.4 * T, 44); S.blockLowPx(30.6 * T - 1, 12.4 * T, 46, 17);
-    sprBench(c, 19.6 * T, 17.6 * T, 44); S.blockLowPx(19.6 * T - 1, 17.6 * T, 46, 17);
-    sprBench(c, 30.6 * T, 17.6 * T, 44); S.blockLowPx(30.6 * T - 1, 17.6 * T, 46, 17);
+    sprBench(c, 24.6 * T, 12.4 * T, 44); S.blockLowPx(24.6 * T - 1, 12.4 * T, 46, 17);
+    sprBench(c, 35.6 * T, 12.4 * T, 44); S.blockLowPx(35.6 * T - 1, 12.4 * T, 46, 17);
+    sprBench(c, 24.6 * T, 17.6 * T, 44); S.blockLowPx(24.6 * T - 1, 17.6 * T, 46, 17);
+    sprBench(c, 35.6 * T, 17.6 * T, 44); S.blockLowPx(35.6 * T - 1, 17.6 * T, 46, 17);
 
-    for (const [lx, ly] of [[17.2, 10.2], [34.6, 10.2], [17.2, 21.4], [34.6, 21.4], [24.4, 26.6], [29.6, 26.6]]) {
+    for (const [lx, ly] of [[22.2, 10.2], [39.6, 10.2], [22.2, 21.4], [39.6, 21.4], [29.4, 26.6], [34.6, 26.6]]) {
       sprLamp(c, lx * T, ly * T);
       circ(c, (lx + 0.5) * T, (ly + 0.4) * T, 30, 'rgba(255,214,120,.07)');
       S.block(lx | 0, ly | 0, 1, 1);
     }
-    flowerBed(c, 18.2, 21.2, 2); flowerBed(c, 31.2, 21.2, 2);
-    flowerBed(c, 18.2, 9.6, 2); flowerBed(c, 31.2, 9.6, 2);
+    flowerBed(c, 23.2, 21.2, 2); flowerBed(c, 36.2, 21.2, 2);
+    flowerBed(c, 23.2, 9.6, 2); flowerBed(c, 36.2, 9.6, 2);
 
     /* cafe corner on the east of the square */
-    const tx0 = 31.6 * T, ty0 = 19.4 * T;
+    const tx0 = 36.6 * T, ty0 = 19.4 * T;
     px(c, tx0 - 9, ty0 + 3, 24, 3, '#8a5f3d');
     px(c, tx0 - 9, ty0 + 3, 24, 1, '#c9a06a');
     px(c, tx0 - 7, ty0 + 6, 2, 8, '#6b472e'); px(c, tx0 + 13, ty0 + 6, 2, 8, '#6b472e');
@@ -6893,25 +6923,25 @@ const plaza = makeScene({
 
     /* balloons by the east lane */
     for (let i = 0; i < 3; i++) {
-      circ(c, 40.6 * T + i * 5, 26.4 * T - i * 4, 4, ['#ff7ab6', '#ffd166', '#8ef0c4'][i]);
-      px(c, 40.6 * T + i * 5, 26.4 * T - i * 4 + 4, 1, 6, '#6b5b8a');
+      circ(c, 45.6 * T + i * 5, 26.4 * T - i * 4, 4, ['#ff7ab6', '#ffd166', '#8ef0c4'][i]);
+      px(c, 45.6 * T + i * 5, 26.4 * T - i * 4 + 4, 1, 6, '#6b5b8a');
     }
 
     /* ---------- greenery: hills, groves, beds ---------- */
-    grassHill(c, 9 * T, 8 * T, 60, 26);
-    grassHill(c, 46 * T, 26 * T, 70, 24);
-    grassHill(c, 13 * T, 26 * T, 54, 20);
-    grassHill(c, 40 * T, 34 * T, 64, 22);
+    grassHill(c, 14 * T, 8 * T, 60, 26);
+    grassHill(c, 51 * T, 26 * T, 70, 24);
+    grassHill(c, 18 * T, 26 * T, 54, 20);
+    grassHill(c, 45 * T, 34 * T, 64, 22);
     for (const [tx, ty] of [
-      [12.4, 5.2], [13.6, 8.6], [12.2, 12.4], [13.4, 18.6], [12.2, 24.4],
-      [39.4, 12.6], [40.2, 19.2], [39.6, 24.4],
-      [32.6, 6.4], [42.4, 6.6], [36.2, 5.0], [39.6, 4.4], [19.4, 4.8], [17.2, 27.4], [34.2, 27.4], [21.2, 26.4],
-      [5.4, 11.4], [48.6, 11.6], [7.2, 31.2], [27.2, 30.2], [23.2, 34.2],
+      [16.4, 5.2], [17.6, 8.6], [16.2, 12.4], [17.4, 18.6], [16.2, 24.4],
+      [44.4, 12.6], [45.2, 19.2], [44.6, 24.4],
+      [36.6, 6.4], [47.4, 6.6], [40.2, 5.0], [44.6, 4.4], [23.4, 4.8], [21.2, 27.4], [39.2, 27.4], [26.2, 26.4],
+      [9.4, 11.4], [52.6, 11.6], [11.2, 31.2], [20.5, 31.4], [27.2, 34.2],
     ]) {
       villageTree(c, tx, ty, 1);
       S.block(tx | 0, ty | 0, 1, 1);
     }
-    for (const [tx, ty] of [[35.6, 22.6], [16.2, 23.6], [38.6, 28.6], [6.4, 27.6]]) {
+    for (const [tx, ty] of [[39.6, 22.6], [20.2, 23.6], [43.6, 28.6], [17.0, 27.6]]) {
       villageTree(c, tx, ty, 0.8);
       S.block(tx | 0, ty | 0, 1, 1);
     }
@@ -6960,19 +6990,19 @@ const plaza = makeScene({
     }
     /* fences + lamps along the housing streets */
     for (const tx of [2]) fenceRun(c, tx, 37, 1, 4);
-    for (const tx of [51]) fenceRun(c, tx, 37, 1, 4);
-    for (const [lx, ly] of [[10.6, 43.6], [20.6, 43.6], [40.6, 43.6], [10.6, 52.6], [20.6, 52.6], [40.6, 52.6], [10.6, 61.6], [40.6, 61.6]]) {
+    for (const tx of [59]) fenceRun(c, tx, 37, 1, 4);
+    for (const [lx, ly] of [[10, 43.6], [18, 43.6], [44, 43.6], [52, 43.6], [10, 52.6], [18, 52.6], [44, 52.6], [52, 52.6]]) {
       sprLamp(c, lx * T, ly * T);
       circ(c, (lx + 0.5) * T, (ly + 0.4) * T, 26, 'rgba(255,214,120,.06)');
       S.block(lx | 0, ly | 0, 1, 1);
     }
-    for (const [tx, ty] of [[21.4, 43.4], [41.4, 52.4], [11.4, 52.4], [21.4, 61.4]]) {
+    for (const [tx, ty] of [[25, 43.4], [33, 43.4], [17.4, 61.4], [51.4, 61.4]]) {
       flowerBed(c, tx, ty, 1);
     }
-    /* v27.41 — 카페 아래 새로 생긴 산책 잔디밭 */
-    flowerBed(c, 10.2, 33.2, 2); flowerBed(c, 41.6, 33.2, 2);
+    /* v27.41 — 카페 아래 새로 생긴 산책 잔디밭 (v27.42 — 카페가 (51,23) 로 옴기며 같이 이동) */
+    flowerBed(c, 8.2, 33.2, 2); flowerBed(c, 45.2, 33.2, 2);
     /* south meadow border */
-    for (const [tx, ty] of [[11.4, 62.2], [41.4, 62.2], [31.0, 62.6]]) villageTree(c, tx, ty, 0.75);
+    for (const [tx, ty] of [[10.4, 62.2], [44.4, 62.2], [31.0, 62.6]]) villageTree(c, tx, ty, 0.75);
 
     finishShell(c, S);
   },
@@ -6982,7 +7012,7 @@ const plaza = makeScene({
     /* v24.3: 마을게시판은 구조물 자체를 없앴다 (다롱 님 요청) */
     /* v25.12 — 소원 분수: 분수대에 다가가면 발 아래 [A 🪙 소원 빌기],
        분수대를 직접 눌러도 열린다. 열면 다른 사람의 소원까지 함께 보인다. */
-    { x: 23, y: 12, w: 6, h: 6, name: '🪙 소원 빌기', act: 'wish', reach: 34 },
+    { x: 28, y: 12, w: 6, h: 6, name: '🪙 소원 빌기', act: 'wish', reach: 34 },
   ],
   /* v18: every plaza bench takes TWO — a left and a right place, so two
      players can sit side by side without overlapping (bench art is 44 px
@@ -6990,10 +7020,10 @@ const plaza = makeScene({
   seats: (() => {
     const out = [];
     const benches = [
-      { id: 'p0', ty: 12, cx: 19.6 * T + 22 },
-      { id: 'p1', ty: 12, cx: 30.6 * T + 22 },
-      { id: 'p2', ty: 17, cx: 19.6 * T + 22 },
-      { id: 'p3', ty: 17, cx: 30.6 * T + 22 },
+      { id: 'p0', ty: 12, cx: 24.6 * T + 22 },
+      { id: 'p1', ty: 12, cx: 35.6 * T + 22 },
+      { id: 'p2', ty: 17, cx: 24.6 * T + 22 },
+      { id: 'p3', ty: 17, cx: 35.6 * T + 22 },
     ];
     benches.forEach((b) => {
       /* v27.35 — 벤치 그림이 놓인 실제 y (위쪽 12.4*T · 아래쪽 17.6*T) */
@@ -7201,7 +7231,7 @@ const concert = makeScene({
     return a;
   })(),
   walkRects: [[13 * T, 10 * T, 3 * T, 11 * T]],      /* aisle runner */
-  doors: [{ x: 13, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(200,160,255,.28)', spawn: { tx: 5.5, ty: 8.4, dir: 'down' } }],
+  doors: [{ x: 13, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(200,160,255,.28)', spawn: { tx: 7, ty: 9.4, dir: 'down' } }],
   interacts: [
     { x: 12, y: 9, w: 4, h: 2, name: '리듬 스테이지', act: 'rhythm' },
     { x: 2, y: 16, w: 2, h: 2, name: '악기별 순위표', act: 'leaderboard' },
@@ -7328,7 +7358,7 @@ const studio = makeScene({
     finishShell(c, S);
   },
   walkRects: [[8 * T, 12 * T, 6 * T, 5 * T], [12.4 * T, 8 * T, 5 * T, 4 * T]],  /* rugs */
-  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(190,220,255,.25)', spawn: { tx: 4, ty: 15.4, dir: 'down' } }],
+  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(190,220,255,.25)', spawn: { tx: 7, ty: 19.4, dir: 'down' } }],
   interacts: [
     { x: 4, y: 3, w: 9, h: 2, name: 'DAW · 모니터', act: 'monitor' },
     { x: 5, y: 5, w: 3, h: 1, name: '악기 연주 (피아노·드럼·기타·베이스)', act: 'midi' },
@@ -7419,7 +7449,7 @@ const cinema = makeScene({
     return a;
   })(),
   walkRects: [[12 * T, 10 * T, 3 * T, 11 * T]],      /* centre aisle */
-  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,150,190,.25)', spawn: { tx: 14.5, ty: 8.4, dir: 'down' } }],
+  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,150,190,.25)', spawn: { tx: 31, ty: 9.4, dir: 'down' } }],
   interacts: [
     { x: 6, y: 3, w: 14, h: 2, name: '기타토리 스크린', act: 'screen' },
     { x: 22, y: 4, w: 1, h: 2, name: '팝콘 카트', act: 'popcorn' },
@@ -7533,7 +7563,7 @@ const arcade = makeScene({
     }
     finishShell(c, S);
   },
-  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,150,220,.25)', spawn: { tx: 24, ty: 8.4, dir: 'down' } }],
+  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,150,220,.25)', spawn: { tx: 55, ty: 9.4, dir: 'down' } }],
   interacts: [
     /* v21 — 오락기 그림은 타일보다 위(화면·간판)까지 올라간다.  손가락이 그림의
        윗부분을 눌러도 잡히도록 상자를 그림 높이까지 넓혔다. */
@@ -7643,7 +7673,7 @@ const knit = makeScene({
     finishShell(c, S);
   },
   walkRects: [[7 * T, 13.4 * T, 9 * T, 4.6 * T], [6 * T, 19 * T, 16, 9], [17 * T, 20 * T, 14, 9]],  /* rug + cushions */
-  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,190,150,.28)', spawn: { tx: 25, ty: 15.4, dir: 'down' } }],
+  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,190,150,.28)', spawn: { tx: 55, ty: 19.4, dir: 'down' } }],
   interacts: [
     { x: 9, y: 9, w: 6, h: 2, name: '뜨개 작업대', act: 'knit' },
     { x: 4, y: 1, w: 7, h: 2, name: '작품 전시판', act: 'knitgallery' },
@@ -7738,7 +7768,7 @@ const shop = makeScene({
     finishShell(c, S);
   },
   walkRects: [[8.5 * T, 14.4 * T, 9 * T, 3.4 * T]],  /* rug */
-  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,215,150,.28)', spawn: { tx: 4, ty: 24.4, dir: 'down' } }],
+  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,215,150,.28)', spawn: { tx: 7, ty: 29.4, dir: 'down' } }],
   interacts: [
     { x: 7, y: 11, w: 12, h: 3, name: '잡화점 카운터', act: 'shop' },
     { x: 2, y: 3, w: 3, h: 5, name: '헤어 · 액세서리 선반', act: 'shop' },
@@ -7944,7 +7974,7 @@ const cafe = makeScene({
     sprPoster(c, 8.4 * T, 3, '#8a5f3d', '☕');
     finishShell(c, S);
   },
-  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,215,150,.28)', spawn: { tx: 47, ty: 30.4, dir: 'down' } }],
+  doors: [{ x: 12, y: 22, w: 3, h: 1, to: 'plaza', label: '마을', tone: 'rgba(255,215,150,.28)', spawn: { tx: 55, ty: 29.4, dir: 'down' } }],
   interacts: [
     { x: 3, y: 5, w: 8, h: 3, name: '☕ 카페 카운터', act: 'cafe-menu' },
     { x: 17, y: 3, w: 6, h: 4, name: '🍰 디저트 진열대', act: 'cafe-menu' },
@@ -21144,7 +21174,16 @@ const Hockey = {
       this.moveMine(h);
       if (this.role === 'ai') this.moveAI(h);
       else if (this.role === 'host') this.moveRemote(h);
-      if (this.phase === 'play') this.physics(h);
+      /* v27.42 — 서브 대기(READY) 동안은 퍽이 가운데에 못 박혀 있다.
+         다롱 님: "처음 시작할 때 부딪히지 않았는데 가끔 가운데서 반대로 튕겨" */
+      if (this.phase === 'play') {
+        if (this.serveT > 0) {
+          this.puck.x = HK_CX; this.puck.y = HK_CY;
+          this.puck.vx = 0; this.puck.vy = 0; this.puck.ang = 0;
+        } else {
+          this.physics(h);
+        }
+      }
       this.acc -= h;
     }
     if (this.phase === 'play' && this.serveT > 0) {
@@ -21203,6 +21242,25 @@ const Hockey = {
   moveAI(h) {
     const p = this.puck, a = this.ai, m = this.foe;
     const defY = HK_H * 0.16;
+    /* v27.42 — 서브 대기(READY 1초)에는 퍽이 가운데에 멈춰 있다. 그때 CPU 가
+       "느린 퍽은 직접 밀어서 공격" 루틴으로 중앙선까지 내려오면, 멈춰 있는
+       퍽(rr = HK_R + HK_PR = 42 > 31)을 먼저 들어받아 반대로 튕겼다.
+       대기 중에는 자기 진영 수비 자리에서만 기다린다. */
+    if (this.serveT > 0) {
+      a.tx = HK_CX; a.ty = defY;
+      m.px = m.x; m.py = m.y;
+      const wx = a.tx - m.x, wy = a.ty - m.y;
+      const wd = Math.hypot(wx, wy);
+      if (wd > 0.0001) {
+        const wl = Math.min(wd, HK_AI_SPEED * h);
+        m.x += (wx / wd) * wl;
+        m.y += (wy / wd) * wl;
+      }
+      this.clampFoe();
+      m.vx = (m.x - m.px) / h;
+      m.vy = (m.y - m.py) / h;
+      return;
+    }
     const sp = Math.hypot(p.vx, p.vy);
     /* v27.36 — 다롱 님: "하키 너무 안 봐주는데??ㅋㅋ 난이도 조절!"
        매 프레임 완벽하게 따라오던 CPU 를 사람 손 수준으로 낮춘다.
@@ -21281,6 +21339,11 @@ const Hockey = {
   /* ---------- 물리 ---------- */
   physics(h) {
     const p = this.puck;
+    /* v27.42 — 서브 전에는 절대 움직이거나 패들에 맞지 않는다 */
+    if (this.serveT > 0) {
+      p.x = HK_CX; p.y = HK_CY; p.vx = 0; p.vy = 0; p.ang = 0;
+      return;
+    }
     p.vx *= Math.pow(0.9992, h * 240);
     p.vy *= Math.pow(0.9992, h * 240);
     p.x += p.vx * h;
@@ -22891,6 +22954,14 @@ const MR_NEIGHBOR_MAX = 11;            /* 집터 12채 중 내 집 하나를 뺼
    (내 집 바로 오른쪽 옆집).  배정 기억(localStorage)보다 먼저 자리를 잡고,
    다른 이웃들의 집은 그대로 둔다. */
 const MRR_NEXT_DOOR_PAIR = { '배토리': '진짜토리', '진짜토리': '배토리' };
+/* v27.42 — 다롱 님: "6열 구도 … 내 집 — 진짜토리 — 배다정 순서!"
+   내 집 오른쪽 두 자리를 이 순서로 쓰게 한다(맨 앞이 바로 옆집, 그 다음이 그 옆).
+   로그인한 사람마다 자기 기준으로 매긴다 — 짝(진짜토리↔배토리)이 늘 바로 옆. */
+const MRR_RIGHT_RANK = {
+  '배토리': ['진짜토리', '배다정'],
+  '진짜토리': ['배토리', '배다정'],
+  '배다정': ['진짜토리', '배토리'],
+};
 const MRR_LIST_LIMIT = 120;
 const MRR_REFRESH_MS = 25000;
 const MRG_PENDING_KEY = 'pixelmusic.miniroom.gb.pending.v1';
@@ -23049,6 +23120,14 @@ const MiniRoomNet = {
       return (da - db) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
     });
   },
+  /* v27.42 — 내 집 바로 오른쪽 줄(같은 줄에서 내 집보다 오른쪽) 집터를 가까운 순서로.
+     "내 집 — 진짜토리 — 배다정 순서" 를 이 줄에 차례대로 앉힌다. */
+  rightDoorOrder() {
+    const hp = HOME_PLOTS.find(p => p.mine);
+    if (!hp) return [];
+    return HOME_PLOTS.filter(p => !p.mine && Math.abs(p.ty - hp.ty) < 0.5 && p.tx > hp.tx)
+      .slice().sort((a, b) => a.tx - b.tx);
+  },
 
   assign() {
     const me = this.myNick();
@@ -23064,6 +23143,17 @@ const MiniRoomNet = {
     const near = this.nextDoorOrder();
     const partner = known ? MRR_NEXT_DOOR_PAIR[me] : '';
     if (partner && this.byNick[partner] && near[0]) { map[partner] = near[0].id; used[near[0].id] = 1; }
+    /* v27.42 — 내 집 오른쪽 두 자리(진짜토리 → 배다정)를 먼저 채운다. */
+    if (known) {
+      const rank = MRR_RIGHT_RANK[me] || (partner ? [partner] : []);
+      const right = this.rightDoorOrder().filter(p => !used[p.id]);
+      let ri = 0;
+      for (const nick of rank) {
+        if (!nick || nick === me || map[nick] || !this.byNick[nick]) continue;
+        if (ri >= right.length) break;
+        map[nick] = right[ri].id; used[right[ri].id] = 1; ri++;
+      }
+    }
     for (const r of this.rooms) {
       if (r.nick === me || map[r.nick]) continue;   /* 옆집 지정이 이미 자리를 잡았으면 건드리지 않는다 */
       const pid = prev[r.nick];
@@ -23538,12 +23628,16 @@ const Garden = {
   /* ---------- v27.41 — 마을 집 앞 화분 4칸 ----------
      다롱 님: “🏡 마을 집 앞에 바로 화분 두기 (집 문 누르면 바로 미니룸!)”
      별도 앞마당 씬 없이 마을 화면 집 앞에 바로 화분 4칸을 놓는다.
-     문 앞 통로(가운데 16px)는 비우고 왼쪽 2 · 오른쪽 2. */
-  villageSpots(centerX, frontY) {
-    return [-46, -20, 20, 46].map(o => ({ cx: centerX + o, cy: frontY }));
+     v27.42 — 이웃 집터가 5칸(80px)으로 돌아가 화분이 집 폭을 넘지 않게
+     아담하게(0.70배 · 20px 간격) 놓는다. 내 집(7칸=112px)은 0.85배로 좀 더 넉넉하게. */
+  villageSpots(centerX, frontY, plotW) {
+    const w = plotW || (T * PLOT_W);
+    const k = (w >= 100) ? 0.85 : 0.70;
+    const off = (w >= 100) ? [-44, -19, 19, 44] : [-32, -12, 12, 32];
+    return off.map(o => ({ cx: centerX + o, cy: frontY, k: k }));
   },
-  houseFront(b) { return { cx: (b.x + b.w / 2) * T, cy: (b.y + b.h) * T + 40 }; },
-  plotFront(p) { return { cx: (p.tx + p.w / 2) * T, cy: (p.ty + p.h) * T + 40 }; },
+  houseFront(b) { return { cx: (b.x + b.w / 2) * T, cy: (b.y + b.h) * T + 40, w: b.w * T }; },
+  plotFront(p) { return { cx: (p.tx + p.w / 2) * T, cy: (p.ty + p.h) * T + 40, w: p.w * T }; },
   /* 마을에 그리는 화분 — 내 집 4칸 + 이웃 집 4칸씩 (화면 밖은 건너뛴다) */
   drawVillage(c, t, list) {
     const now = Date.now();
@@ -23558,10 +23652,10 @@ const Garden = {
     if (hb) {
       const f = this.houseFront(hb);
       const mine = this.pots();
-      this.villageSpots(f.cx, f.cy).forEach((s, i) => {
+      this.villageSpots(f.cx, f.cy, f.w).forEach((s, i) => {
         if (!near(s)) return;
         const pot = mine[i] || null;
-        const it = { y: s.cy, draw: () => this.drawPot(c, s.cx, s.cy, pot, now, i, false) };
+        const it = { y: s.cy, draw: () => this.drawPot(c, s.cx, s.cy, pot, now, i, false, s.k) };
         if (list) list.push(it); else it.draw();
       });
     }
@@ -23572,10 +23666,10 @@ const Garden = {
       if (f.cy < vy0 || f.cy > vy1 || f.cx < vx0 - 80 || f.cx > vx1 + 80) continue;
       const room = MiniRoomNet.byNick[p.owner];
       const pots = gardenNorm(room && room.garden).pots;
-      this.villageSpots(f.cx, f.cy).forEach((s, i) => {
+      this.villageSpots(f.cx, f.cy, f.w).forEach((s, i) => {
         if (!near(s)) return;
         const pot = pots[i] || null;
-        const it = { y: s.cy, draw: () => this.drawPot(c, s.cx, s.cy, pot, now, i + 7, true) };
+        const it = { y: s.cy, draw: () => this.drawPot(c, s.cx, s.cy, pot, now, i + 7, true, s.k) };
         if (list) list.push(it); else it.draw();
       });
     }
@@ -23584,20 +23678,24 @@ const Garden = {
   villageInteracts() {
     const out = [];
     const hb = (typeof BUILDING_BY_SCENE !== 'undefined') ? BUILDING_BY_SCENE.home : null;
+    const box = (s, id, name, extra) => {
+      const hw = Math.max(9, 12 * (s.k || 1));        /* v27.42 — 작아진 화분에 맞춘 탭 칸 */
+      out.push(Object.assign({ id: id, x: (s.cx - hw) / T, y: (s.cy - 44 * (s.k || 1)) / T,
+        w: (hw * 2) / T, h: (46 * (s.k || 1)) / T, name: name, reach: 30 }, extra));
+    };
     if (hb) {
       const f = this.houseFront(hb);
-      this.villageSpots(f.cx, f.cy).forEach((s, i) => {
-        out.push({ id: 'gpot-me-' + i, x: (s.cx - 13) / T, y: (s.cy - 44) / T, w: 26 / T, h: 46 / T,
-          name: '🌱 화분 ' + (i + 1), act: 'garden-pot', pot: i, reach: 30 });
+      this.villageSpots(f.cx, f.cy, f.w).forEach((s, i) => {
+        box(s, 'gpot-me-' + i, '🌱 화분 ' + (i + 1), { act: 'garden-pot', pot: i });
       });
     }
     if (typeof MiniRoomNet === 'undefined' || typeof HOME_PLOTS === 'undefined') return out;
     for (const p of HOME_PLOTS) {
       if (p.mine || !p.owner || p.owner === 'me') continue;
       const f = this.plotFront(p);
-      this.villageSpots(f.cx, f.cy).forEach((s, i) => {
-        out.push({ id: 'gpot-' + p.id + '-' + i, x: (s.cx - 13) / T, y: (s.cy - 44) / T, w: 26 / T, h: 46 / T,
-          name: '💧 ' + p.owner + ' 님 화분 ' + (i + 1), act: 'garden-neighbor', owner: p.owner, pot: i, reach: 30 });
+      this.villageSpots(f.cx, f.cy, f.w).forEach((s, i) => {
+        box(s, 'gpot-' + p.id + '-' + i, '💧 ' + p.owner + ' 님 화분 ' + (i + 1),
+          { act: 'garden-neighbor', owner: p.owner, pot: i });
       });
     }
     return out;
@@ -23642,9 +23740,16 @@ const Garden = {
   },
 
   /* ---------- 화분 그림 ---------- */
-  drawPot(c, cx, cy, pot, now, idx, other) {
+  drawPot(c, cx, cy, pot, now, idx, other, k) {
     /* cx = 화분 가운데 x, cy = 화분이 놓인 바닥 y (픽셀)
-       other = 이웃 집 화분인가 (기본은 지금 보고 있는 마당 주인) */
+       other = 이웃 집 화분인가 (기본은 지금 보고 있는 마당 주인)
+       v27.42 — k: 마을 이웃 집 앞(5칸 집터)처럼 좁은 자리에서 쓰는 축소 배율. */
+    if (k && k !== 1) {
+      c.save();
+      c.translate(cx, cy); c.scale(k, k); c.translate(-cx, -cy);
+      try { this.drawPot(c, cx, cy, pot, now, idx, other, 1); } finally { c.restore(); }
+      return;
+    }
     const otherGarden = (other === undefined) ? !Yard.isMine() : !!other;
     const st = gardenPotState(pot, now);
     const crop = st.crop || null;
@@ -25310,6 +25415,8 @@ function enterWorld() {
      (페이지를 열 때의 '게스트' 배정이 남아 있으면, 진짜토리로 들어와도
       옆집이 배토리가 아니라 엉뚱한 이웃이 된다) */
   try { if (MiniRoomNet.rooms.length) { MiniRoomNet.assign(); MiniRoomNet.changed(); } } catch (e) { }
+  /* v27.42 — 닉네임이 확인된 지금, 저장해 둔 카페 버프를 복원하고 1회성 거대 복구를 본다 */
+  try { if (typeof Cafe !== 'undefined') { Cafe.restore(); Cafe.giantFix(); } } catch (e) { }
   /* v27.13 — 예전 v11 의 달리기 버튼 함수(updateRunBtn)는 이미 없어졌는데
      여기서 계속 부르고 있어서 enterWorld 가 이 줄에서 멈췄다(ReferenceError).
      그 뒤의 환영 인사·마을 BGM·리프 HUD 가 통째로 건너뛰어지고 있었다. */
@@ -27437,6 +27544,8 @@ function wireUi() {
   bindTap($('bfClear'), () => { if (typeof Cafe !== 'undefined') Cafe.askCure(); });
   bindTap($('cuCancel'), () => { if (typeof Cafe !== 'undefined') Cafe.closeCureAsk(); });
   bindTap($('cuBuy'), () => { if (typeof Cafe !== 'undefined') Cafe.cure(); });
+  bindTap($('caCancel'), () => { if (typeof Cafe !== 'undefined') Cafe.closeOrder(); });
+  bindTap($('caBuy'), () => { if (typeof Cafe !== 'undefined') Cafe.confirmOrder(); });
   const amPick = $('amPick'), amFight = $('amFight');
   if (amPick) bindTap(amPick, () => sayArcade('pick'));
   bindTap($('arcadeListBtn'), () => { try { ArcadeMenu.open(); } catch (e) { } });
@@ -28787,6 +28896,8 @@ function acctAutoEnter() {
    ============================================================ */
 const CAFE_PRICE = 50;
 const CAFE_DUR = 1800000;                /* 30분(1800초) */
+const CAFE_KEY = 'pixelmusic.cafeBuff.v1';   /* v27.42 — 버프를 기기에 남겨 새로고침해도 유지 */
+const CAFE_FIX_GIANT_KEY = 'tori.fix.giant.v1';   /* v27.42 — 거대 아메리카노 1회성 복구 기록 */
 const CAFE_BIG = 1.6;
 const CAFE_MINI = 0.62;
 const CAFE_MENU = [
@@ -28928,11 +29039,75 @@ function cafeMorphArt(c, x, y, id, u, t) {
 const Cafe = {
   buff: null,            /* { id, name, em, kind, scale, morph, until } */
   _hudT: 0, _hudKey: '', _cureAsk: false, _lastMorph: null,
+  _ask: false, _askItem: null, _askT: 0,        /* v27.42 — 주문 확인창 */
 
   scale() { return (this.buff && this.buff.kind === 'scale') ? this.buff.scale : 1; },
   morph() { return (this.buff && this.buff.kind === 'morph') ? this.buff.morph : null; },
   look() { return { mul: this.scale(), morph: this.morph() }; },
   left() { return this.buff ? Math.max(0, this.buff.until - performance.now()) : 0; },
+
+  /* ---------- v27.42 — 버프를 기기에 저장/복원 ----------
+     다롱 님: "어 그런데 새로고침하면 효과가 사라지네?" → 남은 30분을 localStorage 에
+     (만료 시각 Date.now() 기준) 남겨, 페이지를 다시 열어도 같은 버프·같은 남은 시간. */
+  save() {
+    try {
+      if (!this.buff || this.buff.until <= performance.now()) { localStorage.removeItem(CAFE_KEY); return; }
+      const epoch = Date.now() + (this.buff.until - performance.now());
+      localStorage.setItem(CAFE_KEY, JSON.stringify({
+        id: this.buff.id, name: this.buff.name, em: this.buff.em, kind: this.buff.kind,
+        scale: this.buff.scale || 1, morph: this.buff.morph || null, until: epoch,
+      }));
+    } catch (e) { }
+  },
+  wipe() { try { localStorage.removeItem(CAFE_KEY); } catch (e) { } },
+  restore() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(CAFE_KEY) || 'null'); } catch (e) { d = null; }
+    if (!d || !d.until) return false;
+    if (d.until <= Date.now()) { this.wipe(); return false; }
+    const item = CAFE_MENU.find(m => m.id === d.id) || {};
+    this.buff = {
+      id: d.id || item.id || 'big',
+      name: d.name || item.name || '',
+      em: d.em || item.em || '☕',
+      kind: d.kind || item.kind || 'scale',
+      scale: d.scale || item.scale || 1,
+      morph: d.morph || null,
+      until: performance.now() + Math.max(0, d.until - Date.now()),
+    };
+    this._hudKey = '';
+    this.updateHud();
+    try { if (state.modal === 'cafeModal') this.render(); } catch (e) { }
+    /* 다른 사람 화면에도 복원된 버프가 보이게 */
+    try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
+    return true;
+  },
+
+  /* v27.42 (1회성) — 다롱 님: "나 거대 토리 해놨는데 사라졌어.. 효과 적용시켜줘"
+     배토리로 접속하면 딱 한 번 거대 아메리카노(1.6배 · 30분)를 되살려 준다.
+     이미 해독약으로 풀었거나 새 버프를 마셨으면 다시 돌지 않는다(1회성 키). */
+  giantFix() {
+    try {
+      if (localStorage.getItem(CAFE_FIX_GIANT_KEY)) return false;
+      const nick = String((typeof state !== 'undefined' && state.name) ? state.name : '').trim();
+      if (nick !== '배토리') return false;        /* 닉네임이 확인되기 전에는 아무것도 하지 않는다 */
+      if (this.buff) { localStorage.setItem(CAFE_FIX_GIANT_KEY, String(Date.now())); return false; }
+      const item = CAFE_MENU.find(m => m.id === 'big') || {};
+      this.buff = {
+        id: 'big', name: item.name || '거대 아메리카노', em: item.em || '☕',
+        kind: 'scale', scale: CAFE_BIG, morph: null, until: performance.now() + CAFE_DUR,
+      };
+      this._hudKey = '';
+      this.updateHud();
+      this.save();
+      try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
+      try { if (state.modal === 'cafeModal') this.render(); } catch (e) { }
+      try { addSparkle(player.x, player.y - 20); } catch (e) { }
+      try { toast('☕ 거대 아메리카노 버프를 되살렸어요 · 30분', 2800); } catch (e) { }
+      localStorage.setItem(CAFE_FIX_GIANT_KEY, String(Date.now()));
+      return true;
+    } catch (e) { return false; }
+  },
 
   /* 주문 → 결제 → 버프 */
   drink(item, morphId) {
@@ -28957,6 +29132,7 @@ const Cafe = {
     };
     this._hudKey = '';
     this.updateHud();
+    this.save();
     try { tone(660, 0.1, 'sine', 0.03, 0, 990); } catch (e) { }
     toast(item.kind === 'morph'
       ? '🎲 마법 초콜릿! ✨ ' + ((CAFE_MORPH_BY_ID[mid] || {}).name || '물체') + '(으)로 변신했어요 · 30분'
@@ -28967,11 +29143,75 @@ const Cafe = {
     return true;
   },
 
+  /* ---------- v27.42 — ☕ 주문 확인창 (거대·미니·초콜릿) ----------
+     다롱 님: "아 그리고 카페도 터치하면 바로 사지네?" → 해독약과 똑같이
+     메뉴명·효과·가격·지금/주문 후 리프를 보여 주고 [취소]/[50 리프로 주문]을 받는다.
+     확인창이 열린 순간의 탭(고스트클릭)이 [주문]에 떨어지지 않도록 0.4초 입력 가드. */
+  settling() {
+    const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    return (now - (this._askT || 0)) < 400;
+  },
+  askOrder(item) {
+    if (!item || item.kind === 'cure') return this.askCure();
+    const box = document.getElementById('cafeAsk');
+    if (!box) return false;
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    const won = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    this._askItem = item;
+    set('caIc', item.em);
+    set('caName', item.name);
+    set('caDesc', item.desc);
+    set('caPrice', won(CAFE_PRICE) + ' 리프');
+    set('caNow', won(state.riff) + ' 리프');
+    const poor = state.riff < CAFE_PRICE;
+    const af = document.getElementById('caAfter');
+    if (af) {
+      af.textContent = poor ? won(CAFE_PRICE - state.riff) + ' 리프 부족' : won(state.riff - CAFE_PRICE) + ' 리프';
+      af.className = poor ? 'bad' : '';
+    }
+    const msg = document.getElementById('caMsg');
+    if (msg) { msg.textContent = ''; msg.className = 'ma-msg'; }
+    const buy = document.getElementById('caBuy');
+    if (buy) {
+      buy.disabled = poor;
+      buy.classList.toggle('off', poor);
+      buy.textContent = poor ? '리프 부족' : item.em + ' ' + won(CAFE_PRICE) + ' 리프로 주문';
+    }
+    box.hidden = false;
+    this._ask = true;
+    this._askT = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    try { sfxBlip(); } catch (e) { }
+    return true;
+  },
+  closeOrder() {
+    const box = document.getElementById('cafeAsk');
+    if (box) box.hidden = true;
+    this._ask = false;
+    this._askItem = null;
+  },
+  confirmOrder() {
+    if (!this._ask || !this._askItem) return false;
+    if (this.settling()) return false;                 /* 0.4초 입력 가드 */
+    const item = this._askItem;
+    if (state.riff < CAFE_PRICE) {
+      const msg = document.getElementById('caMsg');
+      if (msg) { msg.textContent = '리프가 조금 부족해요'; msg.className = 'ma-msg bad'; }
+      const buy = document.getElementById('caBuy');
+      if (buy) { buy.disabled = true; buy.classList.add('off'); buy.textContent = '리프 부족'; }
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    this.closeOrder();
+    return this.drink(item);
+  },
+
   clear(silent) {
     const had = this.buff;
     this.buff = null;
     this._hudKey = '';
     this.closeCureAsk();
+    this.closeOrder();
+    this.wipe();
     this.updateHud();
     if (had) {
       if (!silent) { toast('✨ 원래대로 돌아왔어요', 1800); sfxBlip(); }
@@ -29040,6 +29280,7 @@ const Cafe = {
     this.closeCureAsk();
     this.buff = null;
     this._hudKey = '';
+    this.wipe();                                  /* v27.42 — 해독하면 저장도 지운다 */
     this.updateHud();
     try { tone(520, 0.1, 'sine', 0.03, 0, 780); } catch (e) { }
     toast('🧪 해독약을 마시고 원래대로! ' + was.em + ' ' + was.name + ' 해제 · -' + CAFE_PRICE + ' 리프', 2600);
@@ -29056,6 +29297,7 @@ const Cafe = {
       const was = this.buff;
       this.buff = null; this._hudKey = '';
       this.closeCureAsk();
+      this.wipe();                                /* v27.42 — 만료되면 저장도 지운다 */
       this.updateHud();
       toast(was.em + ' ' + was.name + ' 버프가 끝났어요', 2200);
       try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
@@ -29115,7 +29357,7 @@ const Cafe = {
         '<span class="cf-cost">' + CAFE_PRICE + ' 리프</span>';
       bindTap(b, () => {
         if (it.kind === 'cure') { this.askCure(); return; }
-        this.drink(it);
+        this.askOrder(it);            /* v27.42 — 바로 결제하지 않고 확인창부터 */
       });
       list.appendChild(b);
     }
@@ -29146,6 +29388,8 @@ function startApp() {
   try { MiniRoomNet.start(); } catch (e) { }
   /* v27.37 — 내 화분을 서버 값과 한 번 맞춘다 (다른 폰·친구 물주기 반영) */
   setTimeout(() => { try { Garden.syncMine(); } catch (e) { } }, 2600);
+  /* v27.42 — 새로고침해도 카페 버프가 남아 있게 (계정으로 바로 들어온 경우 포함) */
+  setTimeout(() => { try { if (typeof Cafe !== 'undefined') { Cafe.restore(); Cafe.giantFix(); } } catch (e) { } }, 900);
 }
 
 startApp();
@@ -29247,6 +29491,12 @@ window.__pxw = {
     clear: (quiet) => Cafe.clear(quiet === true),
     askCure: () => Cafe.askCure(), cure: () => Cafe.cure(), closeCure: () => Cafe.closeCureAsk(),
     cureAsk: () => !!Cafe._cureAsk, dur: () => CAFE_DUR, price: () => CAFE_PRICE,
+    /* v27.42 — 주문 확인창 · 1회성 거대 복구 · 저장 */
+    orderAsk: () => !!Cafe._ask, askOrder: (id) => Cafe.askOrder(CAFE_MENU.find(m => m.id === id) || CAFE_MENU[0]),
+    confirmOrder: () => Cafe.confirmOrder(), closeOrder: () => Cafe.closeOrder(),
+    settling: () => Cafe.settling(), giantFix: () => Cafe.giantFix(),
+    stored: () => { try { return JSON.parse(localStorage.getItem(CAFE_KEY) || 'null'); } catch (e) { return null; } },
+    fixFlag: () => { try { return localStorage.getItem(CAFE_FIX_GIANT_KEY); } catch (e) { return null; } },
     hud: () => { const p = document.getElementById('buffPill');
       return p ? { show: p.classList.contains('show'),
         name: (document.getElementById('bfName') || {}).textContent || '',
