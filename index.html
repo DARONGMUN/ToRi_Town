@@ -15060,9 +15060,12 @@ function fountainScreen() {
   return { x: x, y: y, vw: vw, vh: vh, onScreen: onScreen };
 }
 
-/* gentle water murmur when you stand near the fountain */
+/* v27.32 — 다롱 님 "아하 물소리 꺼줘! 사실 배경음에 가려져서 안 들렸어ㅋㅋ" — 광장 소원 분수 물소리(noiseHit 물소리)를 완전히 껐다.
+   함수는 남겨 두되 첫 줄에서 바로 돌아가고, 메인 루프에서도 부르지 않는다 — 다시 켤 때는 아래 한 줄과 loop() 호출만 되돌리면 된다. */
+const FOUNTAIN_AMBIENCE_ON = false;
 let fountainSfxT = 0;
 function fountainAmbience(dt) {
+  if (!FOUNTAIN_AMBIENCE_ON) return;
   if (state.scene !== 'plaza' || !state.sound || !state.entered) { fountainSfxT = 0; return; }
   const F = sceneOf().fountain;
   if (!F) return;
@@ -15736,7 +15739,7 @@ function loop(now) {
     if (state.emoteT <= 0) { state.emoteT = 0; state.emoteId = 'neutral'; }
   }
   updatePlayer(dt);
-  fountainAmbience(dt);
+  /* v27.32 — 분수 물소리 꺼짐: 여기서 fountainAmbience(dt) 를 부르지 않는다 */
   if (typeof Busk !== 'undefined') Busk.update(dt);
   checkDoors();
   updateCamera(dt);
