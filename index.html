@@ -25718,6 +25718,10 @@ function closeModal() {
      소리 꺼지게 해줘!". 닫기는 [닫기 ✕]·바깥 탭·ESC·다른 창 열기까지 여러 길이라,
      길마다 하나씩 붙이지 않고 닫히는 문 한 곳에서 방 BGM 을 끈다. */
   if (closing === 'miniroomModal') { try { MiniRoom.leaveRoom(); } catch (e) { } }
+  /* v27.42 — 카페 창을 닫으면 덮여 있던 주문 확인창도 함께 닫는다 */
+  if (closing === 'cafeModal') {
+    try { if (typeof Cafe !== 'undefined') { Cafe.closeOrder(); Cafe.closeCureAsk(); } } catch (e) { }
+  }
 }
 function isModalOpen() { return !!state.modal; }
 
@@ -27539,7 +27543,7 @@ function wireUi() {
   bindTap($('cinemaClose'), () => { try { VillageBgm.release('cinema'); } catch (e) { } closeModal(); });
   bindTap($('arcadeClose'), closeModal);
   /* v27.38 — ☕ 카페 메뉴 창 · 버프 [원래대로] */
-  bindTap($('cafeClose'), () => closeModal());
+  bindTap($('cafeClose'), () => { try { if (typeof Cafe !== 'undefined') { Cafe.closeOrder(); Cafe.closeCureAsk(); } } catch (e) { } closeModal(); });
   bindTap($('cafeBtn'), () => { if (state.scene === 'cafe') { try { Cafe.open(); } catch (e) { } } });
   bindTap($('bfClear'), () => { if (typeof Cafe !== 'undefined') Cafe.askCure(); });
   bindTap($('cuCancel'), () => { if (typeof Cafe !== 'undefined') Cafe.closeCureAsk(); });
