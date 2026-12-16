@@ -2265,7 +2265,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   border-top:2px dashed rgba(107,74,46,.22);background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,246,222,.62));}
 .gd-grow .gd-gh{font-size:9px;font-weight:900;color:var(--brown2);letter-spacing:.06em;}
 .gd-grow .gd-gr{display:flex;gap:6px;flex-wrap:wrap;}
-.gd-grow .gd-btn{flex:1 1 140px;min-width:0;font-size:10.5px;padding:8px 10px;}
+.gd-grow .gd-btn{flex:1 1 140px;min-width:0;font-size:10.5px;padding:8px 10px;word-break:keep-all;}
 .gd-grow .gd-btn.off{opacity:.5;}
 .gd-grow .gd-own{flex:1 1 100%;font-size:9.5px;font-weight:900;color:#2f7a46;text-align:center;
   background:rgba(140,220,150,.22);border-radius:999px;padding:8px 10px;line-height:1.35;}
@@ -2291,6 +2291,18 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   padding:7px 11px;cursor:pointer;box-shadow:0 2px 0 rgba(59,51,40,.22);touch-action:manipulation;white-space:nowrap;}
 .gd-all .gd-cancel{background:var(--cream2);border-color:var(--brown);color:var(--brown);}
 .gd-all .gd-go.off{opacity:.55;}
+/* ---- v27.56 🌱 화분 확장 · 💧 자동 스프링클러 구매 확인줄 (화분 창 안에서 한 번 더) ---- */
+.gd-grow .gd-ask{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#eaf7e2,#d9eecb);
+  border:2px solid #7aa95c;border-radius:12px;padding:7px 8px;}
+.gd-grow .gd-ask.poor{background:linear-gradient(180deg,#fbeee2,#f3ddc8);border-color:#c9925e;}
+.gd-grow .gd-ask .gd-actx{flex:1;min-width:0;font-size:9.5px;font-weight:900;color:#2f6a3c;line-height:1.4;}
+.gd-grow .gd-ask.poor .gd-actx{color:#8a4b18;}
+.gd-grow .gd-ask .gd-actx b{font-size:11px;}
+.gd-grow .gd-ask .gd-ago,.gd-grow .gd-ask .gd-ano{flex:0 0 auto;background:linear-gradient(180deg,#ffe6a8,#f0b552);
+  border:2px solid #a8792f;border-radius:999px;color:#4a2f12;font:inherit;font-size:10px;font-weight:900;
+  padding:8px 11px;cursor:pointer;box-shadow:0 2px 0 rgba(59,51,40,.22);touch-action:manipulation;white-space:nowrap;}
+.gd-grow .gd-ask .gd-ano{background:var(--cream2);border-color:var(--brown);color:var(--brown);}
+.gd-grow .gd-ask .gd-ago.off{opacity:.55;}
 
 /* ---- 5) v27.38 ☕ 토리 카페 · 커피(거대·미니) · 초콜릿(물체 변신) 버프 ---- */
 .cf-card{width:min(430px,100%);}
@@ -24778,11 +24790,14 @@ function gardenAgo(ms) {
 
 const GardenUI = {
   slot: 0, mode: 'seed', t: 0, bulk: false, pend: null,
+  ask: null, askT: 0,            /* v27.56 — 'grow' | 'spr' 구매 확인줄 */
   open(slot, mode) {
     this.slot = slot | 0;
     this.mode = mode || 'seed';
     this.bulk = false;
     this.pend = null;
+    this.ask = null;
+    this.askT = 0;
     const m = document.getElementById('gardenModal');
     if (!m) return;
     if (typeof openModal === 'function') openModal('gardenModal');
@@ -24798,6 +24813,49 @@ const GardenUI = {
     if (typeof closeModal === 'function') closeModal();
     const m = document.getElementById('gardenModal');
     if (m) m.classList.remove('show');
+    this.ask = null;
+  },
+  /* ---------- v27.56 · 🌱 화분 확장 · 💧 자동 스프링클러 구매 확인 ---------- */
+  /* 다롱 님(2026-12-16): "화분 확장이랑 스프링클러 누르면 확인창 없이 바로 사져"
+     · 버튼을 누르면 그 자리에 확인줄이 열리고, [구매하기]를 눌렀을 때만 리프가 나간다.
+     · 창을 열어 준 그 탭의 뒤따르는 click(터치 고스트클릭)이 [구매하기]에 떨어지지 않게
+       열린 뒤 0.4초는 누름을 받지 않는다 (v27.33 집 외관과 같은 방식). */
+  settling() {
+    const now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    return (now - (this.askT || 0)) < 400;
+  },
+  askOpen(kind) {
+    const d = Garden.load();
+    if (kind === 'grow' && (d.slots || 4) >= GARDEN_MAX) { toast('🌱 화분은 이미 8칸이에요', 2200); return; }
+    if (kind === 'spr' && d.spr) { toast('💧 스프링클러는 이미 있어요', 2200); return; }
+    this.ask = kind;
+    this.askT = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    this.paintGrow();
+    try { sfxBlip(); } catch (e) { }
+  },
+  askBuy() {
+    if (!this.ask || this.settling()) return false;
+    const kind = this.ask;
+    const cost = (kind === 'grow') ? Garden.unlockCost() : GARDEN_SPR_PRICE;
+    /* 리프가 모자라면 확인줄을 그대로 두고 안내만 (결제는 하지 않는다) */
+    if ((state.riff | 0) < cost) {
+      toast('🎵 리프가 부족해요 · ' + (kind === 'grow' ? '화분 확장' : '자동 스프링클러') +
+        ' ' + cost.toLocaleString('ko-KR') + ' 리프', 2600);
+      try { sfxBlip(); } catch (e) { }
+      this.paintGrow();
+      return false;
+    }
+    this.ask = null;
+    const ok = (kind === 'grow') ? Garden.buySlots() : Garden.buySprinkler();
+    /* 산 경우 · 못 산 경우 모두 아래 칸을 다시 그린다 */
+    try { this.paintGrow(); } catch (e) { }
+    return ok;
+  },
+  askCancel() {
+    if (!this.ask || this.settling()) return;
+    this.ask = null;
+    this.paintGrow();
+    try { sfxBlip(); } catch (e) { }
   },
   tapPot(i) {
     const pots = Garden.view();
@@ -24938,22 +24996,45 @@ const GardenUI = {
     const n = d.slots || 4;
     const spr = !!d.spr;
     if (!mine) {
+      this.ask = null;
       box.innerHTML = '<div class="gd-gh">🌱 ' + escapeHtml(String(Yard.owner).slice(0, 12)) + ' 님의 화분</div>' +
         '<div class="gd-gr"><div class="gd-own">화분 ' + n + '칸 · 친구가 물을 주면 30% 빨라져요</div></div>';
       return;
     }
     const have = state.riff | 0;
+    const won = (v) => (v | 0).toLocaleString('ko-KR');
+    /* v27.56 — 이미 끝난 항목(8칸·보유)의 확인줄은 스스로 지운다 */
+    if (this.ask === 'grow' && n >= GARDEN_MAX) this.ask = null;
+    if (this.ask === 'spr' && spr) this.ask = null;
+    /* 확인줄: 항목 이름 · 가격 · 지금 리프 · 산 뒤 리프 + [구매하기] [취소] */
+    const askRow = (kind, title, em, cost) => {
+      const poor = have < cost;
+      return '<div class="gd-ask' + (poor ? ' poor' : '') + '">' +
+        '<span class="gd-actx">' + em + ' <b>' + title + '</b> · ' + won(cost) + ' 리프<br>' +
+        '지금 ' + won(have) + ' 리프 · ' +
+        (poor ? '🎵 ' + won(cost - have) + ' 리프 더 필요해요' : '산 뒤 ' + won(have - cost) + ' 리프') + '</span>' +
+        '<button class="gd-ago' + (poor ? ' off' : '') + '" data-gd="askbuy">구매하기</button>' +
+        '<button class="gd-ano" data-gd="askno">취소</button></div>';
+    };
     const rows = [];
     if (n < GARDEN_MAX) {
       const cost = Garden.unlockCost();
       const poor = have < cost;
-      rows.push('<button class="gd-btn pri' + (poor ? ' off' : '') + '" data-gd="grow">🌱 화분 ' + (n + 1) + '~' + (n + 2) + '번 열기 · ' + cost.toLocaleString('ko-KR') + ' 리프</button>');
+      if (this.ask === 'grow') {
+        rows.push(askRow('grow', '화분 ' + (n + 1) + '~' + (n + 2) + '번 열기', '🌱', cost));
+      } else {
+        rows.push('<button class="gd-btn pri' + (poor ? ' off' : '') + '" data-gd="grow">🌱 화분 ' + (n + 1) + '~' + (n + 2) + '번 열기 · ' + cost.toLocaleString('ko-KR') + '\u00a0리프</button>');
+      }
     } else {
       rows.push('<div class="gd-own">🌱 화분 8칸을 모두 열었어요</div>');
     }
     if (!spr) {
       const poor2 = have < GARDEN_SPR_PRICE;
-      rows.push('<button class="gd-btn' + (poor2 ? ' off' : '') + '" data-gd="spr">💧 자동 스프링클러 · ' + GARDEN_SPR_PRICE.toLocaleString('ko-KR') + ' 리프</button>');
+      if (this.ask === 'spr') {
+        rows.push(askRow('spr', '자동 스프링클러', '💧', GARDEN_SPR_PRICE));
+      } else {
+        rows.push('<button class="gd-btn' + (poor2 ? ' off' : '') + '" data-gd="spr">💧 자동 스프링클러 · ' + GARDEN_SPR_PRICE.toLocaleString('ko-KR') + '\u00a0리프</button>');
+      }
     } else {
       const can = d.pots.slice(0, n).some(p => p && !p.b && !gardenPotState(p, Date.now()).ready);
       if (can) rows.push('<button class="gd-btn" data-gd="waterall">💧 전체 물주기</button>');
@@ -24997,8 +25078,12 @@ function gardenInit() {
       if (a === 'cancelall') { GardenUI.pend = null; GardenUI.paint(); return; }
       if (a === 'harvest') { Garden.harvest(GardenUI.slot); GardenUI.close(); return; }
       /* v27.48 — 화분 늘리기 · 스프링클러 · 전체 물주기 */
-      if (a === 'grow') { Garden.buySlots(); return; }
-      if (a === 'spr') { Garden.buySprinkler(); return; }
+      /* v27.56 — 누르면 바로 결제하지 않고 확인줄을 거친다 (다롱 님: "화분 확장이랑
+         스프링클러 누르면 확인창 없이 바로 사져") */
+      if (a === 'grow') { GardenUI.askOpen('grow'); return; }
+      if (a === 'spr') { GardenUI.askOpen('spr'); return; }
+      if (a === 'askbuy') { GardenUI.askBuy(); return; }
+      if (a === 'askno') { GardenUI.askCancel(); return; }
       if (a === 'waterall') { Garden.waterAll(); return; }
       if (a === 'water') {
         const i = +(b.dataset.pot || 0);
@@ -30684,6 +30769,12 @@ window.__pxw = {
     uiPend: (c) => { GardenUI.pend = c || null; GardenUI.paint(); },
     uiBulkState: () => ({ bulk: !!GardenUI.bulk, pend: GardenUI.pend || '', empty: Garden.emptyIdx().length }),
     uiHtml: () => (document.getElementById('gdBody') || {}).innerHTML || '',
+    /* v27.56 — 화분 확장 · 스프링클러 구매 확인줄 */
+    ask: () => GardenUI.ask || '',
+    askOpen: (k) => GardenUI.askOpen(k),
+    askBuy: () => GardenUI.askBuy(),
+    askCancel: () => GardenUI.askCancel(),
+    settling: () => GardenUI.settling(),
   },
   miniroomRefresh: () => MiniRoomNet.refresh(),
   /* v27.48 — 🐾 펫 */
