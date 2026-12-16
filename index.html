@@ -74,6 +74,26 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #sheetPill .u{font-size:9.5px;color:var(--muted);font-weight:800;letter-spacing:.4px;}
 #sheetPill.bump{animation:bump .45s;}
 
+/* v27.58 — 🎸 오늘의 숨은 피크 도감 (악보와 색을 달리해 헷갈리지 않게) */
+#pickPill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;
+  background:linear-gradient(180deg,#ffeef7,#ffdcef);border:2.5px solid var(--brown);border-radius:999px;
+  padding:3px 12px 3px 8px;box-shadow:var(--shadow);cursor:pointer;font-family:inherit;color:var(--brown);}
+#pickPill:hover{background:linear-gradient(180deg,#fff6fb,#ffe6f4);}
+#pickPill:active{transform:translateY(1px);}
+#pickPill .ic{width:16px;height:18px;display:inline-flex;align-items:center;justify-content:center;}
+#pickPill .ic canvas{image-rendering:pixelated;display:block;}
+#pickPill .v{font-weight:900;font-size:13px;letter-spacing:.2px;font-variant-numeric:tabular-nums;}
+#pickPill .u{font-size:9.5px;color:var(--muted);font-weight:800;letter-spacing:.4px;}
+#pickPill.pick-live{box-shadow:0 0 0 2px rgba(255,176,214,.6), 0 6px 16px rgba(210,90,150,.24);}
+#pickPill.pick-done{background:linear-gradient(180deg,#eafbe7,#d6f3cf);}
+#pickPill.bump{animation:bump .45s;}
+.pick-today-bar{background:#fff0f8;border:2px solid #f3cbdf;border-radius:11px;padding:8px 11px;
+  font-size:11px;font-weight:800;line-height:1.5;color:#a3487a;margin-bottom:10px;text-align:center;}
+.pick-today-bar.done{background:#effae8;border-color:#cbe5bb;color:#3f7a2e;}
+.pick-gray canvas{filter:grayscale(1);opacity:.42;}
+.pick-rare{display:inline-block;font-size:8px;font-weight:900;letter-spacing:.3px;vertical-align:1px;
+  color:#a3487a;background:#ffe3f1;border:1.5px solid #f3bcd7;border-radius:999px;padding:0 5px;}
+
 /* sheet book */
 .sheet-hint{background:#f3ead0;border:2px solid #ded2b4;border-radius:11px;padding:8px 11px;
   font-size:11px;line-height:1.55;color:var(--brown2);margin-bottom:11px;}
@@ -2417,6 +2437,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       </div>
       <div id="riffPill"><span class="ic">🎸</span><span class="v" id="riffVal">500</span><span class="u">리프</span></div>
       <button id="sheetPill" title="악보 도감 (Tab)"><span class="ic">🎼</span><span class="v" id="sheetVal">0/12</span><span class="u">악보</span></button>
+      <!-- v27.58 — 🎸 오늘 숨은 피크 · 피크 도감 -->
+      <button id="pickPill" title="오늘 숨은 피크 · 피크 도감"><span class="ic" id="pickIc"></span><span class="v" id="pickVal">0/5</span><span class="u">피크</span></button>
 
       <div id="onlinePanel">
         <div class="on-head"><span class="dot"></span><span>지금 <b id="online">1</b>명</span></div>
@@ -2662,6 +2684,23 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="modal-body">
         <div class="sheet-hint">마을에 가끔 나타나는 악보 한 장 — 다가가서 <b>[액션]</b>으로 주우면 그 곡이 바로 흘러요.</div>
         <div class="sheet-grid" id="sheetGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v27.58 — 🎸 숨은 피크 도감 -->
+  <div class="modal" id="pickModal">
+    <div class="modal-card" style="width:min(520px,100%)">
+      <div class="modal-head">
+        <div><h2>🎸 피크 도감</h2><div class="sub">오늘 <b id="pickToday">0 / 5</b> · 모은 피크 <b id="pickKind">0 / 7</b></div></div>
+        <div class="grow"></div>
+        <button class="xbtn" id="pickClose">닫기 ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sheet-hint">마을 곳곳에 <b>하루 5개의 반짝이는 피크</b>가 숨어 있어요 — 다가가서 <b>[액션]</b>으로 주우면 리프가 들어오고 도감에 남아요. 날짜가 바뀌면(한국 시간 자정) 새 피크 5개가 다시 숨어요.</div>
+        <div class="pick-today-bar" id="pickTodayBar">오늘 피크 0 / 5 · 마을에 5개가 숨어 있어요</div>
+        <div class="fish-list" id="pickList"></div>
+        <div class="fish-note">하양 · 빨강 · 파랑 · 민트 · 보라 <b>30~50 리프</b> · 희귀 <b>솜사탕 120</b> · <b>황금 200 리프</b></div>
       </div>
     </div>
   </div>
@@ -7204,8 +7243,12 @@ const plaza = makeScene({
       const apron = [(b.x + 2) * T, (b.y + b.h) * T, (b.w - 4) * T, T];
       out.push(apron);
     }
-    /* v27.57 — 연못 나무 부두는 물 위를 걷는 길: 판자 자리를 다시 연다 */
+    /* v27.57 — 연못 나무 부두는 물 위를 걷는 길: 판자 자리를 다시 연다.
+       v27.58 — 부두 남쪽 입구의 디딤돌(딛돌)도 막지 않게 함께 연다.
+       (전에는 디딤돌이 충돌 판에 찍혀 가운데로 걸어 들어갈 수 없었다 —
+        다롱 님: "낚시터 가운데로 입장이 안되는데") */
     out.push([POND.dock.x + 1, POND.dock.y, POND.dock.w - 2, POND.dock.h]);
+    out.push([POND.dock.x + 2, POND.dock.y + POND.dock.h - 2, POND.dock.w - 4, 18]);
     return out;
   })(),
   paint(c, S) {
@@ -9640,8 +9683,9 @@ const Shop = {
      · 장착/해제는 잡화점 펫 카드에서. 산 것·입은 것은 pixelmusic.shop.v3 에 남고,
        어떤 펫인지는 town_minirooms avatar.pet 에도 함께 실린다.
      · NetPlay 위치 패킷에 pet 을 실어 다른 접속자 화면에서도 같이 따라온다.
-     · ⚠ 카페 마법 초콜릿으로 물체 변신(morph) 중에는 펫도 함께 숨긴다 —
-       둔갑술이 들키지 않게.
+     · v27.58 — 다롱 님: "엇 변신할 때 펫 그대로 둬줘". 마법 초콜릿으로 물체가 된
+       동안에도 펫은 숨기지 않고 그대로 발치를 따라온다 (내 화면·이웃 화면·위치 패킷 모두).
+       변신 중 머리 위 닉네임만 예전처럼 숨긴다.
    ============================================================ */
 /* 픽셀 도트 — (가운데 아래 = 발밑).  크기는 펫마다 다르다(11~17칸 높이).
    가운데·그림자·반짝이 자리는 petGeo() 가 그림 폭에서 계산한다. */
@@ -9890,10 +9934,9 @@ const Pet = {
   id() { const it = this.item(); return it ? it.id : null; },
   keyOf() { const it = this.item(); return it ? it.pet : ''; },
   has() { return !!this.keyOf(); },
-  /* 몸을 물체로 바꿨을 땐 펫도 숨긴다 */
-  hidden() {
-    try { return !!(typeof Cafe !== 'undefined' && Cafe.morph && Cafe.morph()); } catch (e) { return false; }
-  },
+  /* v27.58 — 변신해도 펫은 숨기지 않는다 (다롱 님: "변신할 때 펫 그대로 둬줘").
+     부르는 곳이 남아 있어도 늘 false 라 펫은 늘 보인다. */
+  hidden() { return false; },
   /* 펫을 바꾸거나 보냈을 때 — 발치로 다시 부르고 다른 화면에도 알린다 */
   sync() {
     this.started = false; this.scene = '';
@@ -16244,6 +16287,15 @@ function nearestInteract() {
     if (d < reach && rank < bestD) { best = { kind: 'obj', it }; bestD = rank; }
   }
   if (state.scene === 'plaza') {
+    /* v27.58 — 숨은 피크: 악보보다 조금 더 가까이 붙으면 잡힌다 */
+    if (typeof DailyPicks !== 'undefined' && DailyPicks.list.length) {
+      for (const pk of DailyPicks.list) {
+        const cx = (pk.tx + 0.5) * T, cy = (pk.ty + 0.5) * T;
+        const d = Math.hypot(player.x - cx, (player.y - 4) - cy);
+        const rank = d * 0.62;
+        if (d < 24 && rank < bestD) { best = { kind: 'pick', pk }; bestD = rank; }
+      }
+    }
     for (const sp of SPAWNS) {
       const cx = (sp.tx + 0.5) * T, cy = (sp.ty + 0.5) * T;
       const d = Math.hypot(player.x - cx, (player.y - 4) - cy);
@@ -16255,6 +16307,14 @@ function nearestInteract() {
     if (n.scene !== state.scene) continue;
     const d = Math.hypot(player.x - n.x, (player.y - 4) - (n.y - 20));
     if (d < 30 && d < bestD) { best = { kind: 'npc', npc: n }; bestD = d; }
+  }
+  /* v27.58 — 물가에 바짝 서 있으면 낚시 도감 표지판보다 낚시가 먼저다.
+     (표지판은 직접 콕 누르면 여전히 도감이 열린다) */
+  if (best && best.kind === 'obj' && best.it && best.it.act === 'fishbook' &&
+      typeof Fishing !== 'undefined' && Fishing.st === 'idle') {
+    try {
+      if (Fishing.shore() && pondDepth(player.x, player.y) > -0.3 && !player.sitting) best = null;
+    } catch (e) { }
   }
   return best;
 }
@@ -16292,12 +16352,29 @@ function updatePrompt() {
   if (card) card.classList.remove('show');
   if (!state.entered || state.decoMode || state.modal || state.traveling || RH.open || player.sitting) { p.classList.remove('show'); return; }
   const n = nearestInteract();
-  if (!n) { p.classList.remove('show'); return; }
-  const label = n.kind === 'obj' ? n.it.name : (n.kind === 'spawn' ? '악보 줍기' : n.npc.name + '에게 말 걸기');
+  if (!n) {
+    /* v27.58 — 연못 둘레 어디서든 낚시 */
+    if (shoreFishingHere()) {
+      const nameEl0 = document.getElementById('promptName');
+      if (nameEl0.textContent !== '🎣 낚시하기') nameEl0.textContent = '🎣 낚시하기';
+      document.getElementById('promptKey').textContent = document.body.classList.contains('touch') ? 'A' : 'E';
+      p.classList.add('show');
+      return;
+    }
+    p.classList.remove('show'); return;
+  }
+  const label = n.kind === 'obj' ? n.it.name
+    : n.kind === 'spawn' ? '악보 줍기'
+      : n.kind === 'pick' ? ((PICK_BY_ID[n.pk.id] || PICK_BY_ID.white).name + ' 줍기')
+        : n.npc.name + '에게 말 걸기';
   const nameEl = document.getElementById('promptName');
   if (nameEl.textContent !== label) nameEl.textContent = label;
   document.getElementById('promptKey').textContent = document.body.classList.contains('touch') ? 'A' : 'E';
   p.classList.add('show');
+}
+/* v27.58 — 연못 물가: 다른 상호작용이 없을 때 발 아래에 [🎣 낚시하기] */
+function shoreFishingHere() {
+  try { return (typeof Fishing !== 'undefined') && Fishing.st === 'idle' && Fishing.shore() && !player.sitting; } catch (e) { return false; }
 }
 /* ---------- interaction cards ride under the feet (v25.10) ----------
    다롱 님: "앉기 같은 버튼이 캐릭터 바로 위에 있어서 캐릭터를 가려 발 아래로 둘 수 있어?"
@@ -16347,10 +16424,13 @@ function doAction() {
   if (bld) { enterBuilding(bld); return; }
   const n = nearestInteract();
   if (!n) {
+    /* v27.58 — 연못 물가에서는 주변에 아무것도 없어도 낚시가 열린다 */
+    if (shoreFishingHere() && Fishing.start()) return;
     addBubble('player', ['♪', '…', '🎵'][Math.floor(Math.random() * 3)], 1.1);
     return;
   }
   if (n.kind === 'npc') talkTo(n.npc);
+  else if (n.kind === 'pick') DailyPicks.take(n.pk);
   else if (n.kind === 'spawn') pickSheet(n.sp);
   else runInteract(n.it);
 }
@@ -16797,6 +16877,18 @@ function worldTapAt(clientX, clientY) {
   const wx = cam.x + (clientX - rect.left) / cam.zoom;
   const wy = cam.y + (clientY - rect.top) / cam.zoom;
 
+  const pk = (typeof DailyPicks !== 'undefined' && state.scene === 'plaza') ? DailyPicks.atWorld(wx, wy, 26) : null;
+  if (pk) {
+    const cx = (pk.tx + 0.5) * T, cy = (pk.ty + 0.5) * T;
+    const near = Math.hypot(player.x - cx, (player.y - 4) - cy) < 24;
+    if (near) { DailyPicks.take(pk); return true; }
+    startTapMove(cx, cy + 6, () => {
+      const cur = DailyPicks.list.indexOf(pk) >= 0 ? pk : DailyPicks.atWorld(cx, cy, 40);
+      if (cur) DailyPicks.take(cur);
+    });
+    return true;
+  }
+
   const sp = sheetAtWorld(wx, wy, 28);
   if (sp) {
     const cx = (sp.tx + 0.5) * T, cy = (sp.ty + 0.5) * T;
@@ -17105,6 +17197,8 @@ function render(t, dt) {
   drawCinemaScreen(ctx, t);
   drawArcadeScreens(ctx, t);
   drawSheets(ctx, t);
+  /* v27.58 — 🎸 마을에 숨은 오늘의 피크 5개 */
+  try { if (typeof DailyPicks !== 'undefined') DailyPicks.draw(ctx, t); } catch (e) { }
 
   /* v27.37 — 'home' 씬은 이제 예전 방 꾸미기(DECO)가 아니라 앞마당이다.
      예전 DECO 가구는 마당에 그리지 않는다. */
@@ -17135,8 +17229,9 @@ function render(t, dt) {
       /* v27.38 — 그 사람에게 걸린 카페 버프(배율·변신)도 함께 보인다 */
       const qMul = (typeof q.bs === 'number' && q.bs > 0.1) ? q.bs : 1;
       const qMorph = (q.bm && typeof CAFE_MORPH_BY_ID !== 'undefined' && CAFE_MORPH_BY_ID[q.bm]) ? q.bm : null;
-      /* v27.48 — 이웃의 펫도 그 사람 뒤로 따라온다 (변신 중엔 숨김) */
-      if (q.pet && PET_PIX[q.pet] && !qMorph && !q.sit) {
+      /* v27.48 — 이웃의 펫도 그 사람 뒤로 따라온다
+         (v27.58 — 그 사람이 변신 중이어도 펫은 그대로 보인다) */
+      if (q.pet && PET_PIX[q.pet] && !q.sit) {
         const a = petAnchor(q.x, q.y, q.dir, q.pet);
         const px2 = a[0], py2 = a[1];
         list.push({
@@ -17242,8 +17337,8 @@ function render(t, dt) {
         },
       });
     }
-    /* v27.48 — 🐾 내 펫 (물체로 변신 중에는 함께 숨긴다) */
-    if (typeof Pet !== 'undefined' && Pet.has() && !Pet.hidden()) {
+    /* v27.48 — 🐾 내 펫 (v27.58 — 물체로 변신 중에도 그대로 따라온다) */
+    if (typeof Pet !== 'undefined' && Pet.has()) {
       list.push({
         y: Pet.y,
         draw: () => { try { Pet.draw(ctx, t); } catch (e) { } },
@@ -17720,6 +17815,8 @@ function loop(now) {
   updateCamera(dt);
   updateEffects(dt);
   updateSheetSpawns(dt, now);
+  /* v27.58 — 숨은 피크: 등장 애니메이션 · 날짜가 바뀌면 새로 깖 */
+  if (typeof DailyPicks !== 'undefined') { try { DailyPicks.update(dt); } catch (e) { } }
   updateNPCs(dt);
   if (typeof NetPlay !== 'undefined') NetPlay.update(dt);
   /* v27.48 — 🐾 펫은 주인 발치를 졸졸 따라온다 */
@@ -18011,8 +18108,8 @@ const NetPlay = {
       /* v27.38 — 카페 버프: 배율(거대/미니)·변신 물체도 다른 화면에 보인다 */
       bs: (typeof Cafe !== 'undefined') ? Math.round(Cafe.scale() * 100) / 100 : 1,
       bm: (typeof Cafe !== 'undefined') ? Cafe.morph() : null,
-      /* v27.48 — 🐾 데리고 다니는 펫 (변신 중에는 null → 상대 화면에서도 숨김) */
-      pet: (typeof Pet !== 'undefined' && Pet.has() && !Pet.hidden()) ? Pet.keyOf() : null,
+      /* v27.48 — 🐾 데리고 다니는 펫 (v27.58 — 변신 중에도 그대로 실어 보낸다) */
+      pet: (typeof Pet !== 'undefined' && Pet.has()) ? Pet.keyOf() : null,
     };
   },
 
@@ -23016,6 +23113,8 @@ const MiniRoom = {
       pet: (typeof Pet !== 'undefined' && Pet.has()) ? Pet.keyOf() : '',
       /* v27.57 — 🎣 낚시 도감도 방 줄에 함께 (다른 폰에서도 이어짐) */
       fish: (typeof Fishing !== 'undefined') ? Fishing.payload() : null,
+      /* v27.58 — 🎸 숨은 피크 도감도 (종류별 획득 횟수) */
+      pick: (typeof DailyPicks !== 'undefined') ? DailyPicks.payload() : null,
     };
   },
 
@@ -27835,6 +27934,11 @@ function renderSheetBook() {
   }
 }
 
+/* v27.58 — 🎸 피크 도감 열기 (HUD 피크 버튼 · P 키) */
+function openPickBook() {
+  if (typeof DailyPicks !== 'undefined') DailyPicks.openBook();
+}
+
 /* ---------- cinema ---------- */
 const VIDEOS = [
   { id: 'Z-QDfIgc9r8', title: '내귀에 도청장치 | 유체이탈 | play through', dur: '3:39' },
@@ -28832,6 +28936,13 @@ window.addEventListener('keydown', e => {
     else if (!state.modal) openSheetBook();
     return;
   }
+  /* v27.58 — P 키로 피크 도감 */
+  if (k === 'p' || k === 'P') {
+    if (!state.entered) return;
+    if (state.modal === 'pickModal') closeModal();
+    else if (!state.modal) openPickBook();
+    return;
+  }
   if (state.modal) return;
   if (k === 'Enter') {
     if (!state.entered || document.activeElement.tagName === 'INPUT') return;
@@ -29115,6 +29226,9 @@ function wireUi() {
   /* v17: sitting shows a [일어나기] card — always get up without hunting for [액션] */
   bindTap($('sitStand'), () => { if (player.sitting) standUp(); });
   bindTap($('sheetClose'), closeModal);
+  /* v27.58 — 🎸 피크 도감 */
+  bindTap($('pickClose'), closeModal);
+  bindTap($('pickPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openPickBook(); });
   /* v27.57 — 🎣 낚시 도감 닫기 */
   bindTap($('fishClose'), closeModal);
   if ($('fishModal') && typeof overlayCloses === 'function') overlayCloses('fishModal');
@@ -29154,7 +29268,7 @@ function wireUi() {
   /* v27.22 — 모드는 고르는 값이고, 큰 [▶ 연주 시작] 하나로 시작한다 */
   bindTap($('csStart'), () => startRhythmFromModal(csMode));
   ['worldmapModal', 'lbModal', 'shopModal', 'concertModal', 'helpModal', 'houseModal', 'sheetModal',
-   'cinemaModal', 'arcadeModal', 'knitModal', 'miniroomModal'].forEach(overlayCloses);
+   'cinemaModal', 'arcadeModal', 'knitModal', 'miniroomModal', 'pickModal'].forEach(overlayCloses);
 }
 
 /* ============================================================
@@ -29896,6 +30010,7 @@ const ACCT_KEYS = [
   'pixelmusic.sheets.v1',     /* 찾은 악보 */
   'pixelmusic.garden.v1',     /* v27.37 — 앞마당 화분 4칸 (작물·심은 시각·물 준 기록) */
   'pixelmusic.fishing.v1',    /* v27.57 — 🎣 연못 낚시 도감 (5종 마릿수) */
+  'pixelmusic.picks.v1',      /* v27.58 — 🎸 숨은 피크 도감 (오늘 주운 자리·종류별 횟수) */
   'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
   'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
 ];
@@ -31146,18 +31261,47 @@ const Fishing = {
     this.save();
   },
 
-  /* ---------- 찌 던지기 · 당기기 ---------- */
-  nearWater() {
-    return state.scene === 'plaza' &&
-      Math.hypot(player.x - POND.cast.x, player.y - POND.cast.y) < 124;
+  /* ---------- 찌 던지기 · 당기기 ----------
+     v27.58 — 다롱 님: "이거 가운데 말고 연못 둘레에서 낚시할 수 있게 해주자".
+     부두 끝 한 곳만이 아니라 연못 물가(모래톱 둘레·부두 위) 어디서든 던질 수 있다. */
+  tgt: null,               /* 지금 찌가 떨어져 있는 물 위 좌표 */
+  /* 물가에 서 있는가 — 물 밖 모래톱 둘레(물가에서 50px 안쪽) 또는 나무 부두 위 */
+  shore() {
+    if (state.scene !== 'plaza' || !state.entered) return false;
+    const D = POND.dock;
+    if (player.x >= D.x - 6 && player.x <= D.x + D.w + 6 &&
+        player.y >= D.y - 8 && player.y <= D.y + D.h + 18) return true;
+    const d = pondDepth(player.x, player.y);
+    return d > -0.55 && d < 0.02;
+  },
+  nearWater() { return this.shore(); },
+  /* 연못 가운데 쪽으로 던졌을 때, 물 안쪽이면서 부두 판자 밖인 자리 */
+  castTarget() {
+    const D = POND.dock;
+    const inDock = (x, y) => (x >= D.x - 2 && x <= D.x + D.w + 2 && y >= D.y - 2 && y <= D.y + D.h + 2);
+    let dx = POND.cx - player.x, dy = POND.cy - player.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    for (let s = 34; s <= 150; s += 2) {
+      const x = player.x + ux * s, y = player.y + uy * s;
+      if (pondDepth(x, y) < 0.12) continue;   /* 물 안쪽으로 충분히 */
+      if (inDock(x, y)) continue;             /* 부두 판자 위엔 안 떨어뜨린다 */
+      return { x: x, y: y };
+    }
+    return { x: POND.cast.x, y: POND.cast.y };
   },
   start() {
     if (player.sitting) return false;
-    if (!this.nearWater()) { toast('🎣 연못 부두 끝에서 낚싯대를 던져 보세요', 2200); sfxBlip(); return false; }
+    if (!this.shore()) { toast('🎣 연못 물가에서 낚싯대를 던져 보세요', 2200); sfxBlip(); return false; }
+    const t = this.castTarget();
+    this.tgt = t;
     this.st = 'cast'; this.t = 0; this.fish = null; this.fishT = 0;
     this.from = { x: player.x + 6, y: player.y - 30 };
     this.bob = { x: this.from.x, y: this.from.y };
-    player.dir = 'up';
+    /* 연못 쪽을 바라본다 */
+    const vx = t.x - player.x, vy = t.y - player.y;
+    if (Math.abs(vx) > Math.abs(vy) * 1.1) player.dir = vx > 0 ? 'right' : 'left';
+    else player.dir = vy > 0 ? 'down' : 'up';
     this.say('찌를 던졌어요!');
     try { tone(520, 0.07, 'sine', 0.03, 0, 780); } catch (e) { }
     return true;
@@ -31200,8 +31344,8 @@ const Fishing = {
     addRiff(it.riff, true);
     try { sfxCheer(); } catch (e) { }
     try {
-      addNote(POND.cast.x - 10, POND.cast.y - 8, '+' + it.riff, '#ffe08a');
-      addSparkle(POND.cast.x, POND.cast.y - 4);
+      addNote(this.tgt.x - 10, this.tgt.y - 8, '+' + it.riff, '#ffe08a');
+      addSparkle(this.tgt.x, this.tgt.y - 4);
     } catch (e) { }
     const n = this.count(it.id);
     this.say('🎉 ' + it.name + ' +' + it.riff + ' 리프');
@@ -31218,24 +31362,24 @@ const Fishing = {
     if (this.st !== 'catch' && player.moving) { this.cancel(); return; }
     if (this.st === 'cast') {
       const k = Math.min(1, this.t / 0.42);
-      this.bob.x = this.from.x + (POND.cast.x - this.from.x) * k;
-      this.bob.y = this.from.y + (POND.cast.y - this.from.y) * k - Math.sin(k * Math.PI) * 26;
+      this.bob.x = this.from.x + (this.tgt.x - this.from.x) * k;
+      this.bob.y = this.from.y + (this.tgt.y - this.from.y) * k - Math.sin(k * Math.PI) * 26;
       if (k >= 1) {
         this.st = 'wait'; this.t = 0;
         this.wait = FISH_BITE_MIN + Math.random() * (FISH_BITE_MAX - FISH_BITE_MIN);
         try { noiseHit(0.14, 0.05, 0, 900); } catch (e) { }
       }
     } else if (this.st === 'wait') {
-      this.bob.x = POND.cast.x;
-      this.bob.y = POND.cast.y + Math.sin(this.t * 2.4) * 1.1;
+      this.bob.x = this.tgt.x;
+      this.bob.y = this.tgt.y + Math.sin(this.t * 2.4) * 1.1;
       if (this.t >= this.wait) {
         this.st = 'bite'; this.t = 0;
         this.say('❗ 지금 당겨요!');
         try { tone(1046, 0.09, 'square', 0.035, 0); tone(1318, 0.1, 'square', 0.03, 0.1); } catch (e) { }
       }
     } else if (this.st === 'bite') {
-      this.bob.x = POND.cast.x;
-      this.bob.y = POND.cast.y + 3 + Math.sin(this.t * 26) * 1.6;
+      this.bob.x = this.tgt.x;
+      this.bob.y = this.tgt.y + 3 + Math.sin(this.t * 26) * 1.6;
       if (this.t >= FISH_WINDOW) {
         this.cancel();
         this.say('놓쳤어요… 다시 던져 보세요');
@@ -31252,8 +31396,10 @@ const Fishing = {
   draw(c, t) {
     if (this.st === 'idle' || state.scene !== 'plaza') return;
     const bob = this.bob;
-    const hx = player.x + 7, hy = player.y - 13;
-    const tip = { x: hx + 8, y: hy - 18 };
+    /* v27.58 — 연못을 바라보는 쪽으로 낚싯대를 기울인다 */
+    const side = (player.dir === 'left') ? -1 : 1;
+    const hx = player.x + 7 * side, hy = player.y - 13;
+    const tip = { x: hx + 8 * side, y: hy - 18 };
     c.save();
     c.lineCap = 'round';
     /* 낚싯대 */
@@ -31367,6 +31513,433 @@ const Fishing = {
   },
 };
 
+/* ============================================================
+   v27.58 — 🎸 매일 숨은 피크 찾기  ·  색깔별 피크 도감
+   다롱 님(#14089 "숨은 피크 찾기" · #14114 "황금 피크 200리프" ·
+   #14119 "솜사탕 색도 추가! 희귀로")
+   ------------------------------------------------------------
+   · 마을 곳곳(광장·연못가·집터 사이·카페 앞) 걸어갈 수 있는 타일 위에
+     하루 5개의 반짝이는 피크가 숨어 있다. 위치와 색은 그날 날짜(Asia/Seoul)
+     로 정해져(걸을 수 있는 타일 + 날짜 시드) 같은 날 다시 들어와도 같은 자리.
+   · 다가가서 [액션] 또는 피크를 콕 누르면 반짝이며 리프가 들어오고
+     도감에 남는다. 주운 자리는 오늘 다시 뜨지 않고, 날짜가 바뀌면 새로 5개.
+   · 하양 30 · 빨강 40 · 파랑 40 · 민트 40 · 보라 50 리프
+     희귀 솜사탕(핑크·하늘 투톤) 120 · 희귀 황금 200 리프
+     (황금·솜사탕은 하루에 하나씩까지만. 그날 5개에 희귀가 하나도 없으면
+      마지막 피크를 솜사탕으로 바꿔 도감이 매일 조금씩 차도록 했다)
+   · 저장: localStorage + 계정 자동 저장(ACCT_KEYS) + 미니룸 줄 avatar.pick
+   ============================================================ */
+const PICK_KEY = 'pixelmusic.picks.v1';
+const PICK_DAILY = 5;
+
+/* 피크 그림 — 위는 둥글고 아래로 좁아지는 모양.  o=테, B=몸, h=하이라이트 */
+const PICK_MASK = [
+  '...oooooo...',
+  '..oBBBBBBo..',
+  '.oBBBBBBBBo.',
+  'oBBBBBBBBBBo',
+  'oBBBhhBBBBBo',
+  'oBBBBBBBBBBo',
+  'oBBBBBBBBBBo',
+  '.oBBBBBBBBo.',
+  '..oBBBBBBo..',
+  '..oBBBBBBo..',
+  '...oBBBBo...',
+  '....oooo....',
+];
+const PICK_ITEMS = [
+  { id: 'white', name: '하양 피크', riff: 30, w: 22, kind: 'normal',
+    top: '#ffffff', body: '#f8f4e6', low: '#ded7c2', out: '#87806c', hi: '#ffffff',
+    desc: '가장 흔한 하양 피크 — 마을 어디에나' },
+  { id: 'red', name: '빨강 피크', riff: 40, w: 18, kind: 'normal',
+    top: '#ff9a91', body: '#ef5b52', low: '#c53d36', out: '#7d241f', hi: '#ffdcd7',
+    desc: '무대 위에서 제일 먼저 눈에 띄는 빨강' },
+  { id: 'blue', name: '파랑 피크', riff: 40, w: 18, kind: 'normal',
+    top: '#9ccdff', body: '#5a9bea', low: '#3a6fbb', out: '#1f3f74', hi: '#e2f1ff',
+    desc: '연못 물빛을 닮은 파랑 피크' },
+  { id: 'mint', name: '민트 피크', riff: 40, w: 18, kind: 'normal',
+    top: '#b4f4de', body: '#6fdcb8', low: '#42b394', out: '#1f6650', hi: '#e4fff6',
+    desc: '잔디밭에 숨으면 안 보이는 민트' },
+  { id: 'purple', name: '보라 피크', riff: 50, w: 14, kind: 'normal',
+    top: '#d2b8ff', body: '#a376f0', low: '#7a4fc4', out: '#4a2b80', hi: '#f0e6ff',
+    desc: '일반 피크 중에 가장 귀한 노을빛 보라' },
+  { id: 'cotton', name: '솜사탕 피크', riff: 120, w: 6, kind: 'rare',
+    two: ['#ffd0e8', '#f7dcf3', '#d8e9ff', '#b5dcff'], out: '#9a6fa6', hi: '#ffffff', spark: '#fff3ff',
+    desc: '파스텔 핑크·하늘 투톤 — 아주 드물게 숨어요' },
+  { id: 'gold', name: '황금 피크', riff: 200, w: 4, kind: 'rare',
+    top: '#fff4b4', body: '#ffcc4d', low: '#e3a527', out: '#8a5a14', hi: '#fffbe4', spark: '#ffffff',
+    desc: '반짝이는 금빛 피크 — 하루에 하나뿐' },
+];
+const PICK_BY_ID = {};
+PICK_ITEMS.forEach(it => PICK_BY_ID[it.id] = it);
+
+function pickRowCol(P, r) {
+  if (P.two) return r < 4 ? P.two[0] : (r < 6 ? P.two[1] : (r < 9 ? P.two[2] : P.two[3]));
+  if (r < 2) return P.top;
+  if (r < 8) return P.body;
+  return P.low;
+}
+
+/* 피크 한 개 그리기 — x,y = 발밑(월드 px), u = 도트 1칸 크기.
+   칸 모서리를 화면 픽셀에 맞춰 반올림해 확대해도 픽셀이 뭉개지지 않게 한다. */
+function pickDraw(c, x, y, key, u, t) {
+  const P = PICK_BY_ID[key] || PICK_BY_ID.white;
+  const m = PICK_MASK;
+  const w = m[0].length, h = m.length;
+  const x0 = Math.round(x - (w * u) / 2), y0 = Math.round(y - h * u);
+  const xe = (i) => Math.round(x0 + i * u);
+  const ye = (r) => Math.round(y0 + r * u);
+  for (let r = 0; r < h; r++) {
+    const ya = ye(r), yb = Math.max(ya + 1, ye(r + 1));
+    const row = m[r];
+    for (let i = 0; i < w; i++) {
+      const ch = row[i];
+      if (ch === '.') continue;
+      const xa = xe(i), xb = Math.max(xa + 1, xe(i + 1));
+      c.fillStyle = (ch === 'o') ? P.out : (ch === 'h') ? P.hi : pickRowCol(P, r);
+      c.fillRect(xa, ya, xb - xa, yb - ya);
+    }
+  }
+  /* 희귀 피크는 표면에 반짝임이 흐른다 */
+  if (P.spark && t != null) {
+    const k = Math.sin((t || 0) * 3.1) * 0.5 + 0.5;
+    const i = 4 + Math.round(k * 3), r = 2 + Math.round(k * 4);
+    const xa = xe(i), ya = ye(r);
+    c.fillStyle = P.spark;
+    c.fillRect(xa, ya, Math.max(1, xe(i + 1) - xa), Math.max(1, ye(r + 1) - ya));
+  }
+}
+
+/* 도감 카드·HUD 용 작은 그림 (레티나 2배 캔버스) */
+function pickIcon(key, w, h) {
+  if (!PICK_BY_ID[key]) return null;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(w * 2); cv.height = Math.round(h * 2);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.scale(2, 2);
+  try {
+    const u = Math.min(w / 13.0, h / 13.0);
+    const hh = PICK_MASK.length * u;
+    pickDraw(c, w / 2, (h + hh) / 2, key, u, 0);
+  } catch (e) { }
+  return cv;
+}
+
+/* 아주 작고 빠른 시드 난수 (같은 날·같은 닉이면 늘 같은 자리) */
+function pickHash(str) {
+  let h = 2166136261 >>> 0;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+function pickRand(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* 한국 시간 기준 'YYYY-MM-DD' — 자정에 새 피크가 깔린다 */
+function pickDayKey() {
+  try {
+    const s = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  } catch (e) { }
+  const d = new Date();
+  const mm = ('0' + (d.getMonth() + 1)).slice(-2), dd = ('0' + d.getDate()).slice(-2);
+  return d.getFullYear() + '-' + mm + '-' + dd;
+}
+
+function pickNorm(raw) {
+  const out = { v: 1, at: 0, day: '', lastDay: '', days: 0, total: 0, taken: {}, counts: {} };
+  const src = (raw && typeof raw === 'object') ? raw : {};
+  const c = (src.counts && typeof src.counts === 'object') ? src.counts : {};
+  PICK_ITEMS.forEach(it => { out.counts[it.id] = Math.max(0, Math.min(9999, c[it.id] | 0)); });
+  const tk = (src.taken && typeof src.taken === 'object') ? src.taken : {};
+  Object.keys(tk).forEach(k => { if (/^\d+,\d+$/.test(k)) out.taken[k] = 1; });
+  out.day = /^\d{4}-\d{2}-\d{2}$/.test(String(src.day || '')) ? src.day : '';
+  out.lastDay = /^\d{4}-\d{2}-\d{2}$/.test(String(src.lastDay || '')) ? src.lastDay : '';
+  out.days = Math.max(0, Math.min(99999, src.days | 0));
+  out.total = Math.max(0, Math.min(99999, src.total | 0));
+  out.at = Math.max(0, +src.at || 0);
+  return out;
+}
+
+const DailyPicks = {
+  d: null,
+  list: [],
+  day: '',
+  nick: '',
+  chk: 0,
+  forceDay: '',      /* 검수용 — 날짜 고정 */
+  forceType: '',     /* 검수용 — 색 고정 */
+
+  today() { return this.forceDay || pickDayKey(); },
+
+  load() {
+    if (this.d) return this.d;
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(PICK_KEY) || 'null'); } catch (e) { raw = null; }
+    this.d = pickNorm(raw);
+    return this.d;
+  },
+  save() {
+    this.d = pickNorm(this.d);
+    this.d.at = Date.now();
+    try { localStorage.setItem(PICK_KEY, JSON.stringify(this.d)); } catch (e) { }
+    /* 계정 자동 저장(ACCT_KEYS)이 이 키를 함께 올리고, 미니룸 줄에도 avatar.pick 으로 남는다 */
+    try { if (typeof MiniRoomNet !== 'undefined' && MiniRoomNet.queueSave) MiniRoomNet.queueSave(); } catch (e) { }
+  },
+
+  /* 오늘 주운 개수 · 종류별 횟수 */
+  todayCount() {
+    const d = this.load();
+    if (d.day !== this.today()) return 0;
+    return Math.min(PICK_DAILY, Object.keys(d.taken || {}).length);
+  },
+  count(id) { return this.load().counts[id] | 0; },
+  got() { return PICK_ITEMS.filter(it => this.count(it.id) > 0).length; },
+  total() { return this.load().total | 0; },
+
+  /* ---------- 오늘의 피크 5개 ---------- */
+  build() {
+    const day = this.today();
+    const d = this.load();
+    if (d.day !== day) { d.day = day; d.taken = {}; this.save(); }
+    const pool = (typeof sheetTilePool === 'function') ? sheetTilePool() : [];
+    const rnd = pickRand(pickHash(day + '|' + (state.name || 'player')));
+    const order = pool.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+    const spots = [];
+    for (const p of order) {
+      if (spots.length >= PICK_DAILY) break;
+      if (spots.some(q => Math.hypot(q.tx - p.tx, q.ty - p.ty) < 4)) continue;
+      spots.push({ tx: p.tx, ty: p.ty });
+    }
+    /* 색 — 날짜 시드로 뽑고, 황금·솜사탕은 하루에 하나씩까지만 */
+    const sum = PICK_ITEMS.reduce((a, it) => a + it.w, 0);
+    const types = [];
+    let gold = 0, cotton = 0;
+    for (let i = 0; i < spots.length; i++) {
+      let pick = PICK_ITEMS[0];
+      if (this.forceType && PICK_BY_ID[this.forceType]) {
+        pick = PICK_BY_ID[this.forceType];
+      } else {
+        let r = rnd() * sum, acc = 0;
+        for (const it of PICK_ITEMS) { acc += it.w; if (r < acc) { pick = it; break; } }
+        if (pick.id === 'gold' && gold >= 1) pick = PICK_BY_ID.cotton;
+        if (pick.id === 'cotton' && cotton >= 1) pick = PICK_BY_ID.purple;
+        if (pick.id === 'gold') gold++;
+        if (pick.id === 'cotton') cotton++;
+      }
+      types.push(pick.id);
+    }
+    /* 그날 5개에 희귀가 하나도 없으면 마지막 하나를 솜사탕으로 (도감이 매일 조금씩) */
+    if (!this.forceType && spots.length && gold + cotton === 0) types[types.length - 1] = 'cotton';
+
+    const taken = d.taken || {};
+    const fresh = this.day !== day;
+    this.list = [];
+    for (let i = 0; i < spots.length; i++) {
+      const k = spots[i].tx + ',' + spots[i].ty;
+      if (taken[k]) continue;
+      this.list.push({ id: types[i], tx: spots[i].tx, ty: spots[i].ty, key: k, pop: fresh ? 0 : 1 });
+    }
+    this.day = day;
+    this.nick = state.name || '';
+    this.refreshHud(false);
+    return this.list;
+  },
+
+  start() {
+    this.load();
+    this.build();
+    this.paintPill();
+    this.refreshHud(false);
+  },
+
+  paintPill() {
+    const box = document.getElementById('pickIc');
+    if (!box || box.dataset.done) return;
+    const cv = pickIcon('white', 15, 18);
+    if (!cv) return;
+    box.innerHTML = '';
+    box.appendChild(cv);
+    box.dataset.done = '1';
+  },
+
+  refreshHud(bump) {
+    const n = this.todayCount();
+    const v = document.getElementById('pickVal');
+    if (v) v.textContent = n + '/' + PICK_DAILY;
+    const p = document.getElementById('pickPill');
+    if (p) {
+      p.classList.toggle('pick-live', this.list.length > 0);
+      p.classList.toggle('pick-done', n >= PICK_DAILY);
+      p.title = (n >= PICK_DAILY) ? '오늘 피크를 다 찾았어요 · 내일 새 피크가 숨어요'
+        : (this.list.length ? '지금 마을에 피크 ' + this.list.length + '개 · 피크 도감' : '피크 도감');
+      if (bump) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+    }
+  },
+
+  /* ---------- 오늘 남아 있는 피크 ---------- */
+  atWorld(wx, wy, radius) {
+    let best = null, bd = radius || 22;
+    for (const pk of this.list) {
+      const d = Math.hypot(wx - (pk.tx + 0.5) * T, wy - (pk.ty + 0.5) * T);
+      if (d < bd) { bd = d; best = pk; }
+    }
+    return best;
+  },
+
+  /* ---------- 줍기 ---------- */
+  take(pk) {
+    if (!pk) return false;
+    const i = this.list.indexOf(pk);
+    if (i < 0) return false;
+    this.list.splice(i, 1);
+    const it = PICK_BY_ID[pk.id] || PICK_BY_ID.white;
+    const d = this.load();
+    const day = this.today();
+    if (d.day !== day) { d.day = day; d.taken = {}; }
+    d.taken[pk.key] = 1;
+    d.counts[it.id] = Math.min(9999, (d.counts[it.id] | 0) + 1);
+    d.total = Math.min(99999, (d.total | 0) + 1);
+    if (d.lastDay !== day) { d.days = (d.days | 0) + 1; d.lastDay = day; }
+    this.save();
+
+    const wx = (pk.tx + 0.5) * T, wy = (pk.ty + 0.5) * T;
+    try {
+      addRiff(it.riff, true);
+      addSparkle(wx, wy - 6);
+      addNote(wx, wy - 26, '+' + it.riff, it.kind === 'rare' ? '#ffe08a' : '#fff4cc');
+      if (it.kind === 'rare') { addSparkle(wx, wy - 18); sfxCheer(); } else sfxBlip();
+    } catch (e) { }
+    const n = this.todayCount();
+    toast((it.kind === 'rare' ? '✨ ' : '🎸 ') + it.name + ' +' + it.riff + ' 리프 · 오늘 ' + n + '/' + PICK_DAILY +
+      ' · 피크 도감 ' + this.got() + '/' + PICK_ITEMS.length, 3000);
+    if (n >= PICK_DAILY) {
+      setTimeout(() => {
+        try { toast('🎉 오늘의 피크 ' + PICK_DAILY + '개를 다 찾았어요! 내일 자정에 새 피크가 숨어요', 3600); sfxCheer(); } catch (e) { }
+      }, 1100);
+    }
+    this.refreshHud(true);
+    return true;
+  },
+
+  /* ---------- 매 프레임: 통통 튀는 등장 · 날짜가 바뀌면 새로 깖 ---------- */
+  update(dt) {
+    for (const pk of this.list) if (pk.pop < 1) pk.pop = Math.min(1, pk.pop + dt * 3.2);
+    const now = performance.now();
+    if (now - this.chk < 900) return;
+    this.chk = now;
+    if (this.today() !== this.day || this.nick !== (state.name || '')) this.build();
+  },
+
+  draw(c, t) {
+    if (state.scene !== 'plaza' || !state.entered || !this.list.length) return;
+    for (const pk of this.list) {
+      const x = (pk.tx + 0.5) * T, y = (pk.ty + 0.5) * T;
+      if (Math.hypot(player.x - x, player.y - y) > 300) continue;
+      const it = PICK_BY_ID[pk.id] || PICK_BY_ID.white;
+      const pop = (pk.pop == null) ? 1 : pk.pop;
+      const lift = (1 - pop) * 7;
+      const bob = Math.sin(t * 2.4 + pk.tx * 0.7) * 1.2;
+      /* 반짝이는 후광 — 멀리서도 눈에 띈다 */
+      const gl = 0.5 + 0.5 * Math.sin(t * 4.2 + pk.ty);
+      const g = c.createRadialGradient(x, y - 7 + bob, 1, x, y - 7 + bob, 15);
+      g.addColorStop(0, (it.kind === 'rare' ? 'rgba(255,236,170,' : 'rgba(255,247,214,') + (0.20 + 0.28 * gl).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,246,210,0)');
+      c.save();
+      c.globalAlpha = 0.3 + 0.7 * pop;
+      c.fillStyle = g; c.fillRect(x - 15, y - 23, 30, 32);
+      pickDraw(c, x, y + bob - lift, pk.id, 1.30, t);
+      c.restore();
+      if (pop >= 1) {
+        const ring = (t * 0.85 + pk.tx * 0.11) % 1;
+        c.globalAlpha = (1 - ring) * 0.45;
+        c.strokeStyle = it.kind === 'rare' ? '#ffdc8a' : '#ffeec2';
+        c.lineWidth = 1.4;
+        c.beginPath(); c.ellipse(x, y, 7 + ring * 13, 2.6 + ring * 5.6, 0, 0, Math.PI * 2); c.stroke();
+        c.globalAlpha = 1;
+      }
+      /* 희귀 피크는 옆에 별 반짝이까지 */
+      if (it.kind === 'rare') {
+        const k2 = 0.5 + 0.5 * Math.sin(t * 5 + pk.tx);
+        const sx = x + 8, sy = y - 17 + Math.sin(t * 3 + pk.ty) * 1.5;
+        c.globalAlpha = 0.35 + 0.6 * k2;
+        c.fillStyle = '#fffbe0';
+        c.fillRect(sx - 2.2, sy - 0.6, 4.4, 1.2);
+        c.fillRect(sx - 0.6, sy - 2.2, 1.2, 4.4);
+        c.globalAlpha = 1;
+      }
+    }
+  },
+
+  /* ---------- 🎸 피크 도감 창 ---------- */
+  openBook() {
+    if (!state.entered) return;
+    this.renderBook();
+    openModal('pickModal');
+  },
+  renderBook() {
+    const list = $('pickList');
+    if (!list) return;
+    const n = this.todayCount();
+    if ($('pickToday')) $('pickToday').textContent = n + ' / ' + PICK_DAILY;
+    if ($('pickKind')) $('pickKind').textContent = this.got() + ' / ' + PICK_ITEMS.length;
+    const bar = $('pickTodayBar');
+    if (bar) {
+      const left = Math.max(0, PICK_DAILY - n);
+      bar.classList.toggle('done', left === 0);
+      bar.textContent = left === 0
+        ? '🎉 오늘 피크 ' + PICK_DAILY + ' / ' + PICK_DAILY + ' — 다 찾았어요! 내일 자정에 새 피크가 숨어요'
+        : '오늘 피크 ' + n + ' / ' + PICK_DAILY + ' · 마을에 ' + left + '개가 더 숨어 있어요';
+    }
+    list.innerHTML = '';
+    for (const it of PICK_ITEMS) {
+      const cnt = this.count(it.id);
+      const row = document.createElement('div');
+      row.className = 'fish-row' + (cnt > 0 ? ' got' : '');
+      const ic = document.createElement('div');
+      ic.className = 'fr-ic' + (cnt > 0 ? '' : ' pick-gray');
+      const cv = pickIcon(it.id, 26, 30);
+      if (cv) ic.appendChild(cv);
+      row.appendChild(ic);
+      const mid = document.createElement('div');
+      mid.className = 'fr-t';
+      mid.innerHTML = '<div class="fr-n">' + escapeHtml(it.name) +
+        (it.kind === 'rare' ? ' <span class="pick-rare">희귀</span>' : '') + '</div>' +
+        '<div class="fr-s">' + escapeHtml(it.desc) + '</div>';
+      row.appendChild(mid);
+      const r = document.createElement('div');
+      r.className = 'fr-r';
+      r.textContent = it.riff + ' 리프';
+      row.appendChild(r);
+      const c2 = document.createElement('div');
+      c2.className = 'fr-c';
+      c2.textContent = cnt > 0 ? '×' + cnt : '—';
+      row.appendChild(c2);
+      list.appendChild(row);
+    }
+  },
+
+  /* 방 줄(avatar.pick)에 함께 실어 다른 폰에서도 도감이 이어진다 */
+  payload() {
+    const d = this.load();
+    return { v: 1, day: d.day, taken: Object.keys(d.taken || {}).length, days: d.days | 0, total: d.total | 0, counts: d.counts };
+  },
+};
+
 /* ---------- boot ---------- */
 function startApp() {
   el.entry = $('entry');
@@ -31378,6 +31951,8 @@ function startApp() {
   miniroomInit();
   try { gardenInit(); } catch (e) { }
   try { v27Init(); } catch (e) { }
+  /* v27.58 — 🎸 오늘 숨은 피크 5개 깔기 */
+  try { DailyPicks.start(); } catch (e) { }
   document.body.classList.add('entry');
   boot();
   /* v27.6 · 🔐 내 정보 지키기 — 이 기기의 보호 계정을 이어 쓰고 자동 저장을 건다 */
@@ -31419,6 +31994,33 @@ window.__pxw = {
   jump: doJump, jumpZ: () => player.z,
   audio: () => ({ state: (typeof AudioRevive !== 'undefined' ? AudioRevive.state() : ''), pings: (typeof AudioRevive !== 'undefined' ? AudioRevive.pings : 0), rebuilds: (typeof AudioRevive !== 'undefined' ? AudioRevive.rebuilds : 0), bgmLevel: (typeof VillageBgm !== 'undefined' ? VillageBgm.target() : 0), bgmMedia: (typeof VillageBgm !== 'undefined' && VillageBgm.el) ? { paused: VillageBgm.el.paused, volume: +VillageBgm.el.volume.toFixed(3), ready: VillageBgm.el.readyState, src: VillageBgm.el.currentSrc.split('/').pop() } : null }),
   sheets: Sheets, allSheets: SHEETS, busk: Busk, song: Song, pickSheet, openSheetBook,
+  /* v27.58 — 🎸 숨은 피크 검수용 */
+  picks: {
+    list: () => DailyPicks.list.map(p => ({ id: p.id, tx: p.tx, ty: p.ty, key: p.key, pop: p.pop })),
+    items: () => PICK_ITEMS.map(it => ({ id: it.id, name: it.name, riff: it.riff, w: it.w, kind: it.kind })),
+    day: () => DailyPicks.day,
+    today: () => DailyPicks.todayCount(),
+    counts: () => JSON.parse(JSON.stringify(DailyPicks.load().counts)),
+    total: () => DailyPicks.total(),
+    days: () => DailyPicks.load().days | 0,
+    got: () => DailyPicks.got(),
+    daily: () => PICK_DAILY,
+    build: (day) => { DailyPicks.forceDay = day || ''; DailyPicks.build(); return DailyPicks.day; },
+    force: (id) => { DailyPicks.forceType = id || ''; DailyPicks.build(); },
+    take: (i) => DailyPicks.take(DailyPicks.list[i == null ? 0 : i]),
+    goto: (i) => { const pk = DailyPicks.list[i == null ? 0 : i]; if (!pk) return null;
+      return travel('plaza', { tx: pk.tx + 0.5, ty: pk.ty + 1.05, dir: 'up' }); },
+    at: (wx, wy, r) => { const p = DailyPicks.atWorld(wx, wy, r); return p ? { id: p.id, tx: p.tx, ty: p.ty } : null; },
+    prompt: () => { const n = nearestInteract(); return n && n.kind === 'pick' ? (PICK_BY_ID[n.pk.id] || {}).name : ''; },
+    hud: () => { const p = document.getElementById('pickPill');
+      return p ? { v: (document.getElementById('pickVal') || {}).textContent, title: p.title,
+        live: p.classList.contains('pick-live'), done: p.classList.contains('pick-done'),
+        ic: !!p.querySelector('canvas') } : null; },
+    book: () => openPickBook(),
+    bookHtml: () => (document.getElementById('pickList') || {}).innerHTML || '',
+    stored: () => { try { return JSON.parse(localStorage.getItem(PICK_KEY) || 'null'); } catch (e) { return null; } },
+    key: () => PICK_KEY,
+  },
   studio: {
     open: (i) => InstrumentStudio.open(i), close: () => InstrumentStudio.close(),
     inst: () => InstrumentStudio.inst, set: (i) => InstrumentStudio.setInst(i),
