@@ -2794,7 +2794,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="pickModal">
     <div class="modal-card" style="width:min(520px,100%)">
       <div class="modal-head">
-        <div><h2>🎸 피크 도감</h2><div class="sub">오늘 <b id="pickToday">0 / 3</b> · 모은 피크 <b id="pickKind">0 / 7</b></div></div>
+        <div><h2>🎸 피크 도감</h2><div class="sub">오늘 <b id="pickToday">0 / 3</b> · 모은 피크 <b id="pickKind">0 / 12</b></div></div>
         <div class="grow"></div>
         <button class="xbtn" id="pickClose">닫기 ✕</button>
       </div>
@@ -2802,7 +2802,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <div class="sheet-hint">마을 곳곳에 <b>하루 3개의 반짝이는 피크</b>가 숨어 있어요 — 다가가서 <b>[액션]</b>으로 주우면 리프가 들어오고 도감에 남아요. 날짜가 바뀌면(한국 시간 자정) 새 피크 3개가 다시 숨어요.</div>
         <div class="pick-today-bar" id="pickTodayBar">오늘 피크 0 / 3 · 마을에 3개가 숨어 있어요</div>
         <div class="fish-list" id="pickList"></div>
-        <div class="fish-note">하양 · 빨강 · 파랑 · 민트 · 보라 <b>30~50 리프</b> · 희귀 <b>솜사탕 120</b> · <b>황금 200 리프</b></div>
+        <div class="fish-note">하양 <b>30</b> · 빨강·파랑·민트·노랑·주황·분홍 <b>40</b> · 보라·검정 <b>50 리프</b> · 희귀 <b>솜사탕 120</b> · <b>무지개 150</b> · <b>황금 200 리프</b></div>
       </div>
     </div>
   </div>
@@ -2811,14 +2811,14 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="fishModal">
     <div class="modal-card fish-card" style="width:min(430px,100%)">
       <div class="modal-head">
-        <div><h2>🐟 낚시 도감</h2><div class="sub">잡은 마릿수 <b id="fishTotal">0</b>마리</div></div>
+        <div><h2>🐟 낚시 도감</h2><div class="sub">잡은 마릿수 <b id="fishTotal">0</b>마리 · 모은 종류 <b id="fishKind">0 / 15</b></div></div>
         <div class="grow"></div>
         <button class="xbtn" id="fishClose">닫기 ✕</button>
       </div>
       <div class="modal-body fish-body">
         <div class="sheet-hint">🌿 마을 오른쪽 <b>연못 부두</b> 끝에서 <b>[액션]</b>을 누르면 찌를 던져요. 찌가 흔들리며 <b>!</b>가 뜨는 순간 다시 <b>[액션]</b>!</div>
         <div class="fish-list" id="fishList"></div>
-        <div class="fish-note">일반 물고기 3종 <b>10 리프</b> · 음표 4종 <b>50 리프</b> · 기타 피크 <b>50 리프</b> · 높은/낮은음자리표 <b>65 리프</b> · 일렉기타 <b>100 리프</b> — 잡는 즉시 리프가 들어와요.</div>
+        <div class="fish-note">은빛 피라미·주황 금붕어·파란 송사리 <b>10</b> · 민트 열대어 <b>15</b> · 분홍 벚꽃잉어 <b>25</b> · 보라 베타 <b>30</b> · 황금 잉어 <b>80 리프</b><br>음표 4종·기타 피크 <b>50</b> · 높은/낮은음자리표 <b>65</b> · 일렉기타 <b>100 리프</b> — 잡는 즉시 리프가 들어와요.</div>
       </div>
     </div>
   </div>
@@ -10430,7 +10430,9 @@ const Pet = {
      · 타는 동안 updatePlayer / updateTapMove 의 이동 속도에 배수가 붙고,
        발밑에 탈것 픽셀 그림(RIDE_PIX)을 그린다 (구름은 둥실 + 반짝이, 달리면 속도선).
      · NetPlay 위치 패킷의 ride 에 실려 이웃 화면에도 탈것을 탄 모습이 보인다.
-     · 앉기 · 낚시 · 변신 · 연주 · 건물 입장(마을 밖)에서 자동으로 내린다.
+     · 앉기 · 낚시 · 연주 · 건물 입장(마을 밖)에서 자동으로 내린다.
+     · v27.63 — 다롱 님 #14480: 마법 초콜릿 변신(둔갑) 중에도 탈것을 그대로 타고 다닌다.
+       변신 물체가 탈것 위에 올라탄 모습으로 그려지고 속도 배율도 그대로다.
      · 저장: SHOP_KEY(owned·equipped.ride·rideOn) + ACCT_KEYS 자동 저장 + 새로고침 유지.
    ============================================================ */
 const RIDE_PIX = {
@@ -10513,13 +10515,13 @@ const Ride = {
   has() { return !!this.key(); },
   on() { try { return Shop.rideOn(); } catch (e) { return false; } },
   setOn(v) { try { return Shop.setRideOn(!!v); } catch (e) { return false; } },
-  /* 지금 이 순간 실제로 타고 달릴 수 있는가 — 앉기·낚시·변신·연주·마을 밖은 제외 */
+  /* 지금 이 순간 실제로 타고 달릴 수 있는가 — 앉기·낚시·연주·마을 밖은 제외
+     (v27.63 — 변신(둔갑) 중에도 그대로 탈 수 있다) */
   canRide() {
     if (!state.entered || state.decoMode) return false;
     if (state.scene !== 'plaza') return false;
     if (player.sitting) return false;
     if (typeof Fishing !== 'undefined' && Fishing.active()) return false;
-    if (typeof Cafe !== 'undefined' && Cafe.morph()) return false;
     if (typeof Busk !== 'undefined' && Busk.sheet) return false;
     return true;
   },
@@ -10548,7 +10550,6 @@ const Ride = {
     }
     if (player.sitting) { if (!quiet) toast('🪑 의자에서 일어나면 ' + it.name + '을(를) 탈 수 있어요', 2200); return false; }
     if (typeof Fishing !== 'undefined' && Fishing.active()) { if (!quiet) toast('🎣 낚싯대를 거두면 ' + it.name + '을(를) 탈 수 있어요', 2200); return false; }
-    if (typeof Cafe !== 'undefined' && Cafe.morph()) { if (!quiet) toast('🍫 변신이 풀리면 ' + it.name + '을(를) 탈 수 있어요', 2200); return false; }
     if (typeof Busk !== 'undefined' && Busk.sheet) { if (!quiet) toast('🎸 연주를 마치면 ' + it.name + '을(를) 탈 수 있어요', 2200); return false; }
     this.setOn(true);
     if (!quiet) {
@@ -10576,7 +10577,6 @@ const Ride = {
     const active = this.isRiding();
     const busy = player.sitting || state.decoMode
       || (typeof Fishing !== 'undefined' && Fishing.active())
-      || (typeof Cafe !== 'undefined' && Cafe.morph())
       || (typeof Busk !== 'undefined' && Busk.sheet);
     const show = !!(state.entered && state.scene === 'plaza' && it && !busy);
     const sig = (show ? '1' : '0') + (active ? '1' : '0') + (it ? it.id : '');
@@ -10591,13 +10591,13 @@ const Ride = {
   },
 
   update(dt) {
-    /* 앉기 · 낚시 · 변신 · 연주 · 마을 밖으로 나가면 자연스럽게 내린다
+    /* 앉기 · 낚시 · 연주 · 마을 밖으로 나가면 자연스럽게 내린다
+       (v27.63 — 변신(둔갑) 중에는 내리지 않고 그대로 탄다)
        (시작 화면에 있는 동안 — state.entered 전 — 에는 저장된 rideOn 을 건드리지 않는다) */
     if (this.on() && state.entered) {
       if (state.scene !== 'plaza') this.stop('', true);
       else if (player.sitting) this.stop('🪑 앉아서 탈것에서 내렸어요', false);
       else if (typeof Fishing !== 'undefined' && Fishing.active()) this.stop('🎣 낚시를 시작해서 탈것에서 내렸어요', false);
-      else if (typeof Cafe !== 'undefined' && Cafe.morph()) this.stop('🍫 변신해서 탈것에서 내렸어요', false);
       else if (typeof Busk !== 'undefined' && Busk.sheet) this.stop('🎸 연주를 시작해서 탈것에서 내렸어요', false);
     }
     /* 구름은 살짝 반짝이는 별가루 — 달릴 때는 뒤로 황금 반짝이 */
@@ -18009,12 +18009,25 @@ function render(t, dt) {
         });
       } else {
         const peerPlaying = (q.perfT || 0) > 0 || !!q.busk;
-        /* v27.60 — 이웃이 탈것을 타고 있으면 그 사람 발밑에도 탈것을 그린다 */
-        const qRide = (!qMorph && !q.sit && !peerPlaying && q.ride && typeof Ride !== 'undefined' && RIDE_PIX[q.ride]) ? q.ride : null;
+        /* v27.60 — 이웃이 탈것을 타고 있으면 그 사람 발밑에도 탈것을 그린다
+           (v27.63 — 변신 중에도 탈것을 숨기지 않고 변신 물체를 그 위에 함께 그린다) */
+        const qRide = (!q.sit && !peerPlaying && q.ride && typeof Ride !== 'undefined' && RIDE_PIX[q.ride]) ? q.ride : null;
         list.push({
           y: q.y,
           draw: () => {
-            if (qMorph) { buffWrap(ctx, q.x, q.y - (q.z || 0), qMul, () => Cafe.drawMorph(ctx, q.x, q.y - (q.z || 0), qMorph, t)); return; }
+            if (qMorph) {
+              if (qRide) {
+                buffWrap(ctx, q.x, q.y, qMul, () => {
+                  const qjz = q.z || 0;
+                  const qlift = Ride.liftWorld(qRide, t);
+                  try { Ride.drawVehicle(ctx, q.x, q.y, qRide, q.dir, t, q.moving, qjz); } catch (e) { }
+                  Cafe.drawMorph(ctx, q.x, q.y - qjz - qlift, qMorph, t);
+                });
+              } else {
+                buffWrap(ctx, q.x, q.y - (q.z || 0), qMul, () => Cafe.drawMorph(ctx, q.x, q.y - (q.z || 0), qMorph, t));
+              }
+              return;
+            }
             buffWrap(ctx, q.x, q.y, qMul, () => {
               /* v19: 다른 사람이 연주하는 중이면 그 사람도 기타를 든 모습
                  v27.13 — 악보 연주(busk)는 곡 전체 동안 유지하고, 다롱 님이 보낸
@@ -18082,7 +18095,20 @@ function render(t, dt) {
       list.push({
         y: player.y,
         draw: () => {
-          if (pc.morph) { buffWrap(ctx, player.x, player.y - (player.z || 0), pc.mul, () => Cafe.drawMorph(ctx, player.x, player.y - (player.z || 0), pc.morph, t)); return; }
+          if (pc.morph) {
+            /* v27.63 — 변신(둔갑) 중에도 탈것을 그대로 탄다: 탈것을 먼저, 변신 물체는 그 위에 */
+            if (rideKey) {
+              buffWrap(ctx, player.x, player.y, pc.mul, () => {
+                const jz = player.z || 0;
+                const lift = Ride.liftWorld(rideKey, t);
+                try { Ride.drawVehicle(ctx, player.x, player.y, rideKey, player.dir, t, player.moving, jz); } catch (e) { }
+                Cafe.drawMorph(ctx, player.x, player.y - jz - lift, pc.morph, t);
+              });
+            } else {
+              buffWrap(ctx, player.x, player.y - (player.z || 0), pc.mul, () => Cafe.drawMorph(ctx, player.x, player.y - (player.z || 0), pc.morph, t));
+            }
+            return;
+          }
           buffWrap(ctx, player.x, player.y, pc.mul, () => {
             /* v19: 버스킹 중에는 기타를 든 그림 (코디에 따라 그림이 바뀐다) */
             if (playing && typeof perfDraw === 'function') {
@@ -18226,8 +18252,8 @@ function drawOverlay(t) {
       const qChPx = chPx * ((typeof q.bs === 'number' && q.bs > 0.1) ? q.bs : 1);
       /* v27.47 — 그 사람도 물체로 변신 중이면 닉네임을 감춘다 */
       const qMorphOv = (q.bm && typeof CAFE_MORPH_BY_ID !== 'undefined' && CAFE_MORPH_BY_ID[q.bm]) ? q.bm : null;
-      /* v27.60 — 이웃이 탈것을 타고 있으면 그 높이만큼 이름표도 올라간다 */
-      const qRideLift = (q.ride && RIDE_PIX[q.ride] && !q.sit && !qMorphOv && typeof Ride !== 'undefined') ? (Ride.liftWorld(q.ride, t) * cam.zoom) : 0;
+      /* v27.60 — 이웃이 탈것을 타고 있으면 그 높이만큼 이름표도 올라간다 (v27.63 — 변신 중에도 탈것 높이를 반영) */
+      const qRideLift = (q.ride && RIDE_PIX[q.ride] && !q.sit && typeof Ride !== 'undefined') ? (Ride.liftWorld(q.ride, t) * cam.zoom) : 0;
       const qLift = ((q.perfT || 0) > 0 ? 0 : liftOf(q.z)) + qRideLift;
       if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - qChPx - qLift < -50 || sp0.y > cam.vh + 60) continue;
       if (!qMorphOv) drawNameTag(uctx, sp0.x, sp0.y - qChPx - 3 - qLift, q.nick, '#7fb4ff', q.badge);
@@ -18582,7 +18608,7 @@ function loop(now) {
   updatePlayer(dt);
   /* v27.38 — 카페 버프 남은 시간·HUD 갱신·자동 해제 */
   if (typeof Cafe !== 'undefined') { try { Cafe.update(); } catch (e) { } }
-  /* v27.60 — 🛹 탈것: 앉기·낚시·변신·연주·마을 밖에서 자동으로 내리고 [타기/내리기] 버튼을 맞춘다 */
+  /* v27.60 — 🛹 탈것: 앉기·낚시·연주·마을 밖에서 자동으로 내리고 [타기/내리기] 버튼을 맞춘다 (v27.63 — 변신 중에는 그대로 탄다) */
   if (typeof Ride !== 'undefined') { try { Ride.update(dt); } catch (e) { } }
   /* v27.32 — 분수 물소리 꺼짐: 여기서 fountainAmbience(dt) 를 부르지 않는다 */
   if (typeof Busk !== 'undefined') Busk.update(dt);
@@ -18987,7 +19013,7 @@ const NetPlay = {
     const dpets = Array.isArray(d.pets) ? d.pets.filter(k => typeof k === 'string' && PET_PIX[k]).slice(0, PET_MAX) : null;
     p.pets = dpets || ((typeof d.pet === 'string' && PET_PIX[d.pet]) ? [d.pet] : []);
     p.pet = p.pets.length ? p.pets[0] : null;
-    /* v27.60 — 이웃이 타고 있는 탈것 (서 있거나 연주·변신 중이면 내린 것으로 본다) */
+    /* v27.60 — 이웃이 타고 있는 탈것 (서 있거나 연주 중이면 내린 것으로 본다 · v27.63 — 변신 중에도 그대로 보인다) */
     p.ride = (typeof d.ride === 'string' && typeof RIDE_PIX !== 'undefined' && RIDE_PIX[d.ride]) ? d.ride : null;
     p.last = performance.now();
   },
@@ -31539,8 +31565,8 @@ const ACCT_KEYS = [
   'pixelmusic.deco.v2',       /* 방 꾸미기 도구 상태 */
   'pixelmusic.sheets.v1',     /* 찾은 악보 */
   'pixelmusic.garden.v1',     /* v27.37 — 앞마당 화분 4칸 (작물·심은 시각·물 준 기록) */
-  'pixelmusic.fishing.v1',    /* v27.57 — 🎣 연못 낚시 도감 (v27.59 — 11종 마릿수) */
-  'pixelmusic.picks.v1',      /* v27.58 — 🎸 숨은 피크 도감 (오늘 주운 자리·종류별 횟수) */
+  'pixelmusic.fishing.v1',    /* v27.57 — 🎣 연못 낚시 도감 (v27.63 — 15종 마릿수) */
+  'pixelmusic.picks.v1',      /* v27.58 — 🎸 숨은 피크 도감 (v27.63 — 12종 · 오늘 주운 자리·종류별 횟수) */
   'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
   'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
 ];
@@ -32657,20 +32683,30 @@ const FISH_ART = {
   piri: { o: '#57697c', B: '#e4edf4', b: '#bccbd8', f: '#f8fcff', e: '#26323c', t: '#cad8e4' },
   gold: { o: '#8a4a1e', B: '#ffa04a', b: '#ea7628', f: '#ffd08a', e: '#3a1c0c', t: '#ffb45e' },
   sora: { o: '#24566e', B: '#8fd0ee', b: '#5aa8d0', f: '#cbeeff', e: '#20323c', t: '#7cc4e6' },
+  /* v27.63 — 다롱 님: "물고기도 더 추가해줘!" — 새 물고기 4종 */
+  mint: { o: '#1c6c60', B: '#8ff3dc', b: '#4fd2b4', f: '#e0fff6', e: '#123a34', t: '#6fe6ca', stripe: '#27a890' },
+  sakura: { o: '#8a3a58', B: '#ffb4d2', b: '#f27ea8', f: '#ffe6f1', e: '#3a1424', t: '#ffc6de', spot: '#fff2f8' },
+  betta: { o: '#3c2266', B: '#bd92ff', b: '#8a5ae0', f: '#ecdeff', e: '#22143c', t: '#c9a8ff', fan: true },
+  goldcarp: { o: '#8a5a10', B: '#ffe278', b: '#f0bc2c', f: '#fff7c4', e: '#3c2608', t: '#ffd95e', spot: '#fffbe0' },
 };
 const FISH_ITEMS = [
-  { id: 'piri', kind: 'fish', name: '은빛 피라미', riff: 10, w: 19, desc: '연못에서 가장 흔한 은빛 친구' },
-  { id: 'gold', kind: 'fish', name: '주황 금붕어', riff: 10, w: 16, desc: '햇살을 머금은 주황빛 꼬리' },
-  { id: 'sora', kind: 'fish', name: '파란 송사리', riff: 10, w: 15, desc: '등이 파랗게 빛나는 작은 물고기' },
+  { id: 'piri', kind: 'fish', name: '은빛 피라미', riff: 10, w: 17, desc: '연못에서 가장 흔한 은빛 친구' },
+  { id: 'gold', kind: 'fish', name: '주황 금붕어', riff: 10, w: 13, desc: '햇살을 머금은 주황빛 꼬리' },
+  { id: 'sora', kind: 'fish', name: '파란 송사리', riff: 10, w: 13, desc: '등이 파랗게 빛나는 작은 물고기' },
+  /* v27.63 — 물고기 4종(15·25·30·희귀 80 리프). 가중치 합 = 100 */
+  { id: 'mint', kind: 'fish', name: '민트 열대어', riff: 15, w: 8, desc: '수초 사이를 노니는 민트빛 열대어' },
+  { id: 'sakura', kind: 'fish', name: '분홍 벚꽃잉어', riff: 25, w: 5, desc: '벚꽃잎을 닮은 분홍빛 잉어' },
+  { id: 'betta', kind: 'fish', name: '보라 베타', riff: 30, w: 3, desc: '부채처럼 펼친 보라 지느러미' },
+  { id: 'goldcarp', kind: 'fish', name: '황금 잉어', riff: 80, w: 2, desc: '행운을 부른다는 반짝이는 황금 잉어' },
   /* v27.59 — 다롱 님: "음표도 종류별로" — 빛나는 음표(♪)에 온음표·4분음표·16분음표를 더했다 */
-  { id: 'note', kind: 'note', name: '빛나는 음표', riff: 50, w: 8, desc: '물 위로 반짝 떠오른 8분음표' },
-  { id: 'whole', kind: 'glyph', name: '온음표', riff: 50, w: 7, desc: '동그란 기둥 없는 음표 — 연못 밑에서 굴러온' },
-  { id: 'quarter', kind: 'glyph', name: '4분음표', riff: 50, w: 8, desc: '기둥이 꿋꿋한 4분음표' },
-  { id: 'sixteenth', kind: 'glyph', name: '16분음표', riff: 50, w: 6, desc: '두 머리가 나란히 — 빠른 리듬의 16분음표' },
-  { id: 'pick', kind: 'glyph', name: '기타 피크', riff: 50, w: 7, desc: '누가 연못에 떨어뜨린 호박빛 피크' },
+  { id: 'note', kind: 'note', name: '빛나는 음표', riff: 50, w: 7, desc: '물 위로 반짝 떠오른 8분음표' },
+  { id: 'whole', kind: 'glyph', name: '온음표', riff: 50, w: 6, desc: '동그란 기둥 없는 음표 — 연못 밑에서 굴러온' },
+  { id: 'quarter', kind: 'glyph', name: '4분음표', riff: 50, w: 7, desc: '기둥이 꿋꿋한 4분음표' },
+  { id: 'sixteenth', kind: 'glyph', name: '16분음표', riff: 50, w: 5, desc: '두 머리가 나란히 — 빠른 리듬의 16분음표' },
+  { id: 'pick', kind: 'glyph', name: '기타 피크', riff: 50, w: 6, desc: '누가 연못에 떨어뜨린 호박빛 피크' },
   /* v27.59 — 다롱 님: "음표도 종류별로 높은음자리표 낮은음자리표도 넣어줘!" */
-  { id: 'treble', kind: 'glyph', name: '높은음자리표', riff: 65, w: 6, desc: '오선지 맨 위에서 반짝이는 높은음자리표' },
-  { id: 'bass', kind: 'glyph', name: '낮은음자리표', riff: 65, w: 6, desc: '낮은음을 지키는 두 점 달린 낮은음자리표' },
+  { id: 'treble', kind: 'glyph', name: '높은음자리표', riff: 65, w: 3, desc: '오선지 맨 위에서 반짝이는 높은음자리표' },
+  { id: 'bass', kind: 'glyph', name: '낮은음자리표', riff: 65, w: 3, desc: '낮은음을 지키는 두 점 달린 낮은음자리표' },
   { id: 'guitar', kind: 'guitar', name: '일렉기타', riff: 100, w: 2, desc: '누가 연못에 빠뜨린 미니 PRS' },
 ];
 
@@ -32812,13 +32848,27 @@ function fishDraw(c, key, cx, cy, u, flip, t) {
     const Y = Math.round(cy + gy * u);
     px(c, X, Y, Math.max(1, Math.round(gw * u)), Math.max(1, Math.round(gh * u)), col);
   };
-  /* 꼬리 (오른쪽으로 퍼지는 부채) */
-  R(4.2, -1.2, 1.1, 2.4, P.o);
-  R(5.2, -2.2, 1.1, 4.4, P.o);
-  R(6.2, -2.9, 1.2, 5.8, P.o);
-  R(4.3, -0.8, 1.0, 1.6, P.t);
-  R(5.3, -1.8, 1.0, 3.6, P.t);
-  R(6.3, -2.5, 1.0, 5.0, P.t);
+  if (P.fan) {
+    /* v27.63 — 보라 베타: 부채처럼 넓게 펼친 꼬리 */
+    R(4.0, -2.6, 1.2, 5.2, P.o);
+    R(5.2, -3.8, 1.4, 7.6, P.o);
+    R(6.6, -4.6, 1.5, 9.2, P.o);
+    R(4.1, -2.2, 1.0, 4.4, P.t);
+    R(5.3, -3.4, 1.2, 6.8, P.t);
+    R(6.7, -4.2, 1.3, 8.4, P.t);
+    R(5.4, -2.8, 0.7, 1.0, P.b);
+    R(6.8, -1.8, 0.7, 1.0, P.b);
+    R(5.4, 0.8, 0.7, 1.0, P.b);
+    R(6.8, 1.2, 0.7, 1.0, P.b);
+  } else {
+    /* 꼬리 (오른쪽으로 퍼지는 부채) */
+    R(4.2, -1.2, 1.1, 2.4, P.o);
+    R(5.2, -2.2, 1.1, 4.4, P.o);
+    R(6.2, -2.9, 1.2, 5.8, P.o);
+    R(4.3, -0.8, 1.0, 1.6, P.t);
+    R(5.3, -1.8, 1.0, 3.6, P.t);
+    R(6.3, -2.5, 1.0, 5.0, P.t);
+  }
   /* 등지느러미 */
   R(-1.4, -4.1, 3.0, 1.2, P.o);
   R(-1.1, -3.9, 2.4, 1.0, P.b);
@@ -32834,6 +32884,15 @@ function fishDraw(c, key, cx, cy, u, flip, t) {
   R(-4.7, -1.1, 9.4, 2.2, P.B);
   R(-4.4, 1.1, 8.8, 0.9, P.b);
   R(-3.3, 2.0, 6.6, 0.9, P.b);
+  if (P.stripe) {                   /* v27.63 — 민트 열대어 줄무늬 */
+    R(-0.5, -1.9, 0.6, 3.8, P.stripe);
+    R(1.4, -1.9, 0.6, 3.8, P.stripe);
+  }
+  if (P.spot) {                     /* v27.63 — 벚꽃잉어·황금 잉어 무늬 */
+    R(0.2, -1.1, 0.8, 0.8, P.spot);
+    R(1.7, 0.2, 0.7, 0.7, P.spot);
+    R(-0.4, 0.7, 0.6, 0.6, P.spot);
+  }
   R(-3.4, -2.3, 4.2, 0.7, P.f);      /* 등 하이라이트 */
   R(-2.1, -1.4, 0.5, 2.6, P.b);      /* 아가미 */
   R(-3.3, -1.0, 1.0, 1.0, P.e);      /* 눈 */
@@ -33177,6 +33236,8 @@ const Fishing = {
     if (!list) return;
     const tot = $('fishTotal');
     if (tot) tot.textContent = this.total().toLocaleString('ko-KR');
+    const kind = $('fishKind');
+    if (kind) kind.textContent = this.got() + ' / ' + FISH_ITEMS.length;
     list.innerHTML = '';
     for (const it of FISH_ITEMS) {
       const n = this.count(it.id);
@@ -33210,11 +33271,12 @@ const Fishing = {
      로 정해져(걸을 수 있는 타일 + 날짜 시드) 같은 날 다시 들어와도 같은 자리.
    · 다가가서 [액션] 또는 피크를 콕 누르면 반짝이며 리프가 들어오고
      도감에 남는다. 주운 자리는 오늘 다시 뜨지 않고, 날짜가 바뀌면 새로 3개.
-   · 하양 30 · 빨강 40 · 파랑 40 · 민트 40 · 보라 50 리프
-     희귀 솜사탕(핑크·하늘 투톤) 120 · 희귀 황금 200 리프
+   · 하양 30 · 빨강·파랑·민트·노랑·주황·분홍 40 · 보라·검정 50 리프
+     희귀 솜사탕(핑크·하늘 투톤) 120 · 희귀 무지개(파스텔 줄무늬) 150 · 희귀 황금 200 리프
      (v27.62 — 다롱 님 #14365 "매일 숨은 피크 전체 마을에 나오는 확률": 하루 5개 → 3개로
-      줄이고, 매일 솜사탕을 강제로 끼워 넣던 것을 없앴다. 한 자리마다 확률은
-      솜사탕 5%(10/200) · 황금 2.5%(5/200), 하루 하나씩 상한은 그대로)
+      줄이고, 매일 솜사탕을 강제로 끼워 넣던 것을 없앴다. 하루 하나씩 상한은 그대로)
+     (v27.63 — 다롱 님 #14448 "피크 색 더 추가해주고": 노랑·주황·분홍·검정·무지개 5종 추가,
+      가중치 합 400 — 솜사탕 5%(20/400) · 무지개 3%(12/400) · 황금 2.5%(10/400))
    · 저장: localStorage + 계정 자동 저장(ACCT_KEYS) + 미니룸 줄 avatar.pick
    ============================================================ */
 const PICK_KEY = 'pixelmusic.picks.v1';
@@ -33236,32 +33298,49 @@ const PICK_MASK = [
   '....oooo....',
 ];
 const PICK_ITEMS = [
-  { id: 'white', name: '하양 피크', riff: 30, w: 45, kind: 'normal',
+  { id: 'white', name: '하양 피크', riff: 30, w: 62, kind: 'normal',
     top: '#ffffff', body: '#f8f4e6', low: '#ded7c2', out: '#87806c', hi: '#ffffff',
     desc: '가장 흔한 하양 피크 — 마을 어디에나' },
-  { id: 'red', name: '빨강 피크', riff: 40, w: 37, kind: 'normal',
+  { id: 'red', name: '빨강 피크', riff: 40, w: 45, kind: 'normal',
     top: '#ff9a91', body: '#ef5b52', low: '#c53d36', out: '#7d241f', hi: '#ffdcd7',
     desc: '무대 위에서 제일 먼저 눈에 띄는 빨강' },
-  { id: 'blue', name: '파랑 피크', riff: 40, w: 37, kind: 'normal',
+  { id: 'blue', name: '파랑 피크', riff: 40, w: 45, kind: 'normal',
     top: '#9ccdff', body: '#5a9bea', low: '#3a6fbb', out: '#1f3f74', hi: '#e2f1ff',
     desc: '연못 물빛을 닮은 파랑 피크' },
-  { id: 'mint', name: '민트 피크', riff: 40, w: 37, kind: 'normal',
+  { id: 'mint', name: '민트 피크', riff: 40, w: 45, kind: 'normal',
     top: '#b4f4de', body: '#6fdcb8', low: '#42b394', out: '#1f6650', hi: '#e4fff6',
     desc: '잔디밭에 숨으면 안 보이는 민트' },
-  { id: 'purple', name: '보라 피크', riff: 50, w: 29, kind: 'normal',
+  /* v27.63 — 다롱 님: "피크 색 더 추가해주고" — 노랑·주황·분홍·검정 + 희귀 무지개 */
+  { id: 'yellow', name: '노랑 피크', riff: 40, w: 40, kind: 'normal',
+    top: '#fff6a8', body: '#ffd84a', low: '#dfae22', out: '#7a5a12', hi: '#fffde2',
+    desc: '햇살처럼 환한 노랑 피크 — 마을길 어디에나' },
+  { id: 'orange', name: '주황 피크', riff: 40, w: 36, kind: 'normal',
+    top: '#ffd2a2', body: '#ff9838', low: '#d86e18', out: '#7a3a10', hi: '#ffead2',
+    desc: '주황빛으로 톡톡 튀는 피크' },
+  { id: 'pink', name: '분홍 피크', riff: 40, w: 36, kind: 'normal',
+    top: '#ffd0e2', body: '#ff8fb8', low: '#d95f8e', out: '#7a2c4c', hi: '#ffe8f2',
+    desc: '벚꽃처럼 사랑스러운 분홍빛 피크' },
+  { id: 'black', name: '검정 피크', riff: 50, w: 18, kind: 'normal',
+    top: '#55576a', body: '#2c2d3a', low: '#181920', out: '#05050a', hi: '#b6bdd6',
+    desc: '밤하늘처럼 새까만 피크 — 살짝 귀해요' },
+  { id: 'purple', name: '보라 피크', riff: 50, w: 31, kind: 'normal',
     top: '#d2b8ff', body: '#a376f0', low: '#7a4fc4', out: '#4a2b80', hi: '#f0e6ff',
-    desc: '일반 피크 중에 가장 귀한 노을빛 보라' },
-  { id: 'cotton', name: '솜사탕 피크', riff: 120, w: 10, kind: 'rare',
+    desc: '노을빛으로 물든 보라 피크' },
+  { id: 'cotton', name: '솜사탕 피크', riff: 120, w: 20, kind: 'rare',
     two: ['#ffd0e8', '#f7dcf3', '#d8e9ff', '#b5dcff'], out: '#9a6fa6', hi: '#ffffff', spark: '#fff3ff',
     desc: '파스텔 핑크·하늘 투톤 — 아주 드물게 숨어요' },
-  { id: 'gold', name: '황금 피크', riff: 200, w: 5, kind: 'rare',
+  { id: 'rainbow', name: '무지개 피크', riff: 150, w: 12, kind: 'rare',
+    rain: ['#ffb8d2', '#ffd4a8', '#fff3a0', '#bff2c2', '#b4dcff', '#d8bcff'], out: '#7f6bb0', hi: '#ffffff', spark: '#fff9cf',
+    desc: '파스텔 무지개 줄무늬 — 아주 드물게 숨어요' },
+  { id: 'gold', name: '황금 피크', riff: 200, w: 10, kind: 'rare',
     top: '#fff4b4', body: '#ffcc4d', low: '#e3a527', out: '#8a5a14', hi: '#fffbe4', spark: '#ffffff',
     desc: '반짝이는 금빛 피크 — 아주 드물게 숨어요' },
 ];
 const PICK_BY_ID = {};
 PICK_ITEMS.forEach(it => PICK_BY_ID[it.id] = it);
 
-function pickRowCol(P, r) {
+function pickRowCol(P, r, i) {
+  if (P.rain) return P.rain[(r + Math.floor((i || 0) / 2)) % P.rain.length];
   if (P.two) return r < 4 ? P.two[0] : (r < 6 ? P.two[1] : (r < 9 ? P.two[2] : P.two[3]));
   if (r < 2) return P.top;
   if (r < 8) return P.body;
@@ -33284,7 +33363,7 @@ function pickDraw(c, x, y, key, u, t) {
       const ch = row[i];
       if (ch === '.') continue;
       const xa = xe(i), xb = Math.max(xa + 1, xe(i + 1));
-      c.fillStyle = (ch === 'o') ? P.out : (ch === 'h') ? P.hi : pickRowCol(P, r);
+      c.fillStyle = (ch === 'o') ? P.out : (ch === 'h') ? P.hi : pickRowCol(P, r, i);
       c.fillRect(xa, ya, xb - xa, yb - ya);
     }
   }
@@ -33425,11 +33504,12 @@ const DailyPicks = {
       if (spots.some(q => Math.hypot(q.tx - p.tx, q.ty - p.ty) < 4)) continue;
       spots.push({ tx: p.tx, ty: p.ty });
     }
-    /* 색 — 날짜 시드로 뽑고, 황금·솜사탕은 하루에 하나씩까지만.
-       v27.62 — 희귀를 강제로 끼워 넣던 마지막 한 개 교체는 없앴다(정말 가끔만 나온다) */
+    /* 색 — 날짜 시드로 뽑고, 희귀(솜사탕·무지개·황금)는 같은 날 종류마다 하나씩까지만.
+       v27.62 — 희귀를 강제로 끼워 넣던 마지막 한 개 교체는 없앴다(정말 가끔만 나온다)
+       v27.63 — 희귀 종류가 셋이 되어도 하루 하나씩 상한은 그대로 */
     const sum = PICK_ITEMS.reduce((a, it) => a + it.w, 0);
     const types = [];
-    let gold = 0, cotton = 0;
+    const rareSeen = {};
     for (let i = 0; i < spots.length; i++) {
       let pick = PICK_ITEMS[0];
       if (this.forceType && PICK_BY_ID[this.forceType]) {
@@ -33437,10 +33517,10 @@ const DailyPicks = {
       } else {
         let r = rnd() * sum, acc = 0;
         for (const it of PICK_ITEMS) { acc += it.w; if (r < acc) { pick = it; break; } }
-        if (pick.id === 'gold' && gold >= 1) pick = PICK_BY_ID.cotton;
-        if (pick.id === 'cotton' && cotton >= 1) pick = PICK_BY_ID.purple;
-        if (pick.id === 'gold') gold++;
-        if (pick.id === 'cotton') cotton++;
+        if (pick.kind === 'rare') {
+          if (rareSeen[pick.id]) pick = PICK_BY_ID.purple;
+          else rareSeen[pick.id] = 1;
+        }
       }
       types.push(pick.id);
     }
@@ -33832,7 +33912,8 @@ window.__pxw = {
     book: () => Fishing.openBook(),
     bookHtml: () => (document.getElementById('fishList') || {}).innerHTML || '',
     totalHtml: () => (document.getElementById('fishTotal') || {}).textContent || '',
-    items: () => FISH_ITEMS.map(it => ({ id: it.id, name: it.name, riff: it.riff, w: it.w })),
+    items: () => FISH_ITEMS.map(it => ({ id: it.id, name: it.name, riff: it.riff, w: it.w, kind: it.kind })),
+    kindHtml: () => (document.getElementById('fishKind') || {}).textContent || '',
     stored: () => { try { return JSON.parse(localStorage.getItem(FISH_KEY) || 'null'); } catch (e) { return null; } },
     prompt: () => (document.getElementById('promptName') || {}).textContent || '',
     promptOn: () => { const p = document.getElementById('prompt'); return !!(p && p.classList.contains('show')); },
