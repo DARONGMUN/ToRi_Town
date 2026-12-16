@@ -28936,9 +28936,11 @@ window.addEventListener('keydown', e => {
     else if (!state.modal) openSheetBook();
     return;
   }
-  /* v27.58 — P 키로 피크 도감 */
+  /* v27.58 — P 키로 피크 도감 (채팅 입력 중에는 글자만 typed) */
   if (k === 'p' || k === 'P') {
     if (!state.entered) return;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
     if (state.modal === 'pickModal') closeModal();
     else if (!state.modal) openPickBook();
     return;
