@@ -2418,6 +2418,58 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 #arcadeModal .ap-bar .ap-out{margin-left:auto;flex:0 0 auto;font-size:11px;padding:5px 10px;border-radius:999px;
   text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
 
+/* ============================================================
+   v27.60 · 🛹 탈것 3종(스케이트보드·자전거·구름) + 🔔 광장 골든벨
+   ============================================================ */
+#btnRide{position:absolute;left:14px;bottom:calc(var(--dock) + 162px);min-width:86px;height:38px;padding:0 13px;
+  display:none;align-items:center;justify-content:center;gap:4px;
+  background:var(--cream);border:2.5px solid var(--brown);border-radius:999px;box-shadow:var(--shadow);
+  color:var(--brown);font:inherit;font-size:11.5px;font-weight:900;letter-spacing:.2px;
+  pointer-events:auto;touch-action:none;z-index:5;white-space:nowrap;}
+#btnRide.show{display:flex;}
+#btnRide.on{background:linear-gradient(180deg,#ffe6a8,#f3c04e);border-color:#7a4a1a;color:#4a2c08;
+  box-shadow:0 2px 0 rgba(90,60,20,.45),0 0 0 3px rgba(255,224,138,.55);}
+#btnRide:active{transform:translateY(2px);box-shadow:none;}
+@media (max-width:520px){ #btnRide{bottom:calc(var(--dock) + 148px);height:36px;font-size:11px;min-width:82px;} }
+
+/* 🔔 골든벨 축하 배너 */
+#bellBanner{position:absolute;left:50%;top:19%;transform:translate(-50%,-10px) scale(.94);opacity:0;
+  pointer-events:none;background:linear-gradient(180deg,#fff6d0,#ffd768 52%,#f2ae3c);
+  border:3px solid #8a5a1e;border-radius:999px;padding:9px 18px;color:#5a3406;
+  font-weight:900;font-size:13px;letter-spacing:-.1px;white-space:nowrap;max-width:92vw;overflow:hidden;
+  text-overflow:ellipsis;box-shadow:0 4px 0 rgba(90,60,16,.38),0 0 26px rgba(255,214,90,.85);z-index:30;
+  transition:opacity .25s ease, transform .25s ease;}
+#bellBanner.show{opacity:1;transform:translate(-50%,0) scale(1);animation:bellBannerPulse .7s ease-in-out 2;}
+@keyframes bellBannerPulse{0%,100%{box-shadow:0 4px 0 rgba(90,60,16,.38),0 0 26px rgba(255,214,90,.85)}
+  50%{box-shadow:0 4px 0 rgba(90,60,16,.38),0 0 46px rgba(255,226,120,1)}}
+@media (max-width:520px){ #bellBanner{font-size:11.5px;padding:8px 14px;top:17%;} }
+
+/* 🔔 골든벨 창 */
+.bell-card{position:relative;width:min(430px,100%);}
+.bell-body{padding:12px 13px 15px;display:flex;flex-direction:column;gap:9px;align-items:stretch;}
+.bell-art{height:96px;display:flex;align-items:center;justify-content:center;font-size:58px;line-height:1;
+  background:radial-gradient(circle at 50% 45%,rgba(255,226,120,.85),rgba(255,238,180,.35) 55%,rgba(255,246,214,0) 78%);
+  border-radius:16px;text-shadow:0 3px 0 rgba(140,90,20,.35);
+  animation:bellSway 1.8s ease-in-out infinite;transform-origin:50% 12%;}
+@keyframes bellSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.bell-bal{align-self:center;background:#fffaf0;border:2px solid var(--cream3);border-radius:999px;
+  padding:4px 13px;font-size:11.5px;font-weight:900;color:var(--brown);}
+.bell-bal b{color:var(--coral);font-variant-numeric:tabular-nums;}
+.bell-list{list-style:none;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:5px;
+  background:#fdfaf0;border:2px solid var(--cream3);border-radius:12px;}
+.bell-list li{font-size:10.5px;line-height:1.45;font-weight:800;color:#5a4a34;}
+.bell-list li b{color:#8a5a12;}
+.bell-go{width:100%;background:linear-gradient(180deg,#ffe9a0,#f3bf45);color:#4a2c08;border:3px solid #8a5a1e;
+  border-radius:999px;box-shadow:0 4px 0 rgba(90,60,16,.42);font:inherit;font-size:13.5px;font-weight:900;
+  padding:11px;cursor:pointer;touch-action:manipulation;letter-spacing:.1px;}
+.bell-go b{font-size:13.5px;}
+.bell-go:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(90,60,16,.42);}
+.bell-go.off{opacity:.6;}
+.bell-note{font-size:9.5px;line-height:1.45;font-weight:700;color:#8a6a44;text-align:center;}
+.gb-bell button{background:linear-gradient(180deg,#ffe9a0,#ffc14a);border-color:#8a5a1e;}
+/* 잡화점 탈것 카드 안내 */
+.sd-ride-note{font-size:9.5px;font-weight:800;color:#8a6a34;}
+
 </style>
 </head>
 <body>
@@ -2451,6 +2503,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="tr-row">
         <button class="round-btn" id="soundBtn" title="설정" aria-label="설정"><span>⚙️</span></button>
         <button class="round-btn" id="helpBtn" title="도움말"><span>?</span></button>
+        <!-- v27.60 — 🔔 광장 골든벨 (광장에서만 보이는 버튼) -->
+        <button class="round-btn" id="bellBtn" title="광장 골든벨" style="display:none"><span>🔔</span></button>
         <!-- v27.36 — 다롱 님(IMG_3659): "공연장도 물음표 옆에 버튼 눌러서 창 띄우게" -->
         <button class="round-btn" id="concertBtn" title="리듬게임 열기" style="display:none"><span>🎤</span></button>
         <button class="round-btn" id="cinemaBtn" title="기타토리 영상 보기" style="display:none"><span>🎬</span></button>
@@ -2515,6 +2569,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 
     <div id="toast"></div>
     <div id="zoneTitle"><div class="zt" id="zt"></div><div class="zs" id="zs"></div></div>
+    <!-- v27.60 — 🔔 광장 골든벨 전체 공지 배너 -->
+    <div id="bellBanner" aria-hidden="true"></div>
 
     <div id="touch">
       <div id="joystick">
@@ -2522,6 +2578,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       </div>
       <div id="emotes"></div>
       <button id="btnJump" aria-label="점프"><span id="jumpLabel">점프</span></button>
+      <!-- v27.60 — 🛹 탈것 타고/내리기 토글 (탈것을 장착하면 광장에서 뜬다) -->
+      <button id="btnRide" type="button" aria-label="탈것 타기 내리기"><span id="rideLabel">🛹 타기</span></button>
       <button id="btnAction">액션</button>
       <button id="btnDecoToggle">🛠 꾸미기</button>
     </div>
@@ -2744,6 +2802,45 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     </div>
   </div>
 
+  <!-- v27.60 — 🔔 광장 골든벨 (3,000 리프 · 황금 폭죽 · 접속한 모두에게 +100 리프 선물) -->
+  <div class="modal" id="bellModal">
+    <div class="modal-card bell-card">
+      <div class="modal-head">
+        <div><h2>🔔 광장 골든벨</h2><div class="sub">3,000 리프 · 광장 하늘에 황금빛 축하가 퍼져요</div></div>
+        <div class="grow"></div>
+        <button class="xbtn" id="bellClose">닫기 ✕</button>
+      </div>
+      <div class="modal-body bell-body">
+        <div class="bell-art">🔔</div>
+        <div class="bell-bal">🎸 <b id="bellBal">0</b> 리프</div>
+        <ul class="bell-list">
+          <li>✨ 광장 하늘 가득 <b>황금빛 폭죽</b>과 반짝이가 터져요</li>
+          <li>🔔 은은하게 퍼지는 <b>종소리</b>와 전체 공지 배너</li>
+          <li>🎁 지금 접속한 <b>모두에게 +100 리프</b> 깜짝 선물 (나도 포함!)</li>
+        </ul>
+        <button class="bell-go" id="bellGo" type="button">🔔 골든벨 울리기 <b>3,000</b> 리프</button>
+        <div class="bell-note">한 번 울릴 때 3,000 리프가 나가고, 깜짝 선물 +100 리프가 돌아와요.</div>
+      </div>
+      <div class="mr-ask" id="bellAsk" hidden>
+        <div class="mr-ask-card">
+          <div class="ma-head"><span class="ma-ic">🔔</span>
+            <div class="ma-name"><b>광장 골든벨</b><small>황금 폭죽 · 전체 공지 · 접속한 모두에게 +100 리프</small></div></div>
+          <div class="ma-rows">
+            <div><span>가격</span><b id="baPrice">3,000 리프</b></div>
+            <div><span>지금</span><b id="baNow">0 리프</b></div>
+            <div><span>울린 후</span><b id="baAfter">0 리프</b></div>
+            <div><span>깜짝 선물</span><b id="baGift">나도 +100 리프</b></div>
+          </div>
+          <div class="ma-msg" id="baMsg"></div>
+          <div class="ma-row">
+            <button class="ma-cancel" id="baCancel" type="button">취소</button>
+            <button class="ma-buy" id="baBuy" type="button">🔔 3,000 리프로 울리기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- leaderboard -->
   <div class="modal" id="lbModal">
     <div class="modal-card" style="width:min(560px,100%)">
@@ -2849,6 +2946,12 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
             <span class="am-tx"><b>펫</b><small>냥이 2종 · 댕댕이 · 햄토리 · 음표 요정 3종 · PRS 기타 — 최대 3마리까지</small></span>
             <span class="am-go">▶</span>
           </button>
+          <!-- v27.60 — 🛹 탈것: 마을을 더 빠르게 쌩쌩 달리는 픽셀 탈것 -->
+          <button class="am-game" id="shopGoRide">
+            <span class="am-ic">🛹</span>
+            <span class="am-tx"><b>탈것</b><small>스케이트보드 · 자전거 · 구름 — 마을을 쌩쌩 빠르게!</small></span>
+            <span class="am-go">▶</span>
+          </button>
         </div>
       </div>
       <!-- 2단계 · 고른 상점 -->
@@ -2878,6 +2981,23 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         </div>
         <div class="shop-main">
           <div class="shop-grid" id="shopGrid"></div>
+        </div>
+      </div>
+      <!-- v27.60 · 🛹 탈것 구매 확인창 (고스트클릭 방지 0.4초) -->
+      <div class="mr-ask" id="rideAsk" hidden>
+        <div class="mr-ask-card">
+          <div class="ma-head"><span class="ma-ic" id="raIc">🛹</span>
+            <div class="ma-name"><b id="raName">스케이트보드</b><small id="raDesc">발밑 보드 · 마을을 쌩쌩 빠르게</small></div></div>
+          <div class="ma-rows">
+            <div><span>가격</span><b id="raPrice">5,000 리프</b></div>
+            <div><span>지금</span><b id="raNow">0 리프</b></div>
+            <div><span>구매 후</span><b id="raAfter">0 리프</b></div>
+          </div>
+          <div class="ma-msg" id="raMsg"></div>
+          <div class="ma-row">
+            <button class="ma-cancel" id="raCancel" type="button">취소</button>
+            <button class="ma-buy" id="raBuy" type="button">5,000 리프로 구매하기</button>
+          </div>
         </div>
       </div>
     </div>
@@ -9586,6 +9706,24 @@ const SHOP_ITEMS = {
     id: 'p_prs', cat: 'pet', name: 'PRS 기타', price: 2000, ic: '🎸', pet: 'prs',
     desc: '다크 블루 버스트 PRS · 얼굴 없이 반짝이며 따라와요',
   },
+  /* v27.60 — 🛹 탈것 3종 (다롱 님 선택: 큰 리프 소비처 ①)
+     · 스케이트보드 5,000 / 자전거 9,000 / 구름 15,000 리프
+     · 장착하면 마을(광장)에서 [타기/내리기] 버튼·R 키로 타고 내린다.
+       타는 동안 이동 속도가 speed 배(1.35 · 1.55 · 1.75)로 빨라지고,
+       발밑에 탈것 픽셀 그림이 그려지며 NetPlay 위치 패킷(ride)에 실린다.
+     · 저장은 SHOP_KEY(owned·equipped.ride · rideOn) → ACCT_KEYS 자동 저장. */
+  r_board: {
+    id: 'r_board', cat: 'ride', name: '스케이트보드', price: 5000, ic: '🛹', ride: 'board', speed: 1.35,
+    desc: '발밑 보드 · 쌩쌩 1.35배 속도',
+  },
+  r_bike: {
+    id: 'r_bike', cat: 'ride', name: '자전거', price: 9000, ic: '🚲', ride: 'bike', speed: 1.55,
+    desc: '귀여운 미니 자전거 · 1.55배 속도',
+  },
+  r_cloud: {
+    id: 'r_cloud', cat: 'ride', name: '구름', price: 15000, ic: '☁️', ride: 'cloud', speed: 1.75,
+    desc: '폭신한 흰 구름 · 둥실둥실 1.75배 속도',
+  },
 };
 /* v27.30 — 잡화점 첫 화면의 네 가게 (게임방 선택창 느낌) */
 const SHOP_CATS = [
@@ -9594,6 +9732,7 @@ const SHOP_CATS = [
   { id: 'dye', name: '염색', ic: '🎨', sub: '머리색을 바꾸는 염색약', hint: '염색약을 누르면 머리색을 미리 볼 수 있어요.' },
   { id: 'badge', name: '뱃지', ic: '🏷️', sub: '이름표 옆에 달아요', hint: '뱃지를 누르면 이름표 옆 모습을 미리 볼 수 있어요.' },
   { id: 'pet', name: '펫', ic: '🐾', sub: '졸졸 따라다니는 픽셀 친구', hint: '펫을 누르면 따라다니는 모습을 먼저 볼 수 있어요.' },
+  { id: 'ride', name: '탈것', ic: '🛹', sub: '마을을 더 빠르게 쌩쌩 달려요', hint: '탈것을 누르면 타고 달리는 모습을 먼저 볼 수 있어요 · 구매 전에 확인창이 한 번 더 물어봐요.' },
 ];
 /* v18: the shop key moved up — the five old sets are gone and their saved
    ownership has to go with them */
@@ -9637,6 +9776,9 @@ const Shop = {
     }
     d.equipped.pets = keep;
     if (keep.length) d.equipped.pet = keep[0]; else delete d.equipped.pet;
+    /* v27.60 — 🛹 탈것을 지금 타고 있는가 (SHOP_KEY 안에 같이 남아 계정 저장으로도 따라간다) */
+    if (typeof d.rideOn !== 'boolean') d.rideOn = false;
+    if (!d.equipped.ride) d.rideOn = false;
     this._d = d;
     return d;
   },
@@ -9644,6 +9786,9 @@ const Shop = {
   owned() { return this.load().owned.slice(); },
   has(id) { return this.load().owned.indexOf(id) >= 0; },
   equipped() { return Object.assign({}, this.load().equipped); },
+  /* v27.60 — 🛹 탈것을 타고 있는 상태 */
+  rideOn() { return !!this.load().rideOn; },
+  setRideOn(v) { const d = this.load(); d.rideOn = !!v; this.save(); return d.rideOn; },
   /* v27.59 — 데리고 다니는 펫 목록 (상품 id 배열, 최대 3) */
   petIds() { const p = this.load().equipped.pets; return Array.isArray(p) ? p.slice(0, PET_MAX) : []; },
   petItems() { return this.petIds().map(id => SHOP_ITEMS[id]).filter(Boolean); },
@@ -9698,6 +9843,8 @@ const Shop = {
     if (it.cat === 'badge') { state.badge = it.badge || ''; saveProfile(); }
     /* v27.48 — 펫을 갈아 타면 바로 발치로 불러오고, 다른 화면에도 알린다 */
     if (it.cat === 'pet') { try { Pet.sync(); } catch (e) { } }
+    /* v27.60 — 탈것을 장착하면 마을의 [타기] 버튼이 뜨고 위치 패킷에도 곧 알린다 */
+    if (it.cat === 'ride') { try { Ride.paint(); Ride.syncNet(); } catch (e) { } }
     return { ok: true, item: it };
   },
   unequip(cat) {
@@ -9712,6 +9859,8 @@ const Shop = {
     }
     const was = d.equipped[cat];
     delete d.equipped[cat];
+    /* v27.60 — 탈것 장착을 해제하면 타고 있던 것도 내린다 */
+    if (cat === 'ride') { d.rideOn = false; this.save(); try { Ride.paint(); Ride.syncNet(); } catch (e) { } return { ok: true, cat }; }
     this.save();
     if (cat === 'dye' && was) { state.hairColor = HAIR_COLORS[1] ? HAIR_COLORS[1].v : '#2a2422'; saveProfile(); }
     if (cat === 'badge') { state.badge = ''; saveProfile(); }
@@ -10135,6 +10284,299 @@ const Pet = {
     }
   },
 };
+
+/* ============================================================
+   v27.60 · 🛹 탈것 3종 — 스케이트보드 · 자전거 · 구름
+   ------------------------------------------------------------
+   다롱 님 선택: 큰 리프 소비처 ① 탈것 (2026-12-16).
+     · 잡화점 🛹 탈것: 스케이트보드 5,000(1.35배) · 자전거 9,000(1.55배) · 구름 15,000(1.75배)
+     · 구매는 확인창(RideAsk)을 거치고, 장착하면 마을(광장)에서 [타기/내리기] 버튼·R 키로 토글.
+     · 타는 동안 updatePlayer / updateTapMove 의 이동 속도에 배수가 붙고,
+       발밑에 탈것 픽셀 그림(RIDE_PIX)을 그린다 (구름은 둥실 + 반짝이, 달리면 속도선).
+     · NetPlay 위치 패킷의 ride 에 실려 이웃 화면에도 탈것을 탄 모습이 보인다.
+     · 앉기 · 낚시 · 변신 · 연주 · 건물 입장(마을 밖)에서 자동으로 내린다.
+     · 저장: SHOP_KEY(owned·equipped.ride·rideOn) + ACCT_KEYS 자동 저장 + 새로고침 유지.
+   ============================================================ */
+const RIDE_PIX = {
+  board: [
+    '..oo..........................oo..',
+    '.oLLo........................oLLo.',
+    '.oDDLooooooooooooooooooooooooLDDo.',
+    '..oDDLLLLLLLLLLLLLLLLLLLLLLLLDDo..',
+    '..oDDDDDDDDDWWWWWWWDDYYYYDDDDDDo..',
+    '...oDDDDDDDDDDDDDDDDDDDDDDDDDDDo..',
+    '....oooodddddddddooodddddddddooo..',
+    '.......oKKooooooo...ooooooKKo.....',
+    '......oWWWWo............oWWWWo....',
+    '......oWHWWo............oWHWWo....',
+    '.......oWWo..............oWWo.....',
+  ],
+  bike: [
+    '........................................',
+    '...........................oo...........',
+    '..........................oYYo..........',
+    '......................oooooYooooo.......',
+    '........ooooo........oKKKFFFFFFFFo......',
+    '.......oSSSSSo.......oKKKoFoooooo.......',
+    '.......oSSSSSSo.......ooooFo............',
+    '........oSSSSSSo.........oFo.ooooooooo..',
+    '.........oooFoooooooooooooFooKKKKKKKKKo.',
+    '...........oFFFFFFFFFFFFFFFFoobbbbbbbo..',
+    '...........oFF...........FoFoobBbBbBbo..',
+    '...........oFF..........FooFooBbBbBbBo..',
+    '..........oF..F.......FFo.oFFobBbBbBbo..',
+    '......oooooF..F......FFo...oFoooooooo...',
+    '.....oTTTTFF..F.....FFo...oTFTTTTo......',
+    '....oTTRRRFTKK.F...FFo...oTTFFRRTTo.....',
+    '...oTTR.RFFRTTCF..FFo...oTTR.FR.RTTo....',
+    '...oTRRRRFRRRTCCCFFo....oTRRRFRRRRTo....',
+    '...oTR..FFFFFFFCCCo.....oTR..FF..RTo....',
+    '...oTR..RR..RToCCCo.....oTR..RR..RTo....',
+    '...oTRRRR.RRRTooCCo.....oTRRR.RRRRTo....',
+    '...oTTR.R..RTTo.ooCo....oTTR..R.RTTo....',
+    '....oTTRRRRTTo..oKKKo....oTTRRRRTTo.....',
+    '.....oTTTTTTo....ooo......oTTTTTTo......',
+    '......oooooo...............oooooo.......',
+    '........................................',
+    '........................................',
+  ],
+  cloud: [
+    '................oooooo..................',
+    '...............oCCCCCCo.................',
+    '..............oCCCCCCCCo..ooooo.........',
+    '.......ooooo.oCCCWWCCCCCooCCCCCo........',
+    '......oCCCCCooCWWWWWWCCCoCCCCCCCo.......',
+    '.....oCCCCCCCCCWWWWWWCCCCCCCCCCCCooo....',
+    '....oCCCWWCCCCCCCCCCCCCCCWWWWWCCCCCCo...',
+    '...oCCCCWWWCCCCCCCCCCCCCCCWWWCCCCCCCCo..',
+    '..ossssssssssssssssssssssssssssssssssso.',
+    '..odddddddddddddddddddddddddddddddddddo.',
+    '..oddddddddddddddddddddddddddddddddddo..',
+    '...oddddddddddddddddddddddddddddddddo...',
+  ],
+};
+const RIDE_COLS = {
+  board: { o: '#3a2418', L: '#ffd28a', D: '#ff9f5a', d: '#b85f31', W: '#fff7e0', Y: '#ffd166', K: '#4a4f5c', H: '#8f97a8' },
+  bike: { o: '#2b2430', T: '#35333f', R: '#e8edf5', H: '#ffd166', F: '#e2683f', C: '#55505c', K: '#2b2430', S: '#6b4a3a', B: '#e0b06a', b: '#a06b2e', Y: '#ffe08a' },
+  cloud: { o: '#9fb4d6', C: '#ffffff', s: '#eaf1fd', d: '#cfdcf2', W: '#ffffff' },
+};
+/* 도트 한 칸의 크기 — spr5 아트 1칸(spr5Unit)의 몇 배인가.
+   스케이트보드 34칸 · 자전거 40칸 · 구름 40칸 폭이 캐릭터 발밑에 맞도록. */
+const RIDE_DOT = { board: 7.4, bike: 9.2, cloud: 9.0 };
+/* 발끝을 탈것 위에 올리는 높이(도트 행) */
+const RIDE_LIFT = { board: 6.2, bike: 8.8, cloud: 9.2 };
+const RIDE_CLOUD_BOB = 1.6;   /* 구름 둥실 높이(world px) */
+const RIDE_MUL = { board: 1.35, bike: 1.55, cloud: 1.75 };
+const RIDE_KO = { board: '스케이트보드', bike: '자전거', cloud: '구름' };
+
+const Ride = {
+  _sig: '',
+  item() { try { const id = Shop.equippedIn('ride'); return (id && SHOP_ITEMS[id]) ? SHOP_ITEMS[id] : null; } catch (e) { return null; } },
+  id() { const it = this.item(); return it ? it.id : null; },
+  key() { const it = this.item(); return (it && RIDE_PIX[it.ride]) ? it.ride : null; },
+  has() { return !!this.key(); },
+  on() { try { return Shop.rideOn(); } catch (e) { return false; } },
+  setOn(v) { try { return Shop.setRideOn(!!v); } catch (e) { return false; } },
+  /* 지금 이 순간 실제로 타고 달릴 수 있는가 — 앉기·낚시·변신·연주·마을 밖은 제외 */
+  canRide() {
+    if (!state.entered || state.decoMode) return false;
+    if (state.scene !== 'plaza') return false;
+    if (player.sitting) return false;
+    if (typeof Fishing !== 'undefined' && Fishing.active()) return false;
+    if (typeof Cafe !== 'undefined' && Cafe.morph()) return false;
+    if (typeof Busk !== 'undefined' && Busk.sheet) return false;
+    return true;
+  },
+  isRiding() { return this.on() && this.has() && this.canRide(); },
+  keyRiding() { return this.isRiding() ? this.key() : null; },
+  speedMul() { if (!this.isRiding()) return 1; const it = this.item(); return (it && it.speed) || 1; },
+  dotU(key, v4u) { return spr5Unit(v4u == null ? CHAR_U : v4u) * (RIDE_DOT[key || this.key()] || 7.2); },
+  liftOf(key, u, t) {
+    const k = key || this.key();
+    if (!k) return 0;
+    let lift = (RIDE_LIFT[k] || 0) * u;
+    if (k === 'cloud') lift += Math.sin((t || 0) * 2.4) * RIDE_CLOUD_BOB;
+    return lift;
+  },
+  liftWorld(key, t) { const k = key || this.key(); return k ? this.liftOf(k, this.dotU(k), t) : 0; },
+
+  toggle(quiet) {
+    const it = this.item();
+    if (!it) { if (!quiet) { toast('🛹 아직 탈것이 없어요 · 잡화점 🛹 탈것에서 사 보세요', 2200); try { sfxBlip(); } catch (e) { } } return false; }
+    if (!state.entered || state.scene !== 'plaza') { if (!quiet) { toast(it.ic + ' ' + it.name + '은(는) 마을 광장에서 탈 수 있어요', 2200); try { sfxBlip(); } catch (e) { } } return false; }
+    if (this.on()) {
+      this.setOn(false);
+      if (!quiet) { toast(it.ic + ' ' + it.name + '에서 내렸어요', 1800); try { sfxBlip(); } catch (e) { } }
+      this.paint(); this.syncNet();
+      return false;
+    }
+    if (player.sitting) { if (!quiet) toast('🪑 의자에서 일어나면 ' + it.name + '을(를) 탈 수 있어요', 2200); return false; }
+    if (typeof Fishing !== 'undefined' && Fishing.active()) { if (!quiet) toast('🎣 낚싯대를 거두면 ' + it.name + '을(를) 탈 수 있어요', 2200); return false; }
+    if (typeof Cafe !== 'undefined' && Cafe.morph()) { if (!quiet) toast('🍫 변신이 풀리면 ' + it.name + '을(를) 탈 수 있어요', 2200); return false; }
+    if (typeof Busk !== 'undefined' && Busk.sheet) { if (!quiet) toast('🎸 연주를 마치면 ' + it.name + '을(를) 탈 수 있어요', 2200); return false; }
+    this.setOn(true);
+    if (!quiet) {
+      const m = String(Math.round((it.speed || 1) * 100) / 100);
+      toast(it.ic + ' ' + it.name + ' 탔어요! 쌩쌩 ' + m + '배 속도', 2400);
+      try { sfxCheer(); } catch (e) { }
+      try { addSparkle(player.x, player.y - 16); } catch (e) { }
+    }
+    this.paint(); this.syncNet();
+    return true;
+  },
+  stop(reason, silent) {
+    if (!this.on()) return;
+    this.setOn(false);
+    this.paint(); this.syncNet();
+    if (!silent && reason) { try { toast(reason, 2200); } catch (e) { } }
+  },
+  syncNet() { try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { } },
+
+  /* 광장에서 탈것을 장착하고 있으면 [타기/내리기] 버튼을 보여 준다 */
+  paint() {
+    const b = document.getElementById('btnRide');
+    if (!b) return;
+    const it = this.item();
+    const active = this.isRiding();
+    const busy = player.sitting || state.decoMode
+      || (typeof Fishing !== 'undefined' && Fishing.active())
+      || (typeof Cafe !== 'undefined' && Cafe.morph())
+      || (typeof Busk !== 'undefined' && Busk.sheet);
+    const show = !!(state.entered && state.scene === 'plaza' && it && !busy);
+    const sig = (show ? '1' : '0') + (active ? '1' : '0') + (it ? it.id : '');
+    if (sig === this._sig) return;
+    this._sig = sig;
+    b.classList.toggle('show', show);
+    b.classList.toggle('on', active);
+    b.style.display = show ? 'flex' : 'none';
+    const lab = document.getElementById('rideLabel');
+    if (lab) lab.textContent = it ? (it.ic + ' ' + (active ? '내리기' : '타기')) : '🛹 타기';
+    b.setAttribute('aria-label', active ? '탈것에서 내리기' : '탈것 타기');
+  },
+
+  update(dt) {
+    /* 앉기 · 낚시 · 변신 · 연주 · 마을 밖으로 나가면 자연스럽게 내린다
+       (시작 화면에 있는 동안 — state.entered 전 — 에는 저장된 rideOn 을 건드리지 않는다) */
+    if (this.on() && state.entered) {
+      if (state.scene !== 'plaza') this.stop('', true);
+      else if (player.sitting) this.stop('🪑 앉아서 탈것에서 내렸어요', false);
+      else if (typeof Fishing !== 'undefined' && Fishing.active()) this.stop('🎣 낚시를 시작해서 탈것에서 내렸어요', false);
+      else if (typeof Cafe !== 'undefined' && Cafe.morph()) this.stop('🍫 변신해서 탈것에서 내렸어요', false);
+      else if (typeof Busk !== 'undefined' && Busk.sheet) this.stop('🎸 연주를 시작해서 탈것에서 내렸어요', false);
+    }
+    /* 구름은 살짝 반짝이는 별가루 — 달릴 때는 뒤로 황금 반짝이 */
+    if (this.isRiding() && state.scene === 'plaza') {
+      this._sparkT = (this._sparkT || 0) - dt;
+      if (this._sparkT <= 0) {
+        const k = this.key();
+        this._sparkT = k === 'cloud' ? 0.2 : 0.34;
+        if (k === 'cloud' || player.moving) {
+          const cols = k === 'cloud' ? ['#fff7c8', '#ffffff', '#ffe58a'] : ['#fff3d6', '#ffe08a'];
+          for (let i = 0; i < 2; i++) {
+            state.effects.push({
+              x: player.x + (Math.random() - 0.5) * (k === 'cloud' ? 30 : 16),
+              y: player.y - 2 - Math.random() * (k === 'cloud' ? 10 : 6),
+              vx: (Math.random() - 0.5) * 16, vy: -12 - Math.random() * 18,
+              life: 0.62, max: 0.62, spark: true, col: cols[Math.floor(Math.random() * cols.length)],
+            });
+          }
+        }
+      }
+    }
+    this.paint();
+  },
+
+  /* 탈것 도트를 그대로 그린다 — x,y = 발밑(월드 px), u = 도트 한 칸 크기 */
+  drawWith(c, x, y, key, dir, t, moving, z, u) {
+    const rows = RIDE_PIX[key];
+    if (!rows) return;
+    const cols = RIDE_COLS[key] || {};
+    let w = 0;
+    for (const r of rows) if (r.length > w) w = r.length;
+    const h = rows.length;
+    const jz = Math.max(0, z || 0);
+    const bob = key === 'cloud' ? Math.sin((t || 0) * 2.4) * RIDE_CLOUD_BOB : 0;
+    const bottom = y - jz - bob;
+    /* 바닥 그림자 — 탈것 폭에 맞추고 점프하면 작아진다 */
+    const sh = Math.max(0.35, 1 - jz / 60);
+    c.save();
+    c.fillStyle = 'rgba(28,26,16,' + (key === 'cloud' ? 0.15 : 0.21) + ')';
+    c.beginPath();
+    c.ellipse(x, y - 1, w * u * 0.42 * sh, Math.max(2.2, u * 2.4) * sh, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+    const flip = (key === 'bike' && dir === 'left');
+    const x0 = x - w * u / 2, y0 = bottom - h * u;
+    c.save();
+    c.imageSmoothingEnabled = false;
+    if (flip) { c.translate(x, 0); c.scale(-1, 1); c.translate(-x, 0); }
+    for (let r = 0; r < h; r++) {
+      const row = rows[r];
+      const py0 = Math.round(y0 + r * u), py1 = Math.round(y0 + (r + 1) * u);
+      for (let i = 0; i < row.length; i++) {
+        const ch = row[i];
+        if (ch === '.' || !cols[ch]) continue;
+        const px0 = Math.round(x0 + i * u), px1 = Math.round(x0 + (i + 1) * u);
+        c.fillStyle = cols[ch];
+        c.fillRect(px0, py0, Math.max(1, px1 - px0), Math.max(1, py1 - py0));
+      }
+    }
+    c.restore();
+    /* 달릴 때 쌩쌩 속도선 — 진행 반대쪽에 짧은 흰 선 */
+    if (moving && key !== 'cloud') {
+      const sides = (dir === 'left') ? [1] : (dir === 'right') ? [-1] : [1, -1];
+      c.save();
+      c.strokeStyle = '#ffffff'; c.lineCap = 'round'; c.lineWidth = Math.max(1, u * 0.75);
+      for (const s of sides) {
+        for (let i = 0; i < 3; i++) {
+          const ph = ((t || 0) * 6 + i * 0.37) % 1;
+          const sx = x + s * (w * u * 0.5 + 2 + ph * 13);
+          const sy = bottom - u * (4.2 + i * 2.6);
+          c.globalAlpha = 0.78 * (1 - ph);
+          c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + s * 8, sy); c.stroke();
+        }
+      }
+      c.restore();
+    }
+    /* 구름 반짝이 — 구름 둘레에서 반짝반짝 */
+    if (key === 'cloud') {
+      const spots = [[-0.47, 0.30], [0.45, 0.20], [-0.30, -0.13], [0.33, -0.20], [0.02, 0.44], [-0.15, 0.02], [0.52, 0.52]];
+      c.save();
+      for (let i = 0; i < spots.length; i++) {
+        const ph = ((t || 0) * 1.4 + i * 0.31) % 1;
+        const a = Math.sin(ph * Math.PI);
+        if (a < 0.15) continue;
+        const sx = x + spots[i][0] * w * u;
+        const sy = bottom - h * u * 0.45 + spots[i][1] * h * u;
+        const sz = Math.max(1.6, u * (0.9 + a * 0.8));
+        c.globalAlpha = Math.min(1, a * 1.4);
+        c.fillStyle = i % 2 ? '#fff7c8' : '#fff1a8';
+        c.fillRect(Math.round(sx - sz / 2), Math.round(sy - sz / 6), sz, Math.max(1, sz * 0.33));
+        c.fillRect(Math.round(sx - sz / 6), Math.round(sy - sz / 2), Math.max(1, sz * 0.33), sz);
+      }
+      c.restore();
+    }
+  },
+  drawVehicle(c, x, y, key, dir, t, moving, z, v4u) {
+    if (!RIDE_PIX[key]) return;
+    this.drawWith(c, x, y, key, dir, t, moving, z, this.dotU(key, v4u));
+  },
+};
+
+/* 잡화점 탈것 카드 그림 */
+function rideThumb(key, px) {
+  const rows = RIDE_PIX[key];
+  if (!rows) return null;
+  const cv = document.createElement('canvas');
+  cv.width = px; cv.height = Math.round(px * (key === 'bike' ? 1.02 : 0.82));
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  let w = 0;
+  for (const r of rows) if (r.length > w) w = r.length;
+  const u = Math.min((cv.width - 12) / w, (cv.height - 16) / rows.length);
+  try { Ride.drawWith(c, cv.width / 2, cv.height - 8, key, key === 'bike' ? 'right' : 'down', 0, false, 0, u); } catch (e) { return null; }
+  return cv;
+}
 
 /* ============================================================
    SHEETS — score pieces in the pixel village + busking (v13)
@@ -16199,6 +16641,9 @@ function updateZoneHud() {
   /* v27.36 — 공연장 안에서는 🎤 버튼으로 곡·악기 창을 언제든 다시 연다 */
   const ccb = document.getElementById('concertBtn');
   if (ccb) ccb.style.display = (state.entered && S.id === 'concert') ? 'inline-flex' : 'none';
+  /* v27.60 — 🔔 광장 골든벨 버튼은 광장에서만 보인다 */
+  const bellB = document.getElementById('bellBtn');
+  if (bellB) bellB.style.display = (state.entered && S.id === 'plaza') ? 'inline-flex' : 'none';
   /* v17: a 🛍 button keeps the coordi shop one tap away inside the store */
   const shb = document.getElementById('shopBtn');
   if (shb) shb.style.display = (state.entered && S.id === 'shop') ? 'inline-flex' : 'none';
@@ -16303,7 +16748,7 @@ function updateTapMove(dt) {
     if (dist < 9 && tm.act) { try { tm.act(); } catch (e) { } }
     return false;
   }
-  const sp = 108 * dt;
+  const sp = 108 * ((typeof Ride !== 'undefined') ? Ride.speedMul() : 1) * dt;
   const nx = dx / dist * sp, ny = dy / dist * sp;
   const air = jumpingOver();
   if (!blockedBox(player.x + nx, player.y, air)) player.x += nx;
@@ -16320,7 +16765,7 @@ function updateTapMove(dt) {
   player.moving = true; player.running = false;
   if (Math.abs(dx) > Math.abs(dy) + 0.5) player.dir = dx > 0 ? 'right' : 'left';
   else player.dir = dy > 0 ? 'down' : 'up';
-  player.walkT += dt * 9;
+  player.walkT += dt * 9 * ((typeof Ride !== 'undefined' && Ride.isRiding()) ? 1.3 : 1);
   player.frame = Math.floor(player.walkT) % 4;
   player.phase = player.frame % 2;
   return true;
@@ -16378,7 +16823,8 @@ function updatePlayer(dt) {
   player.running = !!state.run && moving;
   if (!moving) { player.walkT = 0; player.phase = 0; player.frame = 0; return; }
   const len = Math.hypot(dx, dy) || 1;
-  const sp = (state.run ? 152 : 94) * Math.min(1, len0) * dt;
+  const rideM = (typeof Ride !== 'undefined') ? Ride.speedMul() : 1;
+  const sp = (state.run ? 152 : 94) * rideM * Math.min(1, len0) * dt;
   const nx = dx / len * sp, ny = dy / len * sp;
   const air = jumpingOver();
   if (!blockedBox(player.x + nx, player.y, air)) player.x += nx;
@@ -16386,7 +16832,7 @@ function updatePlayer(dt) {
   if (Math.abs(dx) > Math.abs(dy) + 0.05) player.dir = dx > 0 ? 'right' : 'left';
   else if (Math.abs(dy) > 0.05) player.dir = dy > 0 ? 'down' : 'up';
   /* classic dot walk: 4 frames, 9 fps walking / 13 fps running */
-  player.walkT += dt * (state.run ? 13.5 : 9);
+  player.walkT += dt * (state.run ? 13.5 : 9) * (rideM > 1 ? 1.3 : 1);
   player.frame = Math.floor(player.walkT) % 4;
   player.phase = player.frame % 2;
 }
@@ -17427,6 +17873,8 @@ function render(t, dt) {
         });
       } else {
         const peerPlaying = (q.perfT || 0) > 0 || !!q.busk;
+        /* v27.60 — 이웃이 탈것을 타고 있으면 그 사람 발밑에도 탈것을 그린다 */
+        const qRide = (!qMorph && !q.sit && !peerPlaying && q.ride && typeof Ride !== 'undefined' && RIDE_PIX[q.ride]) ? q.ride : null;
         list.push({
           y: q.y,
           draw: () => {
@@ -17444,6 +17892,13 @@ function render(t, dt) {
                   });
                   if (perfDraw(ctx, q.x, q.y, pose)) return;
                 } catch (e) { }
+              }
+              if (qRide) {
+                const qjz = q.z || 0;
+                const qlift = Ride.liftWorld(qRide, t);
+                try { Ride.drawVehicle(ctx, q.x, q.y, qRide, q.dir, t, q.moving, qjz); } catch (e) { }
+                drawChar(ctx, q.x, q.y - qjz - qlift, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: 0 }));
+                return;
               }
               drawChar(ctx, q.x, q.y, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: q.z || 0 }));
             });
@@ -17486,6 +17941,8 @@ function render(t, dt) {
       pose.emo = (state.emoteT > 0 && !player.moving) ? state.emoteId : 'neutral';
       const playing = !!Busk.sheet;
       if (playing) { pose.play = 1; pose.playFrame = Busk.frame; pose.dir = 'down'; }
+      /* v27.60 — 🛹 탈것을 타고 있으면 발밑에 탈것을 먼저 그리고 캐릭터를 그 위에 올린다 */
+      const rideKey = (!playing && typeof Ride !== 'undefined') ? Ride.keyRiding() : null;
       list.push({
         y: player.y,
         draw: () => {
@@ -17494,6 +17951,13 @@ function render(t, dt) {
             /* v19: 버스킹 중에는 기타를 든 그림 (코디에 따라 그림이 바뀐다) */
             if (playing && typeof perfDraw === 'function') {
               try { if (perfDraw(ctx, player.x, player.y, pose)) return; } catch (e) { }
+            }
+            if (rideKey) {
+              const jz = player.z || 0;
+              const lift = Ride.liftWorld(rideKey, t);
+              try { Ride.drawVehicle(ctx, player.x, player.y, rideKey, player.dir, t, player.moving, jz); } catch (e) { }
+              drawChar(ctx, player.x, player.y - jz - lift, Object.assign({}, pose, { z: 0 }));
+              return;
             }
             drawChar(ctx, player.x, player.y, pose);
           });
@@ -17594,7 +18058,9 @@ function drawOverlay(t) {
      다롱 님: "점프하면 닉네임이 캐릭터 몸통을 가려!"
      (연주 중에는 기타 그림이 z 를 쓰지 않아 몸이 그대로라 이름표도 그대로 둔다) */
   const liftOf = (z) => Math.max(0, +z || 0) * cam.zoom;
-  const playerLift = Busk.sheet ? 0 : liftOf(player.z);
+  /* v27.60 — 탈것을 타면 발끝이 탈것 높이만큼 올라가므로 이름표·말풍선도 같이 올린다 */
+  const playerRideLift = (typeof Ride !== 'undefined' && Ride.isRiding()) ? (Ride.liftWorld(Ride.key(), t) * cam.zoom) : 0;
+  const playerLift = Busk.sheet ? 0 : (liftOf(player.z) + playerRideLift);
   if (!player.sitting) {
     /* v27.47 — 다롱 님: "변신하고나서는 위에 닉네임 안 보이게ㅋㅋ"
        마법 초콜릿으로 물체가 된 동안은 머리 위 닉네임을 그리지 않는다
@@ -17621,10 +18087,12 @@ function drawOverlay(t) {
     for (const q of NetPlay.othersInScene()) {
       const sp0 = w2s(q.x, q.y);
       /* v27.8 — 다른 사람이 떠 있으면 그 사람 이름표·말풍선도 같이 올라간다 */
-      const qLift = (q.perfT || 0) > 0 ? 0 : liftOf(q.z);
       const qChPx = chPx * ((typeof q.bs === 'number' && q.bs > 0.1) ? q.bs : 1);
       /* v27.47 — 그 사람도 물체로 변신 중이면 닉네임을 감춘다 */
       const qMorphOv = (q.bm && typeof CAFE_MORPH_BY_ID !== 'undefined' && CAFE_MORPH_BY_ID[q.bm]) ? q.bm : null;
+      /* v27.60 — 이웃이 탈것을 타고 있으면 그 높이만큼 이름표도 올라간다 */
+      const qRideLift = (q.ride && RIDE_PIX[q.ride] && !q.sit && !qMorphOv && typeof Ride !== 'undefined') ? (Ride.liftWorld(q.ride, t) * cam.zoom) : 0;
+      const qLift = ((q.perfT || 0) > 0 ? 0 : liftOf(q.z)) + qRideLift;
       if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - qChPx - qLift < -50 || sp0.y > cam.vh + 60) continue;
       if (!qMorphOv) drawNameTag(uctx, sp0.x, sp0.y - qChPx - 3 - qLift, q.nick, '#7fb4ff', q.badge);
       if (q.bubble) {
@@ -17640,7 +18108,7 @@ function drawOverlay(t) {
     const sp = w2s(ox, oy - (peer && peer.cat ? 34 : 0));
     /* v27.8 — 점프한 만큼 말풍선도 몸을 따라 오른다 */
     /* v27.13 — 말풍선은 이름표 위로 올린다 (예전에는 이름표를 살짝 덮었다) */
-    if (!(peer && peer.cat)) sp.y -= chPx + 18 + (peer ? liftOf(peer.z) : playerLift);
+    if (!(peer && peer.cat)) sp.y -= chPx + 18 + (peer ? (liftOf(peer.z) + ((peer.ride && RIDE_PIX[peer.ride]) ? Ride.liftWorld(peer.ride, t) * cam.zoom : 0)) : playerLift);
     const a = Math.min(1, b.life / 0.5) * Math.min(1, (b.max - b.life) / 0.15 + 0.2);
     drawBubble(uctx, sp.x, sp.y, b.text, a);
   }
@@ -17978,6 +18446,8 @@ function loop(now) {
   updatePlayer(dt);
   /* v27.38 — 카페 버프 남은 시간·HUD 갱신·자동 해제 */
   if (typeof Cafe !== 'undefined') { try { Cafe.update(); } catch (e) { } }
+  /* v27.60 — 🛹 탈것: 앉기·낚시·변신·연주·마을 밖에서 자동으로 내리고 [타기/내리기] 버튼을 맞춘다 */
+  if (typeof Ride !== 'undefined') { try { Ride.update(dt); } catch (e) { } }
   /* v27.32 — 분수 물소리 꺼짐: 여기서 fountainAmbience(dt) 를 부르지 않는다 */
   if (typeof Busk !== 'undefined') Busk.update(dt);
   checkDoors();
@@ -18199,6 +18669,10 @@ const NetPlay = {
       else if (ev === 'fw') {
         try { window.dispatchEvent(new CustomEvent('net', { detail: Object.assign({ type: 'fw' }, d) })); } catch (e) { }
       }
+      /* v27.60 — 🔔 광장 골든벨 (황금 폭죽 · 공지 · 깜짝 리프 선물) */
+      else if (ev === 'bell') {
+        try { window.dispatchEvent(new CustomEvent('net', { detail: Object.assign({ type: 'bell' }, d) })); } catch (e) { }
+      }
       else if (ev === 'bye') { delete this.peers[d.id]; this.paintHud(); }
     }
   },
@@ -18214,7 +18688,7 @@ const NetPlay = {
           id: st.id, nick: '플레이어', scene: 'plaza', x: null, y: null, tx: null, ty: null,
           dir: 'down', frame: 0, moving: 0, sit: 0, seat: null, emo: 'neutral',
           coordi: null, colors: null, bubble: null, emoT: 0, last: 0, perfT: 0,
-          bs: 1, bm: null,
+          bs: 1, bm: null, ride: null,
         });
         if (st.nick) {
           peer.nick = String(st.nick).slice(0, 12);
@@ -18282,6 +18756,8 @@ const NetPlay = {
          pet 에는 첫 번째 펫을 같이 실어 둔다 */
       pet: (typeof Pet !== 'undefined' && Pet.has()) ? Pet.keyOf() : null,
       pets: (typeof Pet !== 'undefined') ? Pet.keyOfs() : [],
+      /* v27.60 — 🛹 타고 있는 탈것 (board·bike·cloud, 없으면 null) — 이웃 화면에도 보인다 */
+      ride: (typeof Ride !== 'undefined') ? Ride.keyRiding() : null,
     };
   },
 
@@ -18336,7 +18812,7 @@ const NetPlay = {
     const p = this.peers[d.id] || (this.peers[d.id] = {
       id: d.id, nick: '플레이어', scene: d.scene || 'plaza', x: null, y: null, tx: null, ty: null,
       dir: 'down', frame: 0, moving: 0, sit: 0, seat: null, emo: 'neutral',
-      coordi: null, colors: null, bubble: null, emoT: 0, last: 0, perfT: 0, busk: null,
+      coordi: null, colors: null, bubble: null, emoT: 0, last: 0, perfT: 0, busk: null, ride: null,
     });
     if (d.nick) p.nick = String(d.nick).slice(0, 12);
     return p;
@@ -18375,6 +18851,8 @@ const NetPlay = {
     const dpets = Array.isArray(d.pets) ? d.pets.filter(k => typeof k === 'string' && PET_PIX[k]).slice(0, PET_MAX) : null;
     p.pets = dpets || ((typeof d.pet === 'string' && PET_PIX[d.pet]) ? [d.pet] : []);
     p.pet = p.pets.length ? p.pets[0] : null;
+    /* v27.60 — 이웃이 타고 있는 탈것 (서 있거나 연주·변신 중이면 내린 것으로 본다) */
+    p.ride = (typeof d.ride === 'string' && typeof RIDE_PIX !== 'undefined' && RIDE_PIX[d.ride]) ? d.ride : null;
     p.last = performance.now();
   },
 
@@ -27934,7 +28412,15 @@ function drawShopChar(cv, it, emo) {
   const s = cv.width / 58;
   c.setTransform(s, 0, 0, s, 0, 0);
   const W = cv.width / s, H = cv.height / s;
-  drawChar(c, W / 2, H * 0.955, Object.assign({ dir: 'down', frame: 0, scale: 1.72 }, lookWithItem(it), { emo: emo || 'smile' }));
+  /* v27.60 — 탈것 미리보기: 캐릭터가 탈것 위에 올라탄 모습 */
+  if (it && it.cat === 'ride' && RIDE_PIX[it.ride]) {
+    const u = Ride.dotU(it.ride, 1.72);
+    const lift = Ride.liftOf(it.ride, u, 0);
+    try { Ride.drawWith(c, W / 2, H * 0.955, it.ride, it.ride === 'bike' ? 'right' : 'down', 0, false, 0, u); } catch (e) { }
+    drawChar(c, W / 2, H * 0.955 - lift, Object.assign({ dir: 'down', frame: 0, scale: 1.72, z: 0 }, lookWithItem(it), { emo: emo || 'smile' }));
+  } else {
+    drawChar(c, W / 2, H * 0.955, Object.assign({ dir: 'down', frame: 0, scale: 1.72 }, lookWithItem(it), { emo: emo || 'smile' }));
+  }
   /* v27.48 — 펫 카드에서는 옆에 그 펫이 서 있다 */
   if (it && it.cat === 'pet' && PET_PIX[it.pet]) {
     try { petDraw(c, W / 2 + 16, H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left'); } catch (e) { }
@@ -27970,7 +28456,8 @@ function renderShop() {
   const ti = $('shopTitle'), su = $('shopSub'), hint = $('shopHint');
   if (ti) ti.textContent = inCat ? (info.ic + ' ' + info.name) : '🛍️ 잡화점';
   if (su) su.textContent = inCat
-    ? (shopCat === 'pet' ? ('데리고 다니는 펫 ' + Shop.petIds().length + ' / ' + PET_MAX) : info.sub)
+    ? (shopCat === 'pet' ? ('데리고 다니는 펫 ' + Shop.petIds().length + ' / ' + PET_MAX)
+      : (shopCat === 'ride' ? (Ride.has() ? ('장착한 탈것: ' + Ride.item().ic + ' ' + Ride.item().name) : info.sub) : info.sub))
     : '무엇을 살까요?';
   if (hint && inCat) hint.textContent = shopCat === 'pet'
     ? '펫을 누르면 따라다니는 모습을 먼저 볼 수 있어요 · 최대 ' + PET_MAX + '마리까지 같이 다녀요.'
@@ -27986,7 +28473,7 @@ function renderShop() {
     div.className = 'shop-item' + (on ? ' on' : '') + (sel ? ' sel' : '');
     const petNo = (it.cat === 'pet' && on) ? (Shop.petIds().indexOf(it.id) + 1) : 0;
     div.innerHTML =
-      (on ? '<div class="badge">' + (it.cat === 'pet' ? ('함께 ' + petNo + '번') : '입고 있음') + '</div>' : (owned ? '<div class="si-prev" style="background:#e3ecce">보유</div>' : '<div class="si-prev">미리보기</div>')) +
+      (on ? '<div class="badge">' + (it.cat === 'pet' ? ('함께 ' + petNo + '번') : (it.cat === 'ride' ? '장착 중' : '입고 있음')) + '</div>' : (owned ? '<div class="si-prev" style="background:#e3ecce">보유</div>' : '<div class="si-prev">미리보기</div>')) +
       '<div class="si-ic">' + it.ic + '</div>' +
       '<div class="si-n">' + escapeHtml(it.name) + '</div>' +
       '<div class="si-d">' + escapeHtml(it.desc) + '</div>' +
@@ -28009,6 +28496,10 @@ function renderShop() {
       } else if (it.cat === 'pet') {
         /* v27.48 — 펫 카드에는 그 펫 도트를 그대로 */
         const th = petThumb(it.pet, 112);
+        if (th) { th.className = 'si-thumb'; div.insertBefore(th, div.firstChild.nextSibling); }
+      } else if (it.cat === 'ride') {
+        /* v27.60 — 탈것 카드에는 그 탈것 도트를 그대로 */
+        const th = rideThumb(it.ride, 112);
         if (th) { th.className = 'si-thumb'; div.insertBefore(th, div.firstChild.nextSibling); }
       } else {
         const thumb = outfitThumb(it.spr, 112);
@@ -28044,7 +28535,7 @@ function renderShopDetail() {
   }
   if (eqb) {
     eqb.style.display = (owned && !on) ? '' : 'none';
-    eqb.textContent = it.cat === 'dye' ? '물들이기' : (it.cat === 'badge' ? '달기' : (it.cat === 'pet' ? '데리고 다니기' : '입기'));
+    eqb.textContent = it.cat === 'dye' ? '물들이기' : (it.cat === 'badge' ? '달기' : (it.cat === 'pet' ? '데리고 다니기' : (it.cat === 'ride' ? '장착하기' : '입기')));
     /* v27.59 — 이미 3마리면 새 펫 자리가 없다는 걸 버튼에서 먼저 보여 준다 */
     if (it.cat === 'pet') {
       const full = Shop.petIds().length >= PET_MAX;
@@ -28054,23 +28545,25 @@ function renderShopDetail() {
   }
   if (off) {
     off.style.display = (owned && on) ? '' : 'none';
-    off.textContent = it.cat === 'dye' ? '기본색으로' : (it.cat === 'badge' ? '떼기' : (it.cat === 'pet' ? '보내기' : '벗기'));
+    off.textContent = it.cat === 'dye' ? '기본색으로' : (it.cat === 'badge' ? '떼기' : (it.cat === 'pet' ? '보내기' : (it.cat === 'ride' ? '장착 해제' : '벗기')));
   }
   const petLine = it.cat === 'pet'
     ? ' · 데리고 다니는 펫 ' + Shop.petIds().length + ' / ' + PET_MAX +
       (Shop.petIds().length ? ' (' + Shop.petItems().map(p => p.name).join(' · ') + ')' : '')
-    : '';
+    : (it.cat === 'ride' ? ' · 속도 ×' + String(it.speed || 1) : '');
   if (note) note.textContent = (owned
     ? (it.cat === 'dye' ? '지금 이 염색약을 쓰고 있어요.'
       : (it.cat === 'badge' ? '이 뱃지를 달고 있어요.'
         : (it.cat === 'pet' ? (on ? '이 펫과 함께 마을을 걸어다니고 있어요.' : '보유한 펫이에요 · 데리고 다닐 수 있어요.')
-          : (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.'))))
+          : (it.cat === 'ride' ? (on ? '지금 장착한 탈것이에요 · 마을에서 [타기] 버튼(또는 R 키)으로 타고 내려요.' : '보유한 탈것이에요 · 장착하면 마을에서 [타기] 버튼이 떠요.')
+            : (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.')))))
     : (it.cat === 'dye' ? '미리보기 — 사면 머리색이 이 색으로 바뀌어요.'
       : (it.cat === 'badge' ? '사면 이름표 옆에 달려요.'
-        : (it.cat === 'pet' ? '사면 바로 발치로 와요 · 최대 ' + PET_MAX + '마리까지 함께 다녀요.' : '미리보기 중이에요.')))) + petLine;
+        : (it.cat === 'pet' ? '사면 바로 발치로 와요 · 최대 ' + PET_MAX + '마리까지 함께 다녀요.'
+          : (it.cat === 'ride' ? '미리보기 — [구매하기]를 누르면 확인창이 한 번 더 물어봐요. 탄 채로 마을을 쌩쌩 달려요!' : '미리보기 중이에요.'))))) + petLine;
   drawShopChar($('shopPrevBig'), it, 'smile');
   const cap = $('shopPrevCap');
-  if (cap) cap.textContent = it.cat === 'pet' ? '함께 다니는 모습' : '내 캐릭터';
+  if (cap) cap.textContent = it.cat === 'pet' ? '함께 다니는 모습' : (it.cat === 'ride' ? '타고 달리는 모습' : '내 캐릭터');
 }
 function shopBuySel() {
   const it = shopSel ? SHOP_ITEMS[shopSel] : null;
@@ -28082,7 +28575,7 @@ function shopBuySel() {
   if (eq && eq.ok === false) {
     toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + eq.msg, 3200);
   } else {
-    toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? ('바로 데리고 다녀요 (' + Shop.petIds().length + '/' + PET_MAX + ')') : '바로 입었어요'));
+    toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? ('바로 데리고 다녀요 (' + Shop.petIds().length + '/' + PET_MAX + ')') : (it.cat === 'ride' ? '장착했어요! 마을에서 [타기] 버튼으로 타고 내려요' : '바로 입었어요')));
   }
   sfxCheer();
   return it;
@@ -28098,7 +28591,16 @@ function renderPreviewSmall() {
   c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
   const s = cv.width / 64;
   c.setTransform(s, 0, 0, s, 0, 0);
-  drawChar(c, (cv.width / s) / 2, (cv.height / s) * 0.96, Object.assign({ dir: 'down', frame: 0, scale: 1.6 }, charLook(), { emo: 'neutral' }));
+  const it = shopSel ? SHOP_ITEMS[shopSel] : null;
+  const rk = (it && it.cat === 'ride' && RIDE_PIX[it.ride]) ? it.ride : null;
+  if (rk) {
+    const u = Ride.dotU(rk, 1.6);
+    const lift = Ride.liftOf(rk, u, 0);
+    try { Ride.drawWith(c, (cv.width / s) / 2, (cv.height / s) * 0.96, rk, rk === 'bike' ? 'right' : 'down', 0, false, 0, u); } catch (e) { }
+    drawChar(c, (cv.width / s) / 2, (cv.height / s) * 0.96 - lift, Object.assign({ dir: 'down', frame: 0, scale: 1.6, z: 0 }, charLook(), { emo: 'neutral' }));
+  } else {
+    drawChar(c, (cv.width / s) / 2, (cv.height / s) * 0.96, Object.assign({ dir: 'down', frame: 0, scale: 1.6 }, charLook(), { emo: 'neutral' }));
+  }
 }
 
 /* ---------- sheet book (악보 도감) ---------- */
@@ -28301,6 +28803,87 @@ function renderHouseStyles() {
     box.appendChild(card);
   });
 }
+
+/* ---------- v27.60 · 🛹 탈것 구매 확인 ---------- */
+/* 5,000~15,000 리프짜리 큰 지출이라 잡화점 [구매하기]를 누르면 확인창이 한 번 더 묻는다.
+   · 항목명 · 가격 · 지금 리프 · 구매 후 리프를 보여 주고 [취소] [구매하기] 가운데
+     구매하기를 눌렀을 때만 Shop.buy 로 리프가 나간다.
+   · 창이 열린 뒤 0.4초는 누름을 받지 않는다 (v27.33 집 외관·v27.56 화분 확인줄과 같은 고스트클릭 방지). */
+const RideAsk = {
+  open_: false, id: '', t: 0, bought: 0,
+  el() { return document.getElementById('rideAsk'); },
+  won(n) { return String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); },
+  settling() { const now = (typeof performance !== 'undefined') ? performance.now() : Date.now(); return (now - (this.t || 0)) < 400; },
+  ask(id) {
+    const it = SHOP_ITEMS[id];
+    if (!it || it.cat !== 'ride') return;
+    if (Shop.has(id)) { toast('✔ ' + it.name + '은(는) 이미 가지고 있어요'); try { sfxBlip(); } catch (e) { } return; }
+    const box = this.el();
+    if (!box) return;
+    this.id = id;
+    const set = (k, v) => { const e = document.getElementById(k); if (e) e.textContent = v; };
+    set('raIc', it.ic);
+    set('raName', it.name);
+    set('raDesc', it.desc);
+    set('raPrice', this.won(it.price) + ' 리프');
+    set('raNow', this.won(state.riff) + ' 리프');
+    const poor = state.riff < it.price;
+    const af = document.getElementById('raAfter');
+    if (af) {
+      af.textContent = poor ? (this.won(it.price - state.riff) + ' 리프 부족') : (this.won(state.riff - it.price) + ' 리프');
+      af.className = poor ? 'bad' : '';
+    }
+    const msg = document.getElementById('raMsg');
+    if (msg) { msg.textContent = ''; msg.className = 'ma-msg'; }
+    const buy = document.getElementById('raBuy');
+    if (buy) {
+      buy.disabled = poor;
+      buy.classList.toggle('off', poor);
+      buy.textContent = poor ? '리프 부족' : (this.won(it.price) + ' 리프로 구매하기');
+    }
+    box.hidden = false;
+    this.open_ = true;
+    this.t = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    try { sfxBlip(); } catch (e) { }
+  },
+  buy() {
+    if (!this.open_) return false;
+    if (this.settling()) return false;
+    const id = this.id, it = SHOP_ITEMS[id];
+    if (!it) return false;
+    if (state.riff < it.price) {
+      const msg = document.getElementById('raMsg');
+      if (msg) { msg.textContent = '리프가 조금 부족해요'; msg.className = 'ma-msg'; }
+      const buy = document.getElementById('raBuy');
+      if (buy) { buy.disabled = true; buy.classList.add('off'); buy.textContent = '리프 부족'; }
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    const r = Shop.buy(id);
+    if (!r.ok) {
+      const msg = document.getElementById('raMsg');
+      if (msg) { msg.textContent = '⚠ ' + r.msg; msg.className = 'ma-msg'; }
+      return false;
+    }
+    const eq = Shop.equip(id);
+    this.close(true);
+    try { addSparkle(player.x, player.y - 20); } catch (e) { }
+    try { sfxCheer(); } catch (e) { }
+    toast('🛍 ' + it.name + ' 구매 완료! ' + this.won(it.price) + ' 리프를 썼어요 · ' +
+      (eq && eq.ok === false ? eq.msg : '장착했어요! 마을에서 [타기] 버튼으로 타고 내려요'), 3200);
+    this.bought++;
+    try { renderShop(); renderPreview(); } catch (e) { }
+    return true;
+  },
+  close(keep) {
+    if (!this.open_) return;
+    if (!keep && this.settling()) return;
+    this.open_ = false;
+    const box = this.el();
+    if (box) box.hidden = true;
+    this.id = '';
+  },
+};
 
 /* ---------- v27.21 · 집 외관 구매 확인 ---------- */
 /* 다롱 님(#10348) "아 나 외관 블루 그냥 사진것같은데..??" · (#10371) "음.. 리프만 돌려줘..^^"
@@ -29123,6 +29706,9 @@ window.addEventListener('keydown', e => {
     if (RH.open) return;
     /* 미니룸 구매 확인창은 방을 닫지 않고 확인창만 달힌다 */
     try { if (typeof LeafAsk !== 'undefined' && LeafAsk.open_) { LeafAsk.close(false); return; } } catch (e) { }
+    /* v27.60 — 골든벨·탈것 확인창은 확인창만 닫는다 */
+    try { if (typeof GoldenBell !== 'undefined' && GoldenBell.askOn) { GoldenBell.askCancel(); return; } } catch (e) { }
+    try { if (typeof RideAsk !== 'undefined' && RideAsk.open_) { RideAsk.close(); return; } } catch (e) { }
     if (state.modal) { closeModal(); return; }
     if (state.decoMode) { toggleDeco(false); return; }
     return;
@@ -29158,6 +29744,8 @@ window.addEventListener('keydown', e => {
   }
   if (k === 'j' || k === 'J') { if (document.activeElement.tagName === 'INPUT') return; jumpPress(); return; }
   if (k === 'e' || k === 'E') { if (document.activeElement.tagName === 'INPUT') return; doAction(); return; }
+  /* v27.60 — R 키: 탈것 타기/내리기 토글 */
+  if (k === 'r' || k === 'R') { if (!state.entered || document.activeElement.tagName === 'INPUT') return; try { Ride.toggle(); } catch (e) { } return; }
   if (k === 'm' || k === 'M') { if (state.entered) openWorldMap(); return; }
   if (k === 'Shift') { return; }
   if (['1', '2', '3', '4', '5'].includes(k)) { playEmote(EMOTES[+k - 1].id); return; }
@@ -29424,6 +30012,27 @@ function wireUi() {
   bindTap($('shopGoDye'), () => shopGo('dye'));
   bindTap($('shopGoBadge'), () => shopGo('badge'));
   bindTap($('shopGoPet'), () => shopGo('pet'));
+  bindTap($('shopGoRide'), () => shopGo('ride'));
+  /* v27.60 — 🔔 광장 골든벨 창 · 확인창 */
+  bindTap($('bellBtn'), () => { if (state.entered && state.scene === 'plaza') GoldenBell.open(); });
+  bindTap($('bellClose'), closeModal);
+  bindTap($('bellGo'), () => GoldenBell.askOpen());
+  bindTap($('baCancel'), () => GoldenBell.askCancel());
+  bindTap($('baBuy'), () => GoldenBell.askBuy());
+  bindTap($('raCancel'), () => RideAsk.close());
+  bindTap($('raBuy'), () => RideAsk.buy());
+  (function () {
+    const ask = $('bellAsk');
+    if (!ask) return;
+    ask.addEventListener('click', e => { if (e.target === ask) GoldenBell.askCancel(); });
+  })();
+  (function () {
+    const ask = $('rideAsk');
+    if (!ask) return;
+    ask.addEventListener('click', e => { if (e.target === ask) RideAsk.close(); });
+  })();
+  /* v27.60 — 🛹 [타기/내리기] 토글 버튼 */
+  bindTap($('btnRide'), () => { try { Ride.toggle(); } catch (e) { } });
   /* v17: sitting shows a [일어나기] card — always get up without hunting for [액션] */
   bindTap($('sitStand'), () => { if (player.sitting) standUp(); });
   bindTap($('sheetClose'), closeModal);
@@ -29441,18 +30050,23 @@ function wireUi() {
     try { openConcert(); } catch (e) { }
   });
   /* shop: every purchase goes through the preview panel's [구매하기] */
-  bindTap($('sdBuy'), () => { const it = shopBuySel(); if (it) renderShop(); });
+  bindTap($('sdBuy'), () => {
+    const it = shopSel ? SHOP_ITEMS[shopSel] : null;
+    /* v27.60 — 🛹 탈것은 큰 지출이라 확인창을 한 번 더 거친다 (고스트클릭 방지) */
+    if (it && it.cat === 'ride') { try { RideAsk.ask(it.id); } catch (e) { } return; }
+    const got = shopBuySel(); if (got) renderShop();
+  });
   bindTap($('sdEquip'), () => {
     const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
     const r = Shop.equip(it.id);
     if (r && r.ok === false) { toast('⚠ ' + r.msg, 2600); sfxBlip(); renderShop(); return; }
-    toast('✔ ' + it.name + (it.cat === 'pet' ? ' 데리고 다녀요! (' + Shop.petIds().length + '/' + PET_MAX + ')' : ' 입었어요!'));
+    toast('✔ ' + it.name + (it.cat === 'pet' ? ' 데리고 다녀요! (' + Shop.petIds().length + '/' + PET_MAX + ')' : (it.cat === 'ride' ? ' 장착했어요! 마을에서 [타기] 버튼으로 타고 내려요' : ' 입었어요!')));
     renderShop(); renderPreview(); sfxBlip();
   });
   bindTap($('sdTakeOff'), () => {
     const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
     if (it.cat === 'pet') Shop.releasePet(it.id); else Shop.unequip(it.cat);
-    toast(it.cat === 'pet' ? (it.name + ' 보내줬어요 · ' + Shop.petIds().length + '/' + PET_MAX) : (it.name + '을(를) 벗었어요'));
+    toast(it.cat === 'pet' ? (it.name + ' 보내줬어요 · ' + Shop.petIds().length + '/' + PET_MAX) : (it.cat === 'ride' ? (it.name + ' 장착을 해제했어요') : (it.name + '을(를) 벗었어요')));
     renderShop(); renderPreview(); sfxBlip();
   });
   bindTap($('sdClose'), () => { shopSel = null; renderShop(); sfxBlip(); });
@@ -29470,7 +30084,7 @@ function wireUi() {
   /* v27.22 — 모드는 고르는 값이고, 큰 [▶ 연주 시작] 하나로 시작한다 */
   bindTap($('csStart'), () => startRhythmFromModal(csMode));
   ['worldmapModal', 'lbModal', 'shopModal', 'concertModal', 'helpModal', 'houseModal', 'sheetModal',
-   'cinemaModal', 'arcadeModal', 'knitModal', 'miniroomModal', 'pickModal'].forEach(overlayCloses);
+   'cinemaModal', 'arcadeModal', 'knitModal', 'miniroomModal', 'pickModal', 'bellModal'].forEach(overlayCloses);
 }
 
 /* ============================================================
@@ -29927,27 +30541,31 @@ const LeafAsk = {
 const Fireworks = {
   parts: [], flash: [], t: 0,
   COLORS: ['#ff7ab6', '#ffd166', '#8ef0c4', '#8fb8ff', '#c9a4ff', '#ff9f6e', '#ff6b6b'],
-  burst(x, y, col) {
-    const c = col || this.COLORS[Math.floor(Math.random() * this.COLORS.length)];
-    const c2 = this.COLORS[Math.floor(Math.random() * this.COLORS.length)];
-    this.flash.push({ x: x, y: y, r: 6, life: 0.34, max: 0.34, col: '#fff6d8' });
+  GOLD: ['#ffe08a', '#ffd166', '#ffb347', '#fff3c4', '#ffcf5c'],
+  burst(x, y, col, gold) {
+    /* v27.60 — gold=true 면 황금빛 한 색 계열(골든벨) 폭죽 — 더 크고 촘촘하게 */
+    const c = col || (gold ? this.GOLD[Math.floor(Math.random() * this.GOLD.length)] : this.COLORS[Math.floor(Math.random() * this.COLORS.length)]);
+    const c2 = gold ? this.GOLD[Math.floor(Math.random() * this.GOLD.length)] : this.COLORS[Math.floor(Math.random() * this.COLORS.length)];
+    this.flash.push({ x: x, y: y, r: gold ? 10 : 6, life: gold ? 0.46 : 0.34, max: gold ? 0.46 : 0.34, col: gold ? '#fff0b8' : '#fff6d8' });
     /* a ring of sparks, then a few stragglers */
-    for (let i = 0; i < 42; i++) {
-      const a = (i / 42) * Math.PI * 2 + Math.random() * 0.08;
-      const sp = 95 + Math.random() * 55;
+    const ring = gold ? 58 : 42;
+    for (let i = 0; i < ring; i++) {
+      const a = (i / ring) * Math.PI * 2 + Math.random() * 0.08;
+      const sp = (gold ? 108 : 95) + Math.random() * (gold ? 68 : 55);
       this.parts.push({
         x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.92,
         life: 1.15 + Math.random() * 0.9, max: 2.05,
         col: i % 3 === 0 ? c2 : (i % 5 === 0 ? '#fff3d0' : c),
-        size: i % 4 === 0 ? 4 : 3,
+        size: gold ? (i % 3 === 0 ? 5 : (i % 4 === 0 ? 4 : 3)) : (i % 4 === 0 ? 4 : 3),
       });
     }
-    for (let i = 0; i < 16; i++) {
+    const extra = gold ? 26 : 16;
+    for (let i = 0; i < extra; i++) {
       const a = Math.random() * Math.PI * 2;
       const sp = 18 + Math.random() * 46;
       this.parts.push({
         x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: 1.5 + Math.random() * 0.9, max: 2.4, col: '#ffffff', size: 2,
+        life: 1.5 + Math.random() * 0.9, max: 2.4, col: gold ? '#fff6d8' : '#ffffff', size: 2,
       });
     }
   },
@@ -30069,6 +30687,195 @@ window.addEventListener('net', (e) => {
   }
 });
 
+/* ---------- v27.60 · 🔔 광장 골든벨 ---------- */
+/* 다롱 님 요청: "거기에 골든벨 추가해줘" — 큰 리프 소비처 🔔 광장 골든벨 쏘기 (3,000 리프).
+   · 광장 HUD의 🔔 버튼 · 소원 분수 창의 [🔔 광장 골든벨 울리기] 에서 연다.
+   · [골든벨 울리기] → 확인창 (3,000 리프 · 지금 · 울린 후 · 깜짝 선물 +100) → [울리기] 에서만 결제.
+   · 울리면: 황금 폭죽(광장 하늘)·황금 별가루·종소리·전체 공지 배너 + 채팅 안내
+     `🔔 {닉} 님이 광장 골든벨을 울렸어요!` · 나도 포함 깜짝 선물 +100 리프.
+   · NetPlay broadcast 이벤트 'bell' 로 접속 중인 모두에게: 폭죽 · 배너 · 채팅 · +100 리프 · 종소리.
+   · 혼자 있을 때도 폭죽 · 배너 · +100 리프 선물이 그대로 보인다. */
+const GoldenBell = {
+  PRICE: 3000, GIFT: 100, askOn: false, askT: 0,
+  rung: 0, received: 0, giftGiven: 0, lastNick: '', lastAt: 0,
+  won(n) { return String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); },
+  el() { return document.getElementById('bellAsk'); },
+  settling() { const now = (typeof performance !== 'undefined') ? performance.now() : Date.now(); return (now - (this.askT || 0)) < 400; },
+  open() {
+    if (!state.entered) return;
+    this.paint();
+    openModal('bellModal');
+    try { sfxBlip(); } catch (e) { }
+  },
+  paint() {
+    const b = document.getElementById('bellBal');
+    if (b) b.textContent = this.won(state.riff);
+    const g = document.getElementById('bellGo');
+    if (g) {
+      const poor = state.riff < this.PRICE;
+      g.classList.toggle('off', poor);
+      g.innerHTML = poor ? ('🔔 리프가 모자라요 · ' + this.won(this.PRICE) + ' 리프 필요') : ('🔔 골든벨 울리기 <b>3,000</b> 리프');
+    }
+  },
+  askOpen() {
+    if (!state.entered) return;
+    const box = this.el();
+    if (!box) return;
+    const set = (k, v) => { const e = document.getElementById(k); if (e) e.textContent = v; };
+    set('baPrice', this.won(this.PRICE) + ' 리프');
+    set('baNow', this.won(state.riff) + ' 리프');
+    const poor = state.riff < this.PRICE;
+    const af = document.getElementById('baAfter');
+    if (af) {
+      af.textContent = poor ? (this.won(this.PRICE - state.riff) + ' 리프 부족') : (this.won(state.riff - this.PRICE) + ' 리프 (선물 +' + this.GIFT + ')');
+      af.className = poor ? 'bad' : '';
+    }
+    set('baGift', '나도 +' + this.GIFT + ' 리프 · 접속 중 모두');
+    const msg = document.getElementById('baMsg');
+    if (msg) { msg.textContent = ''; msg.className = 'ma-msg'; }
+    const buy = document.getElementById('baBuy');
+    if (buy) {
+      buy.disabled = poor;
+      buy.classList.toggle('off', poor);
+      buy.textContent = poor ? '리프 부족' : ('🔔 ' + this.won(this.PRICE) + ' 리프로 울리기');
+    }
+    box.hidden = false;
+    this.askOn = true;
+    this.askT = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    try { sfxBlip(); } catch (e) { }
+  },
+  askCancel() {
+    if (!this.askOn || this.settling()) return;
+    this.askOn = false;
+    const box = this.el(); if (box) box.hidden = true;
+    try { sfxBlip(); } catch (e) { }
+  },
+  askBuy() {
+    if (!this.askOn || this.settling()) return false;
+    if (state.riff < this.PRICE) {
+      const msg = document.getElementById('baMsg');
+      if (msg) { msg.textContent = '리프가 조금 부족해요'; msg.className = 'ma-msg'; }
+      const buy = document.getElementById('baBuy');
+      if (buy) { buy.disabled = true; buy.classList.add('off'); buy.textContent = '리프 부족'; }
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    this.askOn = false;
+    const box = this.el(); if (box) box.hidden = true;
+    return this.ring();
+  },
+  banner(nick) {
+    const el = document.getElementById('bellBanner');
+    if (!el) return;
+    const nm = String(nick || '누군가').slice(0, 12);
+    el.textContent = '🔔 ' + nm + ' 님이 광장 골든벨을 울렸어요!';
+    el.classList.add('show');
+    clearTimeout(this._bannerT);
+    this._bannerT = setTimeout(() => el.classList.remove('show'), 4200);
+  },
+  sfx() {
+    if (!state.sound) return;
+    /* 황금 종소리 — 낮은 타종 + 높은 배음 세 번 */
+    [0, 0.42, 0.84].forEach((d, k) => {
+      const bass = [523.25, 659.25, 783.99][k % 3];
+      tone(bass, 1.2, 'triangle', 0.05, d, bass * 0.995);
+      [1318.5, 1568, 2093, 2637].forEach((f, i) => tone(f, 1.5 - i * 0.18, i % 2 ? 'triangle' : 'sine', 0.05 - i * 0.008, d, f * 0.992));
+      noiseHit(0.22, 0.028, d, 5200);
+    });
+    for (let i = 0; i < 10; i++) tone(2000 + Math.random() * 1800, 0.08, 'square', 0.011, 0.18 + i * 0.11);
+  },
+  /* 황금 폭죽 — 광장 하늘을 가득 채운다 */
+  goldShow(cx, cy) {
+    const cols = ['#ffd166', '#ffe08a', '#ffb347', '#fff3c4', '#ffcf5c', '#ff9f3a'];
+    /* 화면 안 보이는 하늘(위 HUD 아래)에 파도처럼 고르게 터지도록 카메라 보기를 기준으로 잡는다 */
+    const vw = (typeof cam !== 'undefined' && cam.zoom) ? (cam.vw / cam.zoom) : 190;
+    const vh = (typeof cam !== 'undefined' && cam.zoom) ? (cam.vh / cam.zoom) : 410;
+    const halfX = Math.max(48, Math.min(72, vw * 0.38));
+    const wave = (w, n, big) => {
+      for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+          const x = cx + (i === 0 && big ? 0 : (Math.random() - 0.5) * 2 * halfX);
+          const y = cy - vh * (big ? 0.16 : (0.07 + Math.random() * 0.15));
+          try { Fireworks.burst(x, y, cols[Math.floor(Math.random() * cols.length)], true); } catch (e) { }
+          try { Fireworks.sfxBoom(0); } catch (e) { }
+          if (i === 0) { try { Fireworks.sfxSparkle(0.05); } catch (e) { } }
+        }, 100 + w + i * 95);
+      }
+    };
+    wave(0, 4, false);
+    wave(420, 3, false);
+    wave(840, 3, false);
+    wave(1260, 3, true);
+    /* 반짝이는 황금 별가루가 광장 하늘에서 천천히 흩날린다 */
+    for (let i = 0; i < 52; i++) {
+      Fireworks.parts.push({
+        x: cx + (Math.random() - 0.5) * halfX * 2.2, y: cy - vh * (0.04 + Math.random() * 0.26),
+        vx: (Math.random() - 0.5) * 16, vy: 8 + Math.random() * 26,
+        g: 14, life: 1.8 + Math.random() * 1.3, max: 3.2,
+        col: ['#ffe08a', '#fff3c4', '#ffd166', '#ffffff'][i % 4], size: i % 3 === 0 ? 3 : 2,
+      });
+    }
+  },
+  ring() {
+    if (state.riff < this.PRICE) {
+      toast('🔔 리프가 조금 부족해요 · 골든벨 3,000 리프', 2400);
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    addRiff(-this.PRICE, true);
+    /* 창을 닫아 광장 하늘이 그대로 보이게 한다 */
+    try { if (state.modal) closeModal(); } catch (e) { }
+    const nick = (state.name || '나').slice(0, 12);
+    this.rung++; this.lastNick = nick; this.lastAt = Date.now();
+    this.banner(nick);
+    try { Chat.add('안내', '🔔 ' + nick + ' 님이 광장 골든벨을 울렸어요!', false); } catch (e) { }
+    try { this.sfx(); } catch (e) { }
+    try { this.goldShow(player.x, player.y); } catch (e) { }
+    toast('🔔 광장 골든벨을 울렸어요! 접속한 모두에게 +' + this.GIFT + ' 리프 깜짝 선물!', 3400);
+    try { addNote(player.x, player.y - 40, '🔔 3,000', '#ffd166'); } catch (e) { }
+    /* 이웃에게 알린다 — 받는 쪽은 폭죽·배너·채팅·+100 리프 선물 */
+    try {
+      NetPlay.send(NetPlay.ROOM, 'broadcast', {
+        type: 'broadcast', event: 'bell',
+        payload: { id: NetPlay.id, nick: nick, scene: state.scene, x: Math.round(player.x), y: Math.round(player.y), gift: this.GIFT },
+      }, null);
+    } catch (e) { }
+    /* 나도 포함 깜짝 선물 +100 리프 — 종이 울린 뒤 살짝 늦게 들어온다 */
+    const self = this;
+    clearTimeout(this._giftT);
+    this._giftT = setTimeout(() => {
+      addRiff(self.GIFT, true);
+      self.giftGiven += self.GIFT;
+      try { addNote(player.x, player.y - 38, '+' + self.GIFT + ' 리프', '#ffe08a'); addSparkle(player.x, player.y - 22); } catch (e) { }
+      toast('🎁 골든벨 깜짝 선물 +' + self.GIFT + ' 리프!', 2600);
+      try { sfxCheer(); } catch (e) { }
+    }, 850);
+    return true;
+  },
+  receive(d) {
+    const nick = String((d && d.nick) || '누군가').slice(0, 12);
+    const gift = Math.max(0, Math.min(1000, +((d && d.gift != null) ? d.gift : this.GIFT) || 0));
+    this.received++;
+    this.banner(nick);
+    try { Chat.add('안내', '🔔 ' + nick + ' 님이 광장 골든벨을 울렸어요!', false); } catch (e) { }
+    try { this.sfx(); } catch (e) { }
+    if (state.scene === 'plaza') { try { this.goldShow(player.x, player.y); } catch (e) { } }
+    if (d && isFinite(+d.x) && isFinite(+d.y)) {
+      setTimeout(() => { try { Fireworks.burst(+d.x, +d.y - 46, '#ffe08a', true); } catch (e) { } }, 200);
+    }
+    if (gift > 0) {
+      addRiff(gift, true);
+      this.giftGiven += gift;
+      try { addNote(player.x, player.y - 36, '+' + gift + ' 리프', '#ffe08a'); addSparkle(player.x, player.y - 20); } catch (e) { }
+    }
+    toast('🔔 ' + nick + ' 님이 광장 골든벨을 울렸어요! 깜짝 선물 +' + gift + ' 리프', 3600);
+  },
+};
+window.addEventListener('net', (e) => {
+  const d = e.detail || {};
+  if (d.type === 'bell') { try { GoldenBell.receive(d); } catch (err) { } }
+});
+
 /* ---------- guestbook stickers ---------- */
 const Sticker = {
   cur: '',
@@ -30146,6 +30953,15 @@ function v27Init() {
       '<small>광장 하늘에 폭죽이 터지고, 접속한 이웃에게도 함께 보여요</small>';
     gbBody.insertBefore(wrap, gbBody.firstChild);
     bindTap(document.getElementById('gbFireworks'), () => Fireworks.shoot());
+    /* v27.60 — 🔔 광장 골든벨 (소원 분수 창에서도 바로 연다) */
+    if (typeof GoldenBell !== 'undefined') {
+      const bw = document.createElement('div');
+      bw.className = 'gb-fw gb-bell';
+      bw.innerHTML = '<button id="gbBell" type="button">🔔 광장 골든벨 울리기 <b>3,000</b> 리프</button>' +
+        '<small>황금 폭죽 · 종소리 · 접속한 모두에게 +100 리프 깜짝 선물!</small>';
+      gbBody.insertBefore(bw, wrap.nextSibling || gbBody.firstChild.nextSibling);
+      bindTap(document.getElementById('gbBell'), () => GoldenBell.open());
+    }
   }
   /* the miniroom side panel: jukebox + stickers */
   const side = document.querySelector('#miniroomModal .mr-side');
@@ -32522,6 +33338,46 @@ window.__pxw = {
     stored: () => { try { return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null'); } catch (e) { return null; } },
     roomPet: () => { try { return MiniRoomNet.byNick[MiniRoomNet.myNick()] ? MiniRoomNet.byNick[MiniRoomNet.myNick()].avatar.pet : null; } catch (e) { return null; } },
     roomPets: () => { try { return MiniRoomNet.byNick[MiniRoomNet.myNick()] ? (MiniRoomNet.byNick[MiniRoomNet.myNick()].avatar.pets || []) : []; } catch (e) { return []; } },
+  },
+  /* v27.60 — 🛹 탈것 3종 */
+  ride: {
+    items: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'ride').map(it => ({ id: it.id, name: it.name, price: it.price, key: it.ride, speed: it.speed, owned: Shop.has(it.id), on: Shop.equipped()[it.cat] === it.id })),
+    item: () => { const it = Ride.item(); return it ? { id: it.id, name: it.name, key: it.ride, speed: it.speed } : null; },
+    key: () => Ride.key(),
+    has: () => Ride.has(),
+    on: () => Ride.on(),
+    riding: () => Ride.isRiding(),
+    mul: () => Ride.speedMul(),
+    lift: (k, t) => Ride.liftWorld(k || Ride.key(), t),
+    toggle: (q) => Ride.toggle(q),
+    stop: () => Ride.stop('', true),
+    vehicle: () => Ride.keyRiding(),
+    ask: (id) => RideAsk.ask(id),
+    askOpen: () => !!RideAsk.open_,
+    askBuy: () => RideAsk.buy(),
+    askCancel: () => RideAsk.close(),
+    settling: () => RideAsk.settling(),
+    bought: () => RideAsk.bought,
+    pix: () => Object.keys(RIDE_PIX),
+    btn: () => { const b = document.getElementById('btnRide'); return b ? { show: b.classList.contains('show'), on: b.classList.contains('on'), label: (document.getElementById('rideLabel') || {}).textContent || '', display: b.style.display } : null; },
+    stored: () => { try { return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null'); } catch (e) { return null; } },
+  },
+  /* v27.60 — 🔔 광장 골든벨 */
+  bell: {
+    price: () => GoldenBell.PRICE,
+    gift: () => GoldenBell.GIFT,
+    open: () => GoldenBell.open(),
+    ask: () => GoldenBell.askOpen(),
+    askOn: () => !!GoldenBell.askOn,
+    askCancel: () => GoldenBell.askCancel(),
+    askBuy: () => GoldenBell.askBuy(),
+    settling: () => GoldenBell.settling(),
+    ring: () => GoldenBell.ring(),
+    receive: (d) => GoldenBell.receive(d),
+    bannerText: () => (document.getElementById('bellBanner') || {}).textContent || '',
+    bannerShown: () => { const b = document.getElementById('bellBanner'); return !!(b && b.classList.contains('show')); },
+    state: () => ({ rung: GoldenBell.rung, received: GoldenBell.received, giftGiven: GoldenBell.giftGiven, lastNick: GoldenBell.lastNick, lastAt: GoldenBell.lastAt, parts: Fireworks.parts.length, flash: Fireworks.flash.length }),
+    balText: () => (document.getElementById('bellBal') || {}).textContent || '',
   },
   /* v27.48 — 🎸 소품뽑기 (한 번 50리프 · 성공 50%) */
   claw: {
