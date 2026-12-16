@@ -221,8 +221,10 @@ body.kb-open #emotes{opacity:0;pointer-events:none;}
   padding:2px 10px;font:inherit;font-size:10px;font-weight:900;color:var(--brown);cursor:pointer;box-shadow:var(--shadow);
   display:inline-flex;align-items:center;gap:4px;}
 #chatLog{background:var(--panel2);border:1px solid rgba(246,240,220,.22);border-radius:12px;
+  /* v27.49 — 다롱 님: "채팅창도 뒷배경이 뒤늦게 따라와" — #onlinePanel 처럼
+     backdrop-filter:blur 를 걷어냈다. 반투명 배경(var(--panel2) = rgba(26,30,23,.76))은 그대로. */
   padding:6px 9px;max-height:min(150px,26vh);overflow-y:auto;color:#f2ead4;font-size:11px;line-height:1.55;
-  display:flex;flex-direction:column;gap:2px;backdrop-filter:blur(3px);scrollbar-width:thin;}
+  display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;}
 #chatLog:empty{display:none;}
 #chatLog .cl{word-break:break-all;}
 #chatLog .cl b{color:var(--yellow);font-weight:900;margin-right:3px;font-size:10.5px;}
@@ -9188,19 +9190,19 @@ const SHOP_ITEMS = {
      사면 바로 데리고 다니고, 걸으면 총총 뒤따라온다. 데이터(어떤 펫인가)는
      SHOP_KEY 안에 owned·equipped 로 남고, town_minirooms.avatar.pet 에도 함께 실린다. */
   p_cat: {
-    id: 'p_cat', cat: 'pet', name: '치즈 냥이', price: 300, ic: '🐱', pet: 'cat',
+    id: 'p_cat', cat: 'pet', name: '치즈 냥이', price: 1000, ic: '🐱', pet: 'cat',
     desc: '노란 치즈빛 냥이 · 총총 뒤따라와요',
   },
   p_dog: {
-    id: 'p_dog', cat: 'pet', name: '크림 댕댕이', price: 300, ic: '🐶', pet: 'dog',
+    id: 'p_dog', cat: 'pet', name: '크림 댕댕이', price: 1000, ic: '🐶', pet: 'dog',
     desc: '크림색 댕댕이 · 걷는 박자에 폴짝',
   },
   p_ham: {
-    id: 'p_ham', cat: 'pet', name: '작은 햄토리', price: 400, ic: '🐹', pet: 'ham',
+    id: 'p_ham', cat: 'pet', name: '작은 햄토리', price: 1200, ic: '🐹', pet: 'ham',
     desc: '볼주머니 햄스터 · 뒤뚱뒤뚱 따라와요',
   },
   p_note: {
-    id: 'p_note', cat: 'pet', name: '음표 요정 ♪', price: 500, ic: '🎵', pet: 'fairy',
+    id: 'p_note', cat: 'pet', name: '음표 요정 ♪', price: 1500, ic: '🎵', pet: 'fairy',
     desc: '음표 날개 요정 · 반짝이며 따라와요',
   },
 };
@@ -9255,7 +9257,7 @@ const Shop = {
     const it = SHOP_ITEMS[id];
     if (!it || it.hide) return { ok: false, msg: '없는 상품이에요' };
     if (this.has(id)) return { ok: false, msg: '이미 가지고 있어요' };
-    if (state.riff < it.price) return { ok: false, msg: '리프가 부족해요 (필요 ' + it.price + ' 리프)' };
+    if (state.riff < it.price) return { ok: false, msg: '리프가 부족해요 (필요 ' + it.price.toLocaleString('ko-KR') + ' 리프)' };
     addRiff(-it.price, true);
     const d = this.load();
     d.owned.push(id); this.save();
@@ -9291,7 +9293,8 @@ const Shop = {
    v27.48 · 🐾 졸졸 따라다니는 픽셀 펫
    ------------------------------------------------------------
    다롱 님이 고른 리프 소비 컨텐츠 2번 — "졸졸 따라다니는 픽셀 펫".
-     · 잡화점 🐾 펫: 치즈 냥이 300 · 크림 땅땅이 300 · 작은 햄토리 400 · 음표 요정 500
+     · 잡화점 🐾 펫: 치즈 냥이 1,000 · 크림 댕댕이 1,000 · 작은 햄토리 1,200 · 음표 요정 1,500
+       (v27.49 — 다롱 님 요청으로 가격 상향)
      · 사면 바로 데리고 다니고, 걸으면 발치 뒤로 총총 따라오며 통통 튄다.
        멈추면 엽에 조용히 앉아 주인 쪽을 본다.
      · 장착/해제는 잡화점 펫 카드에서. 산 것·입은 것은 pixelmusic.shop.v3 에 남고,
@@ -23664,6 +23667,7 @@ const MiniRoomNet = {
        ☕ 커피콩     15분    씨앗 10 → 수확 100
        🌟 별빛 꽃    30분    씨앗 15 → 수확 150
        🎸 미니 기타나무 60분  씨앗 20 → 수확 200
+       🪙 황금 기타나무 180분(3시간)  씨앗 250 → 수확 2,500  (v27.49 — 60분에서 3시간 · 수확 10배)
      (v27.38 — 다롱 님: "이렇게 넉넉하게 주자")
    · 친구 물주기: 이웃 마당의 자라는 화분에 💧 → 나는 +10 리프,
      그 작물은 남은 시간 30% 단축 + 수확 +20%, 누가 언제 물 줬는지 남는다.
@@ -23684,8 +23688,8 @@ const GARDEN_CROPS = [
   { id: 'bean', name: '커피콩', em: '☕', min: 15, seed: 10, harvest: 100, pot: '#b9794e', leaf: '#6fae5a', flower: '#c98a5a', note: '☕' },
   { id: 'star', name: '별빛 꽃', em: '🌟', min: 30, seed: 15, harvest: 150, pot: '#a9788f', leaf: '#7fbf72', flower: '#ffd166', note: '✦' },
   { id: 'guitar', name: '미니 기타나무', em: '🎸', min: 60, seed: 20, harvest: 200, pot: '#8a6a9a', leaf: '#6aa85a', flower: '#ff9ccb', note: '🎸' },
-  /* v27.48 — 희귀 황금 씨앗: 250리프 · 60분 · 수확 700리프 */
-  { id: 'gold', name: '황금 기타나무', em: '🪙', min: 60, seed: 250, harvest: 700, pot: '#c9a24a', leaf: '#e0b84e', flower: '#ffe08a', note: '🎸', rare: 1 },
+  /* v27.49 — 희귀 황금 씨앗: 250리프 · 180분(3시간) · 수확 2,500리프(씨앗값의 10배) */
+  { id: 'gold', name: '황금 기타나무', em: '🪙', min: 180, seed: 250, harvest: 2500, pot: '#c9a24a', leaf: '#e0b84e', flower: '#ffe08a', note: '🎸', rare: 1 },
 ];
 const GARDEN_CROP_BY_ID = {};
 GARDEN_CROPS.forEach(c => { GARDEN_CROP_BY_ID[c.id] = c; });
@@ -23892,7 +23896,7 @@ const Garden = {
     }
     if (d.pots[i]) { toast('🌱 이미 자라고 있어요'); return false; }
     if ((state.riff | 0) < crop.seed) {
-      toast('🎵 리프가 부족해요 · ' + crop.name + ' 씨앗 ' + crop.seed + ' 리프');
+      toast('🎵 리프가 부족해요 · ' + crop.name + ' 씨앗 ' + crop.seed.toLocaleString('ko-KR') + ' 리프');
       sfxBlip();
       return false;
     }
@@ -23925,7 +23929,7 @@ const Garden = {
       for (let k = 0; k < 3; k++) addSparkle(YARD_POTS[i].tx * T + (k - 1) * 6, YARD_POTS[i].ty * T - 10 - k * 5);
       addNote(YARD_POTS[i].tx * T, YARD_POTS[i].ty * T - 22, crop.note, '#ffe08a');
     } catch (e) { }
-    toast('🌾 ' + crop.name + ' 수확! +' + got + ' 리프' + (pot.b ? ' · 물 준 친구 덕분에 +20%' : ''), 3000);
+    toast('🌾 ' + crop.name + ' 수확! +' + got.toLocaleString('ko-KR') + ' 리프' + (pot.b ? ' · 물 준 친구 덕분에 +20%' : ''), 3000);
     return true;
   },
 
@@ -24318,7 +24322,7 @@ const Garden = {
         px(c, cx - 1 + sw, soil - 17, 2, 2, '#fff6c8');
         top = soil - 27;
       } else if (crop.id === 'gold') {
-        /* v27.48 — 희귀 **황금 기타나무**: 반짝이는 금빛 일렉기타 (수확 700리프) */
+        /* v27.48 — 희귀 **황금 기타나무**: 반짝이는 금빛 일렉기타 (수확 2,500리프) */
         const G0 = '#7a4f0c', G1 = '#c9932a', G2 = '#f0c65a', G3 = '#ffe08a', G4 = '#fff6d2';
         const gl0 = 0.32 + 0.28 * Math.abs(Math.sin((now || 0) / 520 + idx));
         circ(c, cx + sw, soil - 16, 25, 'rgba(255,214,110,' + (gl0 * 0.30).toFixed(2) + ')');
@@ -24603,9 +24607,9 @@ const GardenUI = {
           return '<button class="gd-seed' + (poor ? ' poor' : '') + (c.rare ? ' gold' : '') + '" data-gd="plant" data-crop="' + c.id + '">' +
             '<span class="gd-ic">' + c.em + '</span>' +
             '<span class="gd-tx"><b>' + c.name + (c.rare ? '<span class="gd-goldtag">희귀</span>' : '') + '</b>' +
-            '<small>' + gardenTimeText(c.min * 60000) + ' 뒤 수확 · 수확 ' + c.harvest + ' 리프' +
+            '<small>' + gardenTimeText(c.min * 60000) + ' 뒤 수확 · 수확 ' + c.harvest.toLocaleString('ko-KR') + ' 리프' +
             (poor ? ' · 리프 부족' : '') + '</small></span>' +
-            '<span class="gd-cost">씨앗 ' + c.seed + '</span></button>';
+            '<span class="gd-cost">씨앗 ' + c.seed.toLocaleString('ko-KR') + '</span></button>';
         }).join('') + '</div>' +
         '<div class="gd-note">🎸 오래 기다리는 작물일수록 수확이 커요 · 친구가 물을 주면 남은 시간 30%가 줄어요</div>';
       return;
@@ -25111,6 +25115,9 @@ const Claw = {
     if (!m) return;
     this.open_ = true;
     this.phase = 'idle'; this.held = null; this.craneY = 0; this.msg = '';
+    /* v27.49 — 창을 닫았다 열어도 기계 안 상품은 그대로: 미끄러짐 표시만 깨끗이 */
+    this.slip = null;
+    this.pile.forEach(p => { if (p && p.slip) p.slip = 0; });
     this.x = this.tx = 160;
     if (!this.pile.length) this.reset();
     if (typeof openModal === 'function') openModal('clawModal');
@@ -25161,12 +25168,13 @@ const Claw = {
   step(dt) {
     this.t += dt;
     if (this.msgT > 0) this.msgT -= dt;
-    /* 미끄러진 소품은 팔짝 튀었다가 제자리로 떨어진다 */
+    /* v27.49 — 미끄러진 소품은 잠깐 튀었다가 제자리로 — 기계 안 배열은 그대로 둔다 */
     if (this.slip) {
-      this.slip.vy += 780 * dt;
-      this.slip.y += this.slip.vy * dt;
-      if (this.slip.y >= this.slip.gy) {
-        this.pile.push({ d: this.slip.d, x: this.slip.x, y: this.slip.gy, r: 0 });
+      const s = this.slip;
+      s.vy += 780 * dt;
+      s.y += s.vy * dt;
+      if (s.y >= s.gy) {
+        if (s.p) s.p.slip = 0;
         this.slip = null;
       }
     }
@@ -25190,9 +25198,12 @@ const Claw = {
               this.pile = this.pile.filter(q => q !== pick);
               this.say('🎯 걸렸다! 조심조심… ');
             } else {
-              /* v27.48 — 다롱 님: "위치가 맞아도 50%는 미끄러지게" */
-              this.pile = this.pile.filter(q => q !== pick);
-              this.slip = { d: pick, x: pick.x, y: pick.y, gy: pick.y, vy: -70 };
+              /* v27.48 — 다롱 님: "위치가 맞아도 50%는 미끄러지게"
+                 v27.49 — 다롱 님: "못 뽑았을 때 상품 그대로 두고 인형으로 안 바뀌게"
+                 실패해도 기계 안 배열·좌표·종류는 하나도 건드리지 않는다.
+                 집게에서 미끄러진 소품만 잠깐 튀어 올랐다 제자리로 떨어진다. */
+              pick.slip = 1;
+              this.slip = { p: pick, d: pick.d, x: pick.x, y: pick.y, gy: pick.y, vy: -70 };
               this.slipped = 1;
               this.say('😵 아깝다! 집게에서 미끄러졌어요');
               try { tone(248, 0.16, 'sawtooth', 0.02, 0.05, 150); } catch (e) { }
@@ -25264,7 +25275,7 @@ const Claw = {
     /* the prop in the claw */
     if (this.held) clawPrizeSprite(c, cx - 15, cy + 34, this.held.d, 30);
     /* pile */
-    for (const p of this.pile) clawPrizeSprite(c, p.x - 15, p.y, p.d, 30);
+    for (const p of this.pile) { if (p.slip) continue; clawPrizeSprite(c, p.x - 15, p.y, p.d, 30); }
     /* v27.48 — 집게에서 미끄러지는 중인 소품 */
     if (this.slip) {
       c.save();
@@ -25289,7 +25300,8 @@ const Claw = {
 
 /* one 16-px prize sprite (doll or prop), shared by the crane and the room */
 function clawPrizeSprite(c, x, y, d, size) {
-  if (!d) return;
+  /* v27.49 — 알 수 없는 값이 인형 모양으로 대신 그려지지 않도록 막는다 */
+  if (!d || !d.id) return;
   if (!d.draw) { clawDollSprite(c, x, y, d, size || 16); return; }
   c.save();
   c.translate(x, y);
@@ -25788,6 +25800,8 @@ const Weather = {
     el.title = this.detail();
   },
   tap() {
+    /* v27.49 — 창이 닫힌 직후 따라오는 고스트클릭은 무시 */
+    if (performance.now() - (window._lastModalCloseAt || -1e9) < 500) return;
     if (typeof toast === 'function') toast('🌏 ' + this.detail(), 2600);
     this.load(true);
   },
@@ -26412,6 +26426,10 @@ function overlayCloses(id) {
 }
 function closeModal() {
   const closing = state.modal;
+  /* v27.49 — 다롱 님: "폭죽 쏘고 나면 서울 날씨 창이 떠! 가끔 다른 창도 그래"
+     창은 pointerdown 에서 바로 닫히는데, 손을 똑 때는 순간의 click 이
+     300ms 뒤에 뒤쪽 HUD(#wxPill 등)로 떨어지는 고스트클릭을 전역으로 막는다. */
+  if (closing) window._lastModalCloseAt = performance.now();
   document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
   state.modal = null;
   /* about:blank, not '': an empty src resolves to this page and would load
@@ -26428,6 +26446,25 @@ function closeModal() {
   }
 }
 function isModalOpen() { return !!state.modal; }
+
+/* v27.49 — 고스트클릭 전역 차단
+   창이 닫힌 뒤 GHOST_MS 안에 뒤쪽 HUD 버튼·캔버스로 떨어지는 click 은
+   capture 단계에서 버린다. 지금 열려 있는 창 안쪽 클릭은 그대로 통과. */
+const GHOST_MS = 500;
+if (!window._ghostClickWired) {
+  window._ghostClickWired = 1;
+  window._ghostBlocked = 0;
+  document.addEventListener('click', (e) => {
+    const since = performance.now() - (window._lastModalCloseAt || -1e9);
+    if (since > GHOST_MS) return;
+    const t = e.target;
+    /* 방금 닫힌 창에서 다시 열린 다른 창 안쪽은 정상 클릭 */
+    if (t && t.closest && t.closest('.modal.show, .shop-detail.show')) return;
+    window._ghostBlocked++;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+}
 
 /* ---------- world map ---------- */
 const SCENE_DESC = {
@@ -26915,7 +26952,7 @@ function renderShop() {
       '<div class="si-ic">' + it.ic + '</div>' +
       '<div class="si-n">' + escapeHtml(it.name) + '</div>' +
       '<div class="si-d">' + escapeHtml(it.desc) + '</div>' +
-      '<div class="si-b"><span class="price">🎵 ' + it.price + '</span><span class="bwrap"></span></div>';
+      '<div class="si-b"><span class="price">🎵 ' + it.price.toLocaleString('ko-KR') + '</span><span class="bwrap"></span></div>';
     div.onclick = () => { shopSel = it.id; renderShop(); sfxBlip(); };
     grid.appendChild(div);
     /* the set itself, drawn with the player's own hair colour */
@@ -26958,12 +26995,12 @@ function renderShopDetail() {
   if (ic) ic.textContent = it.ic;
   if (nm) nm.textContent = it.name;
   if (d) d.textContent = it.desc;
-  if (pr) pr.textContent = owned ? '✔ 보유 중' : ('🎵 ' + it.price + ' 리프');
+  if (pr) pr.textContent = owned ? '✔ 보유 중' : ('🎵 ' + it.price.toLocaleString('ko-KR') + ' 리프');
   const buy = $('sdBuy'), eqb = $('sdEquip'), off = $('sdTakeOff'), note = $('sdNote');
   const poor = state.riff < it.price;
   if (buy) {
     buy.style.display = owned ? 'none' : '';
-    buy.textContent = poor ? ('리프 부족 · ' + it.price) : ('구매하기 (' + it.price + ' 리프)');
+    buy.textContent = poor ? ('리프 부족 · ' + it.price.toLocaleString('ko-KR')) : ('구매하기 (' + it.price.toLocaleString('ko-KR') + ' 리프)');
     buy.classList.toggle('off', poor);
   }
   if (eqb) {
@@ -26993,7 +27030,7 @@ function shopBuySel() {
   if (!r.ok) { toast('⚠ ' + r.msg); sfxBlip(); return null; }
   Shop.equip(it.id);
   addSparkle(player.x, player.y - 20);
-  toast('🛍 ' + it.name + ' 구매 완료! ' + it.price + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? '바로 데리고 다녀요' : '바로 입었어요'));
+  toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? '바로 데리고 다녀요' : '바로 입었어요'));
   sfxCheer();
   return it;
 }
