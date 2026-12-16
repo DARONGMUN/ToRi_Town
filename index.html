@@ -2607,6 +2607,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     <div id="sitCard" aria-hidden="true">
       <span class="sit-ic">🪑</span>
       <span class="sit-t">앉아 있어요</span>
+      <button id="sitRoast" style="display:none">🍡 마시멜로 굽기</button>
       <button id="sitStand">일어나기</button>
     </div>
     <div id="dialog"><div class="d-name" id="dName"></div><div class="d-text" id="dText"></div></div>
@@ -6575,6 +6576,35 @@ function paintVillagePlan(c, sc, X, Y, opt) {
     c.fillRect(X(POND.dock.x / T), Y(POND.dock.y / T), (POND.dock.w / T) * sc, Math.max(1, sc * 0.12));
   }
 
+  /* v27.65 — 🔥 모닥불 캠핑 쉼터 (연못 북쪽 공터) — 지도·미니맵에 텐트·모닥불·통나무 의자 */
+  if (typeof CAMP !== 'undefined') {
+    const cfx = X(CAMP.fire.x / T), cfy = Y(CAMP.fire.y / T);
+    const ttx = X(CAMP.tent.x / T), tty = Y(CAMP.tent.y / T);
+    const ttw = (CAMP.tent.w / T) * sc, tth = (CAMP.tent.h / T) * sc;
+    /* 흙 공터 */
+    c.fillStyle = 'rgba(214,196,142,.88)';
+    c.beginPath(); c.ellipse(cfx - 2.2 * sc, cfy - 0.7 * sc, 6.1 * sc, 4.3 * sc, 0, 0, Math.PI * 2); c.fill();
+    /* 통나무 의자 4개 */
+    c.fillStyle = '#8a5a34';
+    for (const L of CAMP.logs) {
+      const lx = X(L.cx / T), ly = Y(L.hip / T);
+      c.fillRect(lx - sc * 0.95, ly - sc * 0.3, sc * 1.9, sc * 0.6);
+    }
+    /* 텐트 (삼각형) */
+    c.fillStyle = '#f4e4c0';
+    c.beginPath(); c.moveTo(ttx + ttw / 2, tty); c.lineTo(ttx + ttw, tty + tth); c.lineTo(ttx, tty + tth); c.closePath(); c.fill();
+    c.strokeStyle = '#c96f4a'; c.lineWidth = Math.max(1, sc * 0.16); c.stroke();
+    c.fillStyle = '#8a4c36';
+    c.beginPath(); c.moveTo(ttx + ttw / 2, tty + tth * 0.52); c.lineTo(ttx + ttw * 0.72, tty + tth); c.lineTo(ttx + ttw * 0.28, tty + tth); c.closePath(); c.fill();
+    /* 모닥불 */
+    c.fillStyle = 'rgba(255,150,60,.40)';
+    c.beginPath(); c.arc(cfx, cfy, sc * 1.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ff8a3a';
+    c.beginPath(); c.arc(cfx, cfy, sc * 0.78, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffe08a';
+    c.beginPath(); c.arc(cfx, cfy, sc * 0.38, 0, Math.PI * 2); c.fill();
+  }
+
   /* activity buildings: bright blocks with an accent roof strip + icon.
      Every block is inset a little so two boxes never touch. */
   c.textAlign = 'center';
@@ -7436,6 +7466,478 @@ function flowerBed(c, tx, ty, tw) {
   }
 }
 
+/* ============================================================
+   v27.65 — 🔥 모닥불 캠핑 쉼터 (연못 낚시터 북쪽 빈 잔디밭)
+   다롱 님(#14607 "우체국하고 캠핑쉼터 만들자" · #14612 "일단 캠핑쉼터만!").
+   연못(x61~78 · y13~29) 북쪽의 남아 있던 빈 공터(x61.5~75.5 · y2.6~12.5타일)에
+   포근한 텐트 · 타닥타닥 모닥불 · 통나무 의자 4개 · 마시멜로 굽기를 놓았다.
+   · 밤에는 NIGHT.fires 로 모닥불 둘레가 은은하게 더 따뜻하게 빛난다.
+   · 통나무 의자는 기존 앉기(seats) 시스템에 logSeat 좌석으로 연결된다.
+   · interacts 의 1칸 여백 덕분에 숨은 피크·악보 스폰(sheetTilePool)이 이 구역을 피한다.
+   ============================================================ */
+const CAMP_KEY = 'pixelmusic.camp.v1';
+function sfxCrackle(vol) {
+  const v = (vol == null) ? 1 : vol;
+  noiseHit(0.05, 0.026 * v, 0, 3000);
+  noiseHit(0.04, 0.020 * v, 0.09, 4300);
+  noiseHit(0.05, 0.024 * v, 0.22, 2600);
+  noiseHit(0.03, 0.016 * v, 0.38, 5200);
+  tone(150, 0.32, 'sine', 0.022 * v, 0, 105);
+}
+
+const CAMP = {
+  fire: { x: 69.9 * T, y: 8.35 * T },                        /* 모닥불 중심 (px) */
+  tent: { x: 62.0 * T, y: 3.2 * T, w: 4.45 * T, h: 5.1 * T },
+  spawn: { tx: 61.3, ty: 11.4, dir: 'right' },
+  area: { x: 61.0, y: 2.4, w: 14.8, h: 10.3 },
+  logs: [
+    { id: 'campN', cx: 69.9 * T, hip: 6.30 * T },
+    { id: 'campW', cx: 67.65 * T, hip: 8.35 * T },
+    { id: 'campE', cx: 72.15 * T, hip: 8.35 * T },
+    { id: 'campS', cx: 69.9 * T, hip: 11.55 * T },
+  ],
+  poles: [{ x: 1072, y: 46 }, { x: 1184, y: 46 }],
+  bulbs: [],
+  ROAST_DUR: 1.9,
+  LINES: [
+    '🍡 노릇노릇 마시멜로 한 입! 겉은 바삭 속은 쫀득, 마음까지 따뜻해져요 ♥',
+    '🔥 타닥타닥… 🍡 마시멜로가 딱 알맞게 익었어요! 캠핑 쉼터가 포근해요',
+    '🍡 겉바속촉 마시멜로! 모닥불 앞이 세상에서 제일 따뜻해요 🔥',
+    '🔥 장작 타는 소리 듣다가 🍡 마시멜로 꿀맛! 오늘 {n}번째 구워 먹었어요',
+    '🍡 꼬치에 노릇하게 구운 마시멜로, 한 입 가득 달콤해요 ♥',
+  ],
+  TENT_LINES: [
+    '포근한 캔버스 텐트! 안에 담요와 베개가 보송보송해요 🛏️',
+    '텐트 안에서 작은 랜턴이 은은하게 켜져 있어요 🏮',
+    '텐트 문을 살짝 열어 봤어요 — 따뜻한 담요 냄새가 솔솔 🧣',
+  ],
+  roasting: false,
+  roastT: 0,
+  crackleT: 0.7,
+  roasts: 0,
+  d: null,
+
+  load() {
+    if (this.d) return this.d;
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(CAMP_KEY) || 'null'); } catch (e) { raw = null; }
+    const d = (raw && typeof raw === 'object') ? raw : {};
+    d.roasts = Math.max(0, d.roasts | 0);
+    this.d = d;
+    return d;
+  },
+  save() {
+    try { localStorage.setItem(CAMP_KEY, JSON.stringify(this.d || { roasts: this.roasts })); } catch (e) { }
+  },
+  start() {
+    const d = this.load();
+    this.roasts = d.roasts | 0;
+  },
+  nearFire(wx, wy, r) {
+    return Math.hypot(wx - this.fire.x, wy - this.fire.y) < (r == null ? 96 : r);
+  },
+  inArea(wx, wy) {
+    const tx = wx / T, ty = wy / T, a = this.area;
+    return tx >= a.x && tx <= a.x + a.w && ty >= a.y && ty <= a.y + a.h;
+  },
+
+  /* ---------- 마시멜로 굽기 (무료 · 소소한 힐링 액션) ---------- */
+  startRoast() {
+    if (this.roasting) return false;
+    if (!state.entered || state.scene !== 'plaza') return false;
+    this.roasting = true;
+    this.roastT = 0;
+    try { sfxCrackle(); } catch (e) { }
+    addBubble('player', '🍡', 1.6);
+    addSparkle(this.fire.x + 2, this.fire.y - 24);
+    return true;
+  },
+  finishRoast() {
+    this.roasting = false;
+    this.roastT = 0;
+    const d = this.load();
+    d.roasts = (d.roasts | 0) + 1;
+    this.roasts = d.roasts;
+    this.save();
+    try { playEmote('smile'); } catch (e) { }
+    addBubble('player', ['❤️', '🔥', '😋'][Math.floor(Math.random() * 3)], 2.2);
+    addSparkle(player.x, player.y - 30);
+    state.effects.push({ x: player.x - 7, y: player.y - 34, vy: -16, vx: -4, life: 1.5, max: 1.5, txt: '❤️', col: '#ff8fa8', sz: 15 });
+    state.effects.push({ x: player.x + 8, y: player.y - 30, vy: -20, vx: 5, life: 1.4, max: 1.4, txt: '🔥', col: '#ffb347', sz: 13 });
+    const line = this.LINES[Math.floor(Math.random() * this.LINES.length)];
+    toast(line.replace('{n}', d.roasts), 3200);
+    try { tone(784, 0.16, 'triangle', 0.03); tone(1046, 0.22, 'triangle', 0.03, 0.12); } catch (e) { }
+  },
+  update(dt) {
+    if (state.scene === 'plaza' && state.entered && !state.modal) {
+      if (this.roasting) {
+        this.roastT += dt;
+        if (this.roastT >= this.ROAST_DUR) this.finishRoast();
+      }
+      /* 모닥불 근처에 서 있으면 타닥타닥 장작 타는 소리 (은은하게) */
+      if (this.nearFire(player.x, player.y, 96) && state.sound) {
+        this.crackleT -= dt;
+        if (this.crackleT <= 0) {
+          this.crackleT = 0.85 + Math.random() * 1.35;
+          try { sfxCrackle(0.55); } catch (e) { }
+        }
+      } else this.crackleT = 0.55;
+    } else if (this.roasting) {
+      this.roasting = false;
+      this.roastT = 0;
+    }
+  },
+
+  /* ---------- 정적 그림 (그림에서 충돌을 파생하므로 props 패스에서도 그린다) ---------- */
+  paint(c, S) {
+    const pp = !!GAME_PROPS_PASS;
+    if (!pp) this.groundArt(c);
+    this.poleArt(c);
+    this.tentArt(c);
+    this.signArt(c);
+    this.firewoodArt(c);
+    this.firePitArt(c);
+    for (let i = 0; i < this.logs.length; i++) this.logSeatArt(c, this.logs[i], i);
+    if (!pp) this.decorArt(c);
+    /* 낮은 소품(점프로 넘어갈 수 있다): 통나무 의자 · 팻말 · 장작더미 */
+    for (const L of this.logs) S.blockLowPx(L.cx - 20, L.hip - 10, 40, 20);
+    S.blockLowPx(984, 140, 61, 37);
+    S.blockLowPx(1059, 99, 35, 20);
+  },
+
+  groundArt(c) {
+    /* 흙바닥 둥근 공터 (4px 격자 · 가장자리는 들쭉날쭉) */
+    const E = { cx: 69.1 * T, cy: 7.7 * T, rx: 7.0 * T, ry: 4.9 * T };
+    for (let y = Math.floor((E.cy - E.ry) / 4) * 4; y < E.cy + E.ry; y += 4) {
+      for (let x = Math.floor((E.cx - E.rx) / 4) * 4; x < E.cx + E.rx; x += 4) {
+        const dx = (x + 2 - E.cx) / E.rx, dy = (y + 2 - E.cy) / E.ry;
+        const d = dx * dx + dy * dy;
+        if (d > 1) continue;
+        const r = h2(((x / 4) | 0) + 13, ((y / 4) | 0) + 29);
+        if (d > 0.86) {
+          if (r < 0.5) continue;
+          px(c, x, y, 4, 4, r > 0.8 ? '#8ea85a' : '#7aa85c');
+        } else {
+          px(c, x, y, 4, 4, d > 0.7 ? (r > 0.55 ? '#b5a06c' : '#bca873') : (r > 0.74 ? '#c4af79' : (r < 0.2 ? '#ac9865' : '#b8a36f')));
+        }
+      }
+    }
+    /* 작은 조약돌 */
+    for (const [sx, sy] of [[1002, 152], [1052, 188], [1090, 168], [1160, 118], [1198, 146], [1128, 198], [1100, 46], [1190, 86]]) {
+      px(c, sx, sy, 4, 2, '#d2c9b5'); px(c, sx + 1, sy + 2, 2, 1, '#9a927f');
+    }
+    /* 입구 디딤돌 — 서쪽 길(연못 북쪽 길)에서 캠핑 쉼터로 */
+    for (const [sx, sy] of [[962, 182], [978, 185], [994, 187], [1010, 185], [1026, 187], [1042, 185], [1058, 182]]) {
+      px(c, sx, sy, 12, 5, '#c9bda0');
+      px(c, sx, sy, 12, 1, '#ded4bb');
+      px(c, sx + 1, sy + 5, 10, 1, '#a89b7f');
+    }
+    /* 피크닉 매트 (빨강·크림 체크) — 오른쪽 아래 */
+    const mx = 1168, my = 160, mw = 36, mh = 24;
+    for (let j = 0; j < mh; j += 4) for (let i = 0; i < mw; i += 4) {
+      const odd = (((i / 4) + (j / 4)) & 1) === 0;
+      px(c, mx + i, my + j, 4, 4, odd ? '#e9d9bb' : '#c96a58');
+    }
+    px(c, mx, my, mw, 2, '#8f4334'); px(c, mx, my + mh - 2, mw, 2, '#8f4334');
+    px(c, mx, my, 2, mh, '#8f4334'); px(c, mx + mw - 2, my, 2, mh, '#8f4334');
+    /* 매트 위 작은 바구니 (평면 장식) */
+    px(c, mx + 6, my + 6, 11, 8, '#a9744a'); px(c, mx + 6, my + 6, 11, 2, '#c99565'); px(c, mx + 8, my + 4, 7, 2, '#8a5f3d');
+    /* 가장자리 꽃·버섯·풀 */
+    const flowers = [[996, 60], [1006, 66], [1058, 44], [1196, 58], [1202, 108], [990, 140], [1052, 196], [1190, 198], [1104, 42]];
+    for (let i = 0; i < flowers.length; i++) {
+      const fx0 = flowers[i][0], fy0 = flowers[i][1];
+      px(c, fx0, fy0 + 3, 1, 4, '#4f8a44');
+      px(c, fx0 - 1, fy0 + 1, 4, 2, ['#ffd166', '#ff9ccb', '#fff3d0'][i % 3]);
+    }
+    for (const [m0, n0] of [[1016, 142], [1200, 138], [1072, 190]]) {
+      px(c, m0, n0 + 2, 2, 4, '#f2ead8'); px(c, m0 - 2, n0, 6, 3, '#d96a4a'); px(c, m0 - 1, n0 - 1, 2, 1, '#f2ead8');
+    }
+  },
+
+  poleArt(c) {
+    /* 전구 줄을 매다는 나무 기둥 두 개 (가는 기둥 — 충돌 아님) */
+    for (const p of this.poles) {
+      px(c, p.x - 1, p.y, 3, 54, '#6b472e');
+      px(c, p.x - 1, p.y, 1, 54, '#a67a48');
+      px(c, p.x - 3, p.y - 3, 7, 3, '#8a6244');
+      px(c, p.x - 3, p.y - 3, 7, 1, '#b58a5c');
+    }
+  },
+
+  tentArt(c) {
+    const x = Math.round(this.tent.x), y = Math.round(this.tent.y);
+    const w = Math.round(this.tent.w), h = Math.round(this.tent.h);
+    const x1 = x + w, y1 = y + h, cx = x + w / 2;
+    /* 바닥 그림자 */
+    px(c, x - 3, y1 - 3, w + 6, 7, 'rgba(18,28,14,.26)');
+    /* 캔버스 몸통 — 위가 뾰족한 A자 텐트 (2px 행) */
+    for (let yy = 0; yy < h; yy += 2) {
+      const t = (yy + 1) / h;
+      const half = Math.max(1, Math.round((w / 2) * Math.min(1, t * 1.02)));
+      const rx = cx - half, rw = half * 2;
+      px(c, rx, y + yy, half, 2, '#dcc79d');
+      px(c, cx, y + yy, rw - half, 2, '#eddbb5');
+      const trim = Math.max(2, Math.round(rw * 0.13));
+      if (t > 0.06) {
+        px(c, rx, y + yy, trim, 2, '#c96f4a');
+        px(c, rx + rw - trim, y + yy, trim, 2, '#d97d55');
+      }
+    }
+    /* 천 이음새 점선 */
+    for (let i = 1; i < 5; i++) {
+      const yy = y + Math.round(h * (0.20 + i * 0.13));
+      const t = (yy - y) / h, half = (w / 2) * t;
+      px(c, cx - half * 0.55, yy, 4, 1, 'rgba(160,120,70,.35)');
+      px(c, cx + half * 0.5, yy, 4, 1, 'rgba(160,120,70,.35)');
+    }
+    /* 바닥 단 (짙은 테라코타) */
+    px(c, x, y1 - 5, w, 5, '#b5543a');
+    px(c, x, y1 - 5, w, 1, '#d97d55');
+    px(c, x, y1 - 1, w, 1, '#8a3c28');
+    /* 꼭대기 깃발 */
+    px(c, cx - 1, y - 9, 2, 11, '#6b472e');
+    px(c, cx + 1, y - 9, 11, 6, '#ff9c4a');
+    px(c, cx + 9, y - 8, 3, 1, '#ff9c4a');
+    px(c, cx + 1, y - 4, 8, 1, '#e07a2e');
+    px(c, cx + 11, y - 7, 2, 2, '#ffb86a');
+    /* 출입구 — 둥근 아치 */
+    const dW = 28, dH = 42, dTop = y1 - 6 - dH;
+    for (let yy = 0; yy < dH; yy += 2) {
+      const t = (yy + 1) / dH;
+      const half = Math.max(1, Math.round((dW / 2) * Math.sin(t * Math.PI / 2)));
+      const col = t < 0.35 ? '#2f1d1a' : (t < 0.7 ? '#4a2c22' : '#6e4129');
+      px(c, cx - half, dTop + yy, half * 2, 2, col);
+      if (t > 0.82) px(c, cx - 5, dTop + yy, 10, 2, '#a8663a');
+    }
+    /* 텐트 안 랜턴 */
+    px(c, cx - 3, y1 - 14, 6, 7, '#ffcf7a');
+    px(c, cx - 2, y1 - 17, 4, 3, '#ffe3a8');
+    px(c, cx - 1, y1 - 19, 2, 2, '#6b472e');
+    /* 말아 올린 문 양쪽 */
+    for (const side of [-1, 1]) {
+      const fx0 = cx + side * (dW / 2 + 3);
+      px(c, fx0 - 3, dTop + 4, 6, dH - 8, '#f7ebce');
+      px(c, fx0 - 3, dTop + 4, 1, dH - 8, '#c9b48a');
+      px(c, fx0 + 2, dTop + 4, 1, dH - 8, '#b59a6c');
+      px(c, fx0 - 3, dTop + 16, 6, 2, '#c9a06a');
+      px(c, fx0 - 3, dTop + 30, 6, 2, '#c9a06a');
+    }
+    /* 덧댄 천 조각 */
+    px(c, cx + 12, y1 - 30, 9, 8, '#d9b986');
+    px(c, cx + 12, y1 - 30, 9, 1, '#f0d5a6');
+    px(c, cx + 12, y1 - 23, 9, 1, '#b08f62');
+  },
+
+  signArt(c) {
+    /* v27.65 — 입구 디딤돌(y182~190) 위로 다니는 길을 막지 않게 팻말은 그 위에 단다 */
+    const bx = 984, by = 140, bw = 61, bh = 22;
+    px(c, bx + 28, by + bh - 2, 5, 17, '#7a5433');
+    px(c, bx + 28, by + bh - 2, 1, 17, '#a67a48');
+    px(c, bx, by, bw, bh, '#7a5433');
+    px(c, bx, by, bw, 2, '#a67a48');
+    px(c, bx + 2, by + 2, bw - 4, bh - 4, '#e2bf8b');
+    px(c, bx + 2, by + 2, bw - 4, 1, '#f4d6a4');
+    px(c, bx + 2, by + bh - 3, bw - 4, 1, '#b9925e');
+    px(c, bx + 7, by + 9, 4, 5, '#ff8a3a'); px(c, bx + 8, by + 7, 2, 2, '#ffd166'); px(c, bx + 8, by + 11, 2, 3, '#ffb347');
+    signText(c, '캠핑 쉼터', bx + 36, by + 15, '#4a2f18', 8.5);
+  },
+
+  firewoodArt(c) {
+    const x = 1064, y = 102;
+    px(c, x, y + 12, 30, 5, 'rgba(18,24,12,.26)');
+    const end = (ex, ey, r, tone) => {
+      circ(c, ex, ey, r, '#5d3a22');
+      circ(c, ex, ey, r - 1, tone);
+      circ(c, ex, ey, r - 3, '#b07a48');
+      px(c, ex - 1, ey - 1, 2, 2, '#d8a56e');
+      px(c, ex + 1, ey + 1, 1, 1, '#8a5a34');
+    };
+    end(x + 6, y + 12, 5, '#d9ae76'); end(x + 15, y + 12, 5, '#c79b62'); end(x + 24, y + 12, 5, '#d9ae76');
+    end(x + 10, y + 6, 5, '#c79b62'); end(x + 20, y + 6, 5, '#d9ae76');
+  },
+
+  firePitArt(c) {
+    const fx = Math.round(this.fire.x), fy = Math.round(this.fire.y);
+    px(c, fx - 17, fy - 2, 34, 9, 'rgba(18,24,12,.28)');
+    circ(c, fx, fy, 13, '#4a403c');
+    circ(c, fx, fy, 11, '#3a312e');
+    const stones = [[-13, -3, 6, 5], [-9, -9, 7, 5], [-1, -12, 8, 5], [7, -10, 7, 5], [12, -4, 6, 5], [11, 4, 7, 5], [3, 8, 8, 5], [-6, 7, 7, 5]];
+    stones.forEach((s, i) => {
+      const sx = fx + s[0], sy = fy + s[1];
+      px(c, sx, sy, s[2], s[3], i % 2 ? '#9a9390' : '#a8a09a');
+      px(c, sx, sy, s[2], 1, '#c9c0b8');
+      px(c, sx, sy + s[3] - 1, s[2], 1, '#6e6763');
+      if (i % 3 === 0) px(c, sx + 1, sy + 1, 2, 1, '#e08a55');
+    });
+    /* 장작 두 자루 + 숯 불똥 */
+    c.save();
+    c.lineCap = 'round';
+    const log = (x0, y0, x1, y1, w) => {
+      c.strokeStyle = '#4a2c1c'; c.lineWidth = w;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      c.strokeStyle = '#6b4026'; c.lineWidth = Math.max(1, w - 2);
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    };
+    log(fx - 9, fy + 4, fx + 6, fy - 4, 6);
+    log(fx - 5, fy - 5, fx + 8, fy + 4, 6);
+    c.restore();
+    px(c, fx - 4, fy, 3, 2, '#ff8a3a'); px(c, fx + 2, fy - 1, 3, 2, '#ffb347'); px(c, fx, fy + 3, 2, 2, '#ff6a2a'); px(c, fx + 5, fy + 2, 2, 2, '#ffd166');
+  },
+
+  logSeatArt(c, L, i) {
+    const cx = Math.round(L.cx), hip = Math.round(L.hip);
+    const x0 = cx - 19, top = hip - 9;
+    px(c, x0 + 2, top + 14, 36, 5, 'rgba(20,30,15,.26)');
+    px(c, x0 + 4, top, 30, 16, '#8a5a34');
+    px(c, x0 + 4, top, 30, 5, '#b27c4a');
+    px(c, x0 + 4, top, 30, 1, '#d39a62');
+    px(c, x0 + 4, top + 12, 30, 4, '#6b4426');
+    px(c, x0 + 9, top + 6, 6, 1, '#7a4e2c'); px(c, x0 + 20, top + 5, 5, 1, '#7a4e2c'); px(c, x0 + 14, top + 9, 4, 1, '#74492a');
+    px(c, x0, top + 1, 6, 14, '#c9a06a');
+    px(c, x0 + 1, top + 2, 4, 12, '#e2c48f');
+    px(c, x0 + 2, top + 5, 2, 6, '#c9a06a');
+    px(c, x0 + 34, top + 1, 5, 14, '#b98c58');
+    px(c, x0 + 35, top + 3, 3, 10, '#cfa269');
+    if (i % 2) px(c, x0 + 26, top + 2, 4, 2, '#7ab060');
+  },
+
+  decorArt(c) {
+    /* 텐트 팽팽한 줄 + 말뚝 (장식) */
+    const tx = Math.round(this.tent.x), ty = Math.round(this.tent.y), tw = Math.round(this.tent.w), th = Math.round(this.tent.h);
+    const y1 = ty + th;
+    c.save();
+    c.strokeStyle = 'rgba(240,226,196,.85)'; c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(tx + 4, ty + 26); c.lineTo(tx - 14, y1 - 2);
+    c.moveTo(tx + tw - 4, ty + 26); c.lineTo(tx + tw + 14, y1 - 2);
+    c.stroke();
+    c.restore();
+    for (const p of [[tx - 14, y1 - 2], [tx + tw + 14, y1 - 2]]) px(c, p[0] - 1, p[1] - 3, 3, 6, '#8a6244');
+    /* 전구 줄 — 기둥 두 개 사이로 축 늘어진 전선 + 전구 7개 */
+    const a = this.poles[0], b = this.poles[1];
+    c.save();
+    c.strokeStyle = '#3f3324'; c.lineWidth = 1.2;
+    c.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40, x = a.x + (b.x - a.x) * u, y = a.y + 2 + Math.sin(Math.PI * u) * 16;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+    c.restore();
+    for (const bb of this.bulbs) {
+      px(c, bb.x - 1, bb.y + 1, 2, 1, '#6b472e');
+      px(c, bb.x - 1, bb.y + 2, 3, 3, '#ffd98a');
+      px(c, bb.x, bb.y + 3, 1, 1, '#fff6d6');
+    }
+  },
+
+  /* ---------- 매 프레임: 바닥 주황빛 · 불꽃 · 마시멜로 ---------- */
+  drawGround(c, t) {
+    if (state.scene !== 'plaza') return;
+    const f = this.fire;
+    const lit = (typeof NIGHT !== 'undefined' && NIGHT.lit > 0.05) ? NIGHT.lit : 0;
+    const fl = 0.80 + 0.12 * Math.sin(t * 9.3) + 0.08 * Math.sin(t * 15.7 + 1.3);
+    const R = 88;
+    c.save();
+    const g = c.createRadialGradient(f.x, f.y - 2, 2, f.x, f.y - 2, R);
+    g.addColorStop(0, 'rgba(255,170,80,' + ((0.08 + 0.15 * lit) * fl).toFixed(3) + ')');
+    g.addColorStop(0.45, 'rgba(255,140,60,' + ((0.04 + 0.075 * lit) * fl).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,120,50,0)');
+    c.fillStyle = g;
+    c.beginPath(); c.ellipse(f.x, f.y, R, R * 0.72, 0, 0, Math.PI * 2); c.fill();
+    /* 밤에는 전구 줄에도 은은한 불빛 */
+    if (lit > 0.05) {
+      c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < this.bulbs.length; i++) {
+        const bb = this.bulbs[i];
+        const tw = 0.72 + 0.28 * Math.sin(t * 2.3 + i * 1.7);
+        const gg = c.createRadialGradient(bb.x, bb.y + 3, 0.5, bb.x, bb.y + 3, 10);
+        gg.addColorStop(0, 'rgba(255,214,120,' + (0.42 * lit * tw).toFixed(3) + ')');
+        gg.addColorStop(1, 'rgba(255,190,90,0)');
+        c.fillStyle = gg;
+        c.beginPath(); c.arc(bb.x, bb.y + 3, 10, 0, Math.PI * 2); c.fill();
+      }
+      c.globalCompositeOperation = 'source-over';
+    }
+    c.restore();
+  },
+
+  drawFlame(c, fx, fy, t) {
+    const U = 2;
+    const layer = (hh, hw, col, ph) => {
+      c.fillStyle = col;
+      for (let gx = -hw; gx <= hw; gx++) {
+        const d = Math.abs(gx) / hw;
+        const h = hh * (1 - d * d * 0.92) * (0.86 + 0.16 * Math.sin(t * 8.6 + gx * 0.8 + ph) + 0.08 * Math.sin(t * 14.3 + gx * 1.9 + ph));
+        const n = Math.max(0, Math.round(h / U));
+        for (let gy = 0; gy < n; gy++) {
+          const sway = Math.round(Math.sin(t * 6.4 + gy * 0.55 + ph) * (gy / n) * 1.6);
+          c.fillRect(Math.round(fx + gx * U + sway), Math.round(fy - (gy + 1) * U), U, U);
+        }
+      }
+    };
+    /* 불꽃 뒤 은은한 빛무리 */
+    const g = c.createRadialGradient(fx, fy - 12, 1, fx, fy - 12, 34);
+    g.addColorStop(0, 'rgba(255,180,80,.45)');
+    g.addColorStop(0.5, 'rgba(255,140,60,.18)');
+    g.addColorStop(1, 'rgba(255,120,50,0)');
+    c.fillStyle = g;
+    c.beginPath(); c.arc(fx, fy - 12, 34, 0, Math.PI * 2); c.fill();
+    layer(16, 7, 'rgba(255,96,36,.94)', 0);
+    layer(12, 5, 'rgba(255,152,52,.96)', 1.1);
+    layer(9, 4, 'rgba(255,206,86,.98)', 2.3);
+    layer(5, 2, 'rgba(255,246,196,.98)', 3.2);
+    /* 불똥 */
+    for (let i = 0; i < 7; i++) {
+      const p = (t * (0.42 + i * 0.03) + i * 0.29) % 1;
+      if (p < 0.12) continue;
+      const ex = fx + Math.sin(t * 1.7 + i * 2.1) * (5 + p * 10) + (i - 3) * 1.5;
+      const ey = fy - 8 - p * 32;
+      c.globalAlpha = (1 - p) * 0.95;
+      px(c, ex, ey, 2, 2, i % 2 ? '#ffd166' : '#ff8a3a');
+    }
+    c.globalAlpha = 1;
+  },
+
+  drawFire(c, t) {
+    if (state.scene !== 'plaza') return;
+    const f = this.fire;
+    this.drawFlame(c, f.x, f.y - 1, t);
+    /* 마시멜로 굽기 — 꼬치에 꽂아 모닥불 위에서 노릇노릇 */
+    if (this.roasting) {
+      const k = Math.max(0, Math.min(1, this.roastT / (this.ROAST_DUR * 0.86)));
+      const ext = Math.min(1, this.roastT / 0.3);
+      const mx = f.x + 4 + Math.sin(t * 2.1) * 2.2;
+      const my = f.y - 23 + Math.sin(t * 3.3) * 1.4;
+      const sx0 = player.x + (mx - player.x) * (1 - ext), sy0 = player.y - 20 + (my - (player.y - 20)) * (1 - ext);
+      c.save();
+      c.strokeStyle = '#8a6244'; c.lineWidth = 1.7; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(player.x, player.y - 20); c.lineTo(mx, my); c.stroke();
+      c.restore();
+      /* 마시멜로 8x8 — 익을수록 크림색 → 노릇한 황금빛 */
+      const body = k < 0.5 ? '#fff6e2' : (k < 0.8 ? '#ffe2ac' : '#f0b463');
+      const edge = k < 0.5 ? '#ecd9b8' : (k < 0.8 ? '#e3b576' : '#c4813a');
+      px(c, mx - 4, my - 3, 8, 7, edge);
+      px(c, mx - 3, my - 4, 6, 9, edge);
+      px(c, mx - 3, my - 3, 6, 7, body);
+      px(c, mx - 2, my - 3, 3, 2, '#fffdf2');
+      if (k > 0.55) px(c, mx + 1, my + 1, 2, 2, '#b5712e');
+      if (k > 0.85) px(c, mx - 3, my + 2, 2, 2, '#c4813a');
+      c.globalAlpha = 0.85;
+      px(c, mx - 1, my - 9, 2, 2, '#ffe08a'); px(c, mx + 4, my - 6 + Math.sin(t * 5) * 2, 2, 2, '#ffd166');
+      c.globalAlpha = 1;
+    }
+  },
+};
+CAMP.bulbs = (() => {
+  const a = CAMP.poles[0], b = CAMP.poles[1], out = [];
+  for (let i = 1; i <= 7; i++) {
+    const u = i / 8;
+    out.push({ x: Math.round(a.x + (b.x - a.x) * u), y: Math.round(a.y + 2 + Math.sin(Math.PI * u) * 16) });
+  }
+  return out;
+})();
+
 const plaza = makeScene({
   id: 'plaza', name: '토리타운', sub: 'TORI TOWN', icon: '🏘️',
   w: VIL_W, h: VIL_H,
@@ -7544,6 +8046,9 @@ const plaza = makeScene({
     /* ---------- v27.57 — 연못가 부두·표지판·나무·꽃 ---------- */
     paintPondProps(c);
 
+    /* ---------- v27.65 — 🔥 모닥불 캠핑 쉼터 (연못 북쪽 빈 공터) ---------- */
+    CAMP.paint(c, S);
+
     /* ---------- activity buildings ---------- */
     for (const b of BUILDINGS) {
       if (b.kind === 'home') continue;             /* drawn with the housing district */
@@ -7610,6 +8115,9 @@ const plaza = makeScene({
     /* v27.57 — 🎣 연못 부두 끝: 찌를 던지는 자리 · 표지판: 낚시 도감 */
     { id: 'fish-spot', x: 68, y: 23.0, w: 3, h: 2.8, name: '🎣 낚시하기', act: 'fishing', reach: 30 },
     { id: 'fish-book', x: 65.4, y: 26.9, w: 2.2, h: 1.8, name: '🐟 낚시 도감', act: 'fishbook', reach: 26 },
+    /* v27.65 — 🔥 캠핑 쉼터: 모닥불 마시멜로 굽기 · 텐트 살펴보기 */
+    { id: 'campfire', x: 68.65, y: 7.35, w: 2.5, h: 2.3, name: '🍡 마시멜로 굽기', act: 'campfire', reach: 28 },
+    { id: 'camp-tent', x: 63.3, y: 7.3, w: 1.8, h: 1.2, name: '⛺ 텐트 살펴보기', act: 'camp-tent', reach: 28 }, 
     /* v20: 안내 표지판은 그림만 남기고 상호작용은 없앴다 (벤치를 누르려다
        표지판이 먼저 잡히던 문제 — 다롱 님 요청) */
     /* v24.3: 마을게시판은 구조물 자체를 없앴다 (다롱 님 요청) */
@@ -7634,6 +8142,14 @@ const plaza = makeScene({
       out.push({ tx: Math.floor(b.cx / T), ty: b.ty, bench: true, benchId: b.id, side: 'L', id: b.id + 'L', sx: b.cx - 11, benchY: by });
       out.push({ tx: Math.floor(b.cx / T), ty: b.ty, bench: true, benchId: b.id, side: 'R', id: b.id + 'R', sx: b.cx + 11, benchY: by });
     });
+    /* v27.65 — 🔥 캠핑 쉼터 통나무 의자 4개 (logSeat: seatY 엉덩이 줄에 바로 앉는다) */
+    for (const L of CAMP.logs) {
+      out.push({
+        id: L.id, tx: Math.floor(L.cx / T), ty: Math.floor(L.hip / T),
+        sx: L.cx, seatY: L.hip, logSeat: true, name: '🪵 통나무 의자',
+        rx: (L.cx - 19) / T, ry: (L.hip - 11) / T, rw: 38 / T, rh: 22 / T,
+      });
+    }
     return out;
   })(),
 });
@@ -16991,6 +17507,8 @@ function updatePlayer(dt) {
    prompt appears wherever the player stands along the bench */
 function seatRect(s) {
   if (!s) return { x: 0, y: 0, w: 0, h: 0 };
+  /* v27.65 — 통나무 의자: 좌판 그림(38×22px) 둘레를 그대로 판정 상자로 */
+  if (s.logSeat) return { x: s.rx, y: s.ry, w: s.rw, h: s.rh };
   if (s.bench) {
     const cx = (s.sx != null) ? s.sx : (s.tx + 0.5) * T;
     return { x: (cx - 14) / T, y: s.ty + 0.05, w: 28 / T, h: 0.95 };
@@ -17003,7 +17521,7 @@ function seatRect(s) {
 function seatInteract(s, i) {
   const r = seatRect(s);
   return { id: 'seat-' + i, x: r.x, y: r.y, w: r.w, h: r.h,
-    name: s.bench ? '벤치' : '좌석', act: 'seat', seat: s };
+    name: s.name || (s.bench ? '벤치' : '좌석'), act: 'seat', seat: s };
 }
 
 function nearestInteract() {
@@ -17029,11 +17547,11 @@ function nearestInteract() {
     const cy = Math.max(it.y * T, Math.min(player.y - 4, (it.y + it.h) * T));
     const d = Math.hypot(player.x - cx, (player.y - 4) - cy);
     /* small hidden score sheets win ties against the furniture they hide behind */
-    const rank = d * (it.act === 'sheet' ? 0.7 : (it.act === 'seat' ? 0.85 : (it.act === 'yard-room' ? 0.9 : (it.act === 'garden-pot' ? 0.8 : 1))));
+    const rank = d * (it.act === 'sheet' ? 0.7 : (it.act === 'campfire' ? 0.72 : (it.act === 'seat' ? 0.85 : (it.act === 'yard-room' ? 0.9 : (it.act === 'garden-pot' ? 0.8 : 1)))));
     /* v18.1: a bench is solid, so the player can only come within about
        20-26 px of its middle — give seats a proper reach (v21: a hall chair
        is a single solid tile, so the reach is wider still) */
-    const reach = it.reach || (it.act === 'screen' ? 40 : (it.act === 'seat' ? (it.seat && it.seat.bench ? 34 : 46) : 20));
+    const reach = it.reach || (it.act === 'screen' ? 40 : (it.act === 'seat' ? (it.seat && (it.seat.bench || it.seat.logSeat) ? 34 : 46) : 20));
     if (d < reach && rank < bestD) { best = { kind: 'obj', it }; bestD = rank; }
   }
   if (state.scene === 'plaza') {
@@ -17293,6 +17811,9 @@ function updateSitCard(show) {
   if (!el) return;
   el.classList.toggle('show', !!show);
   el.setAttribute('aria-hidden', show ? 'false' : 'true');
+  /* v27.65 — 통나무 의자에 앉았을 뿐 모닥불 마시멜로 버튼이 함께 보인다 */
+  const rb = document.getElementById('sitRoast');
+  if (rb) rb.style.display = (show && player.sit && player.sit.logSeat) ? '' : 'none';
 }
 function standUp(silent) {
   if (!player.sitting) return;
@@ -17943,6 +18464,8 @@ function render(t, dt) {
   drawFountain(ctx, t);
   /* v27.57 — 연못의 잔물결·물고기 그림자·오리 */
   try { drawPondLive(ctx, t); } catch (e) { }
+  /* v27.65 — 🔥 모닥불 캠핑 쉼터: 바닥에 번지는 주황빛 · 밤 전구 불빛 */
+  try { if (typeof CAMP !== 'undefined') CAMP.drawGround(ctx, t); } catch (e) { }
   drawConcertLights(ctx, t);
   drawCinemaScreen(ctx, t);
   drawArcadeScreens(ctx, t);
@@ -17954,6 +18477,10 @@ function render(t, dt) {
      예전 DECO 가구는 마당에 그리지 않는다. */
 
   const list = [];
+  /* v27.65 — 🔥 모닥불: 캐릭터·펫과 y 순서로 정렬해 그린다 (불꽃·마시멜로 꼬치) */
+  if (state.scene === 'plaza' && typeof CAMP !== 'undefined') {
+    try { list.push({ y: CAMP.fire.y, draw: () => CAMP.drawFire(ctx, t) }); } catch (e) { }
+  }
   /* v27.37 — 앞마당 화분 4칸 (성장 그림·잔여 시간·물주기 표시를 매 프레임) */
   if (state.scene === 'home' && typeof Garden !== 'undefined') {
     try { Garden.drawInto(ctx, t, list); } catch (e) { }
@@ -18622,6 +19149,8 @@ function loop(now) {
   if (typeof Cafe !== 'undefined') { try { Cafe.update(); } catch (e) { } }
   /* v27.60 — 🛹 탈것: 앉기·낚시·연주·마을 밖에서 자동으로 내리고 [타기/내리기] 버튼을 맞춘다 (v27.63 — 변신 중에는 그대로 탄다) */
   if (typeof Ride !== 'undefined') { try { Ride.update(dt); } catch (e) { } }
+  /* v27.65 — 🔥 모닥불 캠핑 쉼터: 마시멜로 굽기 · 타닥타닥 장작 소리 */
+  if (typeof CAMP !== 'undefined') { try { CAMP.update(dt); } catch (e) { } }
   /* v27.32 — 분수 물소리 꺼짐: 여기서 fountainAmbience(dt) 를 부르지 않는다 */
   if (typeof Busk !== 'undefined') Busk.update(dt);
   checkDoors();
@@ -27219,6 +27748,7 @@ const NIGHT = {
     [10.6, 61.6], [40.6, 61.6],
   ],
   lamps: [],      /* {x,y} world px — 빛의 중심 */
+  fires: [],      /* v27.65 — 🔥 모닥불 불빛 {x,y,r(타일)} : 밤에 캠핑 쉼터를 따뜻하게 밝힌다 */
   windows: [],    /* {x,y,w,h} world px — 밤에 불이 들어오는 창 */
   sconces: [],    /* {x,y} world px — 가게 벽등 */
   built: false,
@@ -27254,6 +27784,9 @@ const NIGHT = {
       sc.push({ x: bx + 12, y: by + 40 }, { x: bx + bw - 12, y: by + 40 });
     }
     this.sconces = sc;
+    /* v27.65 — 🔥 모닥불 불빛: 가로등(3.6타일)보다 넓고 환하게, 일렁이며 번진다 */
+    this.fires = [];
+    if (typeof CAMP !== 'undefined' && CAMP.fire) this.fires.push({ x: CAMP.fire.x, y: CAMP.fire.y - 6, r: 4.4 });
   },
 
   /* render() 끝, 화면 좌표계에서 부른다 */
@@ -27294,6 +27827,18 @@ const NIGHT = {
       m.fillStyle = g;
       m.beginPath(); m.arc(x, y, R, 0, Math.PI * 2); m.fill();
     }
+    /* v27.65 — 🔥 모닥불 둘레는 어둠을 더 넓고 환하게 걷어 낸다 (따뜻한 주황빛) */
+    for (const F of this.fires) {
+      const x = SX(F.x), y = SY(F.y), Rf = F.r * T * z * (0.97 + 0.03 * Math.sin(t * 9.1));
+      if (x < -Rf || x > w + Rf || y < -Rf || y > h + Rf) continue;
+      const g = m.createRadialGradient(x, y, Rf * 0.05, x, y, Rf);
+      g.addColorStop(0, 'rgba(0,0,0,' + A.toFixed(3) + ')');
+      g.addColorStop(0.34, 'rgba(0,0,0,' + (A * 0.62).toFixed(3) + ')');
+      g.addColorStop(0.7, 'rgba(0,0,0,' + (A * 0.18).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      m.fillStyle = g;
+      m.beginPath(); m.arc(x, y, Rf, 0, Math.PI * 2); m.fill();
+    }
     m.globalCompositeOperation = 'source-over';
     c.drawImage(this.mask, 0, 0, w, h);
 
@@ -27308,6 +27853,18 @@ const NIGHT = {
       for (const [k, a] of this.WARM) {
         gw.addColorStop(k, 'rgba(255,186,98,' + (a * A).toFixed(3) + ')');
       }
+      c.fillStyle = gw;
+      c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
+    }
+    /* v27.65 — 🔥 모닥불 빛 웅덩이: 가로등보다 진하고 주황빛이 도는 따뜻함 */
+    for (const F of this.fires) {
+      const x = SX(F.x), y = SY(F.y), Rf = F.r * T * z, rr = Rf * 1.15;
+      if (x < -rr || x > w + rr || y < -rr || y > h + rr) continue;
+      const fl = 0.82 + 0.12 * Math.sin(t * 8.3 + 0.4) + 0.06 * Math.sin(t * 13.9);
+      const gw = c.createRadialGradient(x, y, Rf * 0.05, x, y, rr);
+      gw.addColorStop(0, 'rgba(255,150,60,' + (0.31 * A * fl).toFixed(3) + ')');
+      gw.addColorStop(0.4, 'rgba(255,124,44,' + (0.13 * A * fl).toFixed(3) + ')');
+      gw.addColorStop(1, 'rgba(255,110,40,0)');
       c.fillStyle = gw;
       c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
     }
@@ -27334,6 +27891,19 @@ const NIGHT = {
       gh.addColorStop(1, 'rgba(255,214,120,0)');
       c.fillStyle = gh;
       c.beginPath(); c.arc(lx, ly, lr, 0, Math.PI * 2); c.fill();
+    }
+    /* v27.65 — 🔥 모닥불 불꽃무리 (additive) — 일렁이는 주황빛 핵 */
+    for (const F of this.fires) {
+      const x = SX(F.x), y = SY(F.y), Rf = F.r * T * z, rr = Rf * 0.95;
+      if (x < -rr || x > w + rr || y < -rr || y > h + rr) continue;
+      const fl = 0.82 + 0.12 * Math.sin(t * 8.3 + 0.4) + 0.06 * Math.sin(t * 13.9);
+      const g = c.createRadialGradient(x, y, Rf * 0.03, x, y, rr);
+      g.addColorStop(0, 'rgba(255,196,104,' + (0.36 * A * fl).toFixed(3) + ')');
+      g.addColorStop(0.36, 'rgba(255,150,64,' + (0.16 * A * fl).toFixed(3) + ')');
+      g.addColorStop(0.72, 'rgba(255,120,48,' + (0.05 * A * fl).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,110,40,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
     }
     /* 집 창문 — 불이 들어오고 빛이 새어 나온다 */
     for (const W of this.windows) {
@@ -28031,6 +28601,19 @@ function runInteract(it) {
     /* v27.57 — 🎣 마을 연못 낚시 */
     case 'fishing': if (typeof Fishing !== 'undefined') Fishing.tap(); break;
     case 'fishbook': if (typeof Fishing !== 'undefined') Fishing.openBook(); break;
+    /* v27.65 — 🔥 캠핑 쉼터: 마시멜로 굽기 · 텐트 살펴보기 */
+    case 'campfire': if (typeof CAMP !== 'undefined') CAMP.startRoast(); break;
+    case 'camp-tent': {
+      if (typeof CAMP !== 'undefined') {
+        const lines = CAMP.TENT_LINES;
+        const n = (typeof CAMP.roasts === 'number' && CAMP.roasts > 0) ? CAMP.roasts : 0;
+        const extra = n > 0 ? ' (오늘 구운 마시멜로 ' + n + '개 🍡)' : '';
+        showDialog('⛺ 캠핑 텐트', lines[Math.floor(Math.random() * lines.length)] + extra, 5200);
+        addBubble('player', '💤', 1.4);
+        sfxBlip();
+      }
+      break;
+    }
     case 'seat': sitDown(it.seat); break;
     default: break;
   }
@@ -28239,6 +28822,17 @@ function openWorldMap() {
     });
     box.appendChild(bp);
   }
+  /* v27.65 — 🔥 모닥불 캠핑 쉼터 (연못 북쪽 공터 · 입구로 이동) */
+  if (typeof CAMP !== 'undefined') {
+    const bc = document.createElement('button');
+    bc.className = 'wm-item';
+    bc.innerHTML = '<div class="wm-ic">🔥</div>' +
+      '<div><div class="wm-n">캠핑 쉼터</div><div class="wm-s">CAMP SHELTER</div>' +
+      '<div class="wm-d">연못 북쪽 공터 · 모닥불 옆 통나무 의자에 앉아 마시멜로 굽기</div></div>' +
+      '<div class="wm-go">이동 →</div>';
+    bindTap(bc, () => { closeModal(); worldDiagramGo('camp'); });
+    box.appendChild(bc);
+  }
   const now = $('wmNow');
   if (now) now.innerHTML = '📍 현재 위치 · <b>' + SCENES[state.scene].name + '</b>';
   openModal('worldmapModal');
@@ -28250,6 +28844,11 @@ let WM_GEOM = null;            /* 지도 그림의 타일→px 변환 (터치 �
 /* 지도 그림을 눌렀을 때 — 내 집·집터 구역이면 내 앞마당, 건물이면 그 씬으로 */
 function worldDiagramTarget(tx, ty) {
   if (tx < 0 || ty < 0 || tx > VIL_W || ty > VIL_H) return null;
+  /* v27.65 — 🔥 캠핑 쉼터 공터를 누르면 입구로 */
+  if (typeof CAMP !== 'undefined') {
+    const a = CAMP.area;
+    if (tx >= a.x && tx <= a.x + a.w && ty >= a.y && ty <= a.y + a.h) return { scene: 'camp' };
+  }
   /* v27.57 — 🎣 마을 연못(물·모래톱)과 부두를 누르면 그 자리로 */
   if (typeof POND !== 'undefined') {
     const dx = (tx - POND.cx / T) / (POND.rx / T), dy = (ty - POND.cy / T) / (POND.ry / T);
@@ -28276,6 +28875,13 @@ function worldDiagramTarget(tx, ty) {
 function worldDiagramGo(scene) {
   if (scene === state.scene) { toast('지금 여기 있어요'); return false; }
   closeModal();
+  /* v27.65 — 🔥 캠핑 쉼터는 같은 마을 안의 자리 → 입구 디딤돌 앞으로 */
+  if (scene === 'camp') {
+    const cs = CAMP.spawn;
+    const sp = (typeof findFreeTile === 'function') ? findFreeTile(cs.tx, cs.ty, 'plaza') : null;
+    travel('plaza', sp ? { tx: sp.tx, ty: sp.ty, dir: cs.dir } : cs);
+    return true;
+  }
   /* v27.57 — 🎣 연못은 같은 마을 안의 자리 → 부두 끝으로 데려다 준다 */
   if (scene === 'pond') {
     const sp = (typeof findFreeTile === 'function') ? findFreeTile(POND.stand.tx, POND.stand.ty, 'plaza') : null;
@@ -28343,6 +28949,13 @@ function drawWorldDiagram() {
   /* v27.57 — 🎣 마을 연못 */
   if (typeof POND !== 'undefined') {
     tag('🎣 연못 낚시터', X(POND.cx / T - 6.6), Y(POND.cy / T - POND.ry / T - 2.3), 'rgba(46,96,120,.88)', '#eafaff');
+  }
+  /* v27.65 — 🔥 캠핑 쉼터 (연못 북쪽 공터 위에 표시) */
+  if (typeof CAMP !== 'undefined') {
+    const lbl = '🔥 캠핑 쉼터';
+    const tw2 = c.measureText(lbl).width + 12;
+    const tx2 = Math.min(X(CAMP.area.x + 0.8), W - tw2 - 5);
+    tag(lbl, tx2, Math.max(22, Y(CAMP.area.y - 0.1) - 16), 'rgba(150,72,28,.90)', '#fff4e0');
   }
   c.strokeStyle = 'rgba(90,74,52,.34)';
   c.setLineDash([4, 4]); c.lineWidth = 1;
@@ -30585,6 +31198,8 @@ function wireUi() {
   bindTap($('btnRide'), () => { try { Ride.toggle(); } catch (e) { } });
   /* v17: sitting shows a [일어나기] card — always get up without hunting for [액션] */
   bindTap($('sitStand'), () => { if (player.sitting) standUp(); });
+  /* v27.65 — 🔥 통나무 의자에 앉은 채로 마시멜로 굽기 */
+  bindTap($('sitRoast'), () => { if (player.sitting && player.sit && player.sit.logSeat && typeof CAMP !== 'undefined') CAMP.startRoast(); });
   bindTap($('sheetClose'), closeModal);
   /* v27.58 — 🎸 피크 도감 */
   bindTap($('pickClose'), closeModal);
@@ -33753,6 +34368,8 @@ function startApp() {
      반드시 boot() 뒤에 — 충돌 판이 만들어진 다음에야 '걸어 갈 수 있는 타일'이 나온다
      (악보 스폰 타일 목록(sheetTilePool)을 같이 쓰므로 먼저 부르면 그 목록이 오염된다) */
   try { DailyPicks.start(); } catch (e) { }
+  /* v27.65 — 🔥 캠핑 쉼터: 구운 마시멜로 수 불러오기 */
+  try { if (typeof CAMP !== 'undefined') CAMP.start(); } catch (e) { }
   /* v27.6 · 🔐 내 정보 지키기 — 이 기기의 보호 계정을 이어 쓰고 자동 저장을 건다 */
   try { Account.start(); } catch (e) { }
   /* 비밀번호로 불러온 직후에는 시작 화면을 건너뛰고 바로 마을로 */
@@ -34105,6 +34722,27 @@ window.__pxw = {
         name: (document.getElementById('bfName') || {}).textContent || '',
         time: (document.getElementById('bfTime') || {}).textContent || '' } : null; },
     morphs: () => CAFE_MORPHS.map(m => m.id),
+  },
+  /* v27.65 — 🔥 모닥불 캠핑 쉼터 */
+  camp: {
+    info: () => ({ fire: { x: CAMP.fire.x, y: CAMP.fire.y }, tent: CAMP.tent, spawn: CAMP.spawn, area: CAMP.area,
+      logs: CAMP.logs.map(L => ({ id: L.id, cx: L.cx, hip: L.hip })),
+      poles: CAMP.poles.map(p => ({ x: p.x, y: p.y })), bulbs: CAMP.bulbs.map(b => ({ x: b.x, y: b.y })),
+      roasting: CAMP.roasting, roastT: CAMP.roastT, roasts: CAMP.roasts, dur: CAMP.ROAST_DUR }),
+    roast: () => CAMP.startRoast(),
+    finish: () => CAMP.finishRoast(),
+    near: (r) => CAMP.nearFire(player.x, player.y, r == null ? 96 : r),
+    inArea: (wx, wy) => CAMP.inArea(wx == null ? player.x : wx, wy == null ? player.y : wy),
+    prompt: () => { const n = nearestInteract(); return n ? (n.kind === 'obj' ? n.it.name : n.kind === 'seat' ? 'seat' : n.kind) : ''; },
+    nearest: () => { const n = nearestInteract(); return n ? { kind: n.kind, id: n.kind === 'obj' ? n.it.id : null, name: n.kind === 'obj' ? n.it.name : (n.kind === 'seat' ? n.it.name : n.kind), act: n.kind === 'obj' ? n.it.act : 'seat' } : null; },
+    solid: (x, y) => SCENES.plaza.solidAtPx(x, y),
+    low: (x, y) => SCENES.plaza.lowAtPx(x, y),
+    seats: () => SCENES.plaza.seats.map((s, i) => ({ i, id: s.id || '', logSeat: !!s.logSeat, tx: s.tx, ty: s.ty, sx: s.sx != null ? s.sx : null, seatY: s.seatY != null ? s.seatY : null, rx: s.rx != null ? s.rx : null, ry: s.ry != null ? s.ry : null, rw: s.rw != null ? s.rw : null, rh: s.rh != null ? s.rh : null })),
+    sitLog: (i) => { const s = SCENES.plaza.seats.filter(q => q.logSeat)[i | 0]; if (!s) return false; sitDown(s); return player.sitting; },
+    stored: () => { try { return JSON.parse(localStorage.getItem(CAMP_KEY) || 'null'); } catch (e) { return null; } },
+    key: () => CAMP_KEY,
+    lit: () => (typeof NIGHT !== 'undefined' ? NIGHT.lit : 0),
+    fires: () => (typeof NIGHT !== 'undefined' ? NIGHT.fires.slice() : []),
   },
   seats: (sid) => ((SCENES[sid || state.scene].seats) || []).map(s => ({ tx: s.tx, ty: s.ty, back: !!s.back })),
   sit: (i) => { const S = sceneOf(); const s = (S.seats || [])[i | 0]; if (s) sitDown(s); return player.sitting; },
