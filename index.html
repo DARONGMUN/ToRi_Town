@@ -94,6 +94,26 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 
 .look-note{font-size:10px;color:var(--muted);text-align:center;margin:9px 0 4px;font-weight:700;line-height:1.4;}
 .look-note b{color:var(--coral);}
+
+/* v27.57 — 🎣 낚시 도감 */
+.fish-body{display:flex;flex-direction:column;gap:9px;}
+.fish-list{display:flex;flex-direction:column;gap:7px;}
+.fish-row{display:flex;align-items:center;gap:9px;background:#f2ecdb;border:2px solid #d9cdae;border-radius:12px;
+  padding:7px 9px;}
+.fish-row.got{background:#fdfaf0;border-color:var(--olive);box-shadow:0 0 0 2px rgba(92,107,63,.16);}
+.fish-row .fr-ic{width:40px;height:32px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;}
+.fish-row .fr-ic canvas{image-rendering:pixelated;}
+.fish-row .fr-t{flex:1;min-width:0;}
+.fish-row .fr-n{font-size:12px;font-weight:900;color:var(--brown);}
+.fish-row .fr-s{font-size:9px;color:var(--brown2);font-weight:700;margin-top:1px;}
+.fish-row .fr-c{font-size:11px;font-weight:900;color:var(--coral);white-space:nowrap;}
+.fish-row .fr-r{font-size:9.5px;font-weight:900;color:var(--olive);background:#eef2e0;border:1.5px solid #cfd8b4;
+  border-radius:999px;padding:1px 7px;white-space:nowrap;}
+.fish-note{font-size:9.5px;line-height:1.5;color:var(--muted);text-align:center;font-weight:700;}
+.fish-note b{color:var(--coral);}
+#prompt.fish-bite{background:linear-gradient(180deg,#ffe0a8,#ffc07a);border-color:#c94a29;
+  animation:fishBite .5s ease-in-out infinite;}
+@keyframes fishBite{0%,100%{filter:brightness(1);}50%{filter:brightness(1.18);}}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
 
 /* v27.10 — 지금 N명 패널: backdrop-filter:blur 를 걷어냈다 (다롱 님: 개구락지마을처럼
@@ -2642,6 +2662,22 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="modal-body">
         <div class="sheet-hint">마을에 가끔 나타나는 악보 한 장 — 다가가서 <b>[액션]</b>으로 주우면 그 곡이 바로 흘러요.</div>
         <div class="sheet-grid" id="sheetGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v27.57 — 🎣 마을 연못 낚시 도감 -->
+  <div class="modal" id="fishModal">
+    <div class="modal-card fish-card" style="width:min(430px,100%)">
+      <div class="modal-head">
+        <div><h2>🐟 낚시 도감</h2><div class="sub">잡은 마릿수 <b id="fishTotal">0</b>마리</div></div>
+        <div class="grow"></div>
+        <button class="xbtn" id="fishClose">닫기 ✕</button>
+      </div>
+      <div class="modal-body fish-body">
+        <div class="sheet-hint">🌿 마을 오른쪽 <b>연못 부두</b> 끝에서 <b>[액션]</b>을 누르면 찌를 던져요. 찌가 흔들리며 <b>!</b>가 뜨는 순간 다시 <b>[액션]</b>!</div>
+        <div class="fish-list" id="fishList"></div>
+        <div class="fish-note">일반 물고기 3종 <b>10 리프</b> · 빛나는 음표 <b>50 리프</b> · 일렉기타 <b>100 리프</b> — 잡는 즉시 리프가 들어와요.</div>
       </div>
     </div>
   </div>
@@ -6271,6 +6307,27 @@ function paintVillagePlan(c, sc, X, Y, opt) {
     c.fill();
   }
 
+  /* v27.57 — 마을 연못 + 나무 부두 (오른쪽 들판) */
+  if (typeof POND !== 'undefined') {
+    const pcx = X(POND.cx / T), pcy = Y(POND.cy / T);
+    const prx = (POND.rx / T) * sc, pry = (POND.ry / T) * sc;
+    c.fillStyle = '#dfd0a0';
+    c.beginPath(); c.ellipse(pcx, pcy, prx * 1.08, pry * 1.10, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#7cc6e0';
+    c.beginPath(); c.ellipse(pcx, pcy, prx, pry, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#54a6cb';
+    c.beginPath(); c.ellipse(pcx, pcy, prx * 0.66, pry * 0.64, 0, 0, Math.PI * 2); c.fill();
+    /* 수련잎 두 장 */
+    c.fillStyle = '#5aa860';
+    c.beginPath(); c.ellipse(pcx - prx * 0.34, pcy - pry * 0.22, prx * 0.16, pry * 0.13, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(pcx + prx * 0.4, pcy + pry * 0.3, prx * 0.13, pry * 0.11, 0, 0, Math.PI * 2); c.fill();
+    /* 부두 */
+    c.fillStyle = '#b98a55';
+    c.fillRect(X(POND.dock.x / T), Y(POND.dock.y / T), (POND.dock.w / T) * sc, (POND.dock.h / T) * sc);
+    c.fillStyle = 'rgba(120,82,44,.7)';
+    c.fillRect(X(POND.dock.x / T), Y(POND.dock.y / T), (POND.dock.w / T) * sc, Math.max(1, sc * 0.12));
+  }
+
   /* activity buildings: bright blocks with an accent roof strip + icon.
      Every block is inset a little so two boxes never touch. */
   c.textAlign = 'center';
@@ -6797,13 +6854,17 @@ function floorVillage(c, tx, ty, S) {
    (GAME ZONE·뜨개질방·토리 카페) · 영화관은 정중앙(x27, w8)에 놓고
    세로는 2(높이7) → 4칸 틈 → 13(6) → 4칸 틈 → 23(6) 로 양쪽을 똑같이 맞췄다.
    ============================================================ */
-const VIL_W = 62, VIL_H = 64;
+/* v27.57 — 다롱 님(#14089 · #14102): "맵을 확장해서 오른쪽으로 가면 … 낚시터".
+   가로를 62 → 80칸으로 넓혀 오른쪽 들판(x62~78)을 만들고 그 안에 마을 연못과
+   작은 나무 부두를 놓았다. 왼쪽 활동 구역·집터 6열 구도는 손대지 않는다. */
+const VIL_W = 80, VIL_H = 64;
 
 /* the plan shared by the world painter and the full map view */
 const VILLAGE_PLAN = {
   paved: [[21, 9, 20, 14]],
   roads: [
     [2, 29, 58, 2],      /* main east-west street */
+    [58, 29, 20, 2],     /* v27.57 — 연못 낚시터까지 이어지는 동쪽 큰길 (x58~77) */
     [28, 22, 5, 33],     /* high street: 광장에서 집터까지 (왼쪽 3열과 내 집 사이 큰길) */
     [2, 44, 58, 1],      /* 집터 첫째 줄 화분 앞 길 */
     [2, 53, 58, 1],      /* 집터 둘째 줄 화분 앞 길 */
@@ -6852,6 +6913,213 @@ function dirtRoad(c, tx, ty, tw, th) {
     px(c, x * T, ty * T, T, 2, 'rgba(150,128,88,.35)');
     px(c, x * T, (ty + th) * T - 2, T, 2, 'rgba(150,128,88,.35)');
   }
+}
+
+/* ============================================================
+   v27.57 — 🎣 마을 연못 · 낚시터 (오른쪽 들판 x62~78)
+   다롱 님(#14089 "낚시랑 피크찾기" · #14102 "맵을 확장해서 오른쪽으로 가면
+   일반 물고기 3종(10리프) 음표(50리프) 일렉기타(100리프)").
+   연못은 물가 모래톱 → 얕은 물 → 깊은 물 3단으로 그리고, 물은 걸을 수 없다
+   (그림이 아니라 충돌용 판을 따로 찍는다 · 부두만 walkRects 로 다시 연다).
+   ============================================================ */
+const POND = {
+  cx: 69.5 * T, cy: 20.6 * T,          /* 연못 가운데 (px) */
+  rx: 7.2 * T, ry: 5.5 * T,
+  dock: { x: 1088, y: 374, w: 48, h: 88 },   /* 나무 부두 (px) */
+  cast: { x: 1112, y: 338 },                  /* 찌가 떨어지는 물 위 자리 */
+  stand: { tx: 69, ty: 24.4 },                /* 낚시하는 자리 (부두 끝) */
+  sign: { x: 1050, y: 452 },                  /* 낚시터 표지판 */
+};
+/* 0 = 물 밖, 1 = 물 한가운데 (음수면 그만큼 바깥) */
+function pondDepth(x, y) {
+  const dx = (x - POND.cx) / POND.rx, dy = (y - POND.cy) / POND.ry;
+  return 1 - Math.sqrt(dx * dx + dy * dy);
+}
+const POND_LILY = [
+  { a: -0.9, r: 0.62, s: 1.0 }, { a: 0.35, r: 0.78, s: 0.85 },
+  { a: 2.35, r: 0.55, s: 0.95 }, { a: 3.5, r: 0.80, s: 0.75 },
+  { a: 1.25, r: 0.9, s: 0.8 }, { a: -2.2, r: 0.86, s: 0.9 },
+];
+function pondLilyPos(l) {
+  return { x: POND.cx + Math.cos(l.a) * POND.rx * l.r, y: POND.cy + Math.sin(l.a) * POND.ry * l.r };
+}
+/* 물 + 모래톱 + 연못가 소품 — 충돌용 판은 GAME_PROPS_PASS 에서만 따로 찍는다 */
+function paintPond(c) {
+  const x0 = POND.cx - POND.rx - 40, x1 = POND.cx + POND.rx + 40;
+  const y0 = POND.cy - POND.ry - 40, y1 = POND.cy + POND.ry + 40;
+  const U = 4;
+  if (GAME_PROPS_PASS) {
+    /* 충돌: 물은 걸을 수 없다 (모래톱은 걸을 수 있다) */
+    for (let y = y0; y < y1; y += U) for (let x = x0; x < x1; x += U) {
+      if (pondDepth(x + U / 2, y + U / 2) > 0) px(c, x, y, U, U, '#16323c');
+    }
+    return;
+  }
+  /* 물가 모래톱 */
+  for (let y = y0; y < y1; y += U) for (let x = x0; x < x1; x += U) {
+    const d = pondDepth(x + U / 2, y + U / 2);
+    if (d > 0.02 || d < -0.13) continue;
+    const r = h2((x / 4) | 0, (y / 4) | 0);
+    px(c, x, y, U, U, d > -0.04 ? '#e6d6a8' : (r > 0.55 ? '#ddca98' : '#d4bf8c'));
+  }
+  /* 물 — 가장자리 얕은 물 → 가운데 깊은 물 */
+  for (let y = y0; y < y1; y += U) for (let x = x0; x < x1; x += U) {
+    const d = pondDepth(x + U / 2, y + U / 2);
+    if (d <= 0.02) continue;
+    const r = h2(((x / 4) | 0) + 19, ((y / 4) | 0) + 7);
+    let col = '#4f9ec2';
+    if (d < 0.16) col = '#a9dcee';
+    else if (d < 0.42) col = '#7cc6e0';
+    else if (d < 0.70) col = '#63b3d6';
+    px(c, x, y, U, U, col);
+    if (d > 0.24 && d < 0.9 && r > 0.88) px(c, x + 1, y + 1, 2, 1, '#8ed4e8');
+    if (d > 0.3 && r < 0.06) px(c, x + 1, y + 2, 2, 1, 'rgba(238,252,255,.55)');
+  }
+  /* 물 위 수련잎 */
+  for (const l of POND_LILY) {
+    const p = pondLilyPos(l), s = l.s;
+    c.save();
+    c.fillStyle = 'rgba(30,80,70,.18)';
+    c.beginPath(); c.ellipse(p.x, p.y + 3, 13 * s, 5 * s, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(p.x, p.y, 12 * s, 7 * s, 0, 0, Math.PI * 2);
+    c.fillStyle = '#4f9b58'; c.fill();
+    c.beginPath(); c.ellipse(p.x - 1, p.y - 1, 9 * s, 5 * s, 0, 0, Math.PI * 2);
+    c.fillStyle = '#62b268'; c.fill();
+    /* 잎의 갈라진 틈 */
+    c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + 12 * s, p.y - 6 * s);
+    c.lineTo(p.x + 12 * s, p.y + 1 * s); c.closePath();
+    c.fillStyle = '#7cc6e0'; c.fill();
+    c.restore();
+    if (l.s > 0.85) {   /* 분홍 수련꽃 한 송이 */
+      px(c, p.x - 2, p.y - 8, 5, 5, '#ffc2de');
+      px(c, p.x - 3, p.y - 6, 7, 3, '#ff9ccb');
+      px(c, p.x - 1, p.y - 10, 3, 3, '#ffe3f0');
+    }
+  }
+  /* 연못가 돌·갈대 */
+  const stones = [[-1.02, -0.3], [-0.86, 0.62], [-0.2, 1.02], [0.72, 0.94], [1.02, 0.28], [0.94, -0.52], [0.3, -1.0], [-0.55, -0.94]];
+  stones.forEach((s2, i) => {
+    const sx = POND.cx + s2[0] * POND.rx, sy = POND.cy + s2[1] * POND.ry;
+    const w2 = 8 + (i % 3) * 3, h2b = 5 + (i % 2) * 2;
+    px(c, sx - w2 / 2, sy - h2b / 2, w2, h2b, '#a9a2b8');
+    px(c, sx - w2 / 2, sy - h2b / 2, w2, 1, '#c6c0d2');
+    px(c, sx - w2 / 2 + 1, sy + h2b / 2 - 1, w2 - 2, 1, '#8a8398');
+  });
+}
+/* 연못가에 서는 것들 (부두·표지판·양동이·나무·꽃) — 충돌용 판에도 함께 찍힌다 */
+function paintPondProps(c) {
+  const D = POND.dock;
+  /* 물 위 그림자 */
+  px(c, D.x - 3, D.y + 5, D.w + 6, D.h - 6, 'rgba(20,58,74,.22)');
+  /* 부두 판자 — 틈새는 어두운 나무색으로 깔아 물이 비치지 않게 */
+  px(c, D.x, D.y, D.w, D.h, '#7a5430');
+  for (let i = 0; i < D.h; i += 8) {
+    const hh = Math.min(7, D.h - i);
+    px(c, D.x, D.y + i, D.w, hh, (i % 16 === 0) ? '#bd8e58' : '#b1834e');
+    px(c, D.x, D.y + i, D.w, 1, '#d8ad74');
+    px(c, D.x, D.y + i + hh - 1, D.w, 1, '#8c6238');
+    for (let j = 0; j < 2; j++) {
+      const gx = D.x + 6 + ((j * 17 + i * 7) % (D.w - 14));
+      px(c, gx, D.y + i + 3, 5, 1, 'rgba(120,82,44,.45)');
+    }
+    /* 못 머리 두 개 */
+    px(c, D.x + 4, D.y + i + 2, 1, 1, '#6d4d2c');
+    px(c, D.x + D.w - 5, D.y + i + 2, 1, 1, '#6d4d2c');
+  }
+  /* 양옆 기둥 (물속 그림자까지) */
+  for (let i = 4; i < D.h; i += 22) {
+    px(c, D.x - 4, D.y + i, 4, 6, '#7d5730');
+    px(c, D.x + D.w, D.y + i, 4, 6, '#7d5730');
+    px(c, D.x - 4, D.y + i, 1, 6, '#a67a48');
+    px(c, D.x + D.w, D.y + i, 1, 6, '#a67a48');
+  }
+  /* 부두 끝 작은 난간 두 기둥 + 밧줄 */
+  px(c, D.x + 1, D.y - 2, 3, 12, '#8a6244');
+  px(c, D.x + D.w - 4, D.y - 2, 3, 12, '#8a6244');
+  for (let i = 0; i < 10; i++) px(c, D.x + 4 + i * 4, D.y + 1 + Math.round(Math.sin(i / 2) * 1.5), 4, 1, '#d8c39a');
+  /* 갈대 (물가) */
+  for (const r of [[-0.92, 0.34], [-0.72, -0.66], [0.66, -0.74], [0.9, 0.5]]) {
+    const bx = POND.cx + r[0] * POND.rx, by = POND.cy + r[1] * POND.ry;
+    for (let k = 0; k < 4; k++) {
+      const hx = bx + (k - 1.5) * 4, hy = by - 12 - (k % 2) * 7;
+      px(c, hx, hy, 1, by - hy, '#5d8a4a');
+      px(c, hx, hy - 3, 2, 4, k % 2 ? '#a97a44' : '#8f6236');
+    }
+  }
+  /* 낚시터 표지판 — 크림 판에 진한 글씨 */
+  const S2 = POND.sign;
+  px(c, S2.x + 12, S2.y - 17, 4, 19, '#8a6244');
+  px(c, S2.x + 12, S2.y - 17, 1, 19, '#a67c56');
+  px(c, S2.x - 11, S2.y - 35, 50, 22, '#8c6238');
+  px(c, S2.x - 9, S2.y - 33, 46, 18, '#f0e2c0');
+  px(c, S2.x - 9, S2.y - 33, 46, 1, '#fff6dc');
+  px(c, S2.x - 9, S2.y - 16, 46, 1, '#c9b38a');
+  signText(c, '낚시터', S2.x + 14, S2.y - 20, '#4a3520', 8);
+  /* 물고기 양동이 (부두 오른쪽 물가) */
+  const BX = D.x + D.w + 18, BY = D.y + D.h - 12;
+  c.save();
+  c.fillStyle = 'rgba(30,50,60,.20)';
+  c.beginPath(); c.ellipse(BX + 8, BY + 1, 9, 3, 0, 0, Math.PI * 2); c.fill();
+  px(c, BX, BY - 13, 16, 13, '#8fa6b6');
+  px(c, BX, BY - 13, 16, 1, '#c2d6e2');
+  px(c, BX + 1, BY - 3, 14, 2, '#6f8b9c');
+  px(c, BX + 2, BY - 11, 4, 4, '#7fd3ea');
+  px(c, BX + 9, BY - 10, 3, 2, '#9fe1f2');
+  c.strokeStyle = '#9fb4c2'; c.lineWidth = 1;
+  c.beginPath(); c.arc(BX + 8, BY - 13, 6, Math.PI, 0); c.stroke();
+  c.restore();
+  /* 연못가 콘나무들 */
+  for (const t2 of [[62.6, 16.0, 1], [76.2, 16.4, 1], [77.2, 24.2, 0.85], [61.6, 24.6, 0.85], [73.8, 28.2, 0.8], [64.2, 29.4, 0.7]]) {
+    villageTree(c, t2[0], t2[1], t2[2]);
+  }
+  /* 연못가 꽃밭 */
+  flowerBed(c, 62.0, 27.8, 2);
+  flowerBed(c, 73.4, 26.6, 2);
+  /* 부두로 이어지는 딛돌 */
+  for (let i = 0; i < 3; i++) {
+    px(c, D.x + 14 + i * 6, D.y + D.h + 1 + i * 3, 20, 4, i % 2 ? '#cfc3a6' : '#c6b998');
+  }
+}
+/* 연못 위에서 살아 움직이는 것들 (매 프레임 · 가벼운 그림만) */
+function drawPondLive(c, t) {
+  if (state.scene !== 'plaza') return;
+  /* 잔물결 세 고리 */
+  for (let i = 0; i < 4; i++) {
+    const ph = ((t * 0.22 + i * 0.26) % 1);
+    const a = i * 1.7 + 0.6;
+    const x = POND.cx + Math.cos(a) * POND.rx * 0.55, y = POND.cy + Math.sin(a) * POND.ry * 0.55;
+    c.strokeStyle = 'rgba(232,250,255,' + (0.42 * (1 - ph)).toFixed(3) + ')';
+    c.lineWidth = 1;
+    c.beginPath(); c.ellipse(x, y, 3 + ph * 17, (3 + ph * 17) * 0.46, 0, 0, Math.PI * 2); c.stroke();
+  }
+  /* 물밑을 지나는 물고기 그림자 */
+  for (let i = 0; i < 3; i++) {
+    const a = t * (0.34 + i * 0.07) + i * 2.2;
+    const x = POND.cx + Math.cos(a) * POND.rx * (0.34 + i * 0.14);
+    const y = POND.cy + Math.sin(a * 1.3 + i) * POND.ry * (0.3 + i * 0.12);
+    c.globalAlpha = 0.26;
+    px(c, x, y, 6, 2, '#22596f');
+    px(c, x - 2, y - 1, 2, 3, '#22596f');
+    c.globalAlpha = 1;
+  }
+  /* 둥둥 떠다니는 오리 한 마리 */
+  const da = t * 0.13;
+  const dx = POND.cx + Math.cos(da) * POND.rx * 0.52, dy = POND.cy + Math.sin(da * 1.1) * POND.ry * 0.42;
+  const dflip = Math.cos(da) > 0 ? 1 : -1;
+  const bobY = Math.sin(t * 1.6) * 0.8;
+  c.save();
+  c.translate(dx, dy + bobY);
+  c.scale(dflip, 1);
+  px(c, -6, -4, 12, 5, '#fdfbf2');       /* 몸 */
+  px(c, -6, -4, 12, 1, '#ffffff');
+  px(c, -7, -3, 2, 3, '#e8e4d6');
+  px(c, 2, -8, 4, 4, '#fdfbf2');         /* 머리 */
+  px(c, 5, -6, 3, 2, '#f0a13c');         /* 부리 */
+  px(c, 3, -7, 1, 1, '#3a3328');         /* 눈 */
+  px(c, -5, -5, 3, 2, '#ece6d4');        /* 날개 */
+  c.restore();
+  c.strokeStyle = 'rgba(226,246,255,.5)'; c.lineWidth = 1;
+  c.beginPath(); c.ellipse(dx, dy + 2, 11, 4, 0, 0, Math.PI * 2); c.stroke();
 }
 
 /* leafy tree — trunk + volumetric canopy */
@@ -6931,9 +7199,14 @@ const plaza = makeScene({
      옆 칸으로 밀려났다. walkRects 는 그림에서 빠낸 충돌을 다시 걷어 준다. */
   walkRects: (() => {
     const b = (typeof BUILDING_BY_SCENE !== 'undefined') ? BUILDING_BY_SCENE.cafe : null;
-    if (!b) return [];
-    const apron = [(b.x + 2) * T, (b.y + b.h) * T, (b.w - 4) * T, T];
-    return [apron];
+    const out = [];
+    if (b) {
+      const apron = [(b.x + 2) * T, (b.y + b.h) * T, (b.w - 4) * T, T];
+      out.push(apron);
+    }
+    /* v27.57 — 연못 나무 부두는 물 위를 걷는 길: 판자 자리를 다시 연다 */
+    out.push([POND.dock.x + 1, POND.dock.y, POND.dock.w - 2, POND.dock.h]);
+    return out;
   })(),
   paint(c, S) {
     baseShell(S, 'plaza', floorVillage);
@@ -6950,6 +7223,9 @@ const plaza = makeScene({
 
     /* ---------- roads ---------- */
     for (const [rx, ry, rw, rh] of VILLAGE_PLAN.roads) dirtRoad(c, rx, ry, rw, rh);
+
+    /* ---------- v27.57 — 🎣 마을 연못 · 낚시터 (오른쪽 들판) ---------- */
+    paintPond(c);
 
     /* ---------- plaza furniture ---------- */
     /* v27.10 — 표지판은 낮은 소품: 걸으면 막히지만 점프하면 넘어간다 */
@@ -7014,6 +7290,9 @@ const plaza = makeScene({
       S.block(tx | 0, ty | 0, 1, 1);
     }
 
+    /* ---------- v27.57 — 연못가 부두·표지판·나무·꽃 ---------- */
+    paintPondProps(c);
+
     /* ---------- activity buildings ---------- */
     for (const b of BUILDINGS) {
       if (b.kind === 'home') continue;             /* drawn with the housing district */
@@ -7058,7 +7337,9 @@ const plaza = makeScene({
     }
     /* fences + lamps along the housing streets */
     for (const tx of [2]) fenceRun(c, tx, 37, 1, 4);
-    for (const tx of [59]) fenceRun(c, tx, 37, 1, 4);
+    /* v27.57 — 동쪽 울타리는 마을이 넓어지며 집터 세 줄 옆으로 나눠 세운다
+       (예전엔 맵 끝을 막는 한 줄이라 들판 가운데 혼자 서 있었다) */
+    for (const ty of [37, 46, 55]) fenceRun(c, 59, ty, 1, 4);
     for (const [lx, ly] of [[10, 43.6], [18, 43.6], [44, 43.6], [52, 43.6], [10, 52.6], [18, 52.6], [44, 52.6], [52, 52.6]]) {
       sprLamp(c, lx * T, ly * T);
       circ(c, (lx + 0.5) * T, (ly + 0.4) * T, 26, 'rgba(255,214,120,.06)');
@@ -7075,6 +7356,9 @@ const plaza = makeScene({
     finishShell(c, S);
   },
   interacts: [
+    /* v27.57 — 🎣 연못 부두 끝: 찌를 던지는 자리 · 표지판: 낚시 도감 */
+    { id: 'fish-spot', x: 68, y: 23.0, w: 3, h: 2.8, name: '🎣 낚시하기', act: 'fishing', reach: 30 },
+    { id: 'fish-book', x: 65.4, y: 26.9, w: 2.2, h: 1.8, name: '🐟 낚시 도감', act: 'fishbook', reach: 26 },
     /* v20: 안내 표지판은 그림만 남기고 상호작용은 없앴다 (벤치를 누르려다
        표지판이 먼저 잡히던 문제 — 다롱 님 요청) */
     /* v24.3: 마을게시판은 구조물 자체를 없앴다 (다롱 님 요청) */
@@ -15943,7 +16227,7 @@ function nearestInteract() {
       const hb = BUILDING_BY_SCENE.home;
       /* v27.48 — 화분을 먼저 넣는다: 두 줄 화분 위에 서면 화분이 집 문보다 먼저 잡힌다 */
       const gp = Garden.villageInteracts(); if (gp.length) all.push.apply(all, gp);
-      all.push({ id: 'home-door', x: hb.x + hb.w / 2 - 1.4, y: hb.y + hb.h - 0.6, w: 2.8, h: 1.6,
+      all.push({ id: 'home-door', x: hb.x + hb.w / 2 - 1.4, y: hb.y + hb.h - 0.6, w: 2.8, h: 2.4,
         name: '🏠 내 미니룸', act: 'yard-room', reach: 34 });
     } catch (e) { }
   }
@@ -15978,6 +16262,18 @@ function hidePrompt() { const p = document.getElementById('prompt'); if (p) p.cl
 function updatePrompt() {
   const p = document.getElementById('prompt');
   if (!p) return;
+  /* v27.57 — 🎣 낚시 중에는 발 아래 안내가 낚시 상태를 따라간다 */
+  if (typeof Fishing !== 'undefined' && Fishing.active()) {
+    const nameEl2 = document.getElementById('promptName');
+    const label2 = Fishing.promptText();
+    if (nameEl2 && nameEl2.textContent !== label2) nameEl2.textContent = label2;
+    const keyEl2 = document.getElementById('promptKey');
+    if (keyEl2) keyEl2.textContent = 'A';
+    p.classList.toggle('fish-bite', Fishing.biting());
+    p.classList.add('show');
+    return;
+  }
+  p.classList.remove('fish-bite');
   const card = document.getElementById('enterCard');
   const bld = (typeof nearBuilding === 'function') ? nearBuilding() : null;
   if (bld && state.entered && !state.decoMode && !state.modal && !state.traveling && !RH.open && !player.sitting) {
@@ -16043,6 +16339,8 @@ function placeFootUi() {
 function doAction() {
   if (state.modal || state.traveling || RH.open || !state.entered) return;
   if (state.decoMode) { toggleDeco(false); return; }
+  /* v27.57 — 낚시 중에는 액션 버튼이 '찌 던지기 / 당기기'가 된다 */
+  if (typeof Fishing !== 'undefined' && Fishing.active()) { Fishing.tap(); return; }
   if (typeof Busk !== 'undefined' && Busk.sheet) { Busk.stop(); return; }
   if (player.sitting) { standUp(); return; }
   const bld = (typeof nearBuilding === 'function') ? nearBuilding() : null;
@@ -16801,6 +17099,8 @@ function render(t, dt) {
   try { drawHouseSparkles(ctx, t); } catch (e) { }
 
   drawFountain(ctx, t);
+  /* v27.57 — 연못의 잔물결·물고기 그림자·오리 */
+  try { drawPondLive(ctx, t); } catch (e) { }
   drawConcertLights(ctx, t);
   drawCinemaScreen(ctx, t);
   drawArcadeScreens(ctx, t);
@@ -16952,6 +17252,9 @@ function render(t, dt) {
   }
   list.sort((a, b) => a.y - b.y);
   for (const e of list) e.draw();
+
+  /* v27.57 — 🎣 낚싯대·찌·입질 카드 (캐릭터·펫 위에 그린다) */
+  if (typeof Fishing !== 'undefined') { try { Fishing.draw(ctx, t); } catch (e) { } }
 
   // effects
   for (const e of state.effects) {
@@ -17421,6 +17724,8 @@ function loop(now) {
   if (typeof NetPlay !== 'undefined') NetPlay.update(dt);
   /* v27.48 — 🐾 펫은 주인 발치를 졸졸 따라온다 */
   if (typeof Pet !== 'undefined') { try { Pet.update(dt); } catch (e) { } }
+  /* v27.57 — 🎣 낚시 상태(찌 던지기 · 입질 · 당기기) */
+  if (typeof Fishing !== 'undefined') { try { Fishing.update(dt); Fishing.zoneTick(); } catch (e) { } }
   render(elapsed, dt);
   drawMini();
   updatePrompt();
@@ -22709,6 +23014,8 @@ const MiniRoom = {
       badge: state.badge || '',
       /* v27.48 — 데리고 다니는 펫 (다른 폰·친구 마당에서도 같이 보이게) */
       pet: (typeof Pet !== 'undefined' && Pet.has()) ? Pet.keyOf() : '',
+      /* v27.57 — 🎣 낚시 도감도 방 줄에 함께 (다른 폰에서도 이어짐) */
+      fish: (typeof Fishing !== 'undefined') ? Fishing.payload() : null,
     };
   },
 
@@ -24246,7 +24553,14 @@ const Garden = {
      v27.42 — 이웃 집터가 5칸(80px)으로 돌아가 화분이 집 폭을 넘지 않게
      아담하게(0.70배 · 20px 간격) 놓는다. 내 집(7칸=112px)은 0.85배로 좀 더 넉넉하게. */
   /* ---------- v27.48 — 마을 집 앞 화분 4·6·8칸 자리 ----------
-     4칸은 한 줄, 6칸·8칸은 앞뒤 두 줄(3+3 / 4+4)로 집 폭 안에 깔끔하게. */
+     4칸은 한 줄, 6칸·8칸은 앞뒤 두 줄(3+3 / 4+4)로 집 폭 안에 깔끔하게.
+     v27.57 — 다롱 님(#14124): "화분 8개 하니까 미니룸과 화분 사이 이동하는게
+     불편해 두줄 되었을 때 간격 조정해줘".
+     두 줄은 이제 **문 앞 가운데를 통째로 비우고 양열으로 나눠** 놓는다.
+     · 가운데 통로(집 문 앞)는 폭 2칸 가까이 남아 미니룸과 화분 사이를
+       자유롭게 드나들 수 있다 (예전엔 문 정면을 화분이 막고 있었다)
+     · 두 줄 사이도 26px 로 벌리고, 안쪽·바깥쪽 칸 간격도 집 폭에 맞춰
+       넓혀(frontY와 잎사귀) 화분끼리 붙지 않는다. 좌우 대칭은 그대로. */
   villageSpots(centerX, frontY, plotW, count) {
     const w = plotW || (T * PLOT_W);
     const wide = w >= 100;
@@ -24258,24 +24572,31 @@ const Garden = {
       for (let i = 0; i < n; i++) out.push({ cx: centerX + off[i], cy: frontY, k: k, row: 'one' });
       return out;
     }
-    const per = n === 6 ? 3 : 4;                 /* 6칸 3+3 · 8칸 4+4 */
-    const gap = wide ? 30 : 22;
-    const k2 = k * 0.90;                         /* 두 줄일 때는 조금 작게 */
-    for (let i = 0; i < per; i++) {              /* 뒤줄(먼저 그려져 뒤에 선다) */
-      out.push({ cx: centerX + (i - (per - 1) / 2) * gap, cy: frontY - 20, k: k2, row: 'back' });
-    }
-    const rest = n - per;
-    for (let i = 0; i < rest; i++) {             /* 앞줄 */
-      out.push({ cx: centerX + (i - (rest - 1) / 2) * gap, cy: frontY + 1, k: k2, row: 'front' });
-    }
+    /* 두 줄: 뒤줄은 집에 바싹, 앞줄은 길가에 — 둘 다 문 앞을 비운다 */
+    const hw = w / 2;
+    const inner = Math.round(Math.min(31, hw * 0.54));     /* 통로 양열 첫 칸 */
+    const outer = Math.round(Math.min(53, hw * 0.95));     /* 통로에서 먼 칸 */
+    const k2 = k * 0.90;                                   /* 두 줄일 때는 조금 작게 */
+    const slotsX = [-outer, -inner, inner, outer];
+    const backY = frontY - 26, frontY2 = frontY + 2;
+    const frontN = n - 4;                                  /* 6칸 → 2 · 8칸 → 4 */
+    for (let i = 0; i < 4; i++) out.push({ cx: centerX + slotsX[i], cy: backY, k: k2, row: 'back' });
+    const fslots = frontN <= 2 ? [-inner, inner] : slotsX;
+    for (let i = 0; i < frontN; i++) out.push({ cx: centerX + fslots[i], cy: frontY2, k: k2, row: 'front' });
     return out;
   },
   houseFront(b) { return { cx: (b.x + b.w / 2) * T, cy: (b.y + b.h) * T + 40, w: b.w * T }; },
   plotFront(p) { return { cx: (p.tx + p.w / 2) * T, cy: (p.ty + p.h) * T + 40, w: p.w * T }; },
-  /* v27.48 — 자동 스프링클러 자리: 화분 줄 오른 끝 옆 */
+  /* v27.48 — 자동 스프링클러 자리: 화분 줄 오른 끝 옆
+     v27.57 — 두 줄이면 바깥 칸보다 더 오른쪽(좌우 대칭 유지) */
   sprinklerSpot(centerX, frontY, plotW, count) {
     const w = plotW || (T * PLOT_W);
     const k = (w >= 100) ? 0.85 : 0.70;
+    const n = Math.max(4, Math.min(GARDEN_MAX, (count | 0) || 4));
+    if (n > 4) {
+      const outer = Math.round(Math.min(53, (w / 2) * 0.95));
+      return { x: centerX + outer + 15, y: frontY + 2, k: k * 0.9 };
+    }
     const half = (w >= 100) ? 52 : 38;
     return { x: centerX + half + 5, y: frontY + 2, k: k * 0.9 };
   },
@@ -26711,6 +27032,9 @@ function runInteract(it) {
     }
     case 'garden-pot': if (typeof GardenUI !== 'undefined') GardenUI.tapPot(it.pot | 0); break;
     case 'garden-log': if (typeof GardenUI !== 'undefined') GardenUI.openLog(); break;
+    /* v27.57 — 🎣 마을 연못 낚시 */
+    case 'fishing': if (typeof Fishing !== 'undefined') Fishing.tap(); break;
+    case 'fishbook': if (typeof Fishing !== 'undefined') Fishing.openBook(); break;
     case 'seat': sitDown(it.seat); break;
     default: break;
   }
@@ -26900,6 +27224,21 @@ function openWorldMap() {
     });
     box.appendChild(b);
   }
+  /* v27.57 — 🎣 마을 연못 (같은 마을 안의 자리 · 부두 끝으로 이동) */
+  if (typeof POND !== 'undefined') {
+    const bp = document.createElement('button');
+    bp.className = 'wm-item';
+    bp.innerHTML = '<div class="wm-ic">🎣</div>' +
+      '<div><div class="wm-n">마을 연못</div><div class="wm-s">FISHING POND</div>' +
+      '<div class="wm-d">오른쪽 들판 · 부두 끝에서 찌를 던지면 물고기·음표·일렉기타</div></div>' +
+      '<div class="wm-go">이동 →</div>';
+    bindTap(bp, () => {
+      closeModal();
+      const sp = (typeof findFreeTile === 'function') ? findFreeTile(POND.stand.tx, POND.stand.ty, 'plaza') : null;
+      travel('plaza', sp ? { tx: sp.tx, ty: sp.ty, dir: 'up' } : { tx: POND.stand.tx, ty: POND.stand.ty, dir: 'up' });
+    });
+    box.appendChild(bp);
+  }
   const now = $('wmNow');
   if (now) now.innerHTML = '📍 현재 위치 · <b>' + SCENES[state.scene].name + '</b>';
   openModal('worldmapModal');
@@ -26911,6 +27250,14 @@ let WM_GEOM = null;            /* 지도 그림의 타일→px 변환 (터치 �
 /* 지도 그림을 눌렀을 때 — 내 집·집터 구역이면 내 앞마당, 건물이면 그 씬으로 */
 function worldDiagramTarget(tx, ty) {
   if (tx < 0 || ty < 0 || tx > VIL_W || ty > VIL_H) return null;
+  /* v27.57 — 🎣 마을 연못(물·모래톱)과 부두를 누르면 그 자리로 */
+  if (typeof POND !== 'undefined') {
+    const dx = (tx - POND.cx / T) / (POND.rx / T), dy = (ty - POND.cy / T) / (POND.ry / T);
+    if (dx * dx + dy * dy <= 1.3) return { scene: 'pond' };
+    const d0 = POND.dock;
+    if (tx >= d0.x / T - 0.5 && tx <= (d0.x + d0.w) / T + 0.5 &&
+        ty >= d0.y / T - 0.5 && ty <= (d0.y + d0.h) / T + 1) return { scene: 'pond' };
+  }
   if (typeof HOME_PLOTS !== 'undefined') {
     const hp = HOME_PLOTS.find(p => p.mine);
     if (hp && tx >= hp.tx - 1 && tx <= hp.tx + hp.w + 1 && ty >= hp.ty - 2 && ty <= hp.ty + hp.h + 2) {
@@ -26929,6 +27276,12 @@ function worldDiagramTarget(tx, ty) {
 function worldDiagramGo(scene) {
   if (scene === state.scene) { toast('지금 여기 있어요'); return false; }
   closeModal();
+  /* v27.57 — 🎣 연못은 같은 마을 안의 자리 → 부두 끝으로 데려다 준다 */
+  if (scene === 'pond') {
+    const sp = (typeof findFreeTile === 'function') ? findFreeTile(POND.stand.tx, POND.stand.ty, 'plaza') : null;
+    travel('plaza', sp ? { tx: sp.tx, ty: sp.ty, dir: 'up' } : { tx: POND.stand.tx, ty: POND.stand.ty, dir: 'up' });
+    return true;
+  }
   /* v27.41 — 앞마당은 별도 씬이 아니라 마을 내 집 앞 → 그 자리로 데려다 준다 */
   if (scene === 'home' || scene === 'yard-zone') {
     const sp = (typeof homeDoorFront === 'function') ? homeDoorFront() : null;
@@ -26987,6 +27340,10 @@ function drawWorldDiagram() {
   };
   tag('🧭 활동 구역 · ACTIVITY', X(1), Y(0) - 21, 'rgba(59,51,40,.82)', '#fdf6e2');
   tag('🏡 집터 구역 · HOMES', X(1), Y(VH) + 4, 'rgba(59,51,40,.72)', '#fdf6e2');
+  /* v27.57 — 🎣 마을 연못 */
+  if (typeof POND !== 'undefined') {
+    tag('🎣 연못 낚시터', X(POND.cx / T - 6.6), Y(POND.cy / T - POND.ry / T - 2.3), 'rgba(46,96,120,.88)', '#eafaff');
+  }
   c.strokeStyle = 'rgba(90,74,52,.34)';
   c.setLineDash([4, 4]); c.lineWidth = 1;
   c.beginPath(); c.moveTo(X(0), Y(VILLAGE_PLAN.zoneSplit)); c.lineTo(X(VW), Y(VILLAGE_PLAN.zoneSplit)); c.stroke();
@@ -28758,6 +29115,9 @@ function wireUi() {
   /* v17: sitting shows a [일어나기] card — always get up without hunting for [액션] */
   bindTap($('sitStand'), () => { if (player.sitting) standUp(); });
   bindTap($('sheetClose'), closeModal);
+  /* v27.57 — 🎣 낚시 도감 닫기 */
+  bindTap($('fishClose'), closeModal);
+  if ($('fishModal') && typeof overlayCloses === 'function') overlayCloses('fishModal');
   bindTap($('sheetPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openSheetBook(); });
   bindTap($('cinemaBtn'), () => { if (state.scene === 'cinema') openCinema(); });
   bindTap($('concertBtn'), () => {
@@ -29535,6 +29895,7 @@ const ACCT_KEYS = [
   'pixelmusic.deco.v2',       /* 방 꾸미기 도구 상태 */
   'pixelmusic.sheets.v1',     /* 찾은 악보 */
   'pixelmusic.garden.v1',     /* v27.37 — 앞마당 화분 4칸 (작물·심은 시각·물 준 기록) */
+  'pixelmusic.fishing.v1',    /* v27.57 — 🎣 연못 낚시 도감 (5종 마릿수) */
   'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
   'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
 ];
@@ -30637,6 +30998,375 @@ const Cafe = {
   drawMorph(c, x, y, id, t) { cafeMorphArt(c, x, y, id, CHAR_U, t); },
 };
 
+/* ============================================================
+   v27.57 — 🎣 마을 연못 낚시 · 도감
+   다롱 님(#14089 "낚시랑 피크찾기" · #14102 "일반 물고기 3가지(10리프)
+   음표(50리프) 일렉기타(100리프)")
+   · 부두 끝에서 [액션] → 찌를 던진다 (포물선으로 날아가 물에 톡)
+   · 1.05~3.3초 뒤 입질 — 찌가 흔들리고 머리 위에 ! 카드, 0.95초 안에 [액션]
+   · 잡으면 그 자리에서 addRiff · 도감(localStorage + 계정 저장 + 방 avatar.fish)
+   ============================================================ */
+const FISH_KEY = 'pixelmusic.fishing.v1';
+const FISH_BITE_MIN = 1.05, FISH_BITE_MAX = 3.30, FISH_WINDOW = 0.95;
+const FISH_ART = {
+  piri: { o: '#57697c', B: '#e4edf4', b: '#bccbd8', f: '#f8fcff', e: '#26323c', t: '#cad8e4' },
+  gold: { o: '#8a4a1e', B: '#ffa04a', b: '#ea7628', f: '#ffd08a', e: '#3a1c0c', t: '#ffb45e' },
+  sora: { o: '#24566e', B: '#8fd0ee', b: '#5aa8d0', f: '#cbeeff', e: '#20323c', t: '#7cc4e6' },
+};
+const FISH_ITEMS = [
+  { id: 'piri', kind: 'fish', name: '은빛 피라미', riff: 10, w: 34, desc: '연못에서 가장 흔한 은빛 친구' },
+  { id: 'gold', kind: 'fish', name: '주황 금붕어', riff: 10, w: 28, desc: '햇살을 머금은 주황빛 꼬리' },
+  { id: 'sora', kind: 'fish', name: '파란 송사리', riff: 10, w: 26, desc: '등이 파랗게 빛나는 작은 물고기' },
+  { id: 'note', kind: 'note', name: '빛나는 음표', riff: 50, w: 9, desc: '물 위로 반짝 떠오른 ♪' },
+  { id: 'guitar', kind: 'guitar', name: '일렉기타', riff: 100, w: 3, desc: '누가 연못에 빠뜨린 미니 PRS' },
+];
+const FISH_BY_ID = {};
+FISH_ITEMS.forEach(it => FISH_BY_ID[it.id] = it);
+
+function fishNorm(raw) {
+  const out = { v: 1, at: 0, total: 0, counts: {} };
+  const src = (raw && typeof raw === 'object') ? raw : {};
+  const c = (src.counts && typeof src.counts === 'object') ? src.counts : {};
+  let total = 0;
+  FISH_ITEMS.forEach(it => {
+    const n = Math.max(0, Math.min(9999, c[it.id] | 0));
+    out.counts[it.id] = n;
+    total += n;
+  });
+  out.total = total;
+  out.at = Math.max(0, +src.at || 0);
+  return out;
+}
+
+/* 물고기 한 마리 — cx,cy = 몸 가운데(px), u = 도트 1칸 크기, flip = 오른쪽 보기 */
+function fishDraw(c, key, cx, cy, u, flip, t) {
+  const P = FISH_ART[key] || FISH_ART.piri;
+  const R = (gx, gy, gw, gh, col) => {
+    const X = Math.round(cx + (flip ? -(gx + gw) : gx) * u);
+    const Y = Math.round(cy + gy * u);
+    px(c, X, Y, Math.max(1, Math.round(gw * u)), Math.max(1, Math.round(gh * u)), col);
+  };
+  /* 꼬리 (오른쪽으로 퍼지는 부채) */
+  R(4.2, -1.2, 1.1, 2.4, P.o);
+  R(5.2, -2.2, 1.1, 4.4, P.o);
+  R(6.2, -2.9, 1.2, 5.8, P.o);
+  R(4.3, -0.8, 1.0, 1.6, P.t);
+  R(5.3, -1.8, 1.0, 3.6, P.t);
+  R(6.3, -2.5, 1.0, 5.0, P.t);
+  /* 등지느러미 */
+  R(-1.4, -4.1, 3.0, 1.2, P.o);
+  R(-1.1, -3.9, 2.4, 1.0, P.b);
+  /* 몸통 테두리 */
+  R(-4.0, -3.2, 8.0, 1.0, P.o);
+  R(-4.9, -2.2, 9.8, 1.0, P.o);
+  R(-5.2, -1.2, 10.4, 2.4, P.o);
+  R(-4.9, 1.2, 9.8, 1.0, P.o);
+  R(-4.0, 2.2, 8.0, 1.0, P.o);
+  /* 몸통 */
+  R(-3.3, -2.9, 6.6, 0.9, P.B);
+  R(-4.4, -2.0, 8.8, 0.9, P.B);
+  R(-4.7, -1.1, 9.4, 2.2, P.B);
+  R(-4.4, 1.1, 8.8, 0.9, P.b);
+  R(-3.3, 2.0, 6.6, 0.9, P.b);
+  R(-3.4, -2.3, 4.2, 0.7, P.f);      /* 등 하이라이트 */
+  R(-2.1, -1.4, 0.5, 2.6, P.b);      /* 아가미 */
+  R(-3.3, -1.0, 1.0, 1.0, P.e);      /* 눈 */
+  R(-3.1, -0.9, 0.4, 0.4, '#ffffff');
+}
+
+/* 도감 카드용 작은 그림 (레티나 2배 캔버스) */
+function fishIcon(key, w, h) {
+  const it = FISH_BY_ID[key];
+  if (!it) return null;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(w * 2); cv.height = Math.round(h * 2);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.scale(2, 2);
+  try {
+    if (it.kind === 'fish') {
+      fishDraw(c, key, w / 2 - 2, h / 2, Math.min(w / 16, h / 9.2), 0, 0);
+    } else if (it.kind === 'note') {
+      const g = c.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w * 0.42);
+      g.addColorStop(0, 'rgba(255,226,120,.55)'); g.addColorStop(1, 'rgba(255,226,120,0)');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      drawNoteGlyph(c, w / 2 - 4, h / 2 + 4, Math.min(w, h) * 0.62, '#ffd94a');
+    } else {
+      const s = Math.min(w, h) / 17;
+      c.save();
+      c.translate(w / 2 - 8 * s, h / 2 - 8 * s); c.scale(s, s);
+      if (typeof CLAW_BY_ID !== 'undefined' && CLAW_BY_ID.prop_guitar) CLAW_BY_ID.prop_guitar.draw(c);
+      c.restore();
+    }
+  } catch (e) { }
+  return cv;
+}
+
+const Fishing = {
+  st: 'idle', t: 0, wait: 0, fishT: 0, earlyT: 0, lastT: 0,
+  bob: { x: 0, y: 0 }, from: { x: 0, y: 0 },
+  fish: null, last: '', d: null, at: 0,
+
+  active() { return this.st !== 'idle'; },
+  biting() { return this.st === 'bite'; },
+  promptText() {
+    if (this.st === 'cast') return '🎣 찌를 던지는 중…';
+    if (this.st === 'wait') return (this.earlyT > 0 && this.lastT > 0) ? this.last : '🎣 입질을 기다려요…';
+    if (this.st === 'bite') return '❗ 지금 당겨요!';
+    if (this.st === 'catch') return this.lastT > 0 ? this.last : '🎉 잡았다!';
+    return '🎣 낚시';
+  },
+  say(msg) { this.last = msg; this.lastT = 2.2; },
+
+  /* ---------- 저장 ---------- */
+  load() {
+    if (this.d) return this.d;
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(FISH_KEY) || 'null'); } catch (e) { raw = null; }
+    this.d = fishNorm(raw);
+    return this.d;
+  },
+  save() {
+    this.d = fishNorm(this.d);
+    this.d.at = Date.now();
+    try { localStorage.setItem(FISH_KEY, JSON.stringify(this.d)); } catch (e) { }
+    /* 계정 자동 저장(ACCT_KEYS)이 이 키를 함께 올린다 · 방 줄에도 avatar.fish 로 남는다 */
+  },
+  payload() { const d = this.load(); return { v: 1, at: d.at || 0, total: d.total | 0, counts: d.counts }; },
+  count(id) { return this.load().counts[id] | 0; },
+  total() { return this.load().total | 0; },
+  got() { return FISH_ITEMS.filter(it => this.count(it.id) > 0).length; },
+  forceId: '',    /* 검수용 — 이 아이디만 나오게 고정 */
+  add(id) {
+    const d = this.load();
+    if (!d.counts[id]) d.counts[id] = 0;
+    d.counts[id] = Math.min(9999, d.counts[id] + 1);
+    d.total = (d.total | 0) + 1;
+    this.save();
+  },
+
+  /* ---------- 찌 던지기 · 당기기 ---------- */
+  nearWater() {
+    return state.scene === 'plaza' &&
+      Math.hypot(player.x - POND.cast.x, player.y - POND.cast.y) < 124;
+  },
+  start() {
+    if (player.sitting) return false;
+    if (!this.nearWater()) { toast('🎣 연못 부두 끝에서 낚싯대를 던져 보세요', 2200); sfxBlip(); return false; }
+    this.st = 'cast'; this.t = 0; this.fish = null; this.fishT = 0;
+    this.from = { x: player.x + 6, y: player.y - 30 };
+    this.bob = { x: this.from.x, y: this.from.y };
+    player.dir = 'up';
+    this.say('찌를 던졌어요!');
+    try { tone(520, 0.07, 'sine', 0.03, 0, 780); } catch (e) { }
+    return true;
+  },
+  tap() {
+    if (this.st === 'idle') return this.start();
+    if (this.st === 'cast' || this.st === 'wait') { this.tooEarly(); return false; }
+    if (this.st === 'bite') { this.catchIt(); return true; }
+    return false;
+  },
+  tooEarly() {
+    if (this.earlyT > 0) return;
+    this.earlyT = 1.5;
+    this.say('아직이에요… 찌를 가만히 지켜봐요');
+    try { tone(300, 0.07, 'triangle', 0.02, 0, 240); } catch (e) { }
+  },
+  cancel() { this.st = 'idle'; this.fish = null; },
+  zoneSeen: false,
+  /* 연못에 처음 들어서면 화면 가운데에 이름을 띄운다 (다른 구역처럼) */
+  zoneTick() {
+    if (state.scene !== 'plaza' || !state.entered) return;
+    const d = pondDepth(player.x, player.y);
+    if (d > -0.42 && !this.zoneSeen) {
+      this.zoneSeen = true;
+      try { announceZone({ name: '🎣 마을 연못', sub: 'FISHING POND' }); } catch (e) { }
+    } else if (d < -0.95 && this.zoneSeen) {
+      this.zoneSeen = false;
+    }
+  },
+  pick() {
+    if (this.forceId && FISH_BY_ID[this.forceId]) return FISH_BY_ID[this.forceId];
+    let r = Math.random() * 100, acc = 0;
+    for (const it of FISH_ITEMS) { acc += it.w; if (r < acc) return it; }
+    return FISH_ITEMS[0];
+  },
+  catchIt() {
+    const it = this.pick();
+    this.st = 'catch'; this.t = 0; this.fishT = 0; this.fish = it;
+    this.add(it.id);
+    addRiff(it.riff, true);
+    try { sfxCheer(); } catch (e) { }
+    try {
+      addNote(POND.cast.x - 10, POND.cast.y - 8, '+' + it.riff, '#ffe08a');
+      addSparkle(POND.cast.x, POND.cast.y - 4);
+    } catch (e) { }
+    const n = this.count(it.id);
+    this.say('🎉 ' + it.name + ' +' + it.riff + ' 리프');
+    toast('🎣 ' + it.name + ' 획득! +' + it.riff + ' 리프 · 도감 ' + this.got() + '/5' +
+      (n > 1 ? ' · ' + n + '마리째' : ''), 3000);
+  },
+
+  update(dt) {
+    if (this.lastT > 0) this.lastT -= dt;
+    if (this.earlyT > 0) this.earlyT -= dt;
+    if (this.st === 'idle') return;
+    this.t += dt;
+    if (state.scene !== 'plaza' || state.modal || state.traveling) { this.cancel(); return; }
+    if (this.st !== 'catch' && player.moving) { this.cancel(); return; }
+    if (this.st === 'cast') {
+      const k = Math.min(1, this.t / 0.42);
+      this.bob.x = this.from.x + (POND.cast.x - this.from.x) * k;
+      this.bob.y = this.from.y + (POND.cast.y - this.from.y) * k - Math.sin(k * Math.PI) * 26;
+      if (k >= 1) {
+        this.st = 'wait'; this.t = 0;
+        this.wait = FISH_BITE_MIN + Math.random() * (FISH_BITE_MAX - FISH_BITE_MIN);
+        try { noiseHit(0.14, 0.05, 0, 900); } catch (e) { }
+      }
+    } else if (this.st === 'wait') {
+      this.bob.x = POND.cast.x;
+      this.bob.y = POND.cast.y + Math.sin(this.t * 2.4) * 1.1;
+      if (this.t >= this.wait) {
+        this.st = 'bite'; this.t = 0;
+        this.say('❗ 지금 당겨요!');
+        try { tone(1046, 0.09, 'square', 0.035, 0); tone(1318, 0.1, 'square', 0.03, 0.1); } catch (e) { }
+      }
+    } else if (this.st === 'bite') {
+      this.bob.x = POND.cast.x;
+      this.bob.y = POND.cast.y + 3 + Math.sin(this.t * 26) * 1.6;
+      if (this.t >= FISH_WINDOW) {
+        this.cancel();
+        this.say('놓쳤어요… 다시 던져 보세요');
+        toast('😵 놓쳤어요! 입질이 지나갔어요 · 다시 던져 보세요', 2400);
+        try { tone(220, 0.16, 'triangle', 0.03, 0, 160); } catch (e) { }
+      }
+    } else if (this.st === 'catch') {
+      this.fishT += dt;
+      if (this.t > 1.35) { this.cancel(); }
+    }
+  },
+
+  /* ---------- 마을 위에 그리는 낚싯대 · 찌 · ! 카드 ---------- */
+  draw(c, t) {
+    if (this.st === 'idle' || state.scene !== 'plaza') return;
+    const bob = this.bob;
+    const hx = player.x + 7, hy = player.y - 13;
+    const tip = { x: hx + 8, y: hy - 18 };
+    c.save();
+    c.lineCap = 'round';
+    /* 낚싯대 */
+    c.strokeStyle = '#6b4a2e'; c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(hx, hy); c.lineTo(tip.x, tip.y); c.stroke();
+    c.strokeStyle = '#9a7448'; c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(hx, hy); c.lineTo(tip.x, tip.y); c.stroke();
+    /* 낚싯줄 */
+    if (this.st !== 'cast' || this.t > 0.08) {
+      c.strokeStyle = 'rgba(252,252,246,.8)'; c.lineWidth = 0.9;
+      c.beginPath();
+      c.moveTo(tip.x, tip.y);
+      c.quadraticCurveTo((tip.x + bob.x) / 2, (tip.y + bob.y) / 2 + 7, bob.x, bob.y - 2);
+      c.stroke();
+    }
+    /* 물결 고리 */
+    const rings = this.st === 'bite' ? 3 : (this.st === 'wait' ? 2 : 0);
+    for (let i = 0; i < rings; i++) {
+      const ph = ((t * 0.62 + i * 0.34) % 1);
+      c.strokeStyle = 'rgba(240,252,255,' + (0.5 * (1 - ph)).toFixed(3) + ')';
+      c.lineWidth = 1;
+      c.beginPath(); c.ellipse(bob.x, bob.y + 1, 3 + ph * 13, (3 + ph * 13) * 0.42, 0, 0, Math.PI * 2); c.stroke();
+    }
+    c.restore();
+    /* 잡힌 것 — 물에서 플레이어 쪽으로 폴짝 */
+    if (this.st === 'catch' && this.fish) {
+      const k = Math.min(1, this.fishT / 0.9);
+      const x1 = player.x + 6, y1 = player.y - 28;
+      const fx = bob.x + (x1 - bob.x) * k;
+      const fy = bob.y + (y1 - bob.y) * k - Math.sin(k * Math.PI) * 30;
+      c.save();
+      c.globalAlpha = Math.min(1, (1 - k) * 2 + 0.4);
+      this.drawItem(c, this.fish, fx, fy, t);
+      c.restore();
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(bob.x, bob.y - 2); c.lineTo(fx, fy); c.stroke();
+      return;
+    }
+    /* 찌 */
+    const bx = Math.round(bob.x), by = Math.round(bob.y);
+    px(c, bx - 1, by - 8, 1, 4, '#3a3328');
+    px(c, bx - 2, by - 5, 4, 3, '#e8503c');
+    px(c, bx - 2, by - 5, 4, 1, '#ff8a72');
+    px(c, bx - 2, by - 2, 4, 3, '#fdfbf2');
+    px(c, bx - 2, by + 1, 4, 1, '#8d8a80');
+    /* 입질 ! 카드 */
+    if (this.st === 'bite') {
+      const bounce = Math.sin(t * 16) * 1.8;
+      const cx2 = bob.x, cy2 = bob.y - 22 + bounce;
+      c.save();
+      px(c, cx2 - 13, cy2 - 11, 26, 17, 'rgba(40,30,16,.16)');
+      c.fillStyle = '#fdf7e4'; c.strokeStyle = '#c94a29'; c.lineWidth = 1.3;
+      c.beginPath();
+      if (c.roundRect) c.roundRect(cx2 - 13, cy2 - 13, 26, 17, 6); else c.rect(cx2 - 13, cy2 - 13, 26, 17);
+      c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(cx2 - 4, cy2 + 3); c.lineTo(cx2, cy2 + 9); c.lineTo(cx2 + 4, cy2 + 3);
+      c.closePath(); c.fillStyle = '#fdf7e4'; c.fill();
+      c.strokeStyle = '#c94a29'; c.beginPath();
+      c.moveTo(cx2 - 4, cy2 + 3); c.lineTo(cx2, cy2 + 9); c.lineTo(cx2 + 4, cy2 + 3); c.stroke();
+      signText(c, '!', cx2, cy2 - 1, '#c94a29', 14);
+      c.restore();
+    }
+  },
+  drawItem(c, it, x, y, t) {
+    if (it.kind === 'fish') { fishDraw(c, it.id, x, y, 1.5, 0, t); return; }
+    if (it.kind === 'note') {
+      const g = c.createRadialGradient(x, y, 1, x, y, 16);
+      g.addColorStop(0, 'rgba(255,232,140,.45)'); g.addColorStop(1, 'rgba(255,232,140,0)');
+      c.fillStyle = g; c.fillRect(x - 16, y - 16, 32, 32);
+      drawNoteGlyph(c, x, y + 6, 13, '#ffd94a');
+      return;
+    }
+    try {
+      const s = 1.35;
+      c.save(); c.translate(x - 8 * s, y - 8 * s); c.scale(s, s);
+      if (typeof CLAW_BY_ID !== 'undefined' && CLAW_BY_ID.prop_guitar) CLAW_BY_ID.prop_guitar.draw(c);
+      c.restore();
+    } catch (e) { }
+  },
+
+  /* ---------- 🐟 도감 창 ---------- */
+  openBook() {
+    this.renderBook();
+    openModal('fishModal');
+  },
+  renderBook() {
+    const list = $('fishList');
+    if (!list) return;
+    const tot = $('fishTotal');
+    if (tot) tot.textContent = this.total().toLocaleString('ko-KR');
+    list.innerHTML = '';
+    for (const it of FISH_ITEMS) {
+      const n = this.count(it.id);
+      const row = document.createElement('div');
+      row.className = 'fish-row' + (n > 0 ? ' got' : '');
+      const ic = document.createElement('div'); ic.className = 'fr-ic';
+      const cv = fishIcon(it.id, 36, 28);
+      if (cv) ic.appendChild(cv);
+      row.appendChild(ic);
+      const mid = document.createElement('div'); mid.className = 'fr-t';
+      mid.innerHTML = '<div class="fr-n">' + (n > 0 ? it.name : '???') + '</div>' +
+        '<div class="fr-s">' + (n > 0 ? it.desc : '아직 잡지 못했어요') + '</div>';
+      row.appendChild(mid);
+      const r = document.createElement('div'); r.className = 'fr-r'; r.textContent = it.riff + ' 리프';
+      row.appendChild(r);
+      const c2 = document.createElement('div'); c2.className = 'fr-c';
+      c2.textContent = n > 0 ? '×' + n : '—';
+      row.appendChild(c2);
+      list.appendChild(row);
+    }
+  },
+};
+
 /* ---------- boot ---------- */
 function startApp() {
   el.entry = $('entry');
@@ -30777,6 +31507,33 @@ window.__pxw = {
     settling: () => GardenUI.settling(),
   },
   miniroomRefresh: () => MiniRoomNet.refresh(),
+  /* v27.57 — 🎣 마을 연못 낚시 */
+  fishing: {
+    pond: () => ({ cx: POND.cx, cy: POND.cy, rx: POND.rx, ry: POND.ry, dock: POND.dock, cast: POND.cast, stand: POND.stand, sign: POND.sign }),
+    state: () => Fishing.st,
+    active: () => Fishing.active(),
+    biting: () => Fishing.biting(),
+    bob: () => ({ x: +Fishing.bob.x.toFixed(1), y: +Fishing.bob.y.toFixed(1) }),
+    tap: () => Fishing.tap(),
+    start: () => Fishing.start(),
+    cancel: () => Fishing.cancel(),
+    setWait: (s) => { Fishing.wait = s; },
+    bite: () => { Fishing.st = 'bite'; Fishing.t = 0; },
+    force: (id) => { Fishing.forceId = id || ''; },
+    counts: () => JSON.parse(JSON.stringify(Fishing.load().counts)),
+    total: () => Fishing.total(),
+    got: () => Fishing.got(),
+    near: () => Fishing.nearWater(),
+    book: () => Fishing.openBook(),
+    bookHtml: () => (document.getElementById('fishList') || {}).innerHTML || '',
+    totalHtml: () => (document.getElementById('fishTotal') || {}).textContent || '',
+    items: () => FISH_ITEMS.map(it => ({ id: it.id, name: it.name, riff: it.riff, w: it.w })),
+    stored: () => { try { return JSON.parse(localStorage.getItem(FISH_KEY) || 'null'); } catch (e) { return null; } },
+    prompt: () => (document.getElementById('promptName') || {}).textContent || '',
+    promptOn: () => { const p = document.getElementById('prompt'); return !!(p && p.classList.contains('show')); },
+    promptBite: () => { const p = document.getElementById('prompt'); return !!(p && p.classList.contains('fish-bite')); },
+    stop: () => { Fishing.st = 'idle'; },
+  },
   /* v27.48 — 🐾 펫 */
   pet: {
     items: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'pet').map(it => ({ id: it.id, name: it.name, price: it.price, key: it.pet, owned: Shop.has(it.id), on: Shop.equippedIn('pet') === it.id })),
