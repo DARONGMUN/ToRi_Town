@@ -31953,10 +31953,12 @@ function startApp() {
   miniroomInit();
   try { gardenInit(); } catch (e) { }
   try { v27Init(); } catch (e) { }
-  /* v27.58 — 🎸 오늘 숨은 피크 5개 깔기 */
-  try { DailyPicks.start(); } catch (e) { }
   document.body.classList.add('entry');
   boot();
+  /* v27.58 — 🎸 오늘 숨은 피크 5개 깔기.
+     반드시 boot() 뒤에 — 충돌 판이 만들어진 다음에야 '걸어 갈 수 있는 타일'이 나온다
+     (악보 스폰 타일 목록(sheetTilePool)을 같이 쓰므로 먼저 부르면 그 목록이 오염된다) */
+  try { DailyPicks.start(); } catch (e) { }
   /* v27.6 · 🔐 내 정보 지키기 — 이 기기의 보호 계정을 이어 쓰고 자동 저장을 건다 */
   try { Account.start(); } catch (e) { }
   /* 비밀번호로 불러온 직후에는 시작 화면을 건너뛰고 바로 마을로 */
