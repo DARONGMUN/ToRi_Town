@@ -10033,6 +10033,9 @@ const Shop = {
      · v27.58 — 다롱 님: "엇 변신할 때 펫 그대로 둬줘". 마법 초콜릿으로 물체가 된
        동안에도 펫은 숨기지 않고 그대로 발치를 따라온다 (내 화면·이웃 화면·위치 패킷 모두).
        변신 중 머리 위 닉네임만 예전처럼 숨긴다.
+     · v27.64 — 다롱 님: "음표요정펫 좀더 작게 해줘! 일렉기타랑 나란히 두니까 커보여".
+       음표 요정 3종만 그리기 배율 0.75(PET_SIZE) — 자리(삼각 대형)·잡화점 썸네일·
+       이웃 화면·저장은 그대로 두고 마을에서 보이는 크기만 아담해진다.
    ============================================================ */
 /* 픽셀 도트 — (가운데 아래 = 발밑).  크기는 펫마다 다르다(11~17칸 높이).
    가운데·그림자·반짝이 자리는 petGeo() 가 그림 폭에서 계산한다. */
@@ -10187,6 +10190,12 @@ const PET_COLS = {
 const PET_BACK = { down: [0, -1], up: [0, 1], left: [1, 0], right: [-1, 0] };
 /* 둥실둥실 떠다니며 반짝이를 달고 다니는 펫 (음표 요정 3종 · PRS 기타) */
 const PETFLOAT = { fairy: 1, fairy_lav: 1, fairy_twin: 1, prs: 1 };
+/* v27.64 — 다롱 님: "음표요정펫 좀더 작게 해줘! 일렉기타랑 나란히 두니까 커보여"
+   음표 요정 3종(♪ 14~16칸 × 17행)은 PRS 기타(13×17)·동물 펫(10~12칸)과 나란히 서면
+   날개까지 펼쳐 유난히 커 보인다. 도트·색·가격·움직임은 그대로 두고 그리기 배율만
+   0.75 로 줄여 아담하게 만든다. (PRS·냥이 2종·댕댕이·햄토리 = 1.0 그대로) */
+const PET_SIZE = { fairy: 0.75, fairy_lav: 0.75, fairy_twin: 0.75 };
+function petSize(key) { return PET_SIZE[key] || 1; }
 
 /* v27.51 — 도트 크기가 11~17칸으로 달라져서, 가운데·그림자·반짝이 자리를
    그림의 실제 폭에서 계산한다 (예전에는 12칸 기준 (ci - 6) 으로 고정이었다). */
@@ -10226,6 +10235,9 @@ function petDraw(c, x, y, key, u, t, moving, hopY, dir) {
   const cols = PET_COLS[key] || {};
   const geo = petGeo(key);
   if (!geo) return;
+  /* v27.64 — 펫마다 다른 그리기 배율(음표 요정만 0.75). 그림자·반짝이·둥실거림도
+     같은 u 를 쓰므로 함께 작아진다 */
+  u = u * petSize(key);
   /* 떠다니는 펫은 멈춰 있어도 살짝 둥실거림 */
   const hover = PETFLOAT[key] ? (0.55 + 0.55 * Math.sin((t || 0) * 2.2)) * u : 0;
   const bob = (hopY || 0) + hover;
@@ -10267,7 +10279,7 @@ function petDraw(c, x, y, key, u, t, moving, hopY, dir) {
 function petAnchor(x, y, dir, key) {
   const b = PET_BACK[dir] || PET_BACK.down;
   const geo = key ? petGeo(key) : null;
-  const lat = Math.round(Math.min(13, 3 + (geo ? geo.cw * 0.55 : 6)));
+  const lat = Math.round(Math.min(13, 3 + (geo ? geo.cw * 0.55 * petSize(key) : 6)));
   const dx = b[0] ? (b[0] * 13) : (dir === 'up' ? lat : -lat);
   const dy = b[1] ? (b[1] * 7) : 2;
   return [x + dx, y + dy];
@@ -10289,7 +10301,7 @@ function petSlotsAt(x, y, dir, keys) {
   if (!n) return out;
   if (n === 1) { out.push(petAnchor(x, y, dir, keys[0])); return out; }
   const CH = 12 * CHAR_U;                       /* 캐릭터 몸 절반 폭 */
-  const half = k => { const g = petGeo(k); return ((g ? g.cw : 12) * 0.92 * CHAR_U) / 2; };
+  const half = k => { const g = petGeo(k); return ((g ? g.cw : 12) * 0.92 * petSize(k) * CHAR_U) / 2; };
   const l1 = CH + half(keys[0]) + 2;
   const l2 = CH + half(keys[1]) + 3;
   if (n === 2) {
@@ -28672,8 +28684,11 @@ function petThumb(key, px) {
   const c = cv.getContext('2d');
   c.imageSmoothingEnabled = false;
   /* v27.51 — 펫마다 도트 폭이 달라서(12~16칸) 칸 수에서 배율을 잡는다 */
-  const u = Math.min(cv.width / (geo.w + 4), (cv.height - 10) / (geo.hh + 3));
-  try { petDraw(c, cv.width / 2, cv.height - Math.ceil(2 * u) - 1, key, u, 0, 0, 0, 'down'); } catch (e) { return null; }
+  const u0 = Math.min(cv.width / (geo.w + 4), (cv.height - 10) / (geo.hh + 3));
+  /* v27.64 — 잡화점 카드 썸네일은 칸에 꽉 차게 맞추므로, petDraw 안의 축소 배율을
+     여기서 되돌려 카드 그림 크기는 예전 그대로 둔다 (마을에서 따라올 때만 작아진다) */
+  const u = u0 / petSize(key);
+  try { petDraw(c, cv.width / 2, cv.height - Math.ceil(2 * u0) - 1, key, u, 0, 0, 0, 'down'); } catch (e) { return null; }
   return cv;
 }
 function renderShop() {
