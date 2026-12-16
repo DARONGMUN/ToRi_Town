@@ -2534,7 +2534,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div id="riffPill"><span class="ic">🎸</span><span class="v" id="riffVal">500</span><span class="u">리프</span></div>
       <button id="sheetPill" title="악보 도감 (Tab)"><span class="ic">🎼</span><span class="v" id="sheetVal">0/12</span><span class="u">악보</span></button>
       <!-- v27.58 — 🎸 오늘 숨은 피크 · 피크 도감 -->
-      <button id="pickPill" title="오늘 숨은 피크 · 피크 도감"><span class="ic" id="pickIc"></span><span class="v" id="pickVal">0/5</span><span class="u">피크</span></button>
+      <button id="pickPill" title="오늘 숨은 피크 · 피크 도감"><span class="ic" id="pickIc"></span><span class="v" id="pickVal">0/3</span><span class="u">피크</span></button>
 
       <div id="onlinePanel">
         <div class="on-head"><span class="dot"></span><span>지금 <b id="online">1</b>명</span></div>
@@ -2794,13 +2794,13 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   <div class="modal" id="pickModal">
     <div class="modal-card" style="width:min(520px,100%)">
       <div class="modal-head">
-        <div><h2>🎸 피크 도감</h2><div class="sub">오늘 <b id="pickToday">0 / 5</b> · 모은 피크 <b id="pickKind">0 / 7</b></div></div>
+        <div><h2>🎸 피크 도감</h2><div class="sub">오늘 <b id="pickToday">0 / 3</b> · 모은 피크 <b id="pickKind">0 / 7</b></div></div>
         <div class="grow"></div>
         <button class="xbtn" id="pickClose">닫기 ✕</button>
       </div>
       <div class="modal-body">
-        <div class="sheet-hint">마을 곳곳에 <b>하루 5개의 반짝이는 피크</b>가 숨어 있어요 — 다가가서 <b>[액션]</b>으로 주우면 리프가 들어오고 도감에 남아요. 날짜가 바뀌면(한국 시간 자정) 새 피크 5개가 다시 숨어요.</div>
-        <div class="pick-today-bar" id="pickTodayBar">오늘 피크 0 / 5 · 마을에 5개가 숨어 있어요</div>
+        <div class="sheet-hint">마을 곳곳에 <b>하루 3개의 반짝이는 피크</b>가 숨어 있어요 — 다가가서 <b>[액션]</b>으로 주우면 리프가 들어오고 도감에 남아요. 날짜가 바뀌면(한국 시간 자정) 새 피크 3개가 다시 숨어요.</div>
+        <div class="pick-today-bar" id="pickTodayBar">오늘 피크 0 / 3 · 마을에 3개가 숨어 있어요</div>
         <div class="fish-list" id="pickList"></div>
         <div class="fish-note">하양 · 빨강 · 파랑 · 민트 · 보라 <b>30~50 리프</b> · 희귀 <b>솜사탕 120</b> · <b>황금 200 리프</b></div>
       </div>
@@ -17935,7 +17935,7 @@ function render(t, dt) {
   drawCinemaScreen(ctx, t);
   drawArcadeScreens(ctx, t);
   drawSheets(ctx, t);
-  /* v27.58 — 🎸 마을에 숨은 오늘의 피크 5개 */
+  /* v27.58 — 🎸 마을에 숨은 오늘의 피크 3개 */
   try { if (typeof DailyPicks !== 'undefined') DailyPicks.draw(ctx, t); } catch (e) { }
 
   /* v27.37 — 'home' 씬은 이제 예전 방 꾸미기(DECO)가 아니라 앞마당이다.
@@ -33206,18 +33206,19 @@ const Fishing = {
    #14119 "솜사탕 색도 추가! 희귀로")
    ------------------------------------------------------------
    · 마을 곳곳(광장·연못가·집터 사이·카페 앞) 걸어갈 수 있는 타일 위에
-     하루 5개의 반짝이는 피크가 숨어 있다. 위치와 색은 그날 날짜(Asia/Seoul)
+     하루 3개의 반짝이는 피크가 숨어 있다. 위치와 색은 그날 날짜(Asia/Seoul)
      로 정해져(걸을 수 있는 타일 + 날짜 시드) 같은 날 다시 들어와도 같은 자리.
    · 다가가서 [액션] 또는 피크를 콕 누르면 반짝이며 리프가 들어오고
-     도감에 남는다. 주운 자리는 오늘 다시 뜨지 않고, 날짜가 바뀌면 새로 5개.
+     도감에 남는다. 주운 자리는 오늘 다시 뜨지 않고, 날짜가 바뀌면 새로 3개.
    · 하양 30 · 빨강 40 · 파랑 40 · 민트 40 · 보라 50 리프
      희귀 솜사탕(핑크·하늘 투톤) 120 · 희귀 황금 200 리프
-     (황금·솜사탕은 하루에 하나씩까지만. 그날 5개에 희귀가 하나도 없으면
-      마지막 피크를 솜사탕으로 바꿔 도감이 매일 조금씩 차도록 했다)
+     (v27.62 — 다롱 님 #14365 "매일 숨은 피크 전체 마을에 나오는 확률": 하루 5개 → 3개로
+      줄이고, 매일 솜사탕을 강제로 끼워 넣던 것을 없앴다. 한 자리마다 확률은
+      솜사탕 5%(10/200) · 황금 2.5%(5/200), 하루 하나씩 상한은 그대로)
    · 저장: localStorage + 계정 자동 저장(ACCT_KEYS) + 미니룸 줄 avatar.pick
    ============================================================ */
 const PICK_KEY = 'pixelmusic.picks.v1';
-const PICK_DAILY = 5;
+const PICK_DAILY = 3;
 
 /* 피크 그림 — 위는 둥글고 아래로 좁아지는 모양.  o=테, B=몸, h=하이라이트 */
 const PICK_MASK = [
@@ -33235,27 +33236,27 @@ const PICK_MASK = [
   '....oooo....',
 ];
 const PICK_ITEMS = [
-  { id: 'white', name: '하양 피크', riff: 30, w: 22, kind: 'normal',
+  { id: 'white', name: '하양 피크', riff: 30, w: 45, kind: 'normal',
     top: '#ffffff', body: '#f8f4e6', low: '#ded7c2', out: '#87806c', hi: '#ffffff',
     desc: '가장 흔한 하양 피크 — 마을 어디에나' },
-  { id: 'red', name: '빨강 피크', riff: 40, w: 18, kind: 'normal',
+  { id: 'red', name: '빨강 피크', riff: 40, w: 37, kind: 'normal',
     top: '#ff9a91', body: '#ef5b52', low: '#c53d36', out: '#7d241f', hi: '#ffdcd7',
     desc: '무대 위에서 제일 먼저 눈에 띄는 빨강' },
-  { id: 'blue', name: '파랑 피크', riff: 40, w: 18, kind: 'normal',
+  { id: 'blue', name: '파랑 피크', riff: 40, w: 37, kind: 'normal',
     top: '#9ccdff', body: '#5a9bea', low: '#3a6fbb', out: '#1f3f74', hi: '#e2f1ff',
     desc: '연못 물빛을 닮은 파랑 피크' },
-  { id: 'mint', name: '민트 피크', riff: 40, w: 18, kind: 'normal',
+  { id: 'mint', name: '민트 피크', riff: 40, w: 37, kind: 'normal',
     top: '#b4f4de', body: '#6fdcb8', low: '#42b394', out: '#1f6650', hi: '#e4fff6',
     desc: '잔디밭에 숨으면 안 보이는 민트' },
-  { id: 'purple', name: '보라 피크', riff: 50, w: 14, kind: 'normal',
+  { id: 'purple', name: '보라 피크', riff: 50, w: 29, kind: 'normal',
     top: '#d2b8ff', body: '#a376f0', low: '#7a4fc4', out: '#4a2b80', hi: '#f0e6ff',
     desc: '일반 피크 중에 가장 귀한 노을빛 보라' },
-  { id: 'cotton', name: '솜사탕 피크', riff: 120, w: 6, kind: 'rare',
+  { id: 'cotton', name: '솜사탕 피크', riff: 120, w: 10, kind: 'rare',
     two: ['#ffd0e8', '#f7dcf3', '#d8e9ff', '#b5dcff'], out: '#9a6fa6', hi: '#ffffff', spark: '#fff3ff',
     desc: '파스텔 핑크·하늘 투톤 — 아주 드물게 숨어요' },
-  { id: 'gold', name: '황금 피크', riff: 200, w: 4, kind: 'rare',
+  { id: 'gold', name: '황금 피크', riff: 200, w: 5, kind: 'rare',
     top: '#fff4b4', body: '#ffcc4d', low: '#e3a527', out: '#8a5a14', hi: '#fffbe4', spark: '#ffffff',
-    desc: '반짝이는 금빛 피크 — 하루에 하나뿐' },
+    desc: '반짝이는 금빛 피크 — 아주 드물게 숨어요' },
 ];
 const PICK_BY_ID = {};
 PICK_ITEMS.forEach(it => PICK_BY_ID[it.id] = it);
@@ -33364,6 +33365,8 @@ const DailyPicks = {
   day: '',
   nick: '',
   chk: 0,
+  spotKeys: [],      /* v27.62 — 오늘 깔린 자리(최대 3개) — 예전 5개 저장과도 안전하게 맞춘다 */
+  spotDay: '',
   forceDay: '',      /* 검수용 — 날짜 고정 */
   forceType: '',     /* 검수용 — 색 고정 */
 
@@ -33387,14 +33390,24 @@ const DailyPicks = {
   /* 오늘 주운 개수 · 종류별 횟수 */
   todayCount() {
     const d = this.load();
-    if (d.day !== this.today()) return 0;
-    return Math.min(PICK_DAILY, Object.keys(d.taken || {}).length);
+    const day = this.today();
+    if (d.day !== day) return 0;
+    const tk = d.taken || {};
+    let n;
+    /* v27.62 — 오늘 깔린 자리 기준으로 센다. 예전(하루 5개)에 주운 기록이 남아 있어도
+       오늘 자리 3개 밖의 기록은 무시하고 0/3~3/3 범위로 안전하게 표시한다 */
+    if (this.spotDay === day && this.spotKeys.length) {
+      n = this.spotKeys.reduce((a, k) => a + (tk[k] ? 1 : 0), 0);
+    } else {
+      n = Object.keys(tk).length;
+    }
+    return Math.min(PICK_DAILY, n);
   },
   count(id) { return this.load().counts[id] | 0; },
   got() { return PICK_ITEMS.filter(it => this.count(it.id) > 0).length; },
   total() { return this.load().total | 0; },
 
-  /* ---------- 오늘의 피크 5개 ---------- */
+  /* ---------- 오늘의 피크 3개 ---------- */
   build() {
     const day = this.today();
     const d = this.load();
@@ -33412,7 +33425,8 @@ const DailyPicks = {
       if (spots.some(q => Math.hypot(q.tx - p.tx, q.ty - p.ty) < 4)) continue;
       spots.push({ tx: p.tx, ty: p.ty });
     }
-    /* 색 — 날짜 시드로 뽑고, 황금·솜사탕은 하루에 하나씩까지만 */
+    /* 색 — 날짜 시드로 뽑고, 황금·솜사탕은 하루에 하나씩까지만.
+       v27.62 — 희귀를 강제로 끼워 넣던 마지막 한 개 교체는 없앴다(정말 가끔만 나온다) */
     const sum = PICK_ITEMS.reduce((a, it) => a + it.w, 0);
     const types = [];
     let gold = 0, cotton = 0;
@@ -33430,11 +33444,11 @@ const DailyPicks = {
       }
       types.push(pick.id);
     }
-    /* 그날 5개에 희귀가 하나도 없으면 마지막 하나를 솜사탕으로 (도감이 매일 조금씩) */
-    if (!this.forceType && spots.length && gold + cotton === 0) types[types.length - 1] = 'cotton';
 
     const taken = d.taken || {};
     const fresh = this.day !== day;
+    this.spotKeys = spots.map(s => s.tx + ',' + s.ty);
+    this.spotDay = day;
     this.list = [];
     for (let i = 0; i < spots.length; i++) {
       const k = spots[i].tx + ',' + spots[i].ty;
@@ -33640,7 +33654,7 @@ function startApp() {
   try { v27Init(); } catch (e) { }
   document.body.classList.add('entry');
   boot();
-  /* v27.58 — 🎸 오늘 숨은 피크 5개 깔기.
+  /* v27.58 — 🎸 오늘 숨은 피크 3개 깔기.
      반드시 boot() 뒤에 — 충돌 판이 만들어진 다음에야 '걸어 갈 수 있는 타일'이 나온다
      (악보 스폰 타일 목록(sheetTilePool)을 같이 쓰므로 먼저 부르면 그 목록이 오염된다) */
   try { DailyPicks.start(); } catch (e) { }
