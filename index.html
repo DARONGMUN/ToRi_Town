@@ -2716,7 +2716,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
       <div class="modal-body fish-body">
         <div class="sheet-hint">🌿 마을 오른쪽 <b>연못 부두</b> 끝에서 <b>[액션]</b>을 누르면 찌를 던져요. 찌가 흔들리며 <b>!</b>가 뜨는 순간 다시 <b>[액션]</b>!</div>
         <div class="fish-list" id="fishList"></div>
-        <div class="fish-note">일반 물고기 3종 <b>10 리프</b> · 빛나는 음표 <b>50 리프</b> · 일렉기타 <b>100 리프</b> — 잡는 즉시 리프가 들어와요.</div>
+        <div class="fish-note">일반 물고기 3종 <b>10 리프</b> · 음표 4종 <b>50 리프</b> · 기타 피크 <b>50 리프</b> · 높은/낮은음자리표 <b>65 리프</b> · 일렉기타 <b>100 리프</b> — 잡는 즉시 리프가 들어와요.</div>
       </div>
     </div>
   </div>
@@ -2846,7 +2846,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <!-- v27.48 — 🐾 펫: 사면 졸졸 따라다니는 픽셀 친구 -->
           <button class="am-game" id="shopGoPet">
             <span class="am-ic">🐾</span>
-            <span class="am-tx"><b>펫</b><small>냥이 2종 · 댕댕이 · 햄토리 · 음표 요정 3종 · PRS 기타</small></span>
+            <span class="am-tx"><b>펫</b><small>냥이 2종 · 댕댕이 · 햄토리 · 음표 요정 3종 · PRS 기타 — 최대 3마리까지</small></span>
             <span class="am-go">▶</span>
           </button>
         </div>
@@ -9598,6 +9598,8 @@ const SHOP_CATS = [
 /* v18: the shop key moved up — the five old sets are gone and their saved
    ownership has to go with them */
 const SHOP_KEY = 'pixelmusic.shop.v3';
+/* v27.59 — 다롱 님: "펫 최대 3마리까지 같이 다니게" — 한 번에 데리고 다니는 펫 수 */
+const PET_MAX = 3;
 
 const Shop = {
   _d: null,
@@ -9613,9 +9615,28 @@ const Shop = {
        a save left by a test build falls back to the player's own clothes,
        silently and without an error.  Ownership is kept, only the slot goes. */
     for (const k of Object.keys(d.equipped)) {
+      if (k === 'pets') continue;          /* v27.59 — 펫 목록은 배열이라 상품 id 가 아니다 */
       const it = SHOP_ITEMS[d.equipped[k]];
       if (!it || it.hide) delete d.equipped[k];
     }
+    /* v27.59 — 🐾 펫은 이제 최대 3마리(PET_MAX).
+       예전 한 마리 저장(equipped.pet 문자열)은 그대로 이어받아 배열
+       equipped.pets 로 옮기고, equipped.pet 은 첫 번째 펫으로 맞춰 둔다
+       (예전 코드·다른 화면이 한 마리만 봐도 어긋나지 않게). */
+    if (!Array.isArray(d.equipped.pets)) {
+      const one = d.equipped.pet;
+      const oit = (typeof one === 'string') ? SHOP_ITEMS[one] : null;
+      d.equipped.pets = (oit && oit.cat === 'pet' && !oit.hide) ? [one] : [];
+    }
+    const keep = [];
+    for (const id of d.equipped.pets) {
+      const it = SHOP_ITEMS[id];
+      if (!it || it.cat !== 'pet' || it.hide) continue;
+      if (keep.indexOf(id) >= 0 || keep.length >= PET_MAX) continue;
+      keep.push(id);
+    }
+    d.equipped.pets = keep;
+    if (keep.length) d.equipped.pet = keep[0]; else delete d.equipped.pet;
     this._d = d;
     return d;
   },
@@ -9623,9 +9644,17 @@ const Shop = {
   owned() { return this.load().owned.slice(); },
   has(id) { return this.load().owned.indexOf(id) >= 0; },
   equipped() { return Object.assign({}, this.load().equipped); },
+  /* v27.59 — 데리고 다니는 펫 목록 (상품 id 배열, 최대 3) */
+  petIds() { const p = this.load().equipped.pets; return Array.isArray(p) ? p.slice(0, PET_MAX) : []; },
+  petItems() { return this.petIds().map(id => SHOP_ITEMS[id]).filter(Boolean); },
+  petOn(id) { return this.petIds().indexOf(id) >= 0; },
   equippedIn(cat) {
+    if (cat === 'pet') { const p = this.petIds(); return p.length ? p[0] : null; }
     const eq = this.load().equipped;
-    for (const k in eq) { const it = SHOP_ITEMS[eq[k]]; if (it && it.cat === cat) return eq[k]; }
+    for (const k in eq) {
+      if (k === 'pets') continue;
+      const it = SHOP_ITEMS[eq[k]]; if (it && it.cat === cat) return eq[k];
+    }
     return null;
   },
   /* the coordi on the character right now (null = own clothes) */
@@ -9649,6 +9678,19 @@ const Shop = {
     if (!it || it.hide) return { ok: false, msg: '없는 상품이에요' };
     if (!this.has(id)) return { ok: false, msg: '먼저 구매해 주세요' };
     const d = this.load();
+    /* v27.59 — 펫은 '데리고 다니기'로 한 마리씩 목록에 더한다 (최대 3마리) */
+    if (it.cat === 'pet') {
+      if (d.equipped.pets.indexOf(id) < 0) {
+        if (d.equipped.pets.length >= PET_MAX) {
+          return { ok: false, msg: '펫은 최대 ' + PET_MAX + '마리까지예요 · 한 마리를 보내고 다시 불러 주세요' };
+        }
+        d.equipped.pets.push(id);
+      }
+      d.equipped.pet = d.equipped.pets[0];
+      this.save();
+      try { Pet.sync(); } catch (e) { }
+      return { ok: true, item: it };
+    }
     d.equipped[it.cat] = id;
     this.save();
     /* v27 — a dye changes the hair colour and a badge rides beside the name */
@@ -9660,13 +9702,30 @@ const Shop = {
   },
   unequip(cat) {
     const d = this.load();
+    /* v27.59 — 펫은 전부 보내기 */
+    if (cat === 'pet') {
+      d.equipped.pets = [];
+      delete d.equipped.pet;
+      this.save();
+      try { Pet.sync(); } catch (e) { }
+      return { ok: true, cat };
+    }
     const was = d.equipped[cat];
     delete d.equipped[cat];
     this.save();
     if (cat === 'dye' && was) { state.hairColor = HAIR_COLORS[1] ? HAIR_COLORS[1].v : '#2a2422'; saveProfile(); }
     if (cat === 'badge') { state.badge = ''; saveProfile(); }
-    if (cat === 'pet') { try { Pet.sync(); } catch (e) { } }
     return { ok: true, cat };
+  },
+  /* v27.59 — 데리고 다니는 펫 중 한 마리만 보내기 */
+  releasePet(id) {
+    const d = this.load();
+    const i = d.equipped.pets.indexOf(id);
+    if (i >= 0) d.equipped.pets.splice(i, 1);
+    if (d.equipped.pets.length) d.equipped.pet = d.equipped.pets[0]; else delete d.equipped.pet;
+    this.save();
+    try { Pet.sync(); } catch (e) { }
+    return { ok: true, id };
   },
 };
 
@@ -9683,6 +9742,9 @@ const Shop = {
      · 장착/해제는 잡화점 펫 카드에서. 산 것·입은 것은 pixelmusic.shop.v3 에 남고,
        어떤 펫인지는 town_minirooms avatar.pet 에도 함께 실린다.
      · NetPlay 위치 패킷에 pet 을 실어 다른 접속자 화면에서도 같이 따라온다.
+     · v27.59 — 다롱 님: "펫 최대 3마리까지 같이 다니게" (미리보기에서 고른 옹기종기
+       삼각 대형).  저장은 equipped.pets 배열(최대 3) + 호환용 equipped.pet(첫 마리),
+       위치 패킷은 pets 배열 + 호환용 pet, 미니룸 줄도 avatar.pets + avatar.pet.
      · v27.58 — 다롱 님: "엇 변신할 때 펫 그대로 둬줘". 마법 초콜릿으로 물체가 된
        동안에도 펫은 숨기지 않고 그대로 발치를 따라온다 (내 화면·이웃 화면·위치 패킷 모두).
        변신 중 머리 위 닉네임만 예전처럼 숨긴다.
@@ -9926,57 +9988,151 @@ function petAnchor(x, y, dir, key) {
   return [x + dx, y + dy];
 }
 
+/* v27.59 — 🐾 옹기종기 삼각 대형 (다롱 님이 미리보기에서 고른 느낌 ②)
+   ------------------------------------------------------------
+   1마리: 예전처럼 발치 살짝 옆 (petAnchor 그대로).
+   2마리: 왼쪽·오른쪽.
+   3마리: 왼쪽·오른쪽 + 대각선 뒤.
+   캐릭터 그림은 24×30 도트(CHAR_U 배)라 화면에서 꽤 넓고 큽니다.  그래서
+   펫을 좌우로는 반드시 캐릭터 몸 절반 폭(12*CHAR_U) + 그 펫의 절반 폭
+   밖에 두고, 세 번째는 자기 키만큼 더 위(또는 아래)로 비켜 세워서
+   아래·위·왼쪽·오른쪽 어느 방향을 봐도 셋 다 가리지 않고 보이게 했습니다.
+   (그림자 포함해 발밑 y 로 정렬되므로 뒤에 있는 펫은 자연히 뒤에 그려집니다) */
+function petSlotsAt(x, y, dir, keys) {
+  const n = (keys || []).length;
+  const out = [];
+  if (!n) return out;
+  if (n === 1) { out.push(petAnchor(x, y, dir, keys[0])); return out; }
+  const CH = 12 * CHAR_U;                       /* 캐릭터 몸 절반 폭 */
+  const half = k => { const g = petGeo(k); return ((g ? g.cw : 12) * 0.92 * CHAR_U) / 2; };
+  const l1 = CH + half(keys[0]) + 2;
+  const l2 = CH + half(keys[1]) + 3;
+  if (n === 2) {
+    out.push([x - l1, y + 3]);
+    out.push([x + l2, y + 5]);
+    return out;
+  }
+  const l3 = CH + half(keys[2]) + 16;
+  /* 세 번째는 '한 걸음 뒤' — 깊이(발밑 y) 차이만 두고 땅에 서게 한다 */
+  const backSteps = Math.max(8, Math.round(9 * CHAR_U));
+  const b = PET_BACK[dir] || PET_BACK.down;
+  if (dir === 'left' || dir === 'right') {
+    /* 옆모습: 몸은 세로로 길다 — 셋 다 좌우로 벌리고 세 번째는 앞쪽 대각선 */
+    const s = (dir === 'left') ? -1 : 1;
+    out.push([x + s * l1, y + 4]);
+    out.push([x - s * l2, y - 3]);
+    out.push([x + s * l3, y - backSteps]);
+    return out;
+  }
+  /* 아래·위 보기: 세 번째는 뒤(아래 보기 = 위쪽 / 위 보기 = 아래쪽) 대각선 */
+  const back = b[1] || -1;                      /* down → -1(위), up → +1(아래) */
+  out.push([x - l1, y + (back < 0 ? 3 : -3)]);
+  out.push([x + l2, y + (back < 0 ? 6 : -6)]);
+  out.push([x - l3, y + back * backSteps]);
+  return out;
+}
+
 const Pet = {
+  MAX: PET_MAX,
+  /* 데리고 다니는 펫 한 마리마다 자기 자리·걸음 상태를 가진다 */
+  pets: [],
+  /* 예전 코드·디버그용 — 첫 번째 펫의 값을 그대로 비춘다 */
   x: 0, y: 0, dir: 'down', moving: 0, hop: 0, scene: '', started: false,
-  item() {
-    try { const id = Shop.equippedIn('pet'); return id ? SHOP_ITEMS[id] : null; } catch (e) { return null; }
+  ids() { try { return Shop.petIds(); } catch (e) { return []; } },
+  keys() {
+    return this.ids().map(id => (SHOP_ITEMS[id] || {}).pet).filter(k => k && PET_PIX[k]).slice(0, PET_MAX);
   },
+  keyOfs() { return this.keys(); },
+  items() { return this.ids().map(id => SHOP_ITEMS[id]).filter(it => it && PET_PIX[it.pet]); },
+  item() { const it = this.items(); return it.length ? it[0] : null; },
   id() { const it = this.item(); return it ? it.id : null; },
-  keyOf() { const it = this.item(); return it ? it.pet : ''; },
-  has() { return !!this.keyOf(); },
+  keyOf() { const k = this.keys(); return k.length ? k[0] : ''; },
+  has() { return this.keys().length > 0; },
+  count() { return this.keys().length; },
   /* v27.58 — 변신해도 펫은 숨기지 않는다 (다롱 님: "변신할 때 펫 그대로 둬줘").
      부르는 곳이 남아 있어도 늘 false 라 펫은 늘 보인다. */
   hidden() { return false; },
-  /* 펫을 바꾸거나 보냈을 때 — 발치로 다시 부르고 다른 화면에도 알린다 */
+  /* 펫을 더하거나 보냈을 때 — 발치로 다시 부르고 다른 화면에도 알린다 */
   sync() {
     this.started = false; this.scene = '';
+    for (const p of this.pets) p.seeded = false;
+    this._syncList();
     try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { }
     try { if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave(); } catch (e) { }
   },
+  /* 상품 목록과 따라다니는 펫 목록을 맞춘다 (자리·걸음 상태는 이어받는다) */
+  _syncList() {
+    const ids = this.ids().filter(id => SHOP_ITEMS[id] && PET_PIX[SHOP_ITEMS[id].pet]);
+    const sig = ids.join('|');
+    if (sig === this._sig && this.pets.length === ids.length) { this._mirror(); return this.pets; }
+    this._sig = sig;
+    const keys = ids.map(id => SHOP_ITEMS[id].pet);
+    const old = this.pets || [];
+    const next = [];
+    for (let i = 0; i < ids.length; i++) {
+      let p = null;
+      for (const o of old) { if (o.id === ids[i]) { p = o; break; } }
+      if (!p) p = { id: ids[i], key: keys[i], x: 0, y: 0, dir: 'down', moving: 0, hop: 0, seeded: false };
+      p.key = keys[i];
+      next.push(p);
+    }
+    this.pets = next;
+    if (!next.length) { this.started = false; this.scene = ''; this.x = 0; this.y = 0; }
+    this._mirror();
+    return next;
+  },
+  _mirror() {
+    const p = this.pets[0];
+    if (!p) return;
+    this.x = p.x; this.y = p.y; this.dir = p.dir; this.moving = p.moving; this.hop = p.hop;
+  },
   place() {
-    const a = petAnchor(player.x, player.y, player.dir, this.keyOf());
-    this.x = a[0]; this.y = a[1];
+    const keys = this.keys();
+    const at = petSlotsAt(player.x, player.y, player.dir, keys);
+    for (let i = 0; i < this.pets.length; i++) {
+      const p = this.pets[i], a = at[i];
+      if (!a) continue;
+      p.x = a[0]; p.y = a[1]; p.dir = player.dir || 'down'; p.moving = 0; p.hop = 0; p.seeded = true;
+    }
     this.scene = state.scene; this.started = true;
-    this.dir = player.dir || 'down';
+    this._mirror();
   },
   update(dt) {
     if (!state.entered) return;
-    if (!this.has()) { this.started = false; return; }
+    this._syncList();
+    if (!this.pets.length) { this.started = false; return; }
     if (!this.started || this.scene !== state.scene) this.place();
-    const a = petAnchor(player.x, player.y, player.dir, this.keyOf());
-    const tx = a[0], ty = a[1];
-    const dx = tx - this.x, dy = ty - this.y;
-    const d = Math.hypot(dx, dy);
-    if (d > 2.2) {
-      const step = Math.min(d, 118 * dt);        /* 주인 걷기(94)보다 살짝 빠르게 */
-      this.x += (dx / d) * step;
-      this.y += (dy / d) * step;
-      this.moving = 1;
-      this.hop += dt * 11;
-      if (Math.abs(dx) > Math.abs(dy) * 0.7) this.dir = dx < 0 ? 'left' : 'right';
-      else this.dir = dy < 0 ? 'up' : 'down';
-    } else {
-      this.moving = 0; this.hop = 0;
-      const px2 = player.x - this.x, py2 = player.y - this.y;
-      if (Math.abs(px2) > 4 && Math.abs(px2) > Math.abs(py2)) this.dir = px2 < 0 ? 'right' : 'left';
-      else this.dir = py2 < 0 ? 'up' : 'down';
+    const at = petSlotsAt(player.x, player.y, player.dir, this.pets.map(p => p.key));
+    for (let i = 0; i < this.pets.length; i++) {
+      const p = this.pets[i], a = at[i];
+      if (!a) continue;
+      const dx = a[0] - p.x, dy = a[1] - p.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 2.2) {
+        /* 주인 걷기(94)보다 살짝 빠르게 — 멀어지면(달리기·점프·맵 이동)
+           조금 더 빠르게 총총 따라붙어 뒤에 남지 않는다 */
+        const spd = 118 * (d > 56 ? Math.min(2.2, 1 + (d - 56) / 90) : 1);
+        const step = Math.min(d, spd * dt);
+        p.x += (dx / d) * step;
+        p.y += (dy / d) * step;
+        p.moving = 1;
+        p.hop += dt * 11;
+        if (Math.abs(dx) > Math.abs(dy) * 0.7) p.dir = dx < 0 ? 'left' : 'right';
+        else p.dir = dy < 0 ? 'up' : 'down';
+      } else {
+        p.moving = 0; p.hop = 0;
+        const px2 = player.x - p.x, py2 = player.y - p.y;
+        if (Math.abs(px2) > 4 && Math.abs(px2) > Math.abs(py2)) p.dir = px2 < 0 ? 'right' : 'left';
+        else p.dir = py2 < 0 ? 'up' : 'down';
+      }
     }
+    this._mirror();
   },
   draw(c, t) {
-    const key = this.keyOf();
-    if (!key) return;
-    const hop = this.moving ? Math.abs(Math.sin(this.hop)) * 2.4 : 0;
-    petDraw(c, this.x, this.y, key, CHAR_U * 0.92, t, this.moving, hop, this.dir);
+    for (const p of this.pets) {
+      const hop = p.moving ? Math.abs(Math.sin(p.hop)) * 2.4 : 0;
+      petDraw(c, p.x, p.y, p.key, CHAR_U * 0.92, t, p.moving, hop, p.dir);
+    }
   },
 };
 
@@ -17230,17 +17386,24 @@ function render(t, dt) {
       const qMul = (typeof q.bs === 'number' && q.bs > 0.1) ? q.bs : 1;
       const qMorph = (q.bm && typeof CAFE_MORPH_BY_ID !== 'undefined' && CAFE_MORPH_BY_ID[q.bm]) ? q.bm : null;
       /* v27.48 — 이웃의 펫도 그 사람 뒤로 따라온다
-         (v27.58 — 그 사람이 변신 중이어도 펫은 그대로 보인다) */
-      if (q.pet && PET_PIX[q.pet] && !q.sit) {
-        const a = petAnchor(q.x, q.y, q.dir, q.pet);
-        const px2 = a[0], py2 = a[1];
-        list.push({
-          y: py2,
-          draw: () => {
-            const ph = q.moving ? Math.abs(Math.sin(performance.now() / 150)) * 2.4 : 0;
-            try { petDraw(ctx, px2, py2, q.pet, CHAR_U * 0.92, t, q.moving, ph, q.dir); } catch (e) { }
-          },
-        });
+         (v27.58 — 그 사람이 변신 중이어도 펫은 그대로 보인다)
+         v27.59 — 이웃도 최대 3마리, 같은 삼각 대형으로 */
+      const qKeys = (Array.isArray(q.pets) && q.pets.length) ? q.pets.filter(k => PET_PIX[k]).slice(0, PET_MAX)
+        : ((q.pet && PET_PIX[q.pet]) ? [q.pet] : []);
+      if (qKeys.length && !q.sit) {
+        const at = petSlotsAt(q.x, q.y, q.dir, qKeys);
+        for (let qi = 0; qi < qKeys.length; qi++) {
+          const a = at[qi];
+          if (!a) continue;
+          const qKey = qKeys[qi], qx = a[0], qy = a[1];
+          list.push({
+            y: qy,
+            draw: () => {
+              const ph = q.moving ? Math.abs(Math.sin(performance.now() / 150)) * 2.4 : 0;
+              try { petDraw(ctx, qx, qy, qKey, CHAR_U * 0.92, t, q.moving, ph, q.dir); } catch (e) { }
+            },
+          });
+        }
       }
       if (q.sit) {
         list.push({
@@ -17337,12 +17500,18 @@ function render(t, dt) {
         },
       });
     }
-    /* v27.48 — 🐾 내 펫 (v27.58 — 물체로 변신 중에도 그대로 따라온다) */
+    /* v27.48 — 🐾 내 펫 (v27.58 — 물체로 변신 중에도 그대로 따라온다)
+       v27.59 — 최대 3마리, 한 마리씩 제 발밑 y 로 정렬한다 */
     if (typeof Pet !== 'undefined' && Pet.has()) {
-      list.push({
-        y: Pet.y,
-        draw: () => { try { Pet.draw(ctx, t); } catch (e) { } },
-      });
+      for (const pp of Pet.pets) {
+        list.push({
+          y: pp.y,
+          draw: () => {
+            const hop = pp.moving ? Math.abs(Math.sin(pp.hop)) * 2.4 : 0;
+            try { petDraw(ctx, pp.x, pp.y, pp.key, CHAR_U * 0.92, t, pp.moving, hop, pp.dir); } catch (e) { }
+          },
+        });
+      }
     }
   }
   list.sort((a, b) => a.y - b.y);
@@ -18108,8 +18277,11 @@ const NetPlay = {
       /* v27.38 — 카페 버프: 배율(거대/미니)·변신 물체도 다른 화면에 보인다 */
       bs: (typeof Cafe !== 'undefined') ? Math.round(Cafe.scale() * 100) / 100 : 1,
       bm: (typeof Cafe !== 'undefined') ? Cafe.morph() : null,
-      /* v27.48 — 🐾 데리고 다니는 펫 (v27.58 — 변신 중에도 그대로 실어 보낸다) */
+      /* v27.48 — 🐾 데리고 다니는 펫 (v27.58 — 변신 중에도 그대로 실어 보낸다)
+         v27.59 — 최대 3마리: pets 배열로 보내고, 예전 클라이언트를 위해
+         pet 에는 첫 번째 펫을 같이 실어 둔다 */
       pet: (typeof Pet !== 'undefined' && Pet.has()) ? Pet.keyOf() : null,
+      pets: (typeof Pet !== 'undefined') ? Pet.keyOfs() : [],
     };
   },
 
@@ -18199,8 +18371,10 @@ const NetPlay = {
     /* v27.38 — 그 사람에게 걸린 카페 버프 (배율·변신) */
     p.bs = Math.max(0.2, Math.min(2.5, +d.bs || 1));
     p.bm = d.bm || null;
-    /* v27.48 — 그 사람이 데리고 다니는 펫 */
-    p.pet = (typeof d.pet === 'string' && PET_PIX[d.pet]) ? d.pet : null;
+    /* v27.48 — 그 사람이 데리고 다니는 펫 (v27.59 — pets 배열, 예전 pet 도 받는다) */
+    const dpets = Array.isArray(d.pets) ? d.pets.filter(k => typeof k === 'string' && PET_PIX[k]).slice(0, PET_MAX) : null;
+    p.pets = dpets || ((typeof d.pet === 'string' && PET_PIX[d.pet]) ? [d.pet] : []);
+    p.pet = p.pets.length ? p.pets[0] : null;
     p.last = performance.now();
   },
 
@@ -23109,8 +23283,10 @@ const MiniRoom = {
       skin: l.skin, shoe: l.shoe, glasses: l.glasses !== false,
       bgm: (this.data && this.data.bgm) || 'village',
       badge: state.badge || '',
-      /* v27.48 — 데리고 다니는 펫 (다른 폰·친구 마당에서도 같이 보이게) */
+      /* v27.48 — 데리고 다니는 펫 (다른 폰·친구 마당에서도 같이 보이게)
+         v27.59 — 최대 3마리 (pets 배열 + 예전 한 마리 pet 도 같이) */
       pet: (typeof Pet !== 'undefined' && Pet.has()) ? Pet.keyOf() : '',
+      pets: (typeof Pet !== 'undefined') ? Pet.keyOfs() : [],
       /* v27.57 — 🎣 낚시 도감도 방 줄에 함께 (다른 폰에서도 이어짐) */
       fish: (typeof Fishing !== 'undefined') ? Fishing.payload() : null,
       /* v27.58 — 🎸 숨은 피크 도감도 (종류별 획득 횟수) */
@@ -23903,8 +24079,10 @@ const MiniRoomNet = {
       glasses: av.glasses !== false,
       bgm: typeof av.bgm === 'string' ? av.bgm.slice(0, 12) : 'village',
       badge: typeof av.badge === 'string' ? av.badge.slice(0, 4) : '',
-      /* v27.48 — 데리고 다니는 펫 키(cat·dog·ham·fairy) */
+      /* v27.48 — 데리고 다니는 펫 키(cat·dog·ham·fairy) — v27.59 최대 3마리 */
       pet: (typeof av.pet === 'string' && PET_PIX[av.pet]) ? av.pet : '',
+      pets: (Array.isArray(av.pets) ? av.pets : ((typeof av.pet === 'string' && PET_PIX[av.pet]) ? [av.pet] : []))
+        .filter(k => typeof k === 'string' && PET_PIX[k]).slice(0, PET_MAX),
     };
     const hs = String(row.house_style || '');
     const house = (typeof HOUSE_STYLE_MAP !== 'undefined' && HOUSE_STYLE_MAP[hs]) ? hs : 'cream';
@@ -27791,18 +27969,24 @@ function renderShop() {
   const info = shopCatInfo(shopCat);
   const ti = $('shopTitle'), su = $('shopSub'), hint = $('shopHint');
   if (ti) ti.textContent = inCat ? (info.ic + ' ' + info.name) : '🛍️ 잡화점';
-  if (su) su.textContent = inCat ? info.sub : '무엇을 살까요?';
-  if (hint && inCat) hint.textContent = info.hint;
+  if (su) su.textContent = inCat
+    ? (shopCat === 'pet' ? ('데리고 다니는 펫 ' + Shop.petIds().length + ' / ' + PET_MAX) : info.sub)
+    : '무엇을 살까요?';
+  if (hint && inCat) hint.textContent = shopCat === 'pet'
+    ? '펫을 누르면 따라다니는 모습을 먼저 볼 수 있어요 · 최대 ' + PET_MAX + '마리까지 같이 다녀요.'
+    : info.hint;
   grid.innerHTML = '';
   const eq = Shop.equipped();
   Object.values(SHOP_ITEMS).filter(it => !it.hide && it.cat === shopCat).forEach(it => {
     const owned = Shop.has(it.id);
-    const on = eq[it.cat] === it.id;
+    /* v27.59 — 펫은 여러 마리를 동시에 데리고 다닐 수 있다 */
+    const on = it.cat === 'pet' ? Shop.petOn(it.id) : eq[it.cat] === it.id;
     const sel = shopSel === it.id;
     const div = document.createElement('div');
     div.className = 'shop-item' + (on ? ' on' : '') + (sel ? ' sel' : '');
+    const petNo = (it.cat === 'pet' && on) ? (Shop.petIds().indexOf(it.id) + 1) : 0;
     div.innerHTML =
-      (on ? '<div class="badge">입고 있음</div>' : (owned ? '<div class="si-prev" style="background:#e3ecce">보유</div>' : '<div class="si-prev">미리보기</div>')) +
+      (on ? '<div class="badge">' + (it.cat === 'pet' ? ('함께 ' + petNo + '번') : '입고 있음') + '</div>' : (owned ? '<div class="si-prev" style="background:#e3ecce">보유</div>' : '<div class="si-prev">미리보기</div>')) +
       '<div class="si-ic">' + it.ic + '</div>' +
       '<div class="si-n">' + escapeHtml(it.name) + '</div>' +
       '<div class="si-d">' + escapeHtml(it.desc) + '</div>' +
@@ -27844,7 +28028,8 @@ function renderShopDetail() {
   panel.classList.toggle('show', !!it);
   if (!it) return;
   const owned = Shop.has(it.id);
-  const on = Shop.equipped()[it.cat] === it.id;
+  /* v27.59 — 펫은 '지금 데리고 있는가'로 본다 (최대 3마리) */
+  const on = it.cat === 'pet' ? Shop.petOn(it.id) : Shop.equipped()[it.cat] === it.id;
   const ic = $('sdIc'), nm = $('sdName'), d = $('sdDesc'), pr = $('sdPrice');
   if (ic) ic.textContent = it.ic;
   if (nm) nm.textContent = it.name;
@@ -27860,19 +28045,29 @@ function renderShopDetail() {
   if (eqb) {
     eqb.style.display = (owned && !on) ? '' : 'none';
     eqb.textContent = it.cat === 'dye' ? '물들이기' : (it.cat === 'badge' ? '달기' : (it.cat === 'pet' ? '데리고 다니기' : '입기'));
+    /* v27.59 — 이미 3마리면 새 펫 자리가 없다는 걸 버튼에서 먼저 보여 준다 */
+    if (it.cat === 'pet') {
+      const full = Shop.petIds().length >= PET_MAX;
+      eqb.classList.toggle('off', full);
+      eqb.textContent = full ? ('자리 없음 (' + PET_MAX + '마리)') : '데리고 다니기';
+    }
   }
   if (off) {
     off.style.display = (owned && on) ? '' : 'none';
     off.textContent = it.cat === 'dye' ? '기본색으로' : (it.cat === 'badge' ? '떼기' : (it.cat === 'pet' ? '보내기' : '벗기'));
   }
-  if (note) note.textContent = owned
+  const petLine = it.cat === 'pet'
+    ? ' · 데리고 다니는 펫 ' + Shop.petIds().length + ' / ' + PET_MAX +
+      (Shop.petIds().length ? ' (' + Shop.petItems().map(p => p.name).join(' · ') + ')' : '')
+    : '';
+  if (note) note.textContent = (owned
     ? (it.cat === 'dye' ? '지금 이 염색약을 쓰고 있어요.'
       : (it.cat === 'badge' ? '이 뱃지를 달고 있어요.'
         : (it.cat === 'pet' ? (on ? '이 펫과 함께 마을을 걸어다니고 있어요.' : '보유한 펫이에요 · 데리고 다닐 수 있어요.')
           : (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.'))))
     : (it.cat === 'dye' ? '미리보기 — 사면 머리색이 이 색으로 바뀌어요.'
       : (it.cat === 'badge' ? '사면 이름표 옆에 달려요.'
-        : (it.cat === 'pet' ? '사면 졸졸 뒤따라와요 · 언제든 보내거나 다시 부를 수 있어요.' : '미리보기 중이에요.')));
+        : (it.cat === 'pet' ? '사면 바로 발치로 와요 · 최대 ' + PET_MAX + '마리까지 함께 다녀요.' : '미리보기 중이에요.')))) + petLine;
   drawShopChar($('shopPrevBig'), it, 'smile');
   const cap = $('shopPrevCap');
   if (cap) cap.textContent = it.cat === 'pet' ? '함께 다니는 모습' : '내 캐릭터';
@@ -27882,9 +28077,13 @@ function shopBuySel() {
   if (!it) return null;
   const r = Shop.buy(it.id);
   if (!r.ok) { toast('⚠ ' + r.msg); sfxBlip(); return null; }
-  Shop.equip(it.id);
+  const eq = Shop.equip(it.id);
   addSparkle(player.x, player.y - 20);
-  toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? '바로 데리고 다녀요' : '바로 입었어요'));
+  if (eq && eq.ok === false) {
+    toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + eq.msg, 3200);
+  } else {
+    toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? ('바로 데리고 다녀요 (' + Shop.petIds().length + '/' + PET_MAX + ')') : '바로 입었어요'));
+  }
   sfxCheer();
   return it;
 }
@@ -29245,14 +29444,15 @@ function wireUi() {
   bindTap($('sdBuy'), () => { const it = shopBuySel(); if (it) renderShop(); });
   bindTap($('sdEquip'), () => {
     const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
-    Shop.equip(it.id);
-    toast('✔ ' + it.name + (it.cat === 'pet' ? ' 데리고 다녀요!' : ' 입었어요!'));
+    const r = Shop.equip(it.id);
+    if (r && r.ok === false) { toast('⚠ ' + r.msg, 2600); sfxBlip(); renderShop(); return; }
+    toast('✔ ' + it.name + (it.cat === 'pet' ? ' 데리고 다녀요! (' + Shop.petIds().length + '/' + PET_MAX + ')' : ' 입었어요!'));
     renderShop(); renderPreview(); sfxBlip();
   });
   bindTap($('sdTakeOff'), () => {
     const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
-    Shop.unequip(it.cat);
-    toast(it.cat === 'pet' ? (it.name + ' 보내줬어요') : (it.name + '을(를) 벗었어요'));
+    if (it.cat === 'pet') Shop.releasePet(it.id); else Shop.unequip(it.cat);
+    toast(it.cat === 'pet' ? (it.name + ' 보내줬어요 · ' + Shop.petIds().length + '/' + PET_MAX) : (it.name + '을(를) 벗었어요'));
     renderShop(); renderPreview(); sfxBlip();
   });
   bindTap($('sdClose'), () => { shopSel = null; renderShop(); sfxBlip(); });
@@ -30011,7 +30211,7 @@ const ACCT_KEYS = [
   'pixelmusic.deco.v2',       /* 방 꾸미기 도구 상태 */
   'pixelmusic.sheets.v1',     /* 찾은 악보 */
   'pixelmusic.garden.v1',     /* v27.37 — 앞마당 화분 4칸 (작물·심은 시각·물 준 기록) */
-  'pixelmusic.fishing.v1',    /* v27.57 — 🎣 연못 낚시 도감 (5종 마릿수) */
+  'pixelmusic.fishing.v1',    /* v27.57 — 🎣 연못 낚시 도감 (v27.59 — 11종 마릿수) */
   'pixelmusic.picks.v1',      /* v27.58 — 🎸 숨은 피크 도감 (오늘 주운 자리·종류별 횟수) */
   'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
   'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
@@ -31131,12 +31331,133 @@ const FISH_ART = {
   sora: { o: '#24566e', B: '#8fd0ee', b: '#5aa8d0', f: '#cbeeff', e: '#20323c', t: '#7cc4e6' },
 };
 const FISH_ITEMS = [
-  { id: 'piri', kind: 'fish', name: '은빛 피라미', riff: 10, w: 34, desc: '연못에서 가장 흔한 은빛 친구' },
-  { id: 'gold', kind: 'fish', name: '주황 금붕어', riff: 10, w: 28, desc: '햇살을 머금은 주황빛 꼬리' },
-  { id: 'sora', kind: 'fish', name: '파란 송사리', riff: 10, w: 26, desc: '등이 파랗게 빛나는 작은 물고기' },
-  { id: 'note', kind: 'note', name: '빛나는 음표', riff: 50, w: 9, desc: '물 위로 반짝 떠오른 ♪' },
-  { id: 'guitar', kind: 'guitar', name: '일렉기타', riff: 100, w: 3, desc: '누가 연못에 빠뜨린 미니 PRS' },
+  { id: 'piri', kind: 'fish', name: '은빛 피라미', riff: 10, w: 19, desc: '연못에서 가장 흔한 은빛 친구' },
+  { id: 'gold', kind: 'fish', name: '주황 금붕어', riff: 10, w: 16, desc: '햇살을 머금은 주황빛 꼬리' },
+  { id: 'sora', kind: 'fish', name: '파란 송사리', riff: 10, w: 15, desc: '등이 파랗게 빛나는 작은 물고기' },
+  /* v27.59 — 다롱 님: "음표도 종류별로" — 빛나는 음표(♪)에 온음표·4분음표·16분음표를 더했다 */
+  { id: 'note', kind: 'note', name: '빛나는 음표', riff: 50, w: 8, desc: '물 위로 반짝 떠오른 8분음표' },
+  { id: 'whole', kind: 'glyph', name: '온음표', riff: 50, w: 7, desc: '동그란 기둥 없는 음표 — 연못 밑에서 굴러온' },
+  { id: 'quarter', kind: 'glyph', name: '4분음표', riff: 50, w: 8, desc: '기둥이 꿋꿋한 4분음표' },
+  { id: 'sixteenth', kind: 'glyph', name: '16분음표', riff: 50, w: 6, desc: '두 머리가 나란히 — 빠른 리듬의 16분음표' },
+  { id: 'pick', kind: 'glyph', name: '기타 피크', riff: 50, w: 7, desc: '누가 연못에 떨어뜨린 호박빛 피크' },
+  /* v27.59 — 다롱 님: "음표도 종류별로 높은음자리표 낮은음자리표도 넣어줘!" */
+  { id: 'treble', kind: 'glyph', name: '높은음자리표', riff: 65, w: 6, desc: '오선지 맨 위에서 반짝이는 높은음자리표' },
+  { id: 'bass', kind: 'glyph', name: '낮은음자리표', riff: 65, w: 6, desc: '낮은음을 지키는 두 점 달린 낮은음자리표' },
+  { id: 'guitar', kind: 'guitar', name: '일렉기타', riff: 100, w: 2, desc: '누가 연못에 빠뜨린 미니 PRS' },
 ];
+
+/* v27.59 — 음표·음자리표·피크 도트.  '#' = 칠한 칸, 'o' = 테두리, '.' = 비움.
+   테두리·윗쪽 밝은 색은 fishGlyphDraw 가 칸 이웃을 보고 직접 고른다. */
+const FISH_GLYPH = {
+  whole: {
+    body: '#8fe3bf', light: '#d8fbec', out: '#1f6046', glow: 'rgba(143,227,191,.55)',
+    rows: [
+      '...####...',
+      '.########.',
+      '##########',
+      '###....###',
+      '##########',
+      '.########.',
+      '...####...',
+    ],
+  },
+  quarter: {
+    body: '#ffd45c', light: '#fff6c8', out: '#7d5410', glow: 'rgba(255,212,92,.55)',
+    rows: [
+      '.......#.',
+      '......##.',
+      '......##.',
+      '......##.',
+      '......##.',
+      '......##.',
+      '......##.',
+      '......##.',
+      '......##.',
+      '......##.',
+      '......##.',
+      '..######.',
+      '.#######.',
+      '.#######.',
+      '.#######.',
+      '...###...',
+    ],
+  },
+  sixteenth: {
+    body: '#ffa8d0', light: '#ffe2f0', out: '#7a3454', glow: 'rgba(255,168,208,.55)',
+    rows: [
+      '..##########..',
+      '..##########..',
+      '..##......##..',
+      '..##########..',
+      '..##########..',
+      '..##......##..',
+      '..##......##..',
+      '..##......##..',
+      '..##......##..',
+      '..##......##..',
+      '.####....####.',
+      '######..######',
+      '######..######',
+      '.####....####.',
+    ],
+  },
+  pick: {
+    body: '#f6ba70', light: '#ffe4b6', out: '#704218', glow: 'rgba(246,186,112,.5)',
+    rows: [
+      '..#######..',
+      '.#########.',
+      '.#########.',
+      '.#########.',
+      '..#######..',
+      '..#######..',
+      '..#######..',
+      '...#####...',
+      '...#####...',
+      '....###....',
+      '....###....',
+    ],
+  },
+  treble: {
+    body: '#c6a0f6', light: '#eeddff', out: '#4e3470', glow: 'rgba(198,160,246,.55)',
+    rows: [
+      '....###....',
+      '..######...',
+      '..##..##...',
+      '..##..##...',
+      '..##..##...',
+      '...######..',
+      '......####.',
+      '......####.',
+      '......##.##',
+      '......#####',
+      '...#######.',
+      '..#######..',
+      '.##.####...',
+      '.##...##...',
+      '.##...##...',
+      '..######...',
+      '..#####....',
+      '.....###...',
+      '.....####..',
+    ],
+  },
+  bass: {
+    body: '#96acec', light: '#d6e2ff', out: '#2c386c', glow: 'rgba(150,172,236,.55)',
+    rows: [
+      '.....####..',
+      '...######..',
+      '..###...##.',
+      '..##....##.',
+      '..##.......',
+      '.##........',
+      '..##....##.',
+      '..##....##.',
+      '..###.##...',
+      '...#####...',
+      '....###....',
+    ],
+  },
+};
 const FISH_BY_ID = {};
 FISH_ITEMS.forEach(it => FISH_BY_ID[it.id] = it);
 
@@ -31191,6 +31512,34 @@ function fishDraw(c, key, cx, cy, u, flip, t) {
   R(-3.1, -0.9, 0.4, 0.4, '#ffffff');
 }
 
+/* v27.59 — 음표·음자리표·피크 한 칸짜리 도트 그림 — x,y = 그림 가운데, u = 도트 1칸 크기 */
+function fishGlyphDraw(c, key, x, y, u, t) {
+  const G = FISH_GLYPH[key];
+  if (!G) return;
+  const rows = G.rows, h = rows.length, w = rows[0].length;
+  const on = (r, i) => r >= 0 && r < h && i >= 0 && i < w && rows[r][i] !== '.';
+  /* 은은한 후광 — 물 밑에서 반짝 떠오른 느낌 */
+  if (G.glow && t != null) {
+    const rad = Math.max(w, h) * u * 0.95;
+    const gr = c.createRadialGradient(x, y, 1, x, y, rad);
+    gr.addColorStop(0, G.glow); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.save(); c.globalAlpha = 0.55; c.fillStyle = gr;
+    c.fillRect(x - rad, y - rad, rad * 2, rad * 2); c.restore();
+  }
+  const x0 = Math.round(x - (w * u) / 2), y0 = Math.round(y - (h * u) / 2);
+  for (let r = 0; r < h; r++) {
+    for (let i = 0; i < w; i++) {
+      if (rows[r][i] === '.') continue;
+      const edge = !on(r - 1, i) || !on(r + 1, i) || !on(r, i - 1) || !on(r, i + 1);
+      const X = Math.round(x0 + i * u), Y = Math.round(y0 + r * u);
+      const W2 = Math.max(1, Math.round(x0 + (i + 1) * u) - X);
+      const H2 = Math.max(1, Math.round(y0 + (r + 1) * u) - Y);
+      c.fillStyle = edge ? G.out : (r < h * 0.34 && (r + i) % 3 !== 0 ? G.light : G.body);
+      c.fillRect(X, Y, W2, H2);
+    }
+  }
+}
+
 /* 도감 카드용 작은 그림 (레티나 2배 캔버스) */
 function fishIcon(key, w, h) {
   const it = FISH_BY_ID[key];
@@ -31209,6 +31558,11 @@ function fishIcon(key, w, h) {
       g.addColorStop(0, 'rgba(255,226,120,.55)'); g.addColorStop(1, 'rgba(255,226,120,0)');
       c.fillStyle = g; c.fillRect(0, 0, w, h);
       drawNoteGlyph(c, w / 2 - 4, h / 2 + 4, Math.min(w, h) * 0.62, '#ffd94a');
+    } else if (it.kind === 'glyph' && FISH_GLYPH[key]) {
+      /* v27.59 — 온음표·4분음표·16분음표·높은/낮은음자리표·피크 */
+      const rows = FISH_GLYPH[key].rows;
+      const u2 = Math.min((w * 0.9) / rows[0].length, (h * 0.92) / rows.length);
+      fishGlyphDraw(c, key, w / 2, h / 2, Math.max(0.4, u2), null);
     } else {
       const s = Math.min(w, h) / 17;
       c.save();
@@ -31353,7 +31707,7 @@ const Fishing = {
     } catch (e) { }
     const n = this.count(it.id);
     this.say('🎉 ' + it.name + ' +' + it.riff + ' 리프');
-    toast('🎣 ' + it.name + ' 획득! +' + it.riff + ' 리프 · 도감 ' + this.got() + '/5' +
+    toast('🎣 ' + it.name + ' 획득! +' + it.riff + ' 리프 · 도감 ' + this.got() + '/' + FISH_ITEMS.length +
       (n > 1 ? ' · ' + n + '마리째' : ''), 3000);
   },
 
@@ -31476,6 +31830,7 @@ const Fishing = {
       drawNoteGlyph(c, x, y + 6, 13, '#ffd94a');
       return;
     }
+    if (it.kind === 'glyph') { fishGlyphDraw(c, it.id, x, y, 1.55, t); return; }
     try {
       const s = 1.35;
       c.save(); c.translate(x - 8 * s, y - 8 * s); c.scale(s, s);
@@ -32144,19 +32499,29 @@ window.__pxw = {
   },
   /* v27.48 — 🐾 펫 */
   pet: {
-    items: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'pet').map(it => ({ id: it.id, name: it.name, price: it.price, key: it.pet, owned: Shop.has(it.id), on: Shop.equippedIn('pet') === it.id })),
+    /* v27.59 — 최대 3마리: items.on 은 '지금 데리고 있는가' */
+    items: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'pet').map(it => ({ id: it.id, name: it.name, price: it.price, key: it.pet, owned: Shop.has(it.id), on: Shop.petOn(it.id) })),
+    max: () => PET_MAX,
+    ids: () => Shop.petIds(),
+    keys: () => Pet.keyOfs(),
+    count: () => Pet.count(),
     id: () => Pet.id(),
     key: () => Pet.keyOf(),
     has: () => Pet.has(),
     hidden: () => Pet.hidden(),
     at: () => ({ x: +Pet.x.toFixed(1), y: +Pet.y.toFixed(1), scene: Pet.scene, moving: Pet.moving, dir: Pet.dir }),
+    /* v27.59 — 한 마리씩의 자리 (검수용) */
+    each: () => Pet.pets.map(p => ({ id: p.id, key: p.key, x: +p.x.toFixed(1), y: +p.y.toFixed(1), dir: p.dir, moving: p.moving })),
+    slots: () => petSlotsAt(player.x, player.y, player.dir, Pet.keyOfs()).map(a => [+a[0].toFixed(1), +a[1].toFixed(1)]),
     buy: (id) => Shop.buy(id),
     equip: (id) => Shop.equip(id),
+    release: (id) => Shop.releasePet(id),
     off: () => Shop.unequip('pet'),
     sync: () => Pet.sync(),
     pix: () => Object.keys(PET_PIX),
     stored: () => { try { return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null'); } catch (e) { return null; } },
     roomPet: () => { try { return MiniRoomNet.byNick[MiniRoomNet.myNick()] ? MiniRoomNet.byNick[MiniRoomNet.myNick()].avatar.pet : null; } catch (e) { return null; } },
+    roomPets: () => { try { return MiniRoomNet.byNick[MiniRoomNet.myNick()] ? (MiniRoomNet.byNick[MiniRoomNet.myNick()].avatar.pets || []) : []; } catch (e) { return []; } },
   },
   /* v27.48 — 🎸 소품뽑기 (한 번 50리프 · 성공 50%) */
   claw: {
