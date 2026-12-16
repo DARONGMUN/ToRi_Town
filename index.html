@@ -2759,7 +2759,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <!-- v27.48 — 🐾 펫: 사면 졸졸 따라다니는 픽셀 친구 -->
           <button class="am-game" id="shopGoPet">
             <span class="am-ic">🐾</span>
-            <span class="am-tx"><b>펫</b><small>냥이 · 댕댕이 · 햄토리 · 음표 요정 3종 · PRS 기타</small></span>
+            <span class="am-tx"><b>펫</b><small>냥이 2종 · 댕댕이 · 햄토리 · 음표 요정 3종 · PRS 기타</small></span>
             <span class="am-go">▶</span>
           </button>
         </div>
@@ -9216,6 +9216,11 @@ const SHOP_ITEMS = {
     id: 'p_cat', cat: 'pet', name: '치즈 냥이', price: 1000, ic: '🐱', pet: 'cat',
     desc: '노란 치즈빛 냥이 · 총총 뒤따라와요',
   },
+  /* v27.55 — 다롱 님 선택: 고등어태비 고양이 펫 시안 A (치즈 냥이와 같은 정면 포즈) */
+  p_tabby: {
+    id: 'p_tabby', cat: 'pet', name: '고등어태비', price: 1000, ic: '🐱', pet: 'tabby',
+    desc: '은회색 고등어 줄무늬 냥이 · 총총 뒤따라와요',
+  },
   p_dog: {
     id: 'p_dog', cat: 'pet', name: '크림 댕댕이', price: 1000, ic: '🐶', pet: 'dog',
     desc: '크림색 댕댕이 · 걷는 박자에 폴짝',
@@ -9330,9 +9335,10 @@ const Shop = {
    v27.48 · 🐾 졸졸 따라다니는 픽셀 펫
    ------------------------------------------------------------
    다롱 님이 고른 리프 소비 컨텐츠 2번 — "졸졸 따라다니는 픽셀 펫".
-     · 잡화점 🐾 펫: 치즈 냥이 1,000 · 크림 댕댕이 1,000 · 작은 햄토리 1,200 ·
+     · 잡화점 🐾 펫: 치즈 냥이 1,000 · 고등어태비 1,000 · 크림 댕댕이 1,000 · 작은 햄토리 1,200 ·
        하늘빛 음표 요정 ♪ · 라벤더 음표 요정 ♪ · 쌍둥이 음표 요정 ♫ (각 1,500) · PRS 기타 2,000
-       (v27.49 — 다롱 님 요청으로 가격 상향 / v27.51 — 음표 요정 3종 + 날개 없는 PRS 기타)
+       (v27.49 — 다롱 님 요청으로 가격 상향 / v27.51 — 음표 요정 3종 + 날개 없는 PRS 기타 /
+        v27.55 — 다롱 님 선택 고등어태비 고양이 시안 A)
      · 사면 바로 데리고 다니고, 걸으면 발치 뒤로 총총 따라오며 통통 튄다.
        멈추면 엽에 조용히 앉아 주인 쪽을 본다.
      · 장착/해제는 잡화점 펫 카드에서. 산 것·입은 것은 pixelmusic.shop.v3 에 남고,
@@ -9355,6 +9361,20 @@ const PET_PIX = {
     '..oYYYYYYo..',
     '.oYYYYYYYYo.',
     '.oYwYYYYwYo.',
+    '..o.o..o.o..',
+  ],
+  /* v27.55 — 고등어태비 고양이 시안 A (확정 12×11) — 시안 제작 cands.py 의 A 와 같은 도트 */
+  tabby: [
+    '..oo....oo..',
+    '..oLo..oLo..',
+    '..oLLooLLo..',
+    '.oLdLLLLdLo.',
+    '.oLkLLLLkLo.',
+    '.oLLwppwLLo.',
+    '..oLwwwwLo..',
+    '..oLdLLdLo..',
+    '.oLLdLLdLLo.',
+    '.oLwLLLLwLo.',
     '..o.o..o.o..',
   ],
   dog: [
@@ -9469,6 +9489,7 @@ const PET_PIX = {
 };
 const PET_COLS = {
   cat: { o: '#4a2f18', Y: '#f7d9a0', y: '#e8b96a', k: '#2f2418', p: '#ff9ab0', w: '#fffaf0' },
+  tabby: { o: '#39404a', L: '#c6ccd5', d: '#6b7280', k: '#1e2228', p: '#f08fa4', w: '#fdfcf7' },
   dog: { o: '#5a4228', C: '#f6e3c2', c: '#e2c79a', k: '#33261a', p: '#ff9ab0', w: '#fffdf5' },
   ham: { o: '#6b4a2c', H: '#f2c68e', h: '#e0a866', k: '#33241a', p: '#ff9ab0', w: '#fff6ea' },
   fairy: { o: '#2b2547', B: '#bfe4ff', b: '#8cc3ea', L: '#eef9ff', G: '#ffce55', g: '#ffe9a8', q: '#e8a53a', k: '#2b2547', p: '#ffaec6', w: 'rgba(255,255,255,.86)', e: '#79aee6' },
