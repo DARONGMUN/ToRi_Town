@@ -31278,11 +31278,13 @@ const Fishing = {
   /* 연못 가운데 쪽으로 던졌을 때, 물 안쪽이면서 부두 판자 밖인 자리 */
   castTarget() {
     const D = POND.dock;
-    const inDock = (x, y) => (x >= D.x - 2 && x <= D.x + D.w + 2 && y >= D.y - 2 && y <= D.y + D.h + 2);
+    /* 부두 판자(조금 넉넉히) 위에는 찌를 떨어뜨리지 않는다 — 판자에 얹힌 것처럼 보인다 */
+    const inDock = (x, y) => (x >= D.x - 10 && x <= D.x + D.w + 10 && y >= D.y - 14 && y <= D.y + D.h + 24);
     let dx = POND.cx - player.x, dy = POND.cy - player.y;
     const len = Math.hypot(dx, dy) || 1;
     const ux = dx / len, uy = dy / len;
-    for (let s = 34; s <= 150; s += 2) {
+    /* 58px 부터 — 발끝에 너무 가까우면 찌가 캐릭터·이름표에 가려 안 보인다 */
+    for (let s = 58; s <= 170; s += 2) {
       const x = player.x + ux * s, y = player.y + uy * s;
       if (pondDepth(x, y) < 0.12) continue;   /* 물 안쪽으로 충분히 */
       if (inDock(x, y)) continue;             /* 부두 판자 위엔 안 떨어뜨린다 */
