@@ -2520,6 +2520,32 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .bell-go.off{opacity:.6;}
 .bell-note{font-size:9.5px;line-height:1.45;font-weight:700;color:#8a6a44;text-align:center;}
 .gb-bell button{background:linear-gradient(180deg,#ffe9a0,#ffc14a);border-color:#8a5a1e;}
+/* ============================================================
+   v27.70 — 🎆 스페셜 대형 폭죽 3종 (하트·기타·무지개 피날레)
+   ============================================================ */
+.fw-card{position:relative;width:min(430px,100%);}
+.fw-body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:8px;}
+.fw-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.fw-title{font-size:9.5px;font-weight:800;color:var(--brown3);line-height:1.35;}
+.fw-bal{flex:0 0 auto;background:#fffaf0;border:2px solid var(--cream3);border-radius:999px;padding:4px 11px;
+  font-size:11.5px;font-weight:900;color:var(--brown);white-space:nowrap;}
+.fw-bal b{color:var(--coral);font-variant-numeric:tabular-nums;}
+.fw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fw-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;
+  background:#fffaf0;border:2.5px solid var(--brown3);border-radius:13px;padding:10px 6px 8px;min-height:100px;
+  font:inherit;color:var(--brown);cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 rgba(59,51,40,.22);}
+.fw-item:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(59,51,40,.22);}
+.fw-item .fw-em{font-size:26px;line-height:1.1;}
+.fw-item .fw-nm{font-size:11.5px;font-weight:900;line-height:1.25;letter-spacing:-.3px;}
+.fw-item .fw-ds{font-size:8.6px;font-weight:800;color:var(--brown3);line-height:1.3;}
+.fw-item .fw-pr{margin-top:auto;padding-top:3px;font-size:11px;font-weight:900;color:#b4561e;font-variant-numeric:tabular-nums;}
+.fw-item.big{border-color:#c98a3c;background:linear-gradient(180deg,#fff8e2,#ffedc4);}
+.fw-item.big .fw-pr{color:#a33f18;}
+.fw-item.poor{opacity:.82;}
+.fw-item.poor .fw-pr{color:var(--coral);}
+.fw-item .fw-tag{position:absolute;top:-8px;right:6px;font-size:7.5px;font-weight:900;background:#ffb85c;
+  border:1.5px solid #8a5a2e;color:#4a2f14;border-radius:999px;padding:1px 5px;line-height:1.4;white-space:nowrap;}
+.fw-note{font-size:9.5px;line-height:1.45;font-weight:700;color:#8a6a44;text-align:center;}
 /* 잡화점 탈것 카드 안내 */
 .sd-ride-note{font-size:9.5px;font-weight:800;color:#8a6a34;}
 
@@ -2893,6 +2919,41 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <div class="ma-row">
             <button class="ma-cancel" id="baCancel" type="button">취소</button>
             <button class="ma-buy" id="baBuy" type="button">🔔 3,000 리프로 울리기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v27.70 — 🎆 광장 폭죽 메뉴 (일반 80 · 💖 하트 1,000 · 🎸 기타 2,500 · 🌈 무지개 피날레 5,000리프) -->
+  <div class="modal" id="fwModal">
+    <div class="modal-card fw-card">
+      <div class="modal-head">
+        <div><h2>🎆 광장 폭죽</h2><div class="sub">하늘에 터뜨릴 폭죽을 골라 보세요</div></div>
+        <div class="grow"></div>
+        <button class="xbtn" id="fwClose">닫기 ✕</button>
+      </div>
+      <div class="modal-body fw-body">
+        <div class="fw-top">
+          <span class="fw-title">광장 하늘 · 접속한 이웃에게도 함께 보여요</span>
+          <span class="fw-bal">🎸 <b id="fwBal">0</b> 리프</span>
+        </div>
+        <div class="fw-grid" id="fwList"></div>
+        <div class="fw-note">폭죽을 쏘면 창이 닫히고 광장 하늘이 그대로 보여요</div>
+      </div>
+      <div class="mr-ask" id="fwAsk" hidden>
+        <div class="mr-ask-card">
+          <div class="ma-head"><span class="ma-ic" id="faIc">💖</span>
+            <div class="ma-name"><b id="faName">하트 대형 폭죽</b><small id="faDesc">분홍·금빛 커다란 하트 + 반짝이</small></div></div>
+          <div class="ma-rows">
+            <div><span>가격</span><b id="faPrice">1,000 리프</b></div>
+            <div><span>지금</span><b id="faNow">0 리프</b></div>
+            <div><span>쏜 후</span><b id="faAfter">0 리프</b></div>
+          </div>
+          <div class="ma-msg" id="faMsg"></div>
+          <div class="ma-row">
+            <button class="ma-cancel" id="faCancel" type="button">취소</button>
+            <button class="ma-buy" id="faBuy" type="button">💖 1,000 리프로 쏘기</button>
           </div>
         </div>
       </div>
@@ -29229,6 +29290,13 @@ function closeModal() {
   if (closing === 'shopModal') {
     try { if (typeof TwoTone !== 'undefined') TwoTone.askClose(); } catch (e) { }
   }
+  /* v27.70 — 폭죽 창을 닫으면 메뉴·확인창 상태도 함께 정리 */
+  if (closing === 'fwModal') {
+    try {
+      if (typeof Fireworks !== 'undefined') { Fireworks.menuOn = false; Fireworks.askOn = false; Fireworks.sel = ''; }
+      const fa = document.getElementById('fwAsk'); if (fa) fa.hidden = true;
+    } catch (e) { }
+  }
 }
 function isModalOpen() { return !!state.modal; }
 
@@ -31351,6 +31419,8 @@ window.addEventListener('keydown', e => {
     try { if (typeof LeafAsk !== 'undefined' && LeafAsk.open_) { LeafAsk.close(false); return; } } catch (e) { }
     /* v27.60 — 골든벨·탈것 확인창은 확인창만 닫는다 */
     try { if (typeof GoldenBell !== 'undefined' && GoldenBell.askOn) { GoldenBell.askCancel(); return; } } catch (e) { }
+    /* v27.70 — 폭죽 확인창은 메뉴를 닫지 않고 확인창만 닫는다 */
+    try { if (typeof Fireworks !== 'undefined' && Fireworks.askOn) { Fireworks.askCancel(); return; } } catch (e) { }
     try { if (typeof RideAsk !== 'undefined' && RideAsk.open_) { RideAsk.close(); return; } } catch (e) { }
     if (state.modal) { closeModal(); return; }
     if (state.decoMode) { toggleDeco(false); return; }
@@ -31730,6 +31800,14 @@ function wireUi() {
   bindTap($('bellGo'), () => GoldenBell.askOpen());
   bindTap($('baCancel'), () => GoldenBell.askCancel());
   bindTap($('baBuy'), () => GoldenBell.askBuy());
+  /* v27.70 — 🎆 스페셜 대형 폭죽 메뉴 · 확인창 */
+  bindTap($('fwClose'), closeModal);
+  bindTap($('faCancel'), () => Fireworks.askCancel());
+  bindTap($('faBuy'), () => Fireworks.askBuy());
+  (function () {
+    const ask = $('fwAsk');
+    if (ask) ask.addEventListener('click', e => { if (e.target === ask) Fireworks.askCancel(); });
+  })();
   bindTap($('raCancel'), () => RideAsk.close());
   bindTap($('raBuy'), () => RideAsk.buy());
   (function () {
@@ -31799,7 +31877,7 @@ function wireUi() {
   /* v27.22 — 모드는 고르는 값이고, 큰 [▶ 연주 시작] 하나로 시작한다 */
   bindTap($('csStart'), () => startRhythmFromModal(csMode));
   ['worldmapModal', 'lbModal', 'shopModal', 'concertModal', 'helpModal', 'houseModal', 'sheetModal',
-   'cinemaModal', 'arcadeModal', 'knitModal', 'miniroomModal', 'pickModal', 'bellModal'].forEach(overlayCloses);
+   'cinemaModal', 'arcadeModal', 'knitModal', 'miniroomModal', 'pickModal', 'bellModal', 'fwModal'].forEach(overlayCloses);
 }
 
 /* ============================================================
@@ -32255,10 +32333,360 @@ const LeafAsk = {
 };
 
 /* ---------- fireworks over the plaza ---------- */
+/* v27.70 — 🎆 스페셜 대형 폭죽 3종 (하트 1,000 · 기타 2,500 · 무지개 피날레 5,000리프)
+   · 분수대 [🎆 광장 폭죽 쏘기] → 폭죽 메뉴(#fwModal) → 확인 카드(#fwAsk) → [쏘기] 에서만 결제
+   · 하트: 분홍·금빛 하트 테두리 + 반짝이 · 기타: 일렉기타 실루엣(몸통·넥·헤드·픽업) + 음표들이 팡!
+   · 무지개 피날레: 7색 무지개 아치 3연발 + 황금 별비(★ ✦)
+   · NetPlay broadcast 'fw' payload.kind 로 같은 방의 이웃 화면에도 같은 폭죽이 터진다
+   · 기존 파티클(일반 폭죽·골든벨)은 그대로 — 새 필드(ch 글자·dr 양쪽 감쇠·kind)만 더한다 */
+const FW_ITEMS = [
+  { id: 'basic', em: '🎆', name: '일반 폭죽', short: '🎆 일반 폭죽', price: 80,
+    desc: '광장 하늘에 불꽃 3발', notice: '일반 폭죽을 쏘았어요' },
+  { id: 'heart', em: '💖', name: '하트 대형 폭죽', short: '💖 하트 폭죽', price: 1000,
+    desc: '분홍·금빛 커다란 하트 + 반짝이', notice: '💖 하트 폭죽을 쏘았어요' },
+  { id: 'guitar', em: '🎸', name: '기타 대형 폭죽', short: '🎸 기타 폭죽', price: 2500,
+    desc: '일렉기타 실루엣 + 음표들이 팡!', notice: '🎸 기타 폭죽을 쏘았어요' },
+  { id: 'rainbow', em: '🌈', name: '무지개 피날레 폭죽', short: '🌈 무지개 피날레 폭죽', price: 5000,
+    desc: '7색 무지개 3연발 + 황금 별비!', notice: '🌈 무지개 피날레 폭죽을 쏘았어요' },
+];
+const FW_BY_ID = {};
+FW_ITEMS.forEach(it => { FW_BY_ID[it.id] = it; });
+const FW_RAINBOW = ['#ff5a5a', '#ff9f43', '#ffe14d', '#66dd7a', '#4db8ff', '#6c7cff', '#c07cff'];
+const FW_GTR_NOTES = ['♪', '♫', '♩', '♬', '♪', '♫'];
+/* 일렉기타 실루엣(단위 좌표 · 몸통 중심이 원점, 넥이 +x) — 몸통(더블 컷어웨이·허리)·넥·헤드·픽업 2개·브리지 */
+const FW_GTR_POLY = {
+  body: [[0.055,-0.055],[-0.005,-0.095],[-0.02,-0.17],[0.04,-0.235],[0.12,-0.275],[0.205,-0.295],[0.235,-0.275],[0.17,-0.325],[0.09,-0.315],[0.02,-0.285],[-0.06,-0.275],[-0.13,-0.25],[-0.22,-0.235],[-0.30,-0.275],[-0.40,-0.30],[-0.49,-0.22],[-0.54,-0.08],[-0.545,0.05],[-0.50,0.20],[-0.40,0.29],[-0.30,0.30],[-0.20,0.26],[-0.12,0.25],[-0.03,0.285],[0.06,0.31],[0.14,0.29],[0.20,0.25],[0.225,0.215],[0.15,0.155],[0.06,0.095],[0.055,0.055]],
+  neck: [[0.05,-0.048],[0.80,-0.048],[0.80,0.048],[0.05,0.048]],
+  head: [[0.80,-0.05],[0.86,-0.10],[0.95,-0.135],[1.05,-0.12],[1.09,-0.05],[1.07,0.035],[0.98,0.10],[0.87,0.09],[0.80,0.05]],
+  pick1: [[0.0,-0.065],[0.065,-0.065],[0.065,0.055],[0.0,0.055]],
+  pick2: [[-0.15,-0.075],[-0.085,-0.075],[-0.085,0.065],[-0.15,0.065]],
+  bridge: [[-0.38,-0.08],[-0.31,-0.08],[-0.31,0.08],[-0.38,0.08]],
+};
+const FW_GTR_STR = [[-0.34,-0.035,0.80,-0.035],[-0.34,0,0.80,0],[-0.34,0.035,0.80,0.035]];
+const FW_GTR_FRET = [0.22,0.32,0.42,0.52,0.62,0.71];
+/* 모양 파티클: dr=0.955 → 시간상수 0.37초, 최종 도달 거리 = v0 × 0.37 → FW_K=2.70 이면 오프셋 그대로 */
+const FW_K = 2.70;
+const FW_DR = 0.955;
+
 const Fireworks = {
   parts: [], flash: [], t: 0,
   COLORS: ['#ff7ab6', '#ffd166', '#8ef0c4', '#8fb8ff', '#c9a4ff', '#ff9f6e', '#ff6b6b'],
   GOLD: ['#ffe08a', '#ffd166', '#ffb347', '#fff3c4', '#ffcf5c'],
+  /* v27.70 — 폭죽 메뉴·확인창 상태 */
+  menuOn: false, askOn: false, askT: 0, sel: '', shot: {}, received: 0, lastSent: null,
+  won(n) { return String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); },
+  item(id) { return FW_BY_ID[id] || FW_BY_ID.basic; },
+  settling() { const now = (typeof performance !== 'undefined') ? performance.now() : Date.now(); return (now - (this.askT || 0)) < 400; },
+  openMenu() {
+    if (!state.entered) return;
+    if (state.scene !== 'plaza') { toast('🎆 광장에서만 터져요'); return; }
+    this.menuOn = true; this.askOn = false; this.sel = '';
+    const ask = document.getElementById('fwAsk'); if (ask) ask.hidden = true;
+    this.paintMenu();
+    openModal('fwModal');
+    try { sfxBlip(); } catch (e) { }
+  },
+  paintMenu() {
+    const bal = document.getElementById('fwBal');
+    if (bal) bal.textContent = this.won(state.riff);
+    const box = document.getElementById('fwList');
+    if (!box) return;
+    box.innerHTML = FW_ITEMS.map(it => {
+      const poor = state.riff < it.price;
+      return '<button class="fw-item' + (it.id !== 'basic' ? ' big' : '') + (poor ? ' poor' : '') + '" data-id="' + it.id + '" type="button">' +
+        (it.id !== 'basic' ? '<span class="fw-tag">대형</span>' : '') +
+        '<span class="fw-em">' + it.em + '</span>' +
+        '<span class="fw-nm">' + it.name + '</span>' +
+        '<span class="fw-ds">' + it.desc + '</span>' +
+        '<span class="fw-pr">' + this.won(it.price) + ' 리프</span></button>';
+    }).join('');
+    box.querySelectorAll('.fw-item').forEach(b => bindTap(b, () => this.ask(b.getAttribute('data-id'))));
+  },
+  ask(id) {
+    if (!state.entered) return;
+    const it = this.item(id);
+    this.sel = it.id; this.askOn = true;
+    const set = (k, v) => { const e = document.getElementById(k); if (e) e.textContent = v; };
+    set('faIc', it.em); set('faName', it.name); set('faDesc', it.desc);
+    set('faPrice', this.won(it.price) + ' 리프'); set('faNow', this.won(state.riff) + ' 리프');
+    const poor = state.riff < it.price;
+    const af = document.getElementById('faAfter');
+    if (af) { af.textContent = poor ? (this.won(it.price - state.riff) + ' 리프 부족') : (this.won(state.riff - it.price) + ' 리프'); af.className = poor ? 'bad' : ''; }
+    const msg = document.getElementById('faMsg');
+    if (msg) { msg.textContent = poor ? '🎵 리프가 조금 부족해요' : ''; msg.className = 'ma-msg'; }
+    const buy = document.getElementById('faBuy');
+    if (buy) {
+      buy.disabled = poor;
+      buy.classList.toggle('off', poor);
+      buy.textContent = poor ? '리프 부족' : (it.em + ' ' + this.won(it.price) + ' 리프로 쏘기');
+    }
+    const box = document.getElementById('fwAsk'); if (box) box.hidden = false;
+    this.askT = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    try { sfxBlip(); } catch (e) { }
+  },
+  askCancel() {
+    if (!this.askOn || this.settling()) return;
+    this.askOn = false; this.sel = '';
+    const box = document.getElementById('fwAsk'); if (box) box.hidden = true;
+    try { sfxBlip(); } catch (e) { }
+  },
+  askBuy() {
+    if (!this.askOn || this.settling()) return false;
+    const it = this.item(this.sel);
+    if (state.riff < it.price) {
+      const msg = document.getElementById('faMsg'); if (msg) msg.textContent = '🎵 리프가 조금 부족해요';
+      const buy = document.getElementById('faBuy'); if (buy) { buy.disabled = true; buy.classList.add('off'); buy.textContent = '리프 부족'; }
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    this.askOn = false; this.sel = '';
+    const box = document.getElementById('fwAsk'); if (box) box.hidden = true;
+    return this.fire(it.id);
+  },
+  fire(id) {
+    const it = this.item(id);
+    if (state.scene !== 'plaza') { toast('🎆 광장에서만 터져요'); return false; }
+    if (state.riff < it.price) { toast('🎵 리프가 부족해요 · ' + it.name + ' ' + this.won(it.price) + ' 리프'); try { sfxBlip(); } catch (e) { } return false; }
+    /* v27.13 — 폭죽 쏠 때 창에 가려지지 않게 닫는다. closeModal 이 고스트클릭 500ms 차단도 켠다 */
+    try { if (state.modal && typeof closeModal === 'function') closeModal(); } catch (e) { }
+    this.menuOn = false;
+    addRiff(-it.price, true);
+    const nick = (state.name || '나').slice(0, 12);
+    this.shot[it.id] = (this.shot[it.id] || 0) + 1;
+    const px = player.x, py = player.y;
+    if (it.id === 'basic') {
+      const bx = px + (Math.random() - 0.5) * 3 * T;
+      const by = py - (7 + Math.random() * 2) * T;
+      this.rise(bx, by);
+      this.sfxLaunch(0);
+      const self = this;
+      const go = (x, y, d) => setTimeout(() => { self.burst(x, y); self.sfxBoom(0); self.sfxSparkle(0.06); }, d);
+      go(bx, by, 640);
+      go(bx + (Math.random() - 0.5) * 5 * T, by - (1 + Math.random() * 2) * T, 900);
+      go(bx + (Math.random() - 0.5) * 5 * T, by - (0.5 + Math.random() * 2) * T, 1160);
+      toast('🎆 광장 하늘에 폭죽이 터졌어요! (80 리프)');
+      this.send(nick, bx, by, 'basic');
+      return true;
+    }
+    this.playShow(it.id);
+    try { Chat.add('안내', nick + ' 님이 ' + it.notice, false); } catch (e) { }
+    toast(it.em + ' ' + it.name + '이 터졌어요! (' + this.won(it.price) + ' 리프)', 2800);
+    try { addNote(px, py - 40, it.em + ' ' + this.won(it.price), '#ffd166'); } catch (e) { }
+    this.send(nick, px, py, it.id);
+    return true;
+  },
+  /* 옛 [🎆 광장 폭죽 쏘기] 80리프 — 그대로 일반 폭죽을 즉시 쏜다 */
+  shoot() { return this.fire('basic'); },
+  send(nick, x, y, kind) {
+    const payload = { id: NetPlay.id, nick: nick, scene: 'plaza', x: Math.round(x), y: Math.round(y), kind: kind };
+    this.lastSent = payload;
+    try {
+      NetPlay.send(NetPlay.ROOM, 'broadcast', { type: 'broadcast', event: 'fw', payload: payload }, null);
+    } catch (e) { }
+  },
+  /* 이웃이 쏜 'fw' 를 받는다 — kind 가 스페셜이면 같은 모양이 내 화면 하늘에도 터진다 */
+  receive(d) {
+    if (!d) return;
+    const kind = (d.kind && FW_BY_ID[d.kind]) ? d.kind : 'basic';
+    const nick = String(d.nick || '누군가').slice(0, 12);
+    if (kind === 'basic') {
+      if (!isFinite(+d.x) || !isFinite(+d.y)) return;
+      this.burst(+d.x, +d.y);
+      try { this.sfxBoom(0); this.sfxSparkle(0.06); } catch (e) { }
+      if (state.scene === 'plaza') toast('🎆 ' + nick + ' 님이 폭죽을 쏘았어요', 2200);
+      return;
+    }
+    const it = FW_BY_ID[kind];
+    this.received++;
+    if (state.scene === 'plaza') { try { this.playShow(kind); } catch (e) { } }
+    try { Chat.add('안내', nick + ' 님이 ' + it.notice, false); } catch (e) { }
+    toast('🎆 ' + nick + ' 님이 ' + it.short + '을 쏘았어요!', 3000);
+  },
+  /* 쏘기만 한다 (리프 차감·방송 없음) — 내 화면과 이웃 화면 공용.
+     지금 내 카메라 한가운데보다 위쪽 하늘을 무대로 잡아 늘 화면 안에 크게 보인다 */
+  playShow(kind) {
+    const vw = (cam && cam.zoom) ? (cam.vw / cam.zoom) : 190;
+    const vh = (cam && cam.zoom) ? (cam.vh / cam.zoom) : 410;
+    const cx = cam.x + vw / 2;
+    const cy = cam.y + vh / 2 - vh * 0.16;
+    if (kind === 'heart') this.heartShow(cx, cy);
+    else if (kind === 'guitar') this.guitarShow(cx, cy);
+    else if (kind === 'rainbow') this.rainbowShow(cx, cy);
+  },
+  shapePart(x, y, ox, oy, col, size, life, kind, extra) {
+    const p = { x: x, y: y, vx: ox * FW_K + (Math.random() - 0.5) * 1.6, vy: oy * FW_K + (Math.random() - 0.5) * 1.6,
+      g: 5, dr: FW_DR, life: life, max: life * 0.6, col: col, size: size, kind: kind };
+    if (extra) Object.assign(p, extra);
+    this.parts.push(p);
+    return p;
+  },
+  heartShow(cx, cy) {
+    const R = 70, N = 150;
+    this.flash.push({ x: cx, y: cy, r: 12, life: 0.5, max: 0.5, col: '#ff9cc8' });
+    this.flash.push({ x: cx, y: cy, r: 8, life: 0.62, max: 0.62, col: '#fff3c4' });
+    const pink = ['#ff4f9a', '#ff74b4', '#ffa0cd', '#ffd0e6'];
+    const gold = ['#ffe08a', '#ffd166', '#fff3c4'];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(a), 3) / 16;                        /* -1..1 */
+      const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16; /* 위 -0.75 .. 아래 1.06 */
+      const ox = hx * R, oy = (hy - 0.155) * R;
+      const isG = (i % 5 === 0) || (i % 11 === 0);
+      const c1 = isG ? gold[i % gold.length] : pink[i % pink.length];
+      const lf = 1.75 + Math.random() * 0.45;
+      this.shapePart(cx, cy, ox, oy, c1, 4, lf, 'heart');
+      /* 테두리를 촘촘히: 같은 점을 살짝 안쪽에 하나 더 */
+      this.shapePart(cx, cy, ox * 0.955, oy * 0.955, isG ? '#fff3c4' : pink[(i + 2) % pink.length], 3, lf * 0.9, 'heart');
+    }
+    /* 하트 속 반짝이(금빛·분홍·흰색) */
+    for (let i = 0; i < 34; i++) {
+      const a = Math.random() * Math.PI * 2, k = 0.2 + Math.random() * 0.62;
+      const hx = 16 * Math.pow(Math.sin(a), 3) / 16;
+      const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16;
+      const c = i % 3 === 0 ? '#ffffff' : (i % 2 ? gold[i % 3] : pink[i % 4]);
+      this.shapePart(cx, cy, hx * R * k, (hy - 0.155) * R * k, c, 2, 1.2 + Math.random() * 0.7, 'heart');
+    }
+    /* 작은 하트 반짝이들 — 모양이 더 잘 읽힌다 */
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.3;
+      const sp = 34 + Math.random() * 30;
+      this.parts.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 8, g: -4, dr: 0.985,
+        life: 1.4 + Math.random() * 0.6, max: 2.0, col: i % 2 ? '#ff74b4' : '#ffd166', size: 2, kind: 'heart', ch: '♥', fs: 12 + (i % 3) * 3 });
+    }
+    this.sfxLaunch(0); this.sfxLaunch(0.28);
+    const self = this;
+    setTimeout(() => { try { self.sfxBoom(0); self.sfxSparkle(0.04); } catch (e) { } }, 250);
+    setTimeout(() => { try { self.sfxBoom(0); self.sfxSparkle(0.04); self.sfxSparkle(0.5); } catch (e) { } }, 520);
+    this.starRain(cx, cy, 16);
+  },
+  guitarShow(cx, cy) {
+    const segs = this.guitarOutline();
+    this.flash.push({ x: cx, y: cy, r: 11, life: 0.48, max: 0.48, col: '#8fd4ff' });
+    this.flash.push({ x: cx, y: cy, r: 7, life: 0.58, max: 0.58, col: '#ffe08a' });
+    for (const sg of segs) {
+      const len = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]);
+      const n = Math.max(2, Math.ceil(len / 2.6));
+      const w = sg[5] || 4;
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n;
+        const ox = sg[0] + (sg[2] - sg[0]) * t, oy = sg[1] + (sg[3] - sg[1]) * t;
+        const lf = 1.75 + Math.random() * 0.45;
+        this.shapePart(cx, cy, ox, oy, sg[4], w, lf, 'guitar');
+        /* 굵은 테두리(몸통·넥·헤드)에는 흰 점을 살짝 얹어 빛나 보이게 */
+        if (w >= 4 && (k % 2 === 0)) this.shapePart(cx, cy, ox, oy, '#ffffff', 3, lf * 0.8, 'guitar', { al: 0.95 });
+      }
+    }
+    /* 몸통 안쪽을 옅은 하늘색 점으로 은은하게 채운다 */
+    let filled = 0, guard = 0;
+    while (filled < 92 && guard++ < 1200) {
+      const ux = -0.555 + Math.random() * 0.80, uy = -0.315 + Math.random() * 0.63;
+      if (!this.guitarInBody(ux, uy)) continue;
+      const o = this.guitarXf(ux, uy);
+      this.shapePart(cx, cy, o[0], o[1], filled % 4 === 0 ? '#ffe08a' : '#bfe4ff', 3, 1.3 + Math.random() * 0.5, 'guitar', { al: 0.85 });
+      filled++;
+    }
+    /* 음표들이 팡! — 일렉기타 주변으로 음표 글자가 흩날린다 */
+    const ncol = ['#ffe08a', '#fff3c4', '#ff8cc6', '#8fd4ff', '#ffffff'];
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+      const sp = 35 + Math.random() * 42;
+      this.parts.push({ x: cx + Math.cos(a) * 16, y: cy + Math.sin(a) * 16 * 0.8,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 10, g: -5, dr: 0.985,
+        life: 1.5 + Math.random() * 0.8, max: 2.3, col: ncol[i % ncol.length], size: 2,
+        kind: 'guitar', ch: FW_GTR_NOTES[i % FW_GTR_NOTES.length], fs: 15 + (i % 4) * 3 });
+    }
+    this.sfxLaunch(0); this.sfxLaunch(0.22);
+    const self = this;
+    setTimeout(() => { try { self.sfxBoom(0); self.sfxSparkle(0.05); } catch (e) { } }, 480);
+    setTimeout(() => { try { self.sfxBoom(0); self.sfxSparkle(0.04); self.sfxSparkle(0.42); } catch (e) { } }, 620);
+    this.starRain(cx, cy, 14);
+  },
+  /* 단위 좌표(몸통 중심 원점 · 넥 +x) → 월드 오프셋. 시계방향 33° 돌려 넥이 오른쪽 위로 뻗는다 */
+  guitarXf(x, y) {
+    const S = 94, ang = 0.58, cs = Math.cos(ang), sn = Math.sin(ang);
+    const dx = x - 0.27, dy = y;
+    return [(dx * cs - dy * sn) * S, (dx * sn + dy * cs) * S];
+  },
+  guitarInBody(ux, uy) {
+    if (!this._gtrBody) this._gtrBody = FW_GTR_POLY.body;
+    const poly = this._gtrBody; let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if (((yi > uy) !== (yj > uy)) && (ux < (xj - xi) * (uy - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  },
+  guitarOutline() {
+    if (this._gtr) return this._gtr;
+    const segs = [];
+    const add = (poly, col, w, closed) => {
+      const m = closed ? poly.length : poly.length - 1;
+      for (let i = 0; i < m; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const p1 = this.guitarXf(a[0], a[1]), p2 = this.guitarXf(b[0], b[1]);
+        segs.push([p1[0], p1[1], p2[0], p2[1], col, w]);
+      }
+    };
+    add(FW_GTR_POLY.body, '#2f86ff', 5, true);
+    add(FW_GTR_POLY.neck, '#ffb347', 4, true);
+    add(FW_GTR_POLY.head, '#ff9f43', 4, true);
+    add(FW_GTR_POLY.pick1, '#ffffff', 3, true);
+    add(FW_GTR_POLY.pick2, '#ffffff', 3, true);
+    add(FW_GTR_POLY.bridge, '#cfeaff', 3, true);
+    for (const s of FW_GTR_STR) { const p1 = this.guitarXf(s[0], s[1]), p2 = this.guitarXf(s[2], s[3]); segs.push([p1[0], p1[1], p2[0], p2[1], '#fff3c4', 2]); }
+    for (const fx of FW_GTR_FRET) { const p1 = this.guitarXf(fx, -0.048), p2 = this.guitarXf(fx, 0.048); segs.push([p1[0], p1[1], p2[0], p2[1], '#ffe08a', 2]); }
+    this._gtr = segs;
+    return segs;
+  },
+  rainbowShow(cx, cy) {
+    const vh = (cam && cam.zoom) ? (cam.vh / cam.zoom) : 410;
+    const baseY = cy + vh * 0.045;
+    const self = this;
+    const RC = FW_RAINBOW;
+    for (let s = 0; s < 3; s++) {
+      setTimeout(() => {
+        try {
+          const R0 = 50 + s * 13;                       /* 50 → 63 → 76 월드 px */
+          const scx = cx + (s - 1) * 9;
+          const scy = baseY - s * 3;
+          for (let b = 0; b < 7; b++) {
+            const rad = R0 - b * 3.4;
+            const n = 34 + b * 2;
+            for (let i = 0; i <= n; i++) {
+              const a = Math.PI + (i / n) * Math.PI;     /* 왼쪽 → 꼭대기 → 오른쪽 */
+              const ox = Math.cos(a) * rad, oy = Math.sin(a) * rad;
+              const rl = 1.35 + Math.random() * 0.3 + s * 0.05;
+              self.parts.push({ x: scx, y: scy, vx: ox * FW_K, vy: oy * FW_K, g: 4, dr: FW_DR,
+                life: rl, max: rl * 0.62, col: RC[b], size: b === 0 ? 4 : 3, kind: 'rainbow' });
+            }
+          }
+          self.flash.push({ x: scx, y: scy, r: 10, life: 0.45, max: 0.45, col: '#fff6d8' });
+          try { self.sfxBoom(0); } catch (e) { }
+          try { self.sfxSparkle(0.04); } catch (e) { }
+          self.starRain(scx, scy - R0, s === 2 ? 38 : 12);
+          if (s === 2) { try { self.sfxSparkle(0.35); self.sfxSparkle(0.7); } catch (e) { } }
+        } catch (e) { }
+      }, 90 + s * 620);
+    }
+    this.sfxLaunch(0); this.sfxLaunch(0.62); this.sfxLaunch(1.24);
+  },
+  /* 황금 별비 — 위 하늘에서 ★ ✦ 가 반짝이며 내려온다 */
+  starRain(cx, cy, n) {
+    const vw = (cam && cam.zoom) ? (cam.vw / cam.zoom) : 190;
+    const vh = (cam && cam.zoom) ? (cam.vh / cam.zoom) : 410;
+    const halfX = Math.min(92, vw * 0.48);
+    const gc = ['#ffe08a', '#fff3c4', '#ffd166', '#ffffff'];
+    for (let i = 0; i < n; i++) {
+      this.parts.push({
+        x: cx + (Math.random() - 0.5) * 2 * halfX,
+        y: cy - vh * (0.03 + Math.random() * 0.30),
+        vx: (Math.random() - 0.5) * 16, vy: 16 + Math.random() * 30, g: 10,
+        life: 1.9 + Math.random() * 1.2, max: 1.9 * 0.6,
+        col: gc[i % gc.length], size: 2, kind: 'star',
+        ch: i % 3 === 0 ? '★' : '✦', fs: 11 + (i % 4) * 2,
+      });
+    }
+  },
   burst(x, y, col, gold) {
     /* v27.60 — gold=true 면 황금빛 한 색 계열(골든벨) 폭죽 — 더 크고 촘촘하게 */
     const c = col || (gold ? this.GOLD[Math.floor(Math.random() * this.GOLD.length)] : this.COLORS[Math.floor(Math.random() * this.COLORS.length)]);
@@ -32318,31 +32746,6 @@ const Fireworks = {
     noiseHit(0.42, 0.026, base + 0.06, 5400);
     noiseHit(0.3, 0.018, base + 0.22, 7200);
   },
-  shoot() {
-    if (state.riff < 80) { toast('🎵 리프가 부족해요 · 폭죽 80 리프'); sfxBlip(); return; }
-    if (state.scene !== 'plaza') { toast('🎆 광장에서만 터져요'); return; }
-    /* v27.13 — 다롱 님: "폭죽 쏠 때 팝업창에 가려져서 내가 폭죽쏜게 안 보이고".
-       버튼을 누르는 순간 창을 닫아 광장 하늘이 그대로 보이게 한다 */
-    try { if (state.modal && typeof closeModal === 'function') closeModal(); } catch (e) { }
-    addRiff(-80, true);
-    /* 내 캐릭터 머리 위에서 솟아올라 터진다 */
-    const bx = player.x + (Math.random() - 0.5) * 3 * T;
-    const by = player.y - (7 + Math.random() * 2) * T;
-    this.rise(bx, by);
-    this.sfxLaunch(0);
-    const self = this;
-    const go = (x, y, d) => setTimeout(() => { self.burst(x, y); self.sfxBoom(0); self.sfxSparkle(0.06); }, d);
-    go(bx, by, 640);
-    go(bx + (Math.random() - 0.5) * 5 * T, by - (1 + Math.random() * 2) * T, 900);
-    go(bx + (Math.random() - 0.5) * 5 * T, by - (0.5 + Math.random() * 2) * T, 1160);
-    toast('🎆 광장 하늘에 폭죽이 터졌어요! (80 리프)');
-    try {
-      NetPlay.send(NetPlay.ROOM, 'broadcast', {
-        type: 'broadcast', event: 'fw',
-        payload: { id: NetPlay.id, nick: state.name || '나', scene: 'plaza', x: bx, y: by },
-      }, null);
-    } catch (e) { }
-  },
   /* 로켓이 머리 위에서 터지는 자리까지 올라가는 점선 꼬리 */
   rise(tx, ty) {
     const sx = player.x, sy = player.y - 20;
@@ -32358,7 +32761,10 @@ const Fireworks = {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.vy += (p.g == null ? 42 : p.g) * dt;
-      p.vx *= 0.982;
+      /* 기존 파티클(일반 폭죽·골든벨)은 그대로: 가로만 0.982 감쇠.
+         v27.70 모양 파티클(dr)은 위아래 같은 비율로 dt 기준 감쇠 — 모양이 유지되고 프레임률과 무관 */
+      if (p.dr == null) p.vx *= 0.982;
+      else { const dk = Math.pow(p.dr, dt * 60); p.vx *= dk; p.vy *= dk; }
       p.life -= dt;
     }
     this.parts = this.parts.filter(p => p.life > 0);
@@ -32382,12 +32788,25 @@ const Fireworks = {
     }
     for (const p of this.parts) {
       const sp = w2s(p.x, p.y);
-      if (sp.x < -20 || sp.x > cam.vw + 20 || sp.y < -20 || sp.y > cam.vh + 20) continue;
+      if (sp.x < -24 || sp.x > cam.vw + 24 || sp.y < -24 || sp.y > cam.vh + 24) continue;
       const a = Math.max(0, Math.min(1, p.life / p.max));
-      uctx.globalAlpha = Math.min(1, a * 1.6);
+      if (p.ch) {
+        /* v27.70 — 음표(♪♫)·별(★✦)·하트(♥) 글자 파티클 */
+        uctx.save();
+        uctx.globalAlpha = Math.min(1, a * 1.7) * (p.al == null ? 1 : p.al);
+        uctx.fillStyle = p.col;
+        uctx.font = '900 ' + (p.fs || 14) + 'px "DejaVu Sans","Noto Sans Symbols 2",sans-serif';
+        uctx.textAlign = 'center';
+        uctx.textBaseline = 'middle';
+        uctx.fillText(p.ch, Math.round(sp.x), Math.round(sp.y));
+        uctx.restore();
+        continue;
+      }
+      const al = (p.al == null ? 1 : p.al);
+      uctx.globalAlpha = Math.min(1, a * 1.6) * al;
       uctx.fillStyle = p.col;
       uctx.fillRect(Math.round(sp.x), Math.round(sp.y), p.size, p.size);
-      uctx.globalAlpha = a * 0.22;
+      uctx.globalAlpha = a * 0.22 * al;
       uctx.fillRect(Math.round(sp.x) - 3, Math.round(sp.y) - 3, p.size + 6, p.size + 6);
     }
     uctx.globalAlpha = 1;
@@ -32396,12 +32815,7 @@ const Fireworks = {
 
 window.addEventListener('net', (e) => {
   const d = e.detail || {};
-  if (d.type === 'fw' && isFinite(d.x) && isFinite(d.y)) {
-    Fireworks.burst(+d.x, +d.y);
-    /* v27.13 — 이웃이 쏜 폭죽도 같은 불꽃놀이 소리 */
-    try { Fireworks.sfxBoom(0); Fireworks.sfxSparkle(0.06); } catch (err) { }
-    if (state.scene === 'plaza') toast('🎆 ' + (d.nick || '누군가') + ' 님이 폭죽을 쏘았어요', 2200);
-  }
+  if (d.type === 'fw') { try { Fireworks.receive(d); } catch (err) { } }
 });
 
 /* ---------- v27.60 · 🔔 광장 골든벨 ---------- */
@@ -32666,10 +33080,11 @@ function v27Init() {
   if (gbBody && !document.getElementById('gbFireworks')) {
     const wrap = document.createElement('div');
     wrap.className = 'gb-fw';
-    wrap.innerHTML = '<button id="gbFireworks" type="button">🎆 광장 폭죽 쏘기 <b>80</b> 리프</button>' +
-      '<small>광장 하늘에 폭죽이 터지고, 접속한 이웃에게도 함께 보여요</small>';
+    /* v27.70 — 폭죽 버튼을 누르면 일반 + 스페셜 대형 폭죽 3종 메뉴(#fwModal)가 열린다 */
+    wrap.innerHTML = '<button id="gbFireworks" type="button">🎆 광장 폭죽 쏘기 <b>80~5,000</b> 리프</button>' +
+      '<small>일반 폭죽 · 💖 하트 · 🎸 기타 · 🌈 무지개 피날레 — 접속한 이웃에게도 함께 보여요</small>';
     gbBody.insertBefore(wrap, gbBody.firstChild);
-    bindTap(document.getElementById('gbFireworks'), () => Fireworks.shoot());
+    bindTap(document.getElementById('gbFireworks'), () => Fireworks.openMenu());
     /* v27.60 — 🔔 광장 골든벨 (소원 분수 창에서도 바로 연다) */
     if (typeof GoldenBell !== 'undefined') {
       const bw = document.createElement('div');
@@ -35253,6 +35668,42 @@ window.__pxw = {
     bannerShown: () => { const b = document.getElementById('bellBanner'); return !!(b && b.classList.contains('show')); },
     state: () => ({ rung: GoldenBell.rung, received: GoldenBell.received, giftGiven: GoldenBell.giftGiven, lastNick: GoldenBell.lastNick, lastAt: GoldenBell.lastAt, parts: Fireworks.parts.length, flash: Fireworks.flash.length }),
     balText: () => (document.getElementById('bellBal') || {}).textContent || '',
+  },
+  /* v27.70 — 🎆 스페셜 대형 폭죽 3종 */
+  fireworks: {
+    items: () => FW_ITEMS.map(it => ({ id: it.id, em: it.em, name: it.name, short: it.short, price: it.price, desc: it.desc, notice: it.notice })),
+    open: () => Fireworks.openMenu(),
+    menuOn: () => !!Fireworks.menuOn && state.modal === 'fwModal',
+    modal: () => state.modal,
+    ask: (id) => Fireworks.ask(id),
+    askOn: () => !!Fireworks.askOn,
+    sel: () => Fireworks.sel,
+    askCancel: () => Fireworks.askCancel(),
+    askBuy: () => Fireworks.askBuy(),
+    settling: () => Fireworks.settling(),
+    fire: (id) => Fireworks.fire(id),
+    play: (kind) => Fireworks.playShow(kind),
+    receive: (d) => Fireworks.receive(d),
+    shot: () => Object.assign({}, Fireworks.shot),
+    received: () => Fireworks.received,
+    lastSent: () => Fireworks.lastSent ? Object.assign({}, Fireworks.lastSent) : null,
+    parts: () => { const o = {}; for (const p of Fireworks.parts) { const k = p.kind || 'plain'; o[k] = (o[k] || 0) + 1; } return o; },
+    colors: () => { const o = {}; for (const p of Fireworks.parts) { const k = p.kind || 'plain'; if (!o[k]) o[k] = {}; o[k][p.col] = (o[k][p.col] || 0) + 1; } return o; },
+    glyphs: () => Fireworks.parts.filter(p => p.ch).map(p => p.ch),
+    bbox: (kind) => { const ps = Fireworks.parts.filter(p => p.kind === kind); if (!ps.length) return null; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of ps) { const s = w2s(p.x, p.y); if (s.x < x0) x0 = s.x; if (s.x > x1) x1 = s.x; if (s.y < y0) y0 = s.y; if (s.y > y1) y1 = s.y; } return { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0), n: ps.length }; },
+    clear: () => { Fireworks.parts.length = 0; Fireworks.flash.length = 0; },
+    state: () => ({ menuOn: !!Fireworks.menuOn, askOn: !!Fireworks.askOn, sel: Fireworks.sel, shot: Object.assign({}, Fireworks.shot), received: Fireworks.received, parts: Fireworks.parts.length, flash: Fireworks.flash.length }),
+    ui: () => {
+      const list = document.getElementById('fwList');
+      const gf = (id) => document.getElementById(id) || {};
+      return {
+        modal: state.modal,
+        bal: gf('fwBal').textContent || '',
+        cards: list ? [...list.querySelectorAll('.fw-item')].map(c => { const b = c.getBoundingClientRect(); return { id: c.getAttribute('data-id'), text: (c.textContent || '').replace(/\s+/g, ' ').trim(), cls: c.className, x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1), bottom: +b.bottom.toFixed(1) }; }) : [],
+        askHidden: (() => { const a = document.getElementById('fwAsk'); return !a ? null : a.hidden; })(),
+        ask: { ic: gf('faIc').textContent || '', name: gf('faName').textContent || '', desc: gf('faDesc').textContent || '', price: gf('faPrice').textContent || '', now: gf('faNow').textContent || '', after: gf('faAfter').textContent || '', afterCls: gf('faAfter').className || '', msg: gf('faMsg').textContent || '', buy: gf('faBuy').textContent || '', buyOff: !!gf('faBuy').disabled },
+      };
+    },
   },
   /* v27.48 — 🎸 소품뽑기 (한 번 50리프 · 성공 50%) */
   claw: {
