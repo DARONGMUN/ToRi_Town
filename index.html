@@ -26735,7 +26735,8 @@ function bubbleInit() {
     if (k === 'arrowleft' || k === 'a') { Bubble.keys.left = true; e.preventDefault(); }
     else if (k === 'arrowright' || k === 'd') { Bubble.keys.right = true; e.preventDefault(); }
     else if (k === ' ' || k === 'z') { Bubble.pressFire(true); e.preventDefault(); }
-    else if (k === 'arrowup' || k === 'w' || k === 'x') { Bubble.pressJump(true); e.preventDefault(); }
+    /* v27.76 — 점프는 오른쪽 ⤒ 버튼과 ↑·W 만 (#15457).  예전에 함께 묶여 있던 x 는 뺐다. */
+    else if (k === 'arrowup' || k === 'w') { Bubble.pressJump(true); e.preventDefault(); }
   });
   window.addEventListener('keyup', (e) => {
     if (!Bubble.open) return;
