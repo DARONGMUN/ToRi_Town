@@ -60,30 +60,23 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #riffPill .u{font-size:9.5px;color:var(--muted);font-weight:800;letter-spacing:.4px;}
 #riffPill.bump{animation:bump .4s;}
 
-#sheetPill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;
-  background:linear-gradient(180deg,#fff8e0,#f3e6bd);border:2.5px solid var(--brown);border-radius:999px;
-  padding:3px 12px 3px 8px;box-shadow:var(--shadow);cursor:pointer;font-family:inherit;color:var(--brown);}
+/* v27.66 — 🎼 악보 · 🎸 피크: 리프 아래 한 줄(가로 나란히) 아이콘 버튼 2개 — 텍스트 없이 픽셀 그림 그대로 */
+.hud-sheetrow{display:flex;align-items:center;gap:6px;margin-top:6px;}
+#sheetPill,#pickPill{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;cursor:pointer;box-shadow:var(--shadow);border:2.5px solid var(--brown);color:var(--brown);font-family:inherit;}
+#sheetPill{background:linear-gradient(180deg,#fff8e0,#f3e6bd);}
+#pickPill{background:linear-gradient(180deg,#ffeef7,#ffdcef);}
 #sheetPill:hover{background:linear-gradient(180deg,#fffdf2,#f7ecc9);}
-#sheetPill:active{transform:translateY(1px);}
-#sheetPill .ic{font-size:13px;}
-#sheetPill .v{font-weight:900;font-size:13px;letter-spacing:.2px;font-variant-numeric:tabular-nums;}
+#pickPill:hover{background:linear-gradient(180deg,#fff6fb,#ffe6f4);}
+#sheetPill:active,#pickPill:active{transform:translateY(1px);}
+#sheetPill .ic,#pickPill .ic{width:22px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:0;}
+#sheetPill .ic canvas,#pickPill .ic canvas{image-rendering:pixelated;display:block;}
 /* v16: a quiet "one sheet is out there" — a soft glow, nothing more */
 #sheetPill.sheet-live{box-shadow:0 0 0 2px rgba(255,226,150,.55), 0 6px 16px rgba(200,150,40,.22);}
 #sheetPill.sheet-live .ic{animation:sheetGlow 1.8s ease-in-out infinite;}
 @keyframes sheetGlow{0%,100%{filter:none;}50%{filter:drop-shadow(0 0 4px rgba(255,220,130,.95));}}
-#sheetPill .u{font-size:9.5px;color:var(--muted);font-weight:800;letter-spacing:.4px;}
 #sheetPill.bump{animation:bump .45s;}
-
 /* v27.58 — 🎸 오늘의 숨은 피크 도감 (악보와 색을 달리해 헷갈리지 않게) */
-#pickPill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;
-  background:linear-gradient(180deg,#ffeef7,#ffdcef);border:2.5px solid var(--brown);border-radius:999px;
-  padding:3px 12px 3px 8px;box-shadow:var(--shadow);cursor:pointer;font-family:inherit;color:var(--brown);}
-#pickPill:hover{background:linear-gradient(180deg,#fff6fb,#ffe6f4);}
-#pickPill:active{transform:translateY(1px);}
-#pickPill .ic{width:16px;height:18px;display:inline-flex;align-items:center;justify-content:center;}
-#pickPill .ic canvas{image-rendering:pixelated;display:block;}
-#pickPill .v{font-weight:900;font-size:13px;letter-spacing:.2px;font-variant-numeric:tabular-nums;}
-#pickPill .u{font-size:9.5px;color:var(--muted);font-weight:800;letter-spacing:.4px;}
 #pickPill.pick-live{box-shadow:0 0 0 2px rgba(255,176,214,.6), 0 6px 16px rgba(210,90,150,.24);}
 #pickPill.pick-done{background:linear-gradient(180deg,#eafbe7,#d6f3cf);}
 #pickPill.bump{animation:bump .45s;}
@@ -238,12 +231,13 @@ body.kb-open #emotes{opacity:0;pointer-events:none;}
 .emote:active{transform:translateY(2px);box-shadow:none;}
 .emote.on{border-color:#c94a29;box-shadow:0 0 0 3px rgba(201,74,41,.22),var(--shadow);}
 
-#btnAction{position:absolute;right:92px;bottom:calc(var(--dock) + 54px);width:68px;height:68px;border-radius:50%;
+/* v27.66 — 액션·점프: 같은 크기(66px)로 같은 높이에 가로 한 줄 (사이 12px) · 이모트 줄(dock+160)과 40px 여백 */
+#btnAction{position:absolute;right:90px;bottom:calc(var(--dock) + 54px);width:66px;height:66px;border-radius:50%;
   background:radial-gradient(circle at 38% 30%,#fffdf4,#f2e7cb 70%,#e3d5b2 100%);border:3px solid var(--brown);
   box-shadow:0 4px 0 rgba(59,51,40,.42);color:var(--brown);font-weight:900;font-size:12px;letter-spacing:.4px;
   pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:5;}
 #btnAction:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,51,40,.42);}
-#btnJump{position:absolute;right:12px;bottom:calc(var(--dock) + 76px);width:66px;height:66px;border-radius:50%;
+#btnJump{position:absolute;right:12px;bottom:calc(var(--dock) + 54px);width:66px;height:66px;border-radius:50%;
   background:radial-gradient(circle at 38% 30%,#e2683f,#c94a29 68%,#a33a1d 100%);border:3px solid #7d2c14;
   box-shadow:0 4px 0 rgba(80,32,14,.45),0 0 0 3px rgba(246,240,220,.35);color:#fff5e2;
   font-weight:900;font-size:10.5px;line-height:1.15;letter-spacing:.2px;text-align:center;
@@ -853,7 +847,8 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
   #miniPlate{width:100px;padding:3px;}
   #minimap{width:94px;height:72px;}
   #riffPill .v{font-size:12.5px;}
-  #sheetPill .v{font-size:12px;}
+  #sheetPill,#pickPill{width:36px;height:36px;}
+  #sheetPill .ic,#pickPill .ic{width:20px;height:22px;}
   .sheet-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));}
   .round-btn{width:34px;height:34px;font-size:13px;}
   #zonePill{padding:2px 10px 2px 7px;}
@@ -861,9 +856,11 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
   #prompt{bottom:300px;font-size:11px;}
   #dialog{bottom:250px;left:8px;right:88px;width:auto;transform:none;padding:8px 11px 9px;}
   #dialog .d-text{font-size:11px;}
-  #emotes{right:8px;bottom:calc(var(--dock) + 142px);gap:5px;}
+  #emotes{right:8px;bottom:calc(var(--dock) + 148px);gap:5px;}
   .emote{width:40px;height:40px;font-size:21px;}
-  #btnAction{width:62px;height:62px;font-size:11px;right:84px;bottom:calc(var(--dock) + 50px);}
+  /* v27.66 — 액션·점프 같은 크기(62px) · 같은 높이 · 가로 한 줄 (사이 10px) · 이모트 줄과 36px 여백 */
+  #btnAction{width:62px;height:62px;font-size:11px;right:82px;bottom:calc(var(--dock) + 50px);}
+  #btnJump{width:62px;height:62px;font-size:10.5px;right:10px;bottom:calc(var(--dock) + 50px);}
   #btnRun{width:60px;height:60px;font-size:9.5px;right:10px;bottom:174px;}
   #btnDecoToggle{bottom:calc(var(--dock) + 200px);}
   #joystick{width:100px;height:100px;left:12px;bottom:calc(var(--dock) + 44px);}
@@ -895,7 +892,8 @@ body.rhythm-open #hud,body.rhythm-open #decoBar{display:none;}
 @media (min-width:760px) and (orientation:landscape){
   #enterCard{bottom:160px;}
   #joystick{bottom:calc(var(--dock) + 40px);left:24px;}
-  #btnAction{bottom:calc(var(--dock) + 44px);right:120px;}
+  #btnAction{bottom:calc(var(--dock) + 44px);right:90px;}
+  #btnJump{bottom:calc(var(--dock) + 44px);right:12px;}
   #btnRun{bottom:52px;right:40px;}
   #emotes{bottom:calc(var(--dock) + 150px);}
   #chatBar{bottom:calc(12px + var(--kb,0px));left:170px;right:170px;}
@@ -2532,9 +2530,11 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
         <div class="mini-open" id="miniOpen"><span class="mkey">M</span> 지도</div>
       </div>
       <div id="riffPill"><span class="ic">🎸</span><span class="v" id="riffVal">500</span><span class="u">리프</span></div>
-      <button id="sheetPill" title="악보 도감 (Tab)"><span class="ic">🎼</span><span class="v" id="sheetVal">0/12</span><span class="u">악보</span></button>
-      <!-- v27.58 — 🎸 오늘 숨은 피크 · 피크 도감 -->
-      <button id="pickPill" title="오늘 숨은 피크 · 피크 도감"><span class="ic" id="pickIc"></span><span class="v" id="pickVal">0/3</span><span class="u">피크</span></button>
+      <!-- v27.66 — 🎼 악보 · 🎸 피크: 리프 바로 아래 한 줄에 아이콘 버튼 2개 (텍스트 없이 마을의 픽셀 그림 그대로) -->
+      <div class="hud-sheetrow">
+        <button id="sheetPill" title="악보 도감 (Tab)" aria-label="악보 도감"><span class="ic" id="sheetIc"></span></button>
+        <button id="pickPill" title="오늘 숨은 피크 · 피크 도감" aria-label="피크 도감"><span class="ic" id="pickIc"></span></button>
+      </div>
 
       <div id="onlinePanel">
         <div class="on-head"><span class="dot"></span><span>지금 <b id="online">1</b>명</span></div>
@@ -2607,7 +2607,7 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
     <div id="sitCard" aria-hidden="true">
       <span class="sit-ic">🪑</span>
       <span class="sit-t">앉아 있어요</span>
-      <button id="sitRoast" style="display:none">🍡 마시멜로 굽기</button>
+      <button id="sitRoast" style="display:none">🍡 마시멜로 굽기 · 10리프</button>
       <button id="sitStand">일어나기</button>
     </div>
     <div id="dialog"><div class="d-name" id="dName"></div><div class="d-text" id="dText"></div></div>
@@ -3999,6 +3999,8 @@ function spr5PlayGuitar(c, o, pF) {
 
 /* draw the baked sprite at world (x, y) with the feet on y */
 function spr5Draw(c, x, y, o) {
+  /* v27.66 — 🌱 idle 은은한 숨쉬기: 몸통 그림만 최대 1 world px 오르내리고 그림자는 바닥에 그대로 둔다 */
+  const bY = Math.max(0, +o.breath || 0);
   /* v17: a coordi set is the user's own full-body drawing — draw that instead
      of the plain body, with their hair / skin colours kept */
   if (o.coordi && typeof outfitDraw === 'function' && !o.play) {
@@ -4011,7 +4013,7 @@ function spr5Draw(c, x, y, o) {
   const h = spr.height * u;
   /* the body's centre column sits on x, the feet row on y */
   const x0 = Math.round(x - (SPR6_ANCHOR + SPR5_PAD) * u);
-  const y0 = Math.round(y - (SPR5_H + SPR5_PAD) * u);
+  const y0 = Math.round(y - (SPR5_H + SPR5_PAD) * u) - bY;   /* v27.66 — 숨쉬기 오프셋은 반올림하지 않는다(부드럽게) */
 
   /* ground shadow — same recipe as v4, sized to the drawing (v21: shrinks
      while the body is in the air) */
@@ -4477,7 +4479,9 @@ function outfitDraw(c, x, y, o) {
   const spr = (!o.sitting && set.frames[(o.frame | 0) % 4]) || set.body;
   const w = spr.width * u, h = spr.height * u;
   const x0 = Math.round(x - (g.ax + OUTFIT_PAD) * u);
-  const y0 = Math.round(y - (g.ay + OUTFIT_PAD) * u);
+  /* v27.66 — 🌱 idle 은은한 숨쉬기: 몸통 그림만 살짝 올리고 그림자는 바닥에 그대로 */
+  const bY = Math.max(0, +o.breath || 0);
+  const y0 = Math.round(y - (g.ay + OUTFIT_PAD) * u) - bY;
 
   const k = u / 2;
   const jz = Math.max(0, +o.z || 0);
@@ -7486,19 +7490,25 @@ function sfxCrackle(vol) {
 }
 
 const CAMP = {
-  fire: { x: 69.9 * T, y: 8.35 * T },                        /* 모닥불 중심 (px) */
-  tent: { x: 62.0 * T, y: 3.2 * T, w: 4.45 * T, h: 5.1 * T },
-  spawn: { tx: 61.3, ty: 11.4, dir: 'right' },
-  area: { x: 61.0, y: 2.4, w: 14.8, h: 10.3 },
+  /* v27.66 — 캠핑 쉼터를 연못 북쪽(x61~75.5 · y2.4~12.7)에서 집터 오른쪽 · 연못 남쪽 빈 잔디밭으로 옮겼다.
+     좌표 데이터(fire·tent·logs·poles·area·spawn)는 새 자리 값이고, 예전 자리 기준 좌표(px)로 적힌
+     그림(groundArt · signArt · firewoodArt)은 dx·dy 만큼 옮겨 그린다. */
+  dx: 1.0 * T,                                               /* +1타일(16px) — 집터 울타리(x59)와 2칸 여유 */
+  dy: 40.0 * T,                                              /* +40타일(640px) — 남쪽 잔디밭 한가운데(남쪽 10칸 여유) */
+  fire: { x: 70.9 * T, y: 48.35 * T },                       /* 모닥불 중심 (px) */
+  tent: { x: 63.0 * T, y: 43.2 * T, w: 4.45 * T, h: 5.1 * T },
+  spawn: { tx: 62.3, ty: 51.4, dir: 'right' },
+  area: { x: 62.0, y: 42.4, w: 14.8, h: 10.3 },
   logs: [
-    { id: 'campN', cx: 69.9 * T, hip: 6.30 * T },
-    { id: 'campW', cx: 67.65 * T, hip: 8.35 * T },
-    { id: 'campE', cx: 72.15 * T, hip: 8.35 * T },
-    { id: 'campS', cx: 69.9 * T, hip: 11.55 * T },
+    { id: 'campN', cx: 70.9 * T, hip: 46.30 * T },
+    { id: 'campW', cx: 68.65 * T, hip: 48.35 * T },
+    { id: 'campE', cx: 73.15 * T, hip: 48.35 * T },
+    { id: 'campS', cx: 70.9 * T, hip: 51.55 * T },
   ],
-  poles: [{ x: 1072, y: 46 }, { x: 1184, y: 46 }],
+  poles: [{ x: 1088, y: 686 }, { x: 1200, y: 686 }],
   bulbs: [],
   ROAST_DUR: 1.9,
+  ROAST_PRICE: 10,                                           /* v27.66 — 마시멜로 굽기 10 리프 */
   LINES: [
     '🍡 노릇노릇 마시멜로 한 입! 겉은 바삭 속은 쫀득, 마음까지 따뜻해져요 ♥',
     '🔥 타닥타닥… 🍡 마시멜로가 딱 알맞게 익었어요! 캠핑 쉼터가 포근해요',
@@ -7541,12 +7551,21 @@ const CAMP = {
     return tx >= a.x && tx <= a.x + a.w && ty >= a.y && ty <= a.y + a.h;
   },
 
-  /* ---------- 마시멜로 굽기 (무료 · 소소한 힐링 액션) ---------- */
+  /* ---------- 마시멜로 굽기 (10 리프 · 소소한 힐링 액션) ---------- */
   startRoast() {
-    if (this.roasting) return false;
+    if (this.roasting) return false;                 /* 굽는 중에는 다시 시작하지 않는다 — 중복 차감 방지 */
     if (!state.entered || state.scene !== 'plaza') return false;
+    const price = this.ROAST_PRICE | 0;
+    if (state.riff < price) {
+      toast('🎵 리프가 부족해요 · 🍡 마시멜로 굽기 ' + price + ' 리프', 2600);
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    /* v27.66 — 굽기를 시작할 때 딱 한 번만 10 리프를 쓴다 (saveRiff → 계정 자동 저장으로 서버에도 올라간다) */
+    if (price > 0) addRiff(-price, false);
     this.roasting = true;
     this.roastT = 0;
+    toast('🍡 마시멜로 굽기 시작 · ' + price + ' 리프를 썼어요', 1400);
     try { sfxCrackle(); } catch (e) { }
     addBubble('player', '🍡', 1.6);
     addSparkle(this.fire.x + 2, this.fire.y - 24);
@@ -7599,13 +7618,16 @@ const CAMP = {
     this.firePitArt(c);
     for (let i = 0; i < this.logs.length; i++) this.logSeatArt(c, this.logs[i], i);
     if (!pp) this.decorArt(c);
-    /* 낮은 소품(점프로 넘어갈 수 있다): 통나무 의자 · 팻말 · 장작더미 */
+    /* 낮은 소품(점프로 넘어갈 수 있다): 통나무 의자 · 팻말 · 장작더미
+       (v27.66 — 팻말 · 장작더미는 예전 좌표 기준이라 이동값 dx·dy 를 더한다) */
     for (const L of this.logs) S.blockLowPx(L.cx - 20, L.hip - 10, 40, 20);
-    S.blockLowPx(984, 140, 61, 37);
-    S.blockLowPx(1059, 99, 35, 20);
+    S.blockLowPx(984 + this.dx, 140 + this.dy, 61, 37);
+    S.blockLowPx(1059 + this.dx, 99 + this.dy, 35, 20);
   },
 
   groundArt(c) {
+    /* v27.66 — 예전 자리 기준 좌표(px)를 그대로 쓰고 캠프 이동값만큼 옮겨 그린다 */
+    c.save(); c.translate(this.dx, this.dy);
     /* 흙바닥 둥근 공터 (4px 격자 · 가장자리는 들쭉날쭉) */
     const E = { cx: 69.1 * T, cy: 7.7 * T, rx: 7.0 * T, ry: 4.9 * T };
     for (let y = Math.floor((E.cy - E.ry) / 4) * 4; y < E.cy + E.ry; y += 4) {
@@ -7652,6 +7674,7 @@ const CAMP = {
     for (const [m0, n0] of [[1016, 142], [1200, 138], [1072, 190]]) {
       px(c, m0, n0 + 2, 2, 4, '#f2ead8'); px(c, m0 - 2, n0, 6, 3, '#d96a4a'); px(c, m0 - 1, n0 - 1, 2, 1, '#f2ead8');
     }
+    c.restore();
   },
 
   poleArt(c) {
@@ -7729,6 +7752,7 @@ const CAMP = {
   },
 
   signArt(c) {
+    c.save(); c.translate(this.dx, this.dy);   /* v27.66 — 예전 좌표 기준 → 캠프 이동값만큼 */
     /* v27.65 — 입구 디딤돌(y182~190) 위로 다니는 길을 막지 않게 팻말은 그 위에 단다 */
     const bx = 984, by = 140, bw = 61, bh = 22;
     px(c, bx + 28, by + bh - 2, 5, 17, '#7a5433');
@@ -7740,9 +7764,11 @@ const CAMP = {
     px(c, bx + 2, by + bh - 3, bw - 4, 1, '#b9925e');
     px(c, bx + 7, by + 9, 4, 5, '#ff8a3a'); px(c, bx + 8, by + 7, 2, 2, '#ffd166'); px(c, bx + 8, by + 11, 2, 3, '#ffb347');
     signText(c, '캠핑 쉼터', bx + 36, by + 15, '#4a2f18', 8.5);
+    c.restore();
   },
 
   firewoodArt(c) {
+    c.save(); c.translate(this.dx, this.dy);   /* v27.66 — 예전 좌표 기준 → 캠프 이동값만큼 */
     const x = 1064, y = 102;
     px(c, x, y + 12, 30, 5, 'rgba(18,24,12,.26)');
     const end = (ex, ey, r, tone) => {
@@ -7754,6 +7780,7 @@ const CAMP = {
     };
     end(x + 6, y + 12, 5, '#d9ae76'); end(x + 15, y + 12, 5, '#c79b62'); end(x + 24, y + 12, 5, '#d9ae76');
     end(x + 10, y + 6, 5, '#c79b62'); end(x + 20, y + 6, 5, '#d9ae76');
+    c.restore();
   },
 
   firePitArt(c) {
@@ -8046,7 +8073,7 @@ const plaza = makeScene({
     /* ---------- v27.57 — 연못가 부두·표지판·나무·꽃 ---------- */
     paintPondProps(c);
 
-    /* ---------- v27.65 — 🔥 모닥불 캠핑 쉼터 (연못 북쪽 빈 공터) ---------- */
+    /* ---------- v27.65 — 🔥 모닥불 캠핑 쉼터 (v27.66 — 집터 오른쪽 · 연못 남쪽 빈 잔디밭) ---------- */
     CAMP.paint(c, S);
 
     /* ---------- activity buildings ---------- */
@@ -8116,8 +8143,8 @@ const plaza = makeScene({
     { id: 'fish-spot', x: 68, y: 23.0, w: 3, h: 2.8, name: '🎣 낚시하기', act: 'fishing', reach: 30 },
     { id: 'fish-book', x: 65.4, y: 26.9, w: 2.2, h: 1.8, name: '🐟 낚시 도감', act: 'fishbook', reach: 26 },
     /* v27.65 — 🔥 캠핑 쉼터: 모닥불 마시멜로 굽기 · 텐트 살펴보기 */
-    { id: 'campfire', x: 68.65, y: 7.35, w: 2.5, h: 2.3, name: '🍡 마시멜로 굽기', act: 'campfire', reach: 28 },
-    { id: 'camp-tent', x: 63.3, y: 7.3, w: 1.8, h: 1.2, name: '⛺ 텐트 살펴보기', act: 'camp-tent', reach: 28 }, 
+    { id: 'campfire', x: 69.65, y: 47.35, w: 2.5, h: 2.3, name: '🍡 마시멜로 굽기 (10리프)', act: 'campfire', reach: 28 },
+    { id: 'camp-tent', x: 64.3, y: 47.3, w: 1.8, h: 1.2, name: '⛺ 텐트 살펴보기', act: 'camp-tent', reach: 28 },
     /* v20: 안내 표지판은 그림만 남기고 상호작용은 없앴다 (벤치를 누르려다
        표지판이 먼저 잡히던 문제 — 다롱 님 요청) */
     /* v24.3: 마을게시판은 구조물 자체를 없앴다 (다롱 님 요청) */
@@ -17990,14 +18017,33 @@ function sheetAtWorld(wx, wy, radius) {
   return best;
 }
 
+/* v27.66 — 🎼 HUD 악보 아이콘: 마을에 놓이는 픽셀 악보(drawSheetIcon)를 그대로 키워 그린다 */
+function sheetHudIcon(px) {
+  const w = px || 18, h = Math.round(w * 8 / 6);
+  const cv = document.createElement('canvas');
+  cv.width = w * 2; cv.height = h * 2;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const sc = (w * 2) / 6;                 /* drawSheetIcon 범위: x -3..+3 (6) · y -6..+2 (8) */
+  c.scale(sc, sc);
+  c.translate(3, 6);
+  drawSheetIcon(c, 0, 0, 0);
+  return cv;
+}
+
 function updateSheetHud(bump) {
-  const v = document.getElementById('sheetVal');
-  if (v) v.textContent = Sheets.count() + '/' + Sheets.total();
   const p = document.getElementById('sheetPill');
   if (p) {
     /* v16: a quiet "there is one out there" — no banner, no card */
     p.classList.toggle('sheet-live', SPAWNS.length > 0);
-    p.title = SPAWNS.length ? '지금 마을 어딘가에 악보 1장' : '마을에 악보가 없어요';
+    const tip = SPAWNS.length ? '지금 마을 어딘가에 악보 1장' : '마을에 악보가 없어요';
+    if (p.title !== tip) p.title = tip;
+    /* v27.66 — 픽셀 악보 아이콘 (처음 한 번만 그림) */
+    const box = document.getElementById('sheetIc');
+    if (box && !box.dataset.done) {
+      try { const cv = sheetHudIcon(18); if (cv) { box.innerHTML = ''; box.appendChild(cv); box.dataset.done = '1'; } } catch (e) { }
+    }
   }
   if (p && bump) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
 }
@@ -18444,6 +18490,11 @@ function buffWrap(c, x, y, mul, fn) {
   fn();
   c.restore();
 }
+/* v27.66 — 🌱 캐릭터 idle 은은한 숨쉬기: 최대 1 world px · 1.9초 주기 (0 → 최대 → 0 으로 부드럽게) */
+const IDLE_BREATH_AMP = 1.0, IDLE_BREATH_PERIOD = 1.9;
+function idleBreath(t) {
+  return IDLE_BREATH_AMP * (0.5 - 0.5 * Math.cos((t || 0) * 2 * Math.PI / IDLE_BREATH_PERIOD));
+}
 function render(t, dt) {
   setCharScale(cam.zoom, cam.vh);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -18585,10 +18636,10 @@ function render(t, dt) {
                 const qjz = q.z || 0;
                 const qlift = Ride.liftWorld(qRide, t);
                 try { Ride.drawVehicle(ctx, q.x, q.y, qRide, q.dir, t, q.moving, qjz); } catch (e) { }
-                drawChar(ctx, q.x, q.y - qjz - qlift, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: 0 }));
+                drawChar(ctx, q.x, q.y - qjz - qlift, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: 0, breath: (!q.moving && !peerPlaying) ? idleBreath(t) : 0 }));
                 return;
               }
-              drawChar(ctx, q.x, q.y, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: q.z || 0 }));
+              drawChar(ctx, q.x, q.y, Object.assign({}, look, { frame: q.moving ? q.frame : 0, z: q.z || 0, breath: (!q.moving && !peerPlaying) ? idleBreath(t) : 0 }));
             });
           },
         });
@@ -18629,6 +18680,8 @@ function render(t, dt) {
       pose.emo = (state.emoteT > 0 && !player.moving) ? state.emoteId : 'neutral';
       const playing = !!Busk.sheet;
       if (playing) { pose.play = 1; pose.playFrame = Busk.frame; pose.dir = 'down'; }
+      /* v27.66 — 🌱 가만히 서 있을 때만 은은한 숨쉬기 (걷기·연주·점프 중 0 · 앉기/변신은 다른 그림 경로라 원래 모션 그대로) */
+      pose.breath = (!player.moving && !playing && !(player.z > 0)) ? idleBreath(t) : 0;
       /* v27.60 — 🛹 탈것을 타고 있으면 발밑에 탈것을 먼저 그리고 캐릭터를 그 위에 올린다 */
       const rideKey = (!playing && typeof Ride !== 'undefined') ? Ride.keyRiding() : null;
       list.push({
@@ -28822,13 +28875,13 @@ function openWorldMap() {
     });
     box.appendChild(bp);
   }
-  /* v27.65 — 🔥 모닥불 캠핑 쉼터 (연못 북쪽 공터 · 입구로 이동) */
+  /* v27.65 — 🔥 모닥불 캠핑 쉼터 (v27.66 — 집터 오른쪽 잔디밭 · 입구로 이동) */
   if (typeof CAMP !== 'undefined') {
     const bc = document.createElement('button');
     bc.className = 'wm-item';
     bc.innerHTML = '<div class="wm-ic">🔥</div>' +
       '<div><div class="wm-n">캠핑 쉼터</div><div class="wm-s">CAMP SHELTER</div>' +
-      '<div class="wm-d">연못 북쪽 공터 · 모닥불 옆 통나무 의자에 앉아 마시멜로 굽기</div></div>' +
+      '<div class="wm-d">집터 오른쪽 잔디밭 · 모닥불 옆 통나무 의자에 앉아 마시멜로 구워요 (10리프)</div></div>' +
       '<div class="wm-go">이동 →</div>';
     bindTap(bc, () => { closeModal(); worldDiagramGo('camp'); });
     box.appendChild(bc);
@@ -34181,7 +34234,7 @@ const DailyPicks = {
   paintPill() {
     const box = document.getElementById('pickIc');
     if (!box || box.dataset.done) return;
-    const cv = pickIcon('white', 15, 18);
+    const cv = pickIcon('white', 20, 22);   /* v27.66 — 아이콘 버튼에 맞게 키움 */
     if (!cv) return;
     box.innerHTML = '';
     box.appendChild(cv);
@@ -34730,6 +34783,7 @@ window.__pxw = {
       poles: CAMP.poles.map(p => ({ x: p.x, y: p.y })), bulbs: CAMP.bulbs.map(b => ({ x: b.x, y: b.y })),
       roasting: CAMP.roasting, roastT: CAMP.roastT, roasts: CAMP.roasts, dur: CAMP.ROAST_DUR }),
     roast: () => CAMP.startRoast(),
+    price: () => CAMP.ROAST_PRICE,
     finish: () => CAMP.finishRoast(),
     near: (r) => CAMP.nearFire(player.x, player.y, r == null ? 96 : r),
     inArea: (wx, wy) => CAMP.inArea(wx == null ? player.x : wx, wy == null ? player.y : wy),
