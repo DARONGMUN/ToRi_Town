@@ -2180,6 +2180,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .rp-odd.brk i{color:#c94a29;}
 .rp-art.q1{filter:drop-shadow(0 0 9px rgba(255,206,120,.8)) drop-shadow(0 0 18px rgba(170,120,255,.55)) drop-shadow(0 5px 8px rgba(0,0,0,.55));}
 .rp-bk.hid .ic.todo canvas{filter:brightness(0) opacity(.34);}
+/* v27.77 — 미획득 이펙터 히든(Quad Cortex)은 실루엣 대신 어둡게 가린 기기 그림 */
+.rp-bk.hid .ic.todo.fx img{filter:grayscale(1) brightness(.5) opacity(.72);}
 
 
 /* ============================================================
@@ -39023,7 +39025,7 @@ const Repair = {
           (n > 1 ? ' <b>×' + n + '</b>' : '') + '<br>+' + i;
         const ic = d.querySelector('.ic');
         if (hid) {
-          ic.className = 'ic' + (n > 0 ? '' : ' todo');
+          ic.className = 'ic' + (n > 0 ? '' : ' todo') + (fx ? ' fx' : '');
           if (fx) quadInto(ic, 40);            /* 이펙터 히든 = Quad Cortex 실사 */
           else prsInto(ic, 40);                /* 기타 히든 = 토리의 PRS 실사 */
         } else if (fx) eaInto(ic, i, 34);
