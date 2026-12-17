@@ -2546,6 +2546,95 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .fw-item .fw-tag{position:absolute;top:-8px;right:6px;font-size:7.5px;font-weight:900;background:#ffb85c;
   border:1.5px solid #8a5a2e;color:#4a2f14;border-radius:999px;padding:1px 5px;line-height:1.4;white-space:nowrap;}
 .fw-note{font-size:9.5px;line-height:1.45;font-weight:700;color:#8a6a44;text-align:center;}
+
+/* ============================================================
+   v27.71 · 📮 마을 우체국 — 쪽지·리프 선물 보내기 / 내 우체함
+   ============================================================ */
+.po-card{position:relative;width:min(430px,100%);}
+.po-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;}
+.po-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.po-tab{background:#fdfaf0;border:2.5px solid var(--brown3);border-radius:11px;font:inherit;
+  font-size:11.5px;font-weight:900;color:var(--brown3);padding:8px 4px;cursor:pointer;
+  touch-action:manipulation;letter-spacing:-.3px;}
+.po-tab b{color:var(--coral);font-variant-numeric:tabular-nums;}
+.po-tab.sel{background:linear-gradient(180deg,#fff3cf,#ffe7a8);border-color:var(--brown);color:var(--brown);
+  box-shadow:0 2px 0 rgba(59,51,40,.28);}
+.po-tab:active{transform:translateY(1px);}
+.po-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.po-bal{flex:0 0 auto;background:#fffaf0;border:2px solid var(--cream3);border-radius:999px;padding:4px 11px;
+  font-size:10px;font-weight:900;color:var(--brown3);}
+.po-bal b{color:var(--coral);font-variant-numeric:tabular-nums;}
+.po-mode{font-size:8.6px;font-weight:800;color:var(--brown3);text-align:right;line-height:1.35;}
+.po-mode.local{color:var(--coral);}
+.po-pane{display:flex;flex-direction:column;gap:7px;}
+.po-pane[hidden]{display:none;}
+.po-lab{display:flex;align-items:baseline;gap:5px;font-size:9.5px;font-weight:900;color:var(--brown3);}
+.po-lab i{font-style:normal;font-size:8.4px;font-weight:800;color:#a08f70;}
+.po-lab b{color:var(--coral);font-variant-numeric:tabular-nums;}
+.po-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.po-chip{background:#fdfaf0;border:2px solid var(--cream3);border-radius:999px;font:inherit;
+  font-size:10.5px;font-weight:900;color:var(--brown);padding:5px 10px;cursor:pointer;touch-action:manipulation;}
+.po-chip.sel{background:#ffe7a8;border-color:var(--brown);}
+.po-chip.none{color:var(--brown3);font-weight:800;font-size:9.5px;padding:4px 2px;border:0;background:none;}
+.po-input{width:100%;box-sizing:border-box;background:#fffdf6;border:2px solid var(--cream3);
+  border-radius:10px;font:inherit;font-size:16px;font-weight:800;color:var(--ink);padding:7px 10px;}
+.po-input:focus{outline:none;border-color:var(--brown3);}
+.po-wraps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.po-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fdfaf0;
+  border:2.5px solid var(--cream3);border-radius:11px;font:inherit;font-size:9px;font-weight:900;
+  color:var(--brown3);padding:7px 2px 6px;cursor:pointer;touch-action:manipulation;line-height:1.25;text-align:center;}
+.po-wrap .po-wem{font-size:20px;line-height:1.1;}
+.po-wrap.sel{background:linear-gradient(180deg,#fff3cf,#ffe7a8);border-color:var(--brown);color:var(--brown);
+  box-shadow:0 2px 0 rgba(59,51,40,.26);}
+.po-gifts{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.po-gift{background:#fdfaf0;border:2.5px solid var(--cream3);border-radius:10px;font:inherit;
+  font-size:10px;font-weight:900;color:var(--brown3);padding:7px 2px;cursor:pointer;touch-action:manipulation;
+  font-variant-numeric:tabular-nums;line-height:1.2;}
+.po-gift.sel{background:linear-gradient(180deg,#fff3cf,#ffe7a8);border-color:var(--brown);color:var(--brown);
+  box-shadow:0 2px 0 rgba(59,51,40,.26);}
+.po-gift .po-gn{display:block;font-size:8px;font-weight:800;color:#a08f70;margin-top:1px;}
+.po-gift.sel .po-gn{color:#8a6a34;}
+.po-note{width:100%;box-sizing:border-box;background:#fffdf6;border:2px solid var(--cream3);border-radius:10px;
+  font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:7px 10px;resize:none;line-height:1.4;min-height:54px;}
+.po-note:focus{outline:none;border-color:var(--brown3);}
+.po-sum{background:#fdfaf0;border:2px solid var(--cream3);border-radius:10px;padding:7px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:9.5px;font-weight:900;color:var(--brown3);}
+.po-sum b{color:var(--brown);font-size:12px;font-variant-numeric:tabular-nums;}
+.po-sum b.bad{color:var(--coral);}
+.po-send{background:linear-gradient(180deg,#f7df9c,#f3d57a);color:#4a3a14;border:3px solid var(--brown);
+  border-radius:999px;box-shadow:0 4px 0 rgba(59,51,40,.4);font:inherit;font-size:13px;font-weight:900;
+  padding:10px;cursor:pointer;touch-action:manipulation;}
+.po-send:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,51,40,.4);}
+.po-send.poor{opacity:.62;box-shadow:0 2px 0 rgba(59,51,40,.25);}
+.po-box-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.po-refresh{background:#fffaf0;border:2px solid var(--brown3);border-radius:999px;font:inherit;
+  font-size:9.5px;font-weight:900;color:var(--brown);padding:4px 9px;cursor:pointer;touch-action:manipulation;}
+.po-letters{display:flex;flex-direction:column;gap:7px;max-height:46vh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:1px;}
+.po-letter{background:#fffdf6;border:2.5px solid var(--cream3);border-radius:12px;padding:9px 10px;
+  display:flex;flex-direction:column;gap:5px;}
+.po-letter.todo{border-color:#e0a95a;background:#fffaee;}
+.po-lh{display:flex;align-items:center;gap:7px;}
+.po-lem{width:30px;height:30px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  font-size:17px;background:#fbf3dd;border:2px solid var(--cream3);border-radius:9px;}
+.po-lfrom{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto;}
+.po-lfrom b{font-size:12.5px;font-weight:900;color:var(--brown);letter-spacing:-.2px;}
+.po-lfrom small{font-size:9px;font-weight:800;color:var(--brown3);}
+.po-lnote{font-size:11.5px;font-weight:700;color:#4a4034;line-height:1.5;word-break:break-word;}
+.po-lnote.empty{color:#a89a80;font-weight:800;}
+.po-lfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.po-lgift{font-size:10px;font-weight:900;color:#b4561e;font-variant-numeric:tabular-nums;}
+.po-claim{background:linear-gradient(180deg,#ffe6a8,#ffd166);color:#5a3a08;border:2.5px solid #8a5a2e;
+  border-radius:999px;font:inherit;font-size:11px;font-weight:900;padding:7px 12px;cursor:pointer;
+  touch-action:manipulation;box-shadow:0 3px 0 rgba(90,52,14,.32);}
+.po-claim:active{transform:translateY(2px);box-shadow:none;}
+.po-taken{font-size:10px;font-weight:900;color:var(--olive);}
+.po-empty{font-size:10.5px;font-weight:800;color:var(--brown3);text-align:center;line-height:1.6;padding:18px 6px;}
+/* v27.71 — 아이폰 사파리 가상 키보드가 올라오면(--kb) 우체국 창을 위에 붙이고
+   카드 높이를 줄여 쪽지 입력칸이 키보드에 가리지 않게 한다 */
+body.kb-open #poModal{align-items:flex-start;}
+body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 /* 잡화점 탈것 카드 안내 */
 .sd-ride-note{font-size:9.5px;font-weight:800;color:#8a6a34;}
 
@@ -2954,6 +3043,67 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
           <div class="ma-row">
             <button class="ma-cancel" id="faCancel" type="button">취소</button>
             <button class="ma-buy" id="faBuy" type="button">💖 1,000 리프로 쏘기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v27.71 — 📮 마을 우체국 (쪽지·리프 선물 보내기 · 내 우체함) -->
+  <div class="modal" id="poModal">
+    <div class="modal-card po-card">
+      <div class="modal-head">
+        <div><h2>📮 마을 우체국</h2><div class="sub">이웃에게 쪽지와 리프 선물을 보내고, 받은 선물을 챙겨요</div></div>
+        <div class="grow"></div>
+        <button class="xbtn" id="poClose">닫기 ✕</button>
+      </div>
+      <div class="modal-body po-body">
+        <div class="po-tabs">
+          <button class="po-tab sel" id="poTabSend" type="button">✉️ 선물 보내기</button>
+          <button class="po-tab" id="poTabBox" type="button">📬 내 우체함</button>
+        </div>
+        <div class="po-top">
+          <span class="po-bal">🎸 <b id="poBal">0</b> 리프</span>
+          <span class="po-mode" id="poMode">우체국을 여는 중…</span>
+        </div>
+
+        <div class="po-pane" id="poSend">
+          <div class="po-lab">받는 이웃 <i>내 자신은 뺐어요</i></div>
+          <div class="po-chips" id="poNeighbors"></div>
+          <input class="po-input" id="poTo" type="text" maxlength="12" placeholder="닉네임 직접 입력 (12자)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="po-lab">선물 포장 · 카드 <i>포장비 100 리프</i></div>
+          <div class="po-wraps" id="poWraps"></div>
+          <div class="po-lab">리프 선물 <i>쪽지만 보내도 좋아요</i></div>
+          <div class="po-gifts" id="poGifts"></div>
+          <div class="po-lab">쪽지 <i><b id="poLeft">40</b>자까지</i></div>
+          <textarea class="po-note" id="poNote" maxlength="40" rows="2" placeholder="받는 이웃에게 전할 한마디"></textarea>
+          <div class="po-sum" id="poSum"></div>
+          <button class="po-send" id="poSendBtn" type="button">📮 보내기</button>
+        </div>
+
+        <div class="po-pane" id="poBox" hidden>
+          <div class="po-box-top">
+            <span class="po-lab" id="poBoxNote">내 우체함</span>
+            <button class="po-refresh" id="poRefresh" type="button">↻ 새로고침</button>
+          </div>
+          <div class="po-letters" id="poLetters"></div>
+        </div>
+      </div>
+      <div class="mr-ask" id="poAsk" hidden>
+        <div class="mr-ask-card">
+          <div class="ma-head"><span class="ma-ic" id="paIc">🎀</span>
+            <div class="ma-name"><b id="paName">리본 포장 · 쪽지</b><small id="paTo">받는 이웃</small></div></div>
+          <div class="ma-rows">
+            <div><span>포장비</span><b id="paWrap">100 리프</b></div>
+            <div><span>리프 선물</span><b id="paGift">없음</b></div>
+            <div><span>총</span><b id="paTotal">100 리프</b></div>
+            <div><span>지금</span><b id="paNow">0 리프</b></div>
+            <div><span>보낸 후</span><b id="paAfter">0 리프</b></div>
+          </div>
+          <div class="ma-msg" id="paMsg"></div>
+          <div class="ma-row">
+            <button class="ma-cancel" id="paCancel" type="button">취소</button>
+            <button class="ma-buy" id="paBuy" type="button">📮 보내기</button>
           </div>
         </div>
       </div>
@@ -6527,6 +6677,13 @@ function villagePlanLabels(sc) {
   const blocks = BUILDINGS.filter(b => b.kind !== 'home').map(b => ({
     b, x: b.x + 0.35, y: b.y + 0.35, w: b.w - 0.7, h: b.h - 0.7,
   }));
+  /* v27.71 — 📮 마을 우체국(POST)도 같은 규칙으로 이름표 자리를 잡는다 */
+  if (typeof POST !== 'undefined' && POST) {
+    blocks.push({
+      b: { id: 'post', name: '마을 우체국', x: POST.x, y: POST.y, w: POST.w, h: POST.h },
+      x: POST.x + 0.35, y: POST.y + 0.35, w: POST.w - 0.7, h: POST.h - 0.7,
+    });
+  }
   const occupied = blocks.map(o => [o.x, o.y, o.x + o.w, o.y + o.h]);
   for (const p of HOME_PLOTS) occupied.push([p.tx, p.ty, p.tx + p.w, p.ty + p.h]);
   const placed = [];
@@ -6674,6 +6831,21 @@ function paintVillagePlan(c, sc, X, Y, opt) {
     const ifs = Math.max(5, Math.min(bw * 0.5, sc * 1.5));
     c.font = Math.round(ifs) + 'px "Noto Color Emoji","Apple Color Emoji",sans-serif';
     c.fillText(b.icon || '🏠', bx + bw / 2, by + bh * 0.60);
+  }
+
+  /* v27.71 — 📮 마을 우체국 (북쪽 줄 빨간 지붕) — 지도·미니맵 같은 그림 */
+  if (typeof POST !== 'undefined') {
+    const pbx = X(POST.x) + inset, pby = Y(POST.y) + inset;
+    const pbw = POST.w * sc - inset * 2, pbh = POST.h * sc - inset * 2;
+    c.fillStyle = 'rgba(60,40,20,.18)';
+    c.fillRect(pbx + Math.max(1, sc * 0.12), pby + Math.max(1.5, sc * 0.16), pbw, pbh);
+    c.fillStyle = '#fbf4e0'; c.fillRect(pbx, pby, pbw, pbh);
+    c.fillStyle = '#e0554a'; c.fillRect(pbx, pby, pbw, Math.max(2.5, pbh * 0.2));
+    c.strokeStyle = '#7a2418'; c.lineWidth = Math.max(1, sc * 0.12);
+    c.strokeRect(pbx + c.lineWidth / 2, pby + c.lineWidth / 2, pbw - c.lineWidth, pbh - c.lineWidth);
+    const pfs = Math.max(5, Math.min(pbw * 0.5, sc * 1.5));
+    c.font = Math.round(pfs) + 'px "Noto Color Emoji","Apple Color Emoji",sans-serif';
+    c.fillText('📮', pbx + pbw / 2, pby + pbh * 0.62);
   }
 
   /* name tags, placed so none of them touches a block or another tag */
@@ -8004,6 +8176,90 @@ CAMP.bulbs = (() => {
   return out;
 })();
 
+/* ============================================================
+   v27.71 — 📮 마을 우체국 (광장 북쪽 줄 · 기타토리 영화관 왼편 x18~23 · y2~7)
+   · 다롱 님(#15008): 「📮 마을 우체국 · 선물 보내기」
+   · 건물 왼쪽은 기타토리 영화관(27~34), 오른쪽은 북쪽 길(24~25), 아래는 광장 돌바닥(9~)
+     → 나무(16.4,5.2 · 23.4,4.8 · 17.6,8.6)와 한 칸 이상 띄운 빈 잔디밭.
+   · 문 앞 빨간 우체통은 지나가는 길을 막지 않게 문 오른쪽으로 비켜 세운다.
+   ============================================================ */
+const POST = {
+  x: 18, y: 2, w: 5, h: 5,
+  spawn: { tx: 20.5, ty: 8.2, dir: 'up' },          /* 문 앞 (지도에서 이동해 오면 여기로) */
+  box: { x: 348, y: 116, w: 14, h: 20 },            /* 빨간 우체통 (px · 문 오른쪽) */
+  name: '마을 우체국',
+
+  paint(c, S) {
+    const b = {
+      x: this.x, y: this.y, w: this.w, h: this.h, kind: 'post', name: this.name,
+      wall: '#f3e2c4', wall2: '#dcc6a0', trim: '#8a4a32', roof: '#c0392b',
+      accent: '#e0554a', window: '#ffe9c9', sign: 'POST OFFICE',
+    };
+    drawBuilding(c, b);
+    const x = this.x * T, y = this.y * T, w = this.w * T, h = this.h * T;
+
+    /* ---------- 문 위 빨간 간판 + 흰 봉투 ---------- */
+    const sx = x + 27, sy = y + 21;
+    px(c, sx, sy, 26, 21, '#7a2418');
+    px(c, sx + 1, sy + 1, 24, 19, '#b8352f');
+    px(c, sx + 1, sy + 1, 24, 2, '#d9554a');
+    px(c, sx + 1, sy + 18, 24, 1, '#8a2418');
+    /* 봉투 (접힌 V자 + 우표 + 아랫단) — 이름 글씨는 없앴다(v16 건물 이름판 제거) */
+    px(c, sx + 4, sy + 3, 18, 12, '#fbf6ea');
+    px(c, sx + 4, sy + 3, 18, 1, '#ffffff');
+    px(c, sx + 4, sy + 13, 18, 1, '#d8cdb6');
+    for (let i = 0; i < 8; i++) {
+      px(c, sx + 5 + i, sy + 4 + i, 1, 1, '#c3b49a');
+      px(c, sx + 20 - i, sy + 4 + i, 1, 1, '#c3b49a');
+    }
+    px(c, sx + 18, sy + 4, 3, 3, '#e0554a');
+    px(c, sx + 5, sy + 12, 16, 1, '#e6dcc6');
+
+    /* ---------- 창문 두 개 (왼쪽: 소포 더미 · 오른쪽: 우편함 칸) ---------- */
+    bWindow(c, x + 6, y + 27, 16, 14, '#ffe9c9', (cc, wx, wy, ww, wh) => {
+      px(cc, wx + 2, wy + wh - 7, 8, 6, '#c9a06a');
+      px(cc, wx + 2, wy + wh - 7, 8, 1, '#e0c191');
+      px(cc, wx + 3, wy + wh - 5, 3, 2, '#a9744a');
+      px(cc, wx + 10, wy + wh - 6, 5, 5, '#b98a55');
+      px(cc, wx + 10, wy + wh - 6, 5, 1, '#e0c191');
+      px(cc, wx + 3, wy + 3, 5, 4, '#fbf6ea');
+      for (let i = 0; i < 2; i++) px(cc, wx + 4 + i, wy + 4 + i, 1, 1, '#c3b49a');
+    });
+    bWindow(c, x + 56, y + 27, 15, 14, '#ffe9c9', (cc, wx, wy, ww, wh) => {
+      for (let i = 0; i < 3; i++) {
+        px(cc, wx + 2, wy + 3 + i * 4, ww - 4, 3, '#8a5f3d');
+        px(cc, wx + 2, wy + 3 + i * 4, ww - 4, 1, '#f4e4c0');
+      }
+      px(cc, wx + 1, wy + wh - 5, ww - 2, 2, '#c9a06a');
+    });
+
+    /* ---------- 문 앞 마당 + 빨간 우체통 ---------- */
+    /* 바닥 그림은 충돌 판(deriveSolids)에 찍히지 않게 props 패스에서 건너뛰다
+       (다른 건물 앞마당과 같은 규칙 — 바닥은 걸을 수 있어야 한다) */
+    if (!GAME_PROPS_PASS) {
+      px(c, x + 2, y + h, w - 4, 26, 'rgba(211,189,144,.55)');
+      px(c, x + 2, y + h, w - 4, 3, 'rgba(221,201,156,.70)');
+      for (let i = 0; i < 3; i++) px(c, x + 34 + i * 2, y + h + 14 + i * 4, 14 - i * 2, 2, '#f2e3c0');
+    }
+
+    const mx = this.box.x, my = this.box.y;
+    px(c, mx + 5, my + 9, 4, 11, '#8a5a34');
+    px(c, mx + 5, my + 9, 1, 11, '#b98a55');
+    circ(c, mx + 7, my + 5, 8, '#8a2418');
+    px(c, mx, my + 2, 15, 11, '#b8352f');
+    px(c, mx, my + 2, 15, 1, '#d9554a');
+    circ(c, mx + 7, my + 3, 7, '#c0392b');
+    circ(c, mx + 7, my + 3, 6, '#d9554a');
+    px(c, mx + 3, my + 5, 8, 2, '#3a1a14');
+    px(c, mx + 4, my + 5, 6, 1, '#5a2a20');
+    px(c, mx + 12, my - 4, 2, 7, '#ffd166');
+    px(c, mx + 12, my - 4, 4, 3, '#ffd166');
+    px(c, mx + 12, my - 4, 4, 1, '#fff0b8');
+    px(c, mx + 2, my + 10, 11, 2, '#8a2418');
+    S.blockPx(this.box.x, this.box.y + 2, this.box.w, this.box.h);
+  },
+};
+
 const plaza = makeScene({
   id: 'plaza', name: '토리타운', sub: 'TORI TOWN', icon: '🏘️',
   w: VIL_W, h: VIL_H,
@@ -8129,6 +8385,9 @@ const plaza = makeScene({
       c.fillStyle = g; c.fillRect(cx - 34, fy - 6, 68, 48);
     }
 
+    /* ---------- v27.71 — 📮 마을 우체국 ---------- */
+    POST.paint(c, S);
+
     /* ---------- housing district (south) ---------- */
     /* v27.20 — 다롱 님(#10266): "없애줘!"
        집터 입구에 글자 없는 빈 판자(구역 표지판)가 떠 있고, 그 아래 세로 울타리가
@@ -8189,6 +8448,8 @@ const plaza = makeScene({
     /* v25.12 — 소원 분수: 분수대에 다가가면 발 아래 [A 🪙 소원 빌기],
        분수대를 직접 눌러도 열린다. 열면 다른 사람의 소원까지 함께 보인다. */
     { x: 28, y: 12, w: 6, h: 6, name: '🪙 소원 빌기', act: 'wish', reach: 34 },
+    /* v27.71 — 📮 마을 우체국: 문 앞에서 [A 📮 마을 우체국] → 쪽지·리프 선물 · 내 우체함 */
+    { id: 'post-office', x: 18.6, y: 5.4, w: 3.8, h: 2.8, name: '📮 마을 우체국', act: 'post', reach: 26 },
   ],
   /* v18: every plaza bench takes TWO — a left and a right place, so two
      players can sit side by side without overlapping (bench art is 44 px
@@ -12455,9 +12716,12 @@ const Guestbook = {
 
   /* ---------- 서버 ---------- */
   async fetchAll() {
-    const r = await this.rest(GB_PATH + '?select=id,nick,body,created_at&order=created_at.desc&limit=' + GB_LIST);
+    /* v27.71 — 📮 우체국 편지(body 가 '📮' 로 시작)는 소원 방명록에서 빼고 받는다.
+       같은 town_guestbook 을 쓰되, 방명록에는 편지가 섞이지 않는다. */
+    const r = await this.rest(GB_PATH + '?select=id,nick,body,created_at&body=not.like.' +
+      encodeURIComponent('📮*') + '&order=created_at.desc&limit=' + GB_LIST);
     if (!Array.isArray(r)) throw new Error('unexpected answer');
-    return r;
+    return r.filter(e => !poIsMail(e && e.body));
   },
 
   async flushPending() {
@@ -12488,8 +12752,8 @@ const Guestbook = {
       await this.flushPending();
       const rows = await this.fetchAll();
       this.mode = 'live';
-      this.entries = rows;
-      this.cache = rows;
+      this.entries = rows.filter(e => !poIsMail(e && e.body));
+      this.cache = this.entries;
       this.write(this.cacheKey, rows.slice(0, GB_LIST));
     } catch (e) {
       this.mode = 'offline';
@@ -18785,6 +19049,9 @@ function worldTapAt(clientX, clientY) {
     /* v25.12 — 분수대는 통행 불가한 구조물이다. 박스 가운데로 걸어가려다 물에
        막혀 아무 일도 안 일어나지 않도록, 물 밖 가장 가까운 자리로 걸어간다. */
     let gx = cx, gy = cy + 10;
+    /* v27.71 — 📮 우체국 문은 건물 안쪽이라 박스 가운데로 걸으면 벽에 막힌다.
+       문 앞 길(박스 아래 가장자리)로 먼저 걸어가게 한다. */
+    if (it.act === 'post') { gx = cx; gy = (it.y + it.h) * T + 8; }
     if (it.act === 'wish') {
       const bx0 = it.x * T, bx1 = (it.x + it.w) * T, by0 = it.y * T, by1 = (it.y + it.h) * T;
       const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -29158,6 +29425,8 @@ function runInteract(it) {
       }
       break;
     }
+    /* v27.71 — 📮 마을 우체국 */
+    case 'post': if (typeof PostOffice !== 'undefined') PostOffice.open(); break;
     case 'seat': sitDown(it.seat); break;
     default: break;
   }
@@ -29297,6 +29566,10 @@ function closeModal() {
       const fa = document.getElementById('fwAsk'); if (fa) fa.hidden = true;
     } catch (e) { }
   }
+  /* v27.71 — 📮 우체국 창을 닫으면 보내기 확인창도 정리 */
+  if (closing === 'poModal') {
+    try { if (typeof PostOffice !== 'undefined') PostOffice.close(); } catch (e) { }
+  }
 }
 function isModalOpen() { return !!state.modal; }
 
@@ -29384,6 +29657,17 @@ function openWorldMap() {
     bindTap(bc, () => { closeModal(); worldDiagramGo('camp'); });
     box.appendChild(bc);
   }
+  /* v27.71 — 📮 마을 우체국 (북쪽 줄 · 문 앞으로 이동) */
+  if (typeof POST !== 'undefined') {
+    const bp = document.createElement('button');
+    bp.className = 'wm-item';
+    bp.innerHTML = '<div class="wm-ic">📮</div>' +
+      '<div><div class="wm-n">마을 우체국</div><div class="wm-s">POST OFFICE</div>' +
+      '<div class="wm-d">북쪽 줄 빨간 지붕 · 이웃에게 쪽지와 리프 선물을 보내고 내 우체함을 열어요</div></div>' +
+      '<div class="wm-go">이동 →</div>';
+    bindTap(bp, () => { closeModal(); worldDiagramGo('post'); });
+    box.appendChild(bp);
+  }
   const now = $('wmNow');
   if (now) now.innerHTML = '📍 현재 위치 · <b>' + SCENES[state.scene].name + '</b>';
   openModal('worldmapModal');
@@ -29399,6 +29683,9 @@ function worldDiagramTarget(tx, ty) {
   if (typeof CAMP !== 'undefined') {
     const a = CAMP.area;
     if (tx >= a.x && tx <= a.x + a.w && ty >= a.y && ty <= a.y + a.h) return { scene: 'camp' };
+  }
+  if (typeof POST !== 'undefined') {
+    if (tx >= POST.x - 0.5 && tx <= POST.x + POST.w + 0.5 && ty >= POST.y - 0.5 && ty <= POST.y + POST.h + 1.4) return { scene: 'post' };
   }
   /* v27.57 — 🎣 마을 연못(물·모래톱)과 부두를 누르면 그 자리로 */
   if (typeof POND !== 'undefined') {
@@ -29429,6 +29716,13 @@ function worldDiagramGo(scene) {
   /* v27.65 — 🔥 캠핑 쉼터는 같은 마을 안의 자리 → 입구 디딤돌 앞으로 */
   if (scene === 'camp') {
     const cs = CAMP.spawn;
+    const sp = (typeof findFreeTile === 'function') ? findFreeTile(cs.tx, cs.ty, 'plaza') : null;
+    travel('plaza', sp ? { tx: sp.tx, ty: sp.ty, dir: cs.dir } : cs);
+    return true;
+  }
+  /* v27.71 — 📮 마을 우체국: 같은 마을 안의 자리 → 문 앞으로 */
+  if (scene === 'post') {
+    const cs = POST.spawn;
     const sp = (typeof findFreeTile === 'function') ? findFreeTile(cs.tx, cs.ty, 'plaza') : null;
     travel('plaza', sp ? { tx: sp.tx, ty: sp.ty, dir: cs.dir } : cs);
     return true;
@@ -29508,6 +29802,7 @@ function drawWorldDiagram() {
     const tx2 = Math.min(X(CAMP.area.x + 0.8), W - tw2 - 5);
     tag(lbl, tx2, Math.max(22, Y(CAMP.area.y - 0.1) - 16), 'rgba(150,72,28,.90)', '#fff4e0');
   }
+  /* v27.71 — 📮 마을 우체국 (북쪽 줄 · 문 앞 잔디) — 이름표는 villagePlanLabels 가 놓는다 */
   c.strokeStyle = 'rgba(90,74,52,.34)';
   c.setLineDash([4, 4]); c.lineWidth = 1;
   c.beginPath(); c.moveTo(X(0), Y(VILLAGE_PLAN.zoneSplit)); c.lineTo(X(VW), Y(VILLAGE_PLAN.zoneSplit)); c.stroke();
@@ -31421,6 +31716,8 @@ window.addEventListener('keydown', e => {
     try { if (typeof GoldenBell !== 'undefined' && GoldenBell.askOn) { GoldenBell.askCancel(); return; } } catch (e) { }
     /* v27.70 — 폭죽 확인창은 메뉴를 닫지 않고 확인창만 닫는다 */
     try { if (typeof Fireworks !== 'undefined' && Fireworks.askOn) { Fireworks.askCancel(); return; } } catch (e) { }
+    /* v27.71 — 📮 우체국 보내기 확인창도 확인창만 닫는다 */
+    try { if (typeof PostOffice !== 'undefined' && PostOffice.askOn) { PostOffice.askCancel(); return; } } catch (e) { }
     try { if (typeof RideAsk !== 'undefined' && RideAsk.open_) { RideAsk.close(); return; } } catch (e) { }
     if (state.modal) { closeModal(); return; }
     if (state.decoMode) { toggleDeco(false); return; }
@@ -31808,6 +32105,8 @@ function wireUi() {
     const ask = $('fwAsk');
     if (ask) ask.addEventListener('click', e => { if (e.target === ask) Fireworks.askCancel(); });
   })();
+  /* v27.71 — 📮 마을 우체국 (선물 보내기 · 내 우체함) */
+  try { if (typeof PostOffice !== 'undefined') PostOffice.wire(); } catch (e) { }
   bindTap($('raCancel'), () => RideAsk.close());
   bindTap($('raBuy'), () => RideAsk.buy());
   (function () {
@@ -31877,7 +32176,7 @@ function wireUi() {
   /* v27.22 — 모드는 고르는 값이고, 큰 [▶ 연주 시작] 하나로 시작한다 */
   bindTap($('csStart'), () => startRhythmFromModal(csMode));
   ['worldmapModal', 'lbModal', 'shopModal', 'concertModal', 'helpModal', 'houseModal', 'sheetModal',
-   'cinemaModal', 'arcadeModal', 'knitModal', 'miniroomModal', 'pickModal', 'bellModal', 'fwModal'].forEach(overlayCloses);
+   'cinemaModal', 'arcadeModal', 'knitModal', 'miniroomModal', 'pickModal', 'bellModal', 'fwModal', 'poModal'].forEach(overlayCloses);
 }
 
 /* ============================================================
@@ -32329,6 +32628,505 @@ const LeafAsk = {
       try { Jukebox.paint(MiniRoom.mode === 'mine'); } catch (e) { }
     }
     this.kind = ''; this.id = ''; this.onBuy = null; this.preview = false;
+  },
+};
+
+/* ============================================================
+   v27.71 — 📮 마을 우체국 · 쪽지와 리프 선물 보내기 / 내 우체함
+   · 다롱 님(#15008) 선택: 「📮 마을 우체국 · 선물 보내기」
+   · 새 테이블은 만들지 않고 기존 public.town_guestbook 을 그대로 쓴다.
+       nick = 받는 사람 닉네임 (테이블 제약 12자와 같다)
+       body = '📮' + 보낸사람 + '|' + 리프선물 + '|' + 포장id + '|' + 쪽지   (테이블 제약 80자 · 최대 1+12+1+4+1+1+1+40 = 61자)
+     소원 분수(Guestbook)는 📮 로 시작하는 줄을 걸러 내므로 방명록에는 보이지 않는다.
+   · 포장비 100 리프 + 고른 리프 선물 500/1,000/2,000/5,000 → 확인 카드에서만 결제
+   · 내 우체함: 나에게 온 📮 줄을 읽어 [🎁 선물 받기 +N리프] 로 수령.
+     받은 기록은 localStorage 'pixelmusic.post.v1' + ACCT_KEYS 로 계정에도 올라가,
+     같은 계정이면 어느 폰에서도 같은 선물을 두 번 받을 수 없다.
+   ============================================================ */
+const PO_PATH = '/rest/v1/town_guestbook';
+const PO_MARK = '📮';
+const PO_WRAP_FEE = 100;              /* 포장비 (항상) */
+const PO_NOTE_MAX = 40;               /* 쪽지 40자 (body 80자 제약 안) */
+const PO_KEY = 'pixelmusic.post.v1';
+const PO_GIFTS = [0, 500, 1000, 2000, 5000];
+const PO_WRAPS = [
+  { id: 'r', em: '🎀', name: '리본 포장', desc: '크림 봉투에 빨간 리본' },
+  { id: 'h', em: '💌', name: '하트 카드', desc: '분홍 하트 카드' },
+  { id: 's', em: '🌙', name: '별밤 카드', desc: '남색 별밤 카드' },
+  { id: 'g', em: '🎸', name: '피크 카드', desc: '피크 모양 카드' },
+];
+const PO_WRAP_BY = {};
+PO_WRAPS.forEach(w => { PO_WRAP_BY[w.id] = w; });
+
+/* 우체국 편지인가? (소원 분수·방명록이 걸러 내는 데 같이 쓴다) */
+function poIsMail(body) {
+  const s = String(body == null ? '' : body);
+  return s.slice(0, PO_MARK.length) === PO_MARK;     /* 📮 는 2코드 단위라 charAt 대신 slice */
+}
+
+const PostOffice = {
+  open_: false, tab: 'send', askOn: false, askT: 0,
+  mode: 'idle',                     /* live | local */
+  letters: [], busy: false, lastSend: 0,
+  form: { to: '', gift: 0, wrap: 'r' },
+  d: null,                          /* { claim, sent, pending, cache } */
+
+  won(n) { return String(n | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); },
+  me() { return String((typeof state !== 'undefined' && state.name) ? state.name : '').trim().slice(0, 12); },
+  settling() { const now = (typeof performance !== 'undefined') ? performance.now() : Date.now(); return (now - (this.askT || 0)) < 400; },
+
+  /* ---------- 이 기기에 남는 기록 (계정에도 함께 올라간다) ---------- */
+  load() {
+    if (this.d) return this.d;
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(PO_KEY) || 'null'); } catch (e) { raw = null; }
+    const d = (raw && typeof raw === 'object') ? raw : {};
+    d.claim = Array.isArray(d.claim) ? d.claim.map(String).slice(-400) : [];
+    d.sent = Array.isArray(d.sent) ? d.sent.slice(-80) : [];
+    d.pending = Array.isArray(d.pending) ? d.pending.slice(-20) : [];
+    d.cache = Array.isArray(d.cache) ? d.cache.slice(0, 40) : [];
+    this.d = d;
+    return d;
+  },
+  save() { try { localStorage.setItem(PO_KEY, JSON.stringify(this.d)); } catch (e) { } },
+  claimed(id) { return this.load().claim.indexOf(String(id)) >= 0; },
+
+  /* ---------- 서버 ---------- */
+  headers() {
+    return { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+  },
+  async rest(path, opts) {
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) { } }, 6000) : 0;
+    try {
+      const o = Object.assign({ headers: this.headers() }, opts || {});
+      if (ctl) o.signal = ctl.signal;
+      const r = await fetch(SB_URL + path, o);
+      if (!r.ok) {
+        let msg = 'sb ' + r.status;
+        try { const j = await r.json(); if (j && j.message) msg = j.message; } catch (e) { }
+        const err = new Error(msg); err.status = r.status; throw err;
+      }
+      const txt = await r.text();
+      return txt ? JSON.parse(txt) : null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  },
+  async fetchMine(nick) {
+    const q = '?select=id,nick,body,created_at&nick=eq.' + encodeURIComponent(nick) +
+      '&body=like.' + encodeURIComponent(PO_MARK + '*') + '&order=created_at.desc&limit=40';
+    const r = await this.rest(PO_PATH + q);
+    if (!Array.isArray(r)) throw new Error('unexpected answer');
+    return r;
+  },
+  async postRow(nick, body) {
+    const r = await this.rest(PO_PATH, {
+      method: 'POST',
+      headers: Object.assign({}, this.headers(), { Prefer: 'return=representation' }),
+      body: JSON.stringify([{ nick: nick, body: body }]),
+    });
+    const row = Array.isArray(r) ? r[0] : null;
+    if (!row || !row.id) throw new Error('no row back');
+    return row;
+  },
+
+  /* ---------- 편지 한 줄 ↔ 한마디 ---------- */
+  encodeMsg(from, gift, wrap, note) {
+    const f = String(from || '').replace(/[|📮]/g, '').trim().slice(0, 12) || '이웃';
+    const g = Math.max(0, gift | 0);
+    const w = PO_WRAP_BY[wrap] ? wrap : 'r';
+    const n = String(note == null ? '' : note).replace(/\|/g, '／').replace(/\s+/g, ' ').trim().slice(0, PO_NOTE_MAX);
+    return PO_MARK + f + '|' + g + '|' + w + '|' + n;
+  },
+  decode(body) {
+    const s = String(body == null ? '' : body);
+    if (!poIsMail(s)) return null;
+    const parts = s.slice(PO_MARK.length).split('|');
+    if (parts.length < 3) return null;
+    const from = String(parts[0] || '').trim().slice(0, 12) || '이웃';
+    const gift = Math.max(0, parseInt(parts[1], 10) || 0);
+    const wrap = PO_WRAP_BY[parts[2]] ? parts[2] : 'r';
+    const note = parts.slice(3).join('|').slice(0, PO_NOTE_MAX);
+    return { from: from, gift: gift, wrap: wrap, note: note };
+  },
+  rowsToLetters(rows) {
+    const out = [];
+    for (const r of (rows || [])) {
+      const d = this.decode(r && r.body);
+      if (!d) continue;
+      out.push({ id: String(r.id), from: d.from, gift: d.gift, wrap: d.wrap, note: d.note, at: r.created_at || '' });
+    }
+    return out;
+  },
+
+  /* ---------- 이웃 목록 (저장된 방 주민 + 지금 접속한 사람) ---------- */
+  neighbors() {
+    const me = this.me();
+    const out = [];
+    const add = (n) => {
+      const v = String(n == null ? '' : n).trim().slice(0, 12);
+      if (!v || v === me || out.indexOf(v) >= 0) return;
+      out.push(v);
+    };
+    try { (MiniRoomNet.rooms || []).forEach(r => add(r && r.nick)); } catch (e) { }
+    try { (Net.onlineList() || []).forEach(p => add(p && p.nick)); } catch (e) { }
+    return out.slice(0, 8);
+  },
+
+  /* ---------- 열기 · 탭 ---------- */
+  open() {
+    if (!state.entered) return false;
+    if (state.scene !== 'plaza') { toast('📮 마을 우체국은 광장에서 열 수 있어요', 2000); return false; }
+    this.load();
+    this.open_ = true; this.askOn = false; this.tab = 'send';
+    this.form = { to: '', gift: 0, wrap: 'r' };
+    const ask = $('poAsk'); if (ask) ask.hidden = true;
+    const to = $('poTo'); if (to) to.value = '';
+    const note = $('poNote'); if (note) note.value = '';
+    this.mode = 'idle';
+    this.renderAll();
+    openModal('poModal');
+    this.refresh(true);
+    try { sfxBlip(); } catch (e) { }
+    return true;
+  },
+  close() {
+    this.open_ = false; this.askOn = false;
+    const ask = $('poAsk'); if (ask) ask.hidden = true;
+  },
+  tabTo(t) {
+    this.tab = (t === 'box') ? 'box' : 'send';
+    this.renderTabs();
+    if (this.tab === 'box') this.refresh(true);
+    try { sfxBlip(); } catch (e) { }
+  },
+
+  /* ---------- 서버와 주고받기 ---------- */
+  async flushPending() {
+    const d = this.load();
+    if (!d.pending.length) return;
+    const left = [];
+    for (const p of d.pending) {
+      try {
+        await this.postRow(p.nick, p.body);
+      } catch (e) {
+        left.push(p);
+        if (e && e.status === 400) continue;      /* 잘못된 줄은 계속 붙잡지 않는다 */
+      }
+    }
+    d.pending = left;
+    this.save();
+  },
+  async refresh(quiet) {
+    const me = this.me();
+    if (!me || this.busy) return this.mode;
+    this.busy = true;
+    try {
+      await this.flushPending();
+      const rows = await this.fetchMine(me);
+      this.mode = 'live';
+      this.letters = this.rowsToLetters(rows);
+      this.load().cache = this.letters.slice(0, 40);
+      this.save();
+    } catch (e) {
+      this.mode = 'local';
+      this.letters = (this.load().cache || []).slice(0, 40);
+    }
+    this.busy = false;
+    if (this.open_) this.renderAll();
+    return this.mode;
+  },
+
+  /* ---------- 보내기 ---------- */
+  total() { return PO_WRAP_FEE + (this.form.gift | 0); },
+  setTo(nick) {
+    this.form.to = String(nick == null ? '' : nick).replace(/[|📮]/g, '').trim().slice(0, 12);
+    const to = $('poTo'); if (to) to.value = this.form.to;
+    this.renderNeighbors(); this.renderSum();
+  },
+  pickWrap(id) {
+    if (!PO_WRAP_BY[id]) return;
+    this.form.wrap = id;
+    this.renderWraps(); this.renderSum();
+    try { sfxBlip(); } catch (e) { }
+  },
+  pickGift(n) {
+    const v = n | 0;
+    this.form.gift = PO_GIFTS.indexOf(v) >= 0 ? v : 0;
+    this.renderGifts(); this.renderSum();
+    try { sfxBlip(); } catch (e) { }
+  },
+  setNote(s) {
+    const el = $('poNote');
+    if (el) el.value = String(s == null ? '' : s).slice(0, PO_NOTE_MAX);
+    this.renderNote(); this.renderSum();
+  },
+  noteValue() { const el = $('poNote'); return el ? String(el.value || '') : ''; },
+
+  askOpen() {
+    if (!state.entered) return false;
+    const me = this.me();
+    const to = String(this.form.to || '').trim().slice(0, 12);
+    if (!to) { toast('📮 받는 이웃을 골라 주세요', 2000); try { sfxBlip(); } catch (e) { } return false; }
+    if (me && to === me) { toast('📮 내 자신에게는 보낼 수 없어요', 2200); try { sfxBlip(); } catch (e) { } return false; }
+    const w = PO_WRAP_BY[this.form.wrap] || PO_WRAPS[0];
+    const gift = this.form.gift | 0, total = PO_WRAP_FEE + gift;
+    const set = (k, v) => { const e = $(k); if (e) e.textContent = v; };
+    set('paIc', w.em);
+    set('paName', w.name + (gift ? ' · 리프 선물' : ' · 쪽지'));
+    set('paTo', to + ' 님에게');
+    set('paWrap', this.won(PO_WRAP_FEE) + ' 리프');
+    set('paGift', gift ? (this.won(gift) + ' 리프') : '없음');
+    set('paTotal', this.won(total) + ' 리프');
+    set('paNow', this.won(state.riff) + ' 리프');
+    const poor = state.riff < total;
+    const af = $('paAfter');
+    if (af) { af.textContent = poor ? (this.won(total - state.riff) + ' 리프 부족') : (this.won(state.riff - total) + ' 리프'); af.className = poor ? 'bad' : ''; }
+    const msg = $('paMsg');
+    if (msg) { msg.textContent = poor ? '🎵 리프가 조금 부족해요' : ''; msg.className = 'ma-msg'; }
+    const buy = $('paBuy');
+    if (buy) { buy.disabled = poor; buy.classList.toggle('off', poor); buy.textContent = poor ? '리프 부족' : ('📮 ' + this.won(total) + ' 리프로 보내기'); }
+    this.askOn = true;
+    this.askT = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    const box = $('poAsk'); if (box) box.hidden = false;
+    try { sfxBlip(); } catch (e) { }
+    return true;
+  },
+  askCancel() {
+    if (!this.askOn || this.settling()) return;
+    this.askOn = false;
+    const box = $('poAsk'); if (box) box.hidden = true;
+    try { sfxBlip(); } catch (e) { }
+  },
+  askBuy() {
+    if (!this.askOn || this.settling()) return false;
+    const total = this.total();
+    if (state.riff < total) {
+      const msg = $('paMsg'); if (msg) msg.textContent = '🎵 리프가 조금 부족해요';
+      const buy = $('paBuy'); if (buy) { buy.disabled = true; buy.classList.add('off'); buy.textContent = '리프 부족'; }
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    this.askOn = false;
+    const box = $('poAsk'); if (box) box.hidden = true;
+    return this.send();
+  },
+
+  async send() {
+    const me = this.me();
+    if (!me) return false;
+    const to = String(this.form.to || '').trim().slice(0, 12);
+    if (!to) { toast('📮 받는 이웃을 골라 주세요', 2000); return false; }
+    if (to === me) { toast('📮 내 자신에게는 보낼 수 없어요', 2200); return false; }
+    const now = Date.now();
+    if (now - this.lastSend < 1200) return false;      /* 두 번 눌러도 한 번만 */
+    const gift = this.form.gift | 0, wrap = this.form.wrap, total = PO_WRAP_FEE + gift;
+    if (state.riff < total) { toast('🎵 리프가 부족해요 · 📮 ' + this.won(total) + ' 리프', 2600); return false; }
+    this.lastSend = now;
+    const note = this.noteValue();
+    const body = this.encodeMsg(me, gift, wrap, note);
+    addRiff(-total, true);                             /* 포장비+선물을 먼저 낸다 */
+    let ok = false;
+    try { await this.postRow(to, body); ok = true; } catch (e) { ok = false; }
+    const d = this.load();
+    if (!ok) {
+      d.pending.push({ nick: to, body: body, at: new Date().toISOString() });
+      if (d.pending.length > 20) d.pending = d.pending.slice(-20);
+    }
+    d.sent.push({ to: to, gift: gift, wrap: wrap, note: String(note || '').slice(0, PO_NOTE_MAX), at: new Date().toISOString(), live: ok });
+    if (d.sent.length > 80) d.sent = d.sent.slice(-80);
+    this.save();
+    this.form = { to: '', gift: 0, wrap: 'r' };
+    const toEl = $('poTo'); if (toEl) toEl.value = '';
+    const noteEl = $('poNote'); if (noteEl) noteEl.value = '';
+    addBubble('player', '📮', 1.5);
+    try { tone(784, 0.12, 'square', 0.03, 0); tone(1046, 0.16, 'square', 0.025, 0.1); } catch (e) { }
+    toast(ok
+      ? ('📮 ' + to + ' 님에게 ' + (gift ? (this.won(gift) + ' 리프 선물') : '쪽지') + '을 보냈어요')
+      : '📮 연결이 약해 기기에 담아 뒀어요 · 연결되면 보내져요', ok ? 2400 : 3200);
+    this.renderAll();
+    return ok;
+  },
+
+  /* ---------- 내 우체함 ---------- */
+  unclaimed() {
+    let n = 0;
+    for (const L of (this.letters || [])) if (L.gift > 0 && !this.claimed(L.id)) n++;
+    return n;
+  },
+  claim(id) {
+    const L = (this.letters || []).find(l => String(l.id) === String(id));
+    if (!L) return false;
+    const d = this.load();
+    const k = String(L.id);
+    if (d.claim.indexOf(k) >= 0) { toast('🎁 이미 받은 선물이에요', 1800); return false; }
+    d.claim.push(k);
+    if (d.claim.length > 400) d.claim = d.claim.slice(-400);
+    this.save();
+    if (L.gift > 0) addRiff(L.gift, true);
+    addBubble('player', '🎁', 1.5);
+    try { tone(880, 0.1, 'square', 0.03, 0); tone(1320, 0.14, 'square', 0.025, 0.09); } catch (e) { }
+    toast(L.gift > 0 ? ('🎁 ' + L.from + ' 님의 선물 +' + this.won(L.gift) + ' 리프를 받았어요') : ('🎁 ' + L.from + ' 님의 선물을 받았어요'), 2600);
+    this.renderAll();
+    return true;
+  },
+
+  /* ---------- 그리기 ---------- */
+  renderAll() {
+    this.renderBalance();
+    this.renderTabs();
+    this.renderMode();
+    this.renderNeighbors();
+    this.renderWraps();
+    this.renderGifts();
+    this.renderNote();
+    this.renderSum();
+    this.renderLetters();
+  },
+  renderBalance() {
+    const el = $('poBal'); if (el) el.textContent = this.won(state.riff);
+  },
+  renderMode() {
+    const el = $('poMode'); if (!el) return;
+    el.className = 'po-mode' + (this.mode === 'local' ? ' local' : '');
+    el.textContent = this.mode === 'live' ? '🌐 이웃과 이어져 있어요'
+      : (this.mode === 'local' ? '📴 서버에 닿지 않아 이 기기 기록만 보여요'
+        : (this.mode === 'idle' ? '우체국을 여는 중…' : ''));
+  },
+  renderTabs() {
+    const s = $('poTabSend'), b = $('poTabBox');
+    if (s) s.classList.toggle('sel', this.tab === 'send');
+    if (b) {
+      b.classList.toggle('sel', this.tab === 'box');
+      const n = this.unclaimed();
+      b.innerHTML = '📬 내 우체함' + (n ? ' <b>' + n + '</b>' : '');
+    }
+    const ps = $('poSend'), pb = $('poBox');
+    if (ps) ps.hidden = this.tab !== 'send';
+    if (pb) pb.hidden = this.tab !== 'box';
+  },
+  renderNeighbors() {
+    const box = $('poNeighbors');
+    if (!box) return;
+    const list = this.neighbors();
+    const cur = String(this.form.to || '');
+    if (!list.length) {
+      box.innerHTML = '<span class="po-chip none">아직 이웃이 없어요 · 아래에 닉네임을 직접 적어 주세요</span>';
+      return;
+    }
+    box.innerHTML = list.map(n =>
+      '<button class="po-chip' + (n === cur ? ' sel' : '') + '" data-nick="' + escapeHtml(n) + '" type="button">' + escapeHtml(n) + '</button>'
+    ).join('');
+    box.querySelectorAll('.po-chip[data-nick]').forEach(b => bindTap(b, () => {
+      this.setTo(b.getAttribute('data-nick'));
+      try { sfxBlip(); } catch (e) { }
+    }));
+  },
+  renderWraps() {
+    const box = $('poWraps');
+    if (!box) return;
+    box.innerHTML = PO_WRAPS.map(w =>
+      '<button class="po-wrap' + (this.form.wrap === w.id ? ' sel' : '') + '" data-wrap="' + w.id + '" type="button">' +
+      '<span class="po-wem">' + w.em + '</span>' + w.name + '</button>'
+    ).join('');
+    box.querySelectorAll('.po-wrap[data-wrap]').forEach(b => bindTap(b, () => this.pickWrap(b.getAttribute('data-wrap'))));
+  },
+  renderGifts() {
+    const box = $('poGifts');
+    if (!box) return;
+    box.innerHTML = PO_GIFTS.map(g =>
+      '<button class="po-gift' + ((this.form.gift | 0) === g ? ' sel' : '') + '" data-gift="' + g + '" type="button">' +
+      (g ? this.won(g) : '쪽지만') + (g ? '<span class="po-gn">리프</span>' : '') + '</button>'
+    ).join('');
+    box.querySelectorAll('.po-gift[data-gift]').forEach(b => bindTap(b, () => this.pickGift(parseInt(b.getAttribute('data-gift'), 10) || 0)));
+  },
+  renderNote() {
+    const el = $('poLeft');
+    if (!el) return;
+    const n = this.noteValue().length;
+    el.textContent = String(Math.max(0, PO_NOTE_MAX - n));
+  },
+  renderSum() {
+    const el = $('poSum'), btn = $('poSendBtn');
+    const gift = this.form.gift | 0, total = PO_WRAP_FEE + gift;
+    const poor = state.riff < total;
+    if (el) el.innerHTML = '<span>포장 ' + this.won(PO_WRAP_FEE) + ' + 선물 ' + this.won(gift) + ' 리프</span>' +
+      '<b class="' + (poor ? 'bad' : '') + '">' + (poor ? (this.won(total - state.riff) + ' 리프 부족') : ('총 ' + this.won(total) + ' 리프')) + '</b>';
+    if (btn) btn.classList.toggle('poor', poor);
+  },
+  renderLetters() {
+    const box = $('poLetters');
+    if (!box) return;
+    const note = $('poBoxNote');
+    if (note) note.textContent = '내 우체함 · ' + (this.me() || '나') + ' 님에게 온 편지';
+    const rows = this.letters || [];
+    if (!rows.length) {
+      box.innerHTML = '<div class="po-empty">' +
+        (this.mode === 'local' ? '📴 지금은 서버에 닿지 않아 받은 편지를 볼 수 없어요.<br>연결되면 다시 열어 주세요.'
+          : '아직 받은 편지가 없어요.<br>이웃이 보낸 쪽지와 리프 선물이 여기에 도착해요 📮') + '</div>';
+      return;
+    }
+    const me = this.me();
+    box.innerHTML = rows.map(L => {
+      const w = PO_WRAP_BY[L.wrap] || PO_WRAPS[0];
+      const got = this.claimed(L.id);
+      const todo = L.gift > 0 && !got;
+      return '<div class="po-letter' + (todo ? ' todo' : '') + '">' +
+        '<div class="po-lh"><span class="po-lem">' + w.em + '</span>' +
+        '<span class="po-lfrom"><b>' + escapeHtml(L.from) + '</b>' +
+        '<small>' + escapeHtml(w.name) + ' · ' + escapeHtml(this.ago(L.at)) + '</small></span></div>' +
+        '<div class="po-lnote' + (L.note ? '' : ' empty') + '">' + (L.note ? escapeHtml(L.note) : '쪽지 없이 선물만 왔어요') + '</div>' +
+        '<div class="po-lfoot"><span class="po-lgift">' + (L.gift > 0 ? ('🎁 리프 ' + this.won(L.gift)) : '🎀 쪽지') + '</span>' +
+        (todo ? ('<button class="po-claim" data-claim="' + escapeHtml(L.id) + '" type="button">🎁 선물 받기 (+' + this.won(L.gift) + '리프)</button>')
+          : (L.gift > 0 ? '<span class="po-taken">✓ 받았어요</span>' : '')) +
+        '</div></div>';
+    }).join('');
+    box.querySelectorAll('.po-claim[data-claim]').forEach(b => bindTap(b, () => this.claim(b.getAttribute('data-claim'))));
+  },
+  ago(iso) {
+    const t = Date.parse(iso);
+    if (!isFinite(t)) return '';
+    const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+    if (s < 60) return '방금';
+    if (s < 3600) return Math.floor(s / 60) + '분 전';
+    if (s < 86400) return Math.floor(s / 3600) + '시간 전';
+    if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
+    const d = new Date(t);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  },
+
+  /* ---------- 버튼 잇기 ---------- */
+  wire() {
+    bindTap($('poClose'), closeModal);
+    bindTap($('poTabSend'), () => this.tabTo('send'));
+    bindTap($('poTabBox'), () => this.tabTo('box'));
+    bindTap($('poSendBtn'), () => this.askOpen());
+    bindTap($('paCancel'), () => this.askCancel());
+    bindTap($('paBuy'), () => this.askBuy());
+    bindTap($('poRefresh'), () => { this.refresh(true); try { sfxBlip(); } catch (e) { } });
+    const to = $('poTo');
+    if (to) {
+      to.addEventListener('input', () => {
+        this.form.to = String(to.value || '').replace(/[|📮]/g, '').slice(0, 12);
+        this.renderNeighbors(); this.renderSum();
+      });
+    }
+    const note = $('poNote');
+    if (note) note.addEventListener('input', () => { this.renderNote(); this.renderSum(); });
+    /* 입력칸이 키보드에 가리지 않게 창 안에서만 살짝 스크롤한다 */
+    const keepInView = (el) => {
+      if (!el) return;
+      el.addEventListener('focus', () => {
+        try {
+          const box = el.closest('.po-body');
+          if (box) box.scrollTop = Math.max(0, el.offsetTop - 70);
+        } catch (e) { }
+      });
+    };
+    keepInView(to); keepInView(note);
+    const ask = $('poAsk');
+    if (ask) ask.addEventListener('click', e => { if (e.target === ask) this.askCancel(); });
   },
 };
 
@@ -33162,6 +33960,7 @@ const ACCT_KEYS = [
   'pixelmusic.garden.v1',     /* v27.37 — 앞마당 화분 4칸 (작물·심은 시각·물 준 기록) */
   'pixelmusic.fishing.v1',    /* v27.57 — 🎣 연못 낚시 도감 (v27.63 — 15종 마릿수) */
   'pixelmusic.picks.v1',      /* v27.58 — 🎸 숨은 피크 도감 (v27.63 — 12종 · 오늘 주운 자리·종류별 횟수) */
+  'pixelmusic.post.v1',       /* v27.71 — 📮 마을 우체국 (받은 선물 수령 기록 · 보낸 편지 · 기기에 담아 둔 편지) */
   'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
   'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
 ];
@@ -35702,6 +36501,65 @@ window.__pxw = {
         cards: list ? [...list.querySelectorAll('.fw-item')].map(c => { const b = c.getBoundingClientRect(); return { id: c.getAttribute('data-id'), text: (c.textContent || '').replace(/\s+/g, ' ').trim(), cls: c.className, x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1), bottom: +b.bottom.toFixed(1) }; }) : [],
         askHidden: (() => { const a = document.getElementById('fwAsk'); return !a ? null : a.hidden; })(),
         ask: { ic: gf('faIc').textContent || '', name: gf('faName').textContent || '', desc: gf('faDesc').textContent || '', price: gf('faPrice').textContent || '', now: gf('faNow').textContent || '', after: gf('faAfter').textContent || '', afterCls: gf('faAfter').className || '', msg: gf('faMsg').textContent || '', buy: gf('faBuy').textContent || '', buyOff: !!gf('faBuy').disabled },
+      };
+    },
+  },
+  /* v27.71 — 📮 마을 우체국 (쪽지·리프 선물 · 내 우체함) */
+  post: {
+    info: () => ({
+      x: POST.x, y: POST.y, w: POST.w, h: POST.h,
+      spawn: Object.assign({}, POST.spawn), box: Object.assign({}, POST.box),
+      fee: PO_WRAP_FEE, gifts: PO_GIFTS.slice(), wraps: PO_WRAPS.map(w => ({ id: w.id, em: w.em, name: w.name })),
+      noteMax: PO_NOTE_MAX, mark: PO_MARK, key: PO_KEY,
+      interact: (() => { const it = (SCENES.plaza.interacts || []).find(i => i.act === 'post'); return it ? Object.assign({}, it) : null; })(),
+    }),
+    open: () => PostOffice.open(),
+    close: () => { try { closeModal(); } catch (e) { } },
+    modal: () => state.modal,
+    tab: () => PostOffice.tab,
+    tabTo: (t) => PostOffice.tabTo(t),
+    setTo: (n) => PostOffice.setTo(n),
+    wrap: (id) => PostOffice.pickWrap(id),
+    gift: (n) => PostOffice.pickGift(n),
+    note: (s) => PostOffice.setNote(s),
+    noteValue: () => PostOffice.noteValue(),
+    total: () => PostOffice.total(),
+    ask: () => PostOffice.askOpen(),
+    askOn: () => !!PostOffice.askOn,
+    settling: () => PostOffice.settling(),
+    askCancel: () => PostOffice.askCancel(),
+    askBuy: () => PostOffice.askBuy(),
+    send: () => PostOffice.send(),
+    encode: (f, g, w, n) => PostOffice.encodeMsg(f, g, w, n),
+    decode: (b) => PostOffice.decode(b),
+    letters: () => JSON.parse(JSON.stringify(PostOffice.letters || [])),
+    unclaimed: () => PostOffice.unclaimed(),
+    claimed: (id) => PostOffice.claimed(id),
+    claim: (id) => PostOffice.claim(id),
+    records: () => JSON.parse(JSON.stringify(PostOffice.load())),
+    refresh: () => PostOffice.refresh(true),
+    mode: () => PostOffice.mode,
+    neighbors: () => PostOffice.neighbors(),
+    ui: () => {
+      const gf = (id) => document.getElementById(id) || {};
+      const list = document.getElementById('poLetters');
+      return {
+        modal: state.modal,
+        tab: PostOffice.tab,
+        bal: gf('poBal').textContent || '',
+        mode: gf('poMode').textContent || '',
+        tabBox: gf('poTabBox').textContent || '',
+        to: gf('poTo').value || '',
+        note: gf('poNote').value || '',
+        left: gf('poLeft').textContent || '',
+        sum: gf('poSum').textContent || '',
+        sendTxt: gf('poSendBtn').textContent || '',
+        wrapSel: [...document.querySelectorAll('#poWraps .po-wrap.sel')].map(e => e.getAttribute('data-wrap')),
+        giftSel: [...document.querySelectorAll('#poGifts .po-gift.sel')].map(e => +e.getAttribute('data-gift')),
+        chips: [...document.querySelectorAll('#poNeighbors .po-chip[data-nick]')].map(e => e.getAttribute('data-nick')),
+        askHidden: (() => { const a = document.getElementById('poAsk'); return !a ? null : a.hidden; })(),
+        ask: { ic: gf('paIc').textContent || '', name: gf('paName').textContent || '', to: gf('paTo').textContent || '', wrap: gf('paWrap').textContent || '', gift: gf('paGift').textContent || '', total: gf('paTotal').textContent || '', now: gf('paNow').textContent || '', after: gf('paAfter').textContent || '', afterCls: gf('paAfter').className || '', msg: gf('paMsg').textContent || '', buy: gf('paBuy').textContent || '', buyOff: !!gf('paBuy').disabled },
+        letters: list ? [...list.querySelectorAll('.po-letter')].map(c => ({ cls: c.className, text: (c.textContent || '').replace(/\s+/g, ' ').trim(), claim: (c.querySelector('.po-claim') || {}).textContent || '', claimId: c.querySelector('.po-claim') ? c.querySelector('.po-claim').getAttribute('data-claim') : null })) : [],
       };
     },
   },
