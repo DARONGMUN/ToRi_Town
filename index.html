@@ -2111,7 +2111,11 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .rp-stage.lose{animation:rplose .45s ease-out;}
 @keyframes rpwin{0%{transform:scale(1)}45%{transform:scale(1.045)}100%{transform:scale(1)}}
 @keyframes rplose{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
-.rp-art{font-size:42px;line-height:1.02;filter:drop-shadow(0 5px 7px rgba(0,0,0,.55));transition:transform .18s;}
+.rp-art{line-height:0;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 5px 7px rgba(0,0,0,.55));transition:transform .18s;}
+.rp-art canvas{image-rendering:pixelated;display:block;}
+.rp-art.g1{filter:drop-shadow(0 0 7px rgba(150,230,255,.85)) drop-shadow(0 4px 6px rgba(0,0,0,.5));}
+.rp-art.g2{filter:drop-shadow(0 0 8px rgba(255,214,110,.9)) drop-shadow(0 4px 6px rgba(0,0,0,.5));}
 .rp-name{font-size:12.5px;font-weight:900;color:#fff4dc;letter-spacing:-.2px;text-align:center;}
 .rp-lv{font-size:10px;font-weight:900;color:#ffd166;}
 .rp-dots{display:flex;gap:3px;margin-top:1px;}
@@ -2141,7 +2145,8 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .rp-bk{background:#f2ecdb;border:2px solid #d9cdae;border-radius:10px;padding:4px 2px;text-align:center;
   font-size:8px;font-weight:900;color:var(--brown3);line-height:1.2;}
 .rp-bk.got{background:#fdfaf0;border-color:var(--olive);box-shadow:0 0 0 2px rgba(92,107,63,.14);color:var(--brown);}
-.rp-bk .ic{display:block;font-size:16px;line-height:1.1;filter:grayscale(1) opacity(.5);}
+.rp-bk .ic{display:block;line-height:0;margin:1px auto 2px;filter:grayscale(1) opacity(.45);}
+.rp-bk .ic canvas{image-rendering:pixelated;display:block;margin:0 auto;}
 .rp-bk.got .ic{filter:none;}
 .rp-bk.now{outline:2px solid var(--coral);outline-offset:-2px;}
 .rp-note{font-size:9px;line-height:1.5;color:var(--muted);text-align:center;font-weight:700;}
@@ -2321,19 +2326,25 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .bb-rescore{font-size:15px;font-weight:900;color:#ffd166;font-variant-numeric:tabular-nums;letter-spacing:.04em;}
 .bb-reward{font-size:11px;font-weight:900;color:#bfe9c6;text-align:center;line-height:1.45;padding:0 6px;}
 .bb-rerow{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:5px;}
-.bb-pads{display:flex;align-items:center;gap:8px;padding:0 2px;height:66px;flex:0 0 auto;}
+.bb-pads{display:flex;align-items:center;gap:8px;padding:0 2px;flex:0 0 auto;}
 /* v27.73 — ◀ ▶ 버튼 대신 터치 조이스틱 (#15235) — 좌우로 밀면 걷고, 위로 밀면 점프 */
-.bb-stick{position:relative;flex:0 0 auto;width:64px;height:64px;border-radius:50%;touch-action:none;
+.bb-stick{position:relative;flex:0 0 auto;width:104px;height:104px;border-radius:50%;touch-action:none;
   background:radial-gradient(circle at 50% 45%,rgba(150,235,255,.20),rgba(20,12,40,.62));
   border:2px solid rgba(140,235,255,.55);box-shadow:0 0 12px rgba(110,220,255,.20),inset 0 0 14px rgba(0,0,0,.5);}
-.bb-stick .bb-knob{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+.bb-stick .bb-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
   background:radial-gradient(circle at 40% 35%,#ffffff,#b6f0ff 55%,#6fc7ef);
   border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 10px rgba(140,235,255,.55);
   transition:transform .06s linear;pointer-events:none;}
 .bb-stick .bb-knob::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;
   border-radius:50%;background:rgba(255,255,255,.75);}
 .bb-stick .bb-dir{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:15px;font-weight:900;color:rgba(180,245,255,.35);pointer-events:none;}
+  font-size:22px;font-weight:900;color:rgba(180,245,255,.32);pointer-events:none;}
+.bb-stick .bb-knob::after{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;}
+/* 좁은 화면은 격투게임(ToRi FIGHT)과 같은 92/50 으로 */
+@media (max-width:420px){
+  .bb-stick{width:92px;height:92px;}
+  .bb-stick .bb-knob{width:50px;height:50px;margin:-25px 0 0 -25px;}
+}
 .bb-key{flex:0 0 auto;width:58px;height:58px;border-radius:18px;font:inherit;font-size:21px;font-weight:900;
   display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
   background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
@@ -26454,89 +26465,56 @@ const Bubble = {
     }
   },
 
-  /* v27.73 — 방울을 쏘는 주인공을 마을 펫 '음표 요정'(하늘빛 ♪)으로 (#15249)
-     마을 펫 그림(PET_PIX.fairy · 14×17)을 그대로 떠서 그린다 — 좌우를 보면
-     몸을 뒤집고, 걷기엔 살짝 흔들리고, 점프엔 날개를 크게 펄럭이고,
-     방울을 쏘면 부르르 떨린다. 검은 외곽선·날개·노란 ♪ 꼬리까지 그대로. */
-  BB_FAIRY: [
-    '..................',
-    '..........ooooo...',
-    '.........oGGGGGo..',
-    '.........oGGGGGo..',
-    '..........oooGo...',
-    '.............o....',
-    '.............o....',
-    '....oooooooooo....',
-    '...oBBBBBBBBBBo...',
-    '..oBBBBBBBBBBBBo..',
-    '..oBBBBBBBBBBBBo..',
-    '..oBBEEBBBBEEBBo..',
-    '..oBBEEBBBBEEBBo..',
-    '..oBBBBBBBBBBBBo..',
-    '..oBpBBBoBBBBpBo..',
-    '...oBBBBBBBBBBo...',
-    '....oooooooooo....',
-    '......oooooo......',
-    '.....oBBBBBBo.....',
-    '..W..oBBBBBBo..W..',
-    '.WWWoBBBBBBBBoWWW.',
-    'WWWeoBBBBBBBBoeWWW',
-    '.WWeoBBBBBBBBoeWW.',
-    '..W.oBBBBBBBBo.W..',
-    '....oBBBBBBBBo....',
-    '...oBBBBBBBBBBo...',
-    '...oBBo....oBBo...',
-    '....oo......oo....',
-  ],
-  BB_FAIRY_COL: { o: '#1e2a44', B: '#bfe4ff', b: '#8cc3ea', W: '#eef9ff', e: '#79aee6', E: '#2b2547', p: '#ffaec6', G: '#ffce55' },
+  /* v27.74 — 주인공은 '마을 펫' 하늘빛 8분음표 요정 그 자체 (#15305)
+     마을에서 키우는 펫(PET_PIX.fairy · PET_COLS.fairy)과 똑같은 도트를 그대로 쓴다.
+     좌우를 보면 통째로 뒤집고, 점프하면 세로로 살짝 늘고, 방울을 쏘면 통통 눌린다. */
+  BB_PET: 'fairy',
 
   drawToRi(c, p, sc, X, Y) {
     if (p.invuln > 0 && Math.floor(p.invuln * 14) % 2 === 0) return;
     const cx = X(p.x + p.w / 2), base = Y(p.y + p.h);
-    const rows = this.BB_FAIRY, CO = this.BB_FAIRY_COL;
-    const gw = rows[0].length, gh = rows.length;        /* 16 × 24 칸 */
-    const u = (p.h * sc) / 26;                           /* 그림(28칸)을 몸통(30)보다 살짝 작게 */
-    /* 둥실거림 — 서 있을 땐 천천히, 걸으면 빠르게, 공중이면 크게 */
-    const air = p.onGround ? 0 : Math.min(1, Math.abs(p.vy) / 420);
-    const bob = p.onGround ? Math.sin(p.anim * 1.2) * 0.45 * u - 0.6 * u
-      : -Math.sin(Math.min(1, air) * Math.PI) * 0.4 * u;
-    const flap = 0.10 + Math.sin((this.t || 0) * (p.onGround ? 9 : 22)) * 0.5;
-    const wob = p.fireWob > 0 ? Math.sin(p.fireWob * 55) * 0.55 * u : 0;
-    const tilt = p.onGround ? Math.sin(p.anim * 1.2) * 0.03 : 0;
+    const key = this.BB_PET;
+    const rows = (typeof PET_PIX !== 'undefined' && PET_PIX[key]) ? PET_PIX[key] : null;
+    if (!rows) return;
+    const CO = (typeof PET_COLS !== 'undefined' && PET_COLS[key]) ? PET_COLS[key] : {};
+    const geo = (typeof petGeo === 'function') ? petGeo(key) : null;
+    const gh = rows.length, mid = geo ? geo.cx : rows[0].length / 2;
+    const u = (p.h * sc) / 14.5;                   /* 17칸 도트가 몬스터보다 살짝 크게 */
+    const t = this.t || 0;
+    /* 통통 — 공중에서는 세로로 늘고, 방울을 쏘면 잠깐 눌린다 */
+    let kx = 1, ky = 1;
+    if (!p.onGround) { const k = Math.min(1, Math.abs(p.vy) / 520); ky = 1 + 0.11 * k; kx = 1 - 0.07 * k; }
+    else if (p.fireWob > 0) { ky = 0.92; kx = 1.07; }
+    const bob = p.onGround ? Math.sin(p.anim * 1.2) * 0.5 * u - 0.6 * u : 0;
+    const wob = p.fireWob > 0 ? Math.sin(p.fireWob * 55) * 0.45 * u : 0;
     c.save();
     c.translate(cx + wob, base + bob);
-    c.scale(p.dir < 0 ? -1 : 1, 1);
-    c.rotate(tilt);
     /* 발밑 그림자 */
-    c.globalAlpha = 0.30; c.fillStyle = '#000';
-    c.beginPath(); c.ellipse(0, 0.6 * u, 3.7 * u, 1.0 * u, 0, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 0.28; c.fillStyle = '#000';
+    c.beginPath(); c.ellipse(0, 0.8 * u, Math.max(5, 4.6 * u), 1.1 * u, 0, 0, Math.PI * 2); c.fill();
     c.globalAlpha = 1;
     /* 머리 뒤 온은한 빛 */
-    const gl = c.createRadialGradient(0, -14 * u, 1, 0, -14 * u, 12 * u);
-    gl.addColorStop(0, 'rgba(150,225,255,.30)'); gl.addColorStop(1, 'rgba(150,225,255,0)');
-    c.fillStyle = gl; c.fillRect(-12 * u, -26 * u, 24 * u, 26 * u);
+    const gl = c.createRadialGradient(0, -12 * u, 1, 0, -12 * u, 11 * u);
+    gl.addColorStop(0, 'rgba(150,225,255,.28)'); gl.addColorStop(1, 'rgba(150,225,255,0)');
+    c.fillStyle = gl; c.fillRect(-11 * u, -23 * u, 22 * u, 23 * u);
     /* 반짝이 두 개 */
-    const tw = 0.5 + 0.5 * Math.sin((this.t || 0) * 4 + 0.7);
+    const tw = 0.5 + 0.5 * Math.sin(t * 4 + 0.7);
     c.globalAlpha = 0.35 + 0.55 * tw;
     c.fillStyle = '#fff6c8';
-    c.fillRect(6.4 * u, -19.2 * u, 1.0 * u, 1.0 * u);
-    c.fillRect(-7.4 * u, -11.4 * u, 0.8 * u, 0.8 * u);
+    c.fillRect(5.4 * u, -16.6 * u, u * 0.9, u * 0.9);
+    c.fillRect(-6.6 * u, -8.8 * u, u * 0.75, u * 0.75);
     c.globalAlpha = 1;
-    /* 픽셀 그림 */
-    const ox = -gw / 2, oy = -gh + 0.6;
-    for (let gy = 0; gy < gh; gy++) {
-      const row = rows[gy];
-      for (let gx = 0; gx < gw; gx++) {
-        const ch = row[gx];
+    /* 마을 펫과 똑같은 도트 — 보는 쪽에 맞춰 좌우를 뒤집는다 */
+    c.scale((p.dir > 0 ? -1 : 1) * kx, ky);
+    for (let r = 0; r < gh; r++) {
+      const row = rows[r];
+      for (let i = 0; i < row.length; i++) {
+        const ch = row[i];
         if (ch === '.') continue;
         const col = CO[ch];
         if (!col) continue;
-        let sx = gx, sy = gy;
-        if (ch === 'W' || ch === 'e') {              /* 날개 — 위아래로 파닥 */
-          sy = gy + Math.sin((this.t || 0) * 14 + gx * 0.6) * flap * 1.5;
-        }
         c.fillStyle = col;
-        c.fillRect((ox + sx) * u, (oy + sy) * u, u + 0.4, u + 0.4);
+        c.fillRect((i - mid) * u, (r - gh) * u, u + 0.4, u + 0.4);
       }
     }
     c.restore();
@@ -26681,8 +26659,14 @@ function bubbleInit() {
   const knob = document.getElementById('bbKnob');
   if (stick) {
     let sid = null;
-    const R = 24;
+    /* v27.74 — 조이스틱을 격투게임만큼 키우면서, 움직이는 거리(R)도 판·노브 크기에서 뽑는다 */
+    const stickR = () => {
+      const r = stick.getBoundingClientRect();
+      const kw = knob ? knob.getBoundingClientRect().width : 30;
+      return Math.max(10, (r.width - kw) / 2);
+    };
     const place = (dx, dy) => {
+      const R = stickR();
       const len = Math.hypot(dx, dy);
       const k = len > R ? R / len : 1;
       const kx = dx * k, ky = dy * k;
@@ -37751,6 +37735,486 @@ const DailyPicks = {
    · 위치: 북동쪽 빈 잔디밭 (x63~68 · y2~6) — 우체국·작업실·집터와 겹치지 않는다.
    · 저장: localStorage REPAIR_KEY + ACCT_KEYS(계정 자동 저장) → 새로고침 유지.
    ============================================================ */
+/* ---- v27.74 · 기타 11종 픽셀 아트 렌더러 (미리보기·도감 공용) ---- */
+/* ============================================================
+   v27.74 — 🎸 기타 11종 모델별 픽셀 아트 (리페어점 미리보기·도감 공용)
+   다롱 님 #15293 "강화되면서 보여지는 이미지 기타 스타일도 바뀌었음 좋겠어"
+   — 강화 단계(+0~+10)마다 색만 바뀌지 않고 기타 모델의 실루엣·디테일이 바뀐다.
+   32×46 도트. 상단 큰 미리보기와 도감 11칸이 같은 렌더러를 쓴다.
+   ============================================================ */
+const RA_W = 32, RA_H = 46, RA_CX = 15.5, RA_B0 = 21;
+
+function raRgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+function raH2(r, g, b) {
+  const f = n => { n = Math.max(0, Math.min(255, Math.round(n))); return (n < 16 ? '0' : '') + n.toString(16); };
+  return '#' + f(r) + f(g) + f(b);
+}
+function raMix(a, b, t) { const A = raRgb(a), B = raRgb(b); return raH2(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t); }
+function raDk(h, f) { return raMix(h, '#06040a', f); }
+function raLt(h, f) { return raMix(h, '#fffdf6', f); }
+function raCl(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function raRamp(stops, d) {
+  d = raCl(d, 0, 1);
+  for (let i = 1; i < stops.length; i++) {
+    if (d <= stops[i][0]) {
+      const a = stops[i - 1], b = stops[i];
+      return raMix(a[1], b[1], (d - a[0]) / Math.max(1e-6, b[0] - a[0]));
+    }
+  }
+  return stops[stops.length - 1][1];
+}
+function raHW(M, y) {
+  const i = y - RA_B0;
+  return (i < 0 || i >= M.hw.length) ? 0 : M.hw[i];
+}
+/* 양쪽 뿔(컷어웨이) — 안쪽/바깥쪽 가장자리를 따로 줘서 목 옆 홈을 만든다 */
+function raHorn(M, y, x) {
+  const list = M.horns;
+  if (!list || !list.length) return false;
+  for (let i = 0; i < list.length; i++) {
+    const h = list[i];
+    const top = RA_B0 - h.rise, bot = RA_B0 + h.dy;
+    if (y < top || y > bot) continue;
+    const k = (bot - y) / Math.max(1, bot - top);
+    let inr = h.iBase + (h.iTip - h.iBase) * k;
+    let otr = h.oBase + (h.oTip - h.oBase) * k;
+    const fromTip = y - top;                                  /* 끝 줄은 폭을 줄여 둥글게 */
+    const cut = fromTip < 1 ? 0.55 : (fromTip < 2 ? 0.25 : 0);
+    inr += cut; otr -= cut;
+    const dx = (x + 0.5 - RA_CX) * h.side;
+    if (dx >= inr && dx <= otr) return true;
+  }
+  return false;
+}
+
+/* ---------- 모델 11종 ---------- */
+const RA_MODELS = [
+  /* +0 — 연습용 어쿠스틱 (드레드넛 통기타) */
+  {
+    nm: '연습용 어쿠스틱', tag: '어쿠스틱',
+    hw: [4.6, 5.6, 6.4, 7.0, 7.4, 7.3, 7.0, 6.6, 6.3, 6.2, 6.4, 7.0, 7.7, 8.4, 9.0, 9.4, 9.6, 9.6, 9.4, 9.0, 8.4, 7.5, 6.3, 4.8, 2.6],
+    horns: [], head: '3+3', headCol: '#4a3524', nut: 9, neckBot: 24,
+    neckCol: '#3a2418', fretCol: '#8a6a4c', inlay: 'dot', inlayCol: '#f4ecd6',
+    out: '#2b1a10',
+    top: (nx, ny) => raRamp([[0, '#f7d79e'], [0.40, '#e3b06a'], [0.74, '#c78c44'], [1, '#95642c']], Math.pow(Math.abs(nx), 1.5) * 0.88 + Math.abs(ny) * 0.14),
+    deco: (c, x, y) => (y % 4 === 0 ? raDk(c, 0.06) : c),
+    detail: g => {
+      g.disc(RA_CX, 29.4, 2.7, '#20120b');
+      g.ring(RA_CX, 29.4, 2.9, 3.5, '#f6e6bb');
+      g.ring(RA_CX, 29.4, 3.5, 3.9, '#8a5426');
+      g.rect(11, 34, 20, 35, '#3d2415');
+      for (let i = 0; i < 6; i++) g.set(12 + i * 1.6, 34, '#f6e9c6');
+      for (let y = 25; y <= 32; y++) {
+        const x0 = 18 + Math.round((y - 25) * 0.25);
+        const x1 = 22 - Math.round((y - 25) * 0.4);
+        for (let x = x0; x <= x1; x++) if (g.m(x, y)) g.set(x, y, '#4a2c17');
+      }
+    },
+  },
+  /* +1 — 빈티지 텔레캐스터 */
+  {
+    nm: '빈티지 텔레캐스터', tag: '텔레캐스터',
+    hw: [4.2, 5.4, 6.2, 6.6, 6.8, 6.9, 6.9, 6.9, 6.9, 6.9, 7.0, 7.2, 7.5, 7.8, 8.0, 8.1, 8.1, 8.0, 7.8, 7.4, 6.8, 6.0, 4.9, 3.6, 2.0],
+    horns: [{ side: -1, rise: 2.6, dy: 2, iTip: 4.8, iBase: 4.2, oTip: 6.6, oBase: 7.1 }],
+    head: '6il', headCol: '#d9b06a', nut: 9, neckBot: 23,
+    neckCol: '#e7ca93', fretCol: '#8a6a3c', inlay: 'dot2', inlayCol: '#2a2320',
+    out: '#2b2114',
+    top: (nx, ny) => raRamp([[0, '#fce7b8'], [0.46, '#eecd8b'], [0.80, '#d3a95f'], [1, '#ab803e']], Math.pow(Math.abs(nx), 1.6) * 0.85 + Math.abs(ny) * 0.12),
+    deco: c => c,
+    detail: g => {
+      for (let y = 23; y <= 31; y++) {
+        const x0 = 13 + Math.round(Math.abs(y - 25) * 0.45);
+        const x1 = 19 - Math.round(Math.abs(y - 26) * 0.6);
+        for (let x = x0; x <= x1; x++) if (g.m(x, y)) g.set(x, y, '#2b2723');
+      }
+      g.rect(13, 28, 18, 29, '#2b2b33');
+      for (let x = 13; x <= 18; x++) g.set(x, 28, '#6d6d78');
+      g.rect(12, 34, 19, 37, '#b9bcc2');
+      g.rect(12, 34, 19, 34, '#dcdfe4');
+      for (let i = 0; i < 3; i++) g.set(13 + i * 2, 36, '#6b6f78');
+      g.rect(20, 33, 21, 36, '#b9bcc2');
+      g.set(20, 34, '#f4f4f6'); g.set(21, 35, '#f4f4f6');
+    },
+  },
+  /* +2 — 스트라토캐스터 */
+  {
+    nm: '스트라토캐스터', tag: '스트랫',
+    hw: [4.2, 5.4, 6.2, 6.6, 6.9, 7.0, 7.0, 6.8, 6.5, 6.3, 6.3, 6.6, 7.1, 7.8, 8.4, 8.8, 9.0, 9.0, 8.9, 8.6, 8.0, 7.2, 6.0, 4.6, 2.6],
+    horns: [{ side: -1, rise: 4, dy: 2, iTip: 4.6, iBase: 4.0, oTip: 6.8, oBase: 7.2 },
+      { side: 1, rise: 4, dy: 2, iTip: 4.6, iBase: 4.0, oTip: 6.8, oBase: 7.2 }],
+    head: '6il', headCol: '#e3c084', nut: 9, neckBot: 24,
+    neckCol: '#e7ca93', fretCol: '#8a6a3c', inlay: 'dot2', inlayCol: '#2a2320',
+    out: '#2b1414',
+    top: (nx, ny) => raRamp([[0, '#ff9683'], [0.40, '#dd3c46'], [0.74, '#a91f2c'], [1, '#6d101c']], Math.pow(Math.abs(nx), 1.7) * 0.92 + Math.abs(ny) * 0.10),
+    deco: c => c,
+    detail: g => {
+      for (let y = 23; y <= 35; y++) {
+        const k = Math.cos((y - 28) / 7);
+        const x0 = 13 - Math.round(k * 1.0), x1 = 18 + Math.round(k * 1.0);
+        for (let x = x0; x <= x1; x++) if (g.m(x, y)) g.set(x, y, '#f8f3e2');
+      }
+      [26, 29, 32].forEach(y => {
+        g.rect(13, y, 18, y + 1, '#f2ecd8');
+        g.rect(13, y, 18, y, '#ffffff');
+        for (let x = 14; x <= 17; x++) g.set(x, y + 1, '#3a3a44');
+      });
+      g.rect(13, 36, 19, 37, '#c9ccd4');
+      g.rect(13, 36, 19, 36, '#e2e5ea');
+      g.set(20, 37, '#c9ccd4'); g.set(21, 38, '#c9ccd4'); g.set(22, 39, '#c9ccd4');
+      g.set(22, 40, '#f2f2f4');
+    },
+  },
+  /* +3 — 레스폴 스탠다드 */
+  {
+    nm: '레스폴 스탠다드', tag: '레스폴',
+    hw: [4.4, 5.6, 6.4, 6.9, 7.2, 7.2, 7.1, 7.0, 7.0, 7.0, 7.0, 7.2, 7.6, 8.0, 8.3, 8.5, 8.6, 8.6, 8.4, 8.0, 7.4, 6.6, 5.4, 4.0, 2.2],
+    horns: [{ side: 1, rise: 2.4, dy: 2, iTip: 5.0, iBase: 4.4, oTip: 6.8, oBase: 7.3 }],
+    head: '3+3', headCol: '#1c1a22', nut: 9, neckBot: 25,
+    neckCol: '#2e1d1a', fretCol: '#a08a68', inlay: 'trap', inlayCol: '#f7efd4',
+    out: '#241008', bind: '#e4d0a0',
+    top: (nx, ny) => raRamp([[0, '#ffe89c'], [0.30, '#f7b445'], [0.58, '#c86e1e'], [0.84, '#813610'], [1, '#4d1a08']], Math.max(Math.abs(nx), Math.abs(ny) * 0.95)),
+    deco: c => c,
+    detail: g => {
+      [[26, 27], [30, 31]].forEach(p => {
+        g.rect(12, p[0] - 1, 19, p[1] + 1, '#f2e6c4');
+        g.rect(13, p[0], 18, p[1], '#c9ccd2');
+        for (let x = 14; x <= 17; x++) g.set(x, p[0], '#8e929c');
+      });
+      g.rect(12, 34, 19, 34, '#c9ccd2');
+      g.rect(12, 37, 19, 37, '#b9bcc4');
+      [[20, 33], [22, 34], [20, 36], [22, 37]].forEach(p => g.set(p[0], p[1], '#f0d27a'));
+      g.set(11, 26, '#f7ecce');
+    },
+  },
+  /* +4 — 세미할로우 재즈 */
+  {
+    nm: '세미할로우 재즈', tag: '세미할로우',
+    hw: [3.8, 4.8, 5.8, 6.8, 7.6, 8.2, 8.6, 8.8, 8.9, 8.8, 8.7, 8.8, 9.1, 9.4, 9.6, 9.7, 9.7, 9.6, 9.3, 8.8, 8.1, 7.2, 6.0, 4.6, 2.4],
+    horns: [{ side: -1, rise: 4.4, dy: 2, iTip: 4.8, iBase: 4.2, oTip: 6.9, oBase: 8.6 },
+      { side: 1, rise: 4.4, dy: 2, iTip: 4.8, iBase: 4.2, oTip: 6.9, oBase: 8.6 }],
+    head: '3+3', headCol: '#20181a', nut: 9, neckBot: 25,
+    neckCol: '#2e1d1a', fretCol: '#a08a68', inlay: 'block', inlayCol: '#f7efd4',
+    out: '#2a0c0c', bind: '#e8d6a8',
+    top: (nx, ny) => raRamp([[0, '#ff9d80'], [0.32, '#dd4c2e'], [0.62, '#a82a1a'], [0.85, '#711310'], [1, '#440808']], Math.max(Math.abs(nx), Math.abs(ny) * 0.9)),
+    deco: c => c,
+    detail: g => {
+      [[8, 9], [22, 23]].forEach(p => {
+        for (let y = 24; y <= 31; y++) { g.set(p[0], y, '#2a0a06'); g.set(p[1], y, '#2a0a06'); }
+        g.set(p[0] - 1, 24, '#2a0a06'); g.set(p[1] + 1, 24, '#2a0a06');
+        g.set(p[1] + 1, 27, '#2a0a06'); g.set(p[0] - 1, 27, '#2a0a06');
+      });
+      [[26, 27], [30, 31]].forEach(p => {
+        g.rect(13, p[0], 18, p[1], '#c9ccd2');
+        for (let x = 14; x <= 17; x++) g.set(x, p[0], '#8e929c');
+      });
+      g.rect(12, 34, 19, 35, '#c9ccd2');
+      g.rect(13, 38, 18, 39, '#b0b4bc');
+    },
+  },
+  /* +5 — PRS 커스텀 24 */
+  {
+    nm: 'PRS 커스텀 24', tag: 'PRS커스텀',
+    hw: [3.8, 4.8, 5.6, 6.1, 6.5, 6.6, 6.6, 6.5, 6.4, 6.3, 6.4, 6.7, 7.1, 7.6, 8.0, 8.2, 8.3, 8.3, 8.1, 7.8, 7.2, 6.4, 5.3, 4.0, 2.2],
+    horns: [{ side: -1, rise: 4.6, dy: 2, iTip: 4.4, iBase: 3.8, oTip: 6.2, oBase: 6.8 },
+      { side: 1, rise: 4.6, dy: 2, iTip: 4.4, iBase: 3.8, oTip: 6.2, oBase: 6.8 }],
+    head: '3+3', headCol: '#141824', nut: 9, neckBot: 26,
+    neckCol: '#20161e', fretCol: '#9a8464', inlay: 'bird', inlayCol: '#f4e6c2',
+    out: '#0a1020',
+    top: (nx, ny) => raRamp([[0, '#a5d4f4'], [0.26, '#4f8cca'], [0.56, '#26538c'], [0.82, '#162c5e'], [1, '#0b1436']], Math.max(Math.abs(nx) * 0.95, Math.abs(ny) * 0.8)),
+    deco: (c, x, y, nx) => (Math.abs(nx) < 0.30 && y > 22 ? raLt(c, 0.045) : c),
+    detail: g => {
+      [[26, 27], [30, 31]].forEach(p => {
+        g.rect(13, p[0], 18, p[1], '#cfd4dc');
+        for (let x = 14; x <= 17; x++) g.set(x, p[0], '#8b9099');
+      });
+      g.rect(12, 34, 19, 34, '#cfd4dc');
+      g.rect(13, 37, 18, 37, '#cfd4dc');
+      g.set(20, 33, '#e8c25c'); g.set(21, 36, '#e8c25c');
+    },
+  },
+  /* +6 — PRS 10-탑 */
+  {
+    nm: 'PRS 10-탑', tag: 'PRS10탑',
+    hw: [4.0, 5.0, 5.9, 6.5, 6.9, 7.0, 7.0, 6.9, 6.7, 6.6, 6.7, 7.0, 7.5, 8.0, 8.4, 8.7, 8.8, 8.8, 8.6, 8.2, 7.6, 6.8, 5.6, 4.2, 2.4],
+    horns: [{ side: -1, rise: 4.2, dy: 2, iTip: 4.5, iBase: 4.0, oTip: 6.3, oBase: 7.1 },
+      { side: 1, rise: 4.2, dy: 2, iTip: 4.5, iBase: 4.0, oTip: 6.3, oBase: 7.1 }],
+    head: '3+3', headCol: '#241608', nut: 9, neckBot: 26,
+    neckCol: '#20161e', fretCol: '#9a8464', inlay: 'bird', inlayCol: '#fff3cc',
+    out: '#2a1604',
+    top: (nx, ny) => raRamp([[0, '#ffd98a'], [0.28, '#f0a63c'], [0.58, '#c46a1c'], [0.84, '#87400e'], [1, '#542006']], Math.max(Math.abs(nx) * 0.95, Math.abs(ny) * 0.8)),
+    deco: (c, x, y) => {
+      const f = Math.sin((x * 0.62 + y * 1.35) * 0.62);
+      return f > 0.55 ? raLt(c, 0.10) : c;
+    },
+    detail: g => {
+      [[26, 27], [30, 31]].forEach(p => {
+        g.rect(13, p[0], 18, p[1], '#e8c25c');
+        for (let x = 14; x <= 17; x++) g.set(x, p[0], '#b98a1e');
+      });
+      g.rect(12, 34, 19, 34, '#e8c25c');
+      g.rect(13, 37, 18, 37, '#e8c25c');
+      g.set(20, 33, '#ffe9a0'); g.set(21, 36, '#ffe9a0');
+      g.set(15, 2, '#ffe9a0'); g.set(16, 2, '#ffe9a0');     /* 10-탑 각인 */
+    },
+  },
+  /* +7 — 1959 빈티지 버스트 */
+  {
+    nm: '1959 빈티지 버스트', tag: '59버스트',
+    hw: [5.0, 6.2, 7.1, 7.6, 7.9, 8.0, 8.0, 7.9, 7.8, 7.8, 7.9, 8.2, 8.6, 9.0, 9.3, 9.5, 9.6, 9.6, 9.4, 9.0, 8.3, 7.4, 6.1, 4.5, 2.5],
+    horns: [{ side: 1, rise: 2.8, dy: 2, iTip: 5.2, iBase: 4.6, oTip: 7.0, oBase: 7.7 }],
+    head: '3+3', headCol: '#1a1410', nut: 9, neckBot: 25,
+    neckCol: '#2e1d1a', fretCol: '#a08a68', inlay: 'trap', inlayCol: '#f7efd4',
+    out: '#2a0c06', bind: '#e8d6a8',
+    top: (nx, ny) => raRamp([[0, '#ffd685'], [0.22, '#f2a03c'], [0.44, '#cf5a20'], [0.66, '#8e2612'], [0.88, '#601408'], [1, '#3d0904']], Math.max(Math.abs(nx) * 0.92, Math.abs(ny) * 1.0)),
+    deco: c => c,
+    detail: g => {
+      [[26, 27], [31, 32]].forEach(p => {
+        g.rect(13, p[0], 18, p[1], '#c9ccd2');
+        for (let x = 13; x <= 18; x++) { if ((x % 2) === 0) g.set(x, p[0], '#efe3c2'); }
+        for (let x = 14; x <= 17; x++) g.set(x, p[1], '#3a3230');
+      });
+      g.rect(12, 34, 19, 34, '#c9ccd2');
+      g.rect(12, 38, 19, 38, '#b9bcc4');
+      [[20, 34], [22, 35], [20, 37], [22, 38]].forEach(p => g.set(p[0], p[1], '#f0d27a'));
+    },
+  },
+  /* +8 — 마스터빌트 아치탑 */
+  {
+    nm: '마스터빌트 아치탑', tag: '아치탑',
+    hw: [4.4, 5.6, 6.8, 7.8, 8.6, 9.2, 9.6, 9.9, 10.0, 10.0, 9.9, 10.0, 10.2, 10.4, 10.5, 10.5, 10.4, 10.2, 9.8, 9.2, 8.4, 7.4, 6.2, 4.8, 2.6],
+    horns: [],
+    head: '3+3', headCol: '#241a12', nut: 9, neckBot: 25,
+    neckCol: '#2e1d1a', fretCol: '#a08a68', inlay: 'block', inlayCol: '#f7efd4',
+    out: '#2a1408', bind: '#ecd9ac',
+    top: (nx, ny) => raRamp([[0, '#ffe2ad'], [0.26, '#e9ae5c'], [0.54, '#bb6e2a'], [0.78, '#7f3d13'], [1, '#4a1e08']], Math.max(Math.abs(nx) * 0.9, Math.abs(ny) * 0.95)),
+    deco: c => c,
+    detail: g => {
+      [[8, 9], [22, 23]].forEach(p => {
+        for (let y = 24; y <= 33; y++) { g.set(p[0], y, '#2a1004'); g.set(p[1], y, '#2a1004'); }
+        [25, 32].forEach(y => { g.set(p[0] - 1, y, '#2a1004'); g.set(p[1] + 1, y, '#2a1004'); });
+      });
+      g.rect(13, 29, 18, 30, '#cfd4dc');
+      for (let x = 14; x <= 17; x++) g.set(x, 29, '#8b9099');
+      g.rect(13, 35, 18, 36, '#3a2216');
+      g.set(13, 35, '#e8c25c'); g.set(18, 35, '#e8c25c');
+      for (let y = 38; y <= 42; y++) {
+        const half = Math.round((42 - y) * 0.9) + 1;
+        g.set(16 - half, y, '#e8c25c'); g.set(15 + half, y, '#e8c25c');
+      }
+      g.rect(14, 42, 17, 42, '#e8c25c');
+      for (let y = 26; y <= 33; y++) {
+        const x0 = 19 + Math.round((y - 26) * 0.15);
+        const x1 = 23 - Math.round((y - 26) * 0.3);
+        for (let x = x0; x <= x1; x++) if (g.m(x, y)) g.set(x, y, '#2f1a10');
+      }
+    },
+  },
+  /* +9 — 크리스탈 기타 */
+  {
+    nm: '크리스탈 기타', tag: '크리스탈',
+    hw: [3.8, 4.8, 5.6, 6.1, 6.5, 6.6, 6.6, 6.4, 6.2, 6.1, 6.2, 6.5, 7.0, 7.5, 7.9, 8.2, 8.3, 8.2, 8.0, 7.6, 7.0, 6.2, 5.1, 3.9, 2.2],
+    horns: [{ side: -1, rise: 4, dy: 2, iTip: 4.2, iBase: 3.6, oTip: 6.0, oBase: 6.7 },
+      { side: 1, rise: 4, dy: 2, iTip: 4.2, iBase: 3.6, oTip: 6.0, oBase: 6.7 }],
+    head: '3+3', headCol: '#cdefff', nut: 9, neckBot: 26,
+    neckCol: '#7fc4ea', fretCol: '#eafaff', inlay: 'dot', inlayCol: '#ffffff',
+    out: '#2a7fa8', bind: '#e8fbff',
+    top: (nx, ny) => raRamp([[0, '#f6feff'], [0.30, '#c6f0ff'], [0.62, '#86d6f4'], [0.84, '#4eabda'], [1, '#2d7cb2']], Math.max(Math.abs(nx) * 0.9, Math.abs(ny) * 0.8)),
+    deco: c => c,
+    detail: g => {
+      for (let y = 25; y <= 32; y++) { g.set(15, y, '#96d8f2'); g.set(16, y, '#96d8f2'); }
+      [[26, 27], [30, 31]].forEach(p => {
+        g.rect(13, p[0], 18, p[1], '#eafdff');
+        for (let x = 14; x <= 17; x++) g.set(x, p[0], '#9fd8f0');
+      });
+      g.rect(12, 34, 19, 34, '#eafdff');
+      [[21, 23], [20, 24], [19, 25], [18, 26], [17, 27]].forEach(p => g.set(p[0], p[1], '#ffffff'));
+      [[8, 32], [9, 33], [10, 34], [11, 35], [12, 36]].forEach(p => g.set(p[0], p[1], '#ffffff'));
+      g.spark(4, 26, '#ff9ce6'); g.spark(27, 33, '#9ff0ff'); g.spark(25, 42, '#ff9ce6');
+    },
+  },
+  /* +10 — 황금 기타 */
+  {
+    nm: '황금 기타', tag: '황금',
+    hw: [4.4, 5.4, 6.3, 6.9, 7.2, 7.3, 7.3, 7.2, 7.0, 6.9, 7.0, 7.4, 7.9, 8.4, 8.8, 9.0, 9.1, 9.1, 8.9, 8.5, 7.9, 7.0, 5.8, 4.3, 2.4],
+    horns: [{ side: -1, rise: 4.2, dy: 2, iTip: 4.5, iBase: 4.0, oTip: 6.3, oBase: 7.2 },
+      { side: 1, rise: 4.2, dy: 2, iTip: 4.5, iBase: 4.0, oTip: 6.3, oBase: 7.2 }],
+    head: '3+3', headCol: '#e8b62e', nut: 9, neckBot: 26,
+    neckCol: '#3a2410', fretCol: '#c9a45c', inlay: 'crown', inlayCol: '#fff8d8',
+    out: '#6a4406',
+    top: (nx, ny) => raRamp([[0, '#fff8d8'], [0.22, '#ffe066'], [0.50, '#f5b81e'], [0.76, '#c98a0c'], [1, '#8a5c06']], Math.max(Math.abs(nx) * 0.9, Math.abs(ny) * 0.85)),
+    deco: (c, x, y) => (((x * 2 + y) % 17 === 0) ? '#fff3c4' : c),
+    detail: g => {
+      g.rect(13, 26, 18, 27, '#ffe9a0');
+      g.rect(13, 30, 18, 31, '#ffe9a0');
+      for (let x = 14; x <= 17; x++) { g.set(x, 27, '#e8b62e'); g.set(x, 31, '#e8b62e'); }
+      g.rect(12, 34, 19, 34, '#ffe9a0');
+      g.rect(13, 37, 18, 37, '#ffe9a0');
+      /* 12프렛 왕관 인레이 */
+      g.set(15, 24, '#fff8d8'); g.set(16, 24, '#fff8d8');
+      g.set(14, 25, '#fff8d8'); g.set(17, 25, '#fff8d8');
+      /* 헤드 왕관 */
+      [13, 14, 15, 16, 17].forEach(x => g.set(x, 2, '#fff8d8'));
+      [13, 15, 17].forEach(x => g.set(x, 1, '#fff8d8'));
+      g.spark(5, 23, '#fffbe0'); g.spark(27, 29, '#ffe066'); g.spark(8, 41, '#fffbe0'); g.spark(25, 43, '#ffe066');
+    },
+  },
+];
+
+/* ---------- 그리기 ---------- */
+function raBuild(idx) {
+  const M = RA_MODELS[idx] || RA_MODELS[0];
+  const W = RA_W, H = RA_H;
+  const col = [], mask = [];
+  for (let y = 0; y < H; y++) { col.push(new Array(W).fill(null)); mask.push(new Array(W).fill(false)); }
+
+  const set = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; col[y][x] = c; };
+  const m = (x, y) => x >= 0 && y >= 0 && x < W && y < H && mask[y][x];
+  const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m(x, y)) set(x, y, c); };
+  const disc = (cx, cy, r, c) => {
+    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
+      for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+        if (dx * dx + dy * dy <= r * r) if (m(x, y)) set(x, y, c);
+      }
+  };
+  const ring = (cx, cy, r0, r1, c) => {
+    for (let y = Math.floor(cy - r1); y <= Math.ceil(cy + r1); y++)
+      for (let x = Math.floor(cx - r1); x <= Math.ceil(cx + r1); x++) {
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = dx * dx + dy * dy;
+        if (d >= r0 * r0 && d <= r1 * r1) if (m(x, y)) set(x, y, c);
+      }
+  };
+  const spark = (x, y, c) => { set(x, y, c); set(x + 1, y, c); set(x - 1, y, c); set(x, y + 1, c); set(x, y - 1, c); };
+
+  /* --- 1. 몸통 실루엣 --- */
+  const y1 = RA_B0 + M.hw.length - 1;
+  for (let y = RA_B0; y <= y1; y++) {
+    const hw = raHW(M, y);
+    for (let x = 0; x < W; x++) if (Math.abs(x + 0.5 - RA_CX) <= hw) mask[y][x] = true;
+  }
+  for (let y = RA_B0 - 6; y <= RA_B0 + 3; y++) {
+    if (y < 0) continue;
+    for (let x = 0; x < W; x++) if (!mask[y][x] && raHorn(M, y, x)) mask[y][x] = true;
+  }
+
+  /* --- 2. 몸통 채색 --- */
+  const cy = (RA_B0 + y1) / 2, hh = (y1 - RA_B0) / 2;
+  for (let y = RA_B0; y <= y1; y++) {
+    const w = Math.max(1, raHW(M, y));
+    for (let x = 0; x < W; x++) {
+      if (!mask[y][x]) continue;
+      const nx = (x + 0.5 - RA_CX) / w;
+      const ny = (y + 0.5 - cy) / hh;
+      let c = M.top(nx, ny, x, y);
+      if (M.deco) c = M.deco(c, x, y, nx, ny);
+      set(x, y, c);
+    }
+  }
+  /* 뿔(바디 위쪽 돌출부)도 같은 색으로 */
+  for (let y = RA_B0 - 6; y < RA_B0; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!mask[y][x] || col[y][x]) continue;
+      const nx = raCl((x + 0.5 - RA_CX) / 9, -0.8, 0.8);
+      const ny = -0.45;
+      let c = M.top(nx, ny, x, y);
+      if (M.deco) c = M.deco(c, x, y, nx, ny);
+      set(x, y, c);
+    }
+  }
+  /* 바인딩 (몸통 테두리 안쪽 1칸) */
+  if (M.bind) {
+    const edge = [];
+    for (let y = RA_B0; y <= y1; y++) for (let x = 0; x < W; x++) {
+      if (!mask[y][x]) continue;
+      if (!m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1)) edge.push([x, y]);
+    }
+    edge.forEach(p => set(p[0], p[1], M.bind));
+  }
+
+  /* --- 3. 넥 --- */
+  for (let y = M.nut; y <= M.neckBot; y++) {
+    for (let x = 14; x <= 17; x++) {
+      set(x, y, x === 14 ? raLt(M.neckCol, 0.09) : (x === 17 ? raDk(M.neckCol, 0.20) : M.neckCol));
+    }
+  }
+  {
+    const frets = (idx === 5 || idx === 6) ? 8 : 5;
+    for (let i = 1; i <= frets; i++) {
+      const y = Math.round(M.nut + i * ((M.neckBot - M.nut) / (frets + 0.7)));
+      for (let x = 15; x <= 16; x++) set(x, y, raMix(M.fretCol, M.neckCol, 0.25));
+    }
+    [11, 14, 17, 20, 23].forEach(y => {
+      if (y > M.neckBot - 1) return;
+      const c = M.inlayCol || '#f4ecd6';
+      if (M.inlay === 'dot' || M.inlay === 'dot2' || M.inlay === 'block') { set(15, y, c); set(16, y, c); }
+      else if (M.inlay === 'trap') { set(14, y, c); set(15, y, c); set(16, y, c); set(17, y, c); }
+      else if (M.inlay === 'bird') { set(15, y, c); set(16, y, c); set(17, y + 1, c); }
+      else if (M.inlay === 'crown') { set(15, y, c); set(16, y, c); set(14, y - 1, c); set(17, y - 1, c); }
+    });
+  }
+
+  /* --- 4. 헤드 --- */
+  if (M.head === '6il') {
+    const w = [2.3, 2.8, 3.0, 3.0, 2.9, 2.7, 2.5, 2.2, 2.0];
+    for (let y = 0; y <= 8; y++) {
+      for (let x = Math.round(RA_CX - w[y]); x <= Math.round(RA_CX + w[y] - 0.001); x++) set(x, y, y === 0 ? raDk(M.headCol, 0.2) : M.headCol);
+    }
+    [0, 1, 2, 4, 5, 6].forEach(y => set(12, y, raDk(M.headCol, 0.45)));
+  } else {
+    const w = [3.2, 3.9, 4.1, 4.1, 4.0, 3.7, 3.3, 2.8, 2.3];
+    for (let y = 0; y <= 8; y++) {
+      for (let x = Math.round(RA_CX - w[y]); x <= Math.round(RA_CX + w[y] - 0.001); x++) set(x, y, y === 0 ? raDk(M.headCol, 0.2) : M.headCol);
+    }
+    [1, 3, 5].forEach(y => { set(11, y, raDk(M.headCol, 0.45)); set(20, y, raDk(M.headCol, 0.45)); });
+  }
+  for (let x = 14; x <= 17; x++) set(x, M.nut, '#efe6cf');    /* 너트 */
+
+  /* --- 5. 외곽선 --- */
+  const out = M.out || '#241018';
+  const add = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (col[y][x]) continue;
+    if ((x > 0 && col[y][x - 1]) || (x < W - 1 && col[y][x + 1]) ||
+      (y > 0 && col[y - 1][x]) || (y < H - 1 && col[y + 1][x])) add.push([x, y]);
+  }
+  add.forEach(p => { col[p[1]][p[0]] = out; });
+
+  /* --- 6. 디테일 --- */
+  const g = { set, m, rect, disc, ring, spark };
+  if (M.detail) M.detail(g);
+
+  return col;
+}
+
+const RA_CACHE = {};
+function raSprite(idx) {
+  idx = Math.max(0, Math.min(RA_MODELS.length - 1, idx | 0));
+  if (RA_CACHE[idx]) return RA_CACHE[idx];
+  const col = raBuild(idx);
+  const cv = document.createElement('canvas');
+  cv.width = RA_W; cv.height = RA_H;
+  const c = cv.getContext('2d');
+  for (let y = 0; y < RA_H; y++) for (let x = 0; x < RA_W; x++) {
+    const h = col[y][x]; if (!h) continue;
+    c.fillStyle = h; c.fillRect(x, y, 1, 1);
+  }
+  RA_CACHE[idx] = cv;
+  return cv;
+}
+/* 공용 렌더 — el 안에 idx 기타를 cssW px 로 그린다 */
+function raInto(el, idx, cssW) {
+  if (!el) return;
+  const cv = document.createElement('canvas');
+  cv.width = RA_W; cv.height = RA_H;
+  cv.getContext('2d').drawImage(raSprite(idx), 0, 0);
+  cv.style.width = cssW + 'px';
+  cv.style.height = (cssW * RA_H / RA_W) + 'px';
+  cv.style.imageRendering = 'pixelated';
+  cv.style.display = 'block';
+  el.innerHTML = '';
+  el.appendChild(cv);
+}
+
 const REPAIR_KEY = 'pixelmusic.repair.v1';
 const REPAIR_FEE = 50;                 /* 1회 강화 시작 비용 */
 const REPAIR_MAX = 10;                 /* 최고 단계 (+10 황금 기타) */
@@ -37820,7 +38284,9 @@ const Repair = {
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
     set('rpBal', (state.riff | 0).toLocaleString('ko-KR'));
     set('rpKinds', this.kinds() + ' / ' + (REPAIR_MAX + 1));
-    set('rpArt', G.ic);
+    const art = document.getElementById('rpArt');
+    raInto(art, this.lv, 104);
+    if (art) art.className = 'rp-art' + (this.lv === 9 ? ' g1' : (this.lv === 10 ? ' g2' : ''));
     set('rpName', G.name);
     set('rpLv', '+' + this.lv + (atMax ? ' · 최고 단계!' : ''));
     set('rpFeeTop', String(fee));
@@ -37867,8 +38333,9 @@ const Repair = {
         const n = this.owned[String(i)] | 0;
         const d = document.createElement('div');
         d.className = 'rp-bk' + (n > 0 ? ' got' : '') + (i === this.lv ? ' now' : '');
-        d.innerHTML = '<span class="ic">' + g.ic + '</span>' + (n > 0 ? g.tag : '???') +
+        d.innerHTML = '<span class="ic"></span>' + (n > 0 ? g.tag : '???') +
           (n > 1 ? ' <b>×' + n + '</b>' : '') + '<br>+' + i;
+        raInto(d.querySelector('.ic'), i, 30);
         d.title = (n > 0 ? g.name : '아직 못 만든 기타') + ' · 판매 ' + g.price.toLocaleString('ko-KR') + ' 리프';
         bk.appendChild(d);
       }
