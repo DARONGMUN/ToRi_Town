@@ -26459,30 +26459,34 @@ const Bubble = {
      몸을 뒤집고, 걷기엔 살짝 흔들리고, 점프엔 날개를 크게 펄럭이고,
      방울을 쏘면 부르르 떨린다. 검은 외곽선·날개·노란 ♪ 꼬리까지 그대로. */
   BB_FAIRY: [
-    '................',
-    '...........ooo..',
-    '..........oGGGo.',
-    '...........oGo..',
-    '............o...',
-    '....ooooooo.....',
-    '...oBBBBBBBo....',
-    '..oBBBBBBBBBo...',
-    '..oBBEEBBEEBo...',
-    '..oBBEEBBEEBo...',
-    '..oBBBBBBBBBo...',
-    '..oBpBoBBopBo...',
-    '...oBBBBBBBo....',
-    '....ooooooo.....',
-    '.W...oBBBoo...W.',
-    'WWWoBBBBBBBoWWW.',
-    'WWeWBBBBBBBWeWW.',
-    '.WeWBBBBBBBWeW..',
-    '..W.oBBBBBBo.W..',
-    '....oBBBBBBo....',
-    '...oBBBBBBBBo...',
-    '..oBBBBBBBBBBo..',
-    '...oBBo..oBBo...',
-    '....oo....oo....',
+    '..................',
+    '..........ooooo...',
+    '.........oGGGGGo..',
+    '.........oGGGGGo..',
+    '..........oooGo...',
+    '.............o....',
+    '.............o....',
+    '....oooooooooo....',
+    '...oBBBBBBBBBBo...',
+    '..oBBBBBBBBBBBBo..',
+    '..oBBBBBBBBBBBBo..',
+    '..oBBEEBBBBEEBBo..',
+    '..oBBEEBBBBEEBBo..',
+    '..oBBBBBBBBBBBBo..',
+    '..oBpBBBoBBBBpBo..',
+    '...oBBBBBBBBBBo...',
+    '....oooooooooo....',
+    '......oooooo......',
+    '.....oBBBBBBo.....',
+    '..W..oBBBBBBo..W..',
+    '.WWWoBBBBBBBBoWWW.',
+    'WWWeoBBBBBBBBoeWWW',
+    '.WWeoBBBBBBBBoeWW.',
+    '..W.oBBBBBBBBo.W..',
+    '....oBBBBBBBBo....',
+    '...oBBBBBBBBBBo...',
+    '...oBBo....oBBo...',
+    '....oo......oo....',
   ],
   BB_FAIRY_COL: { o: '#1e2a44', B: '#bfe4ff', b: '#8cc3ea', W: '#eef9ff', e: '#79aee6', E: '#2b2547', p: '#ffaec6', G: '#ffce55' },
 
@@ -26491,7 +26495,7 @@ const Bubble = {
     const cx = X(p.x + p.w / 2), base = Y(p.y + p.h);
     const rows = this.BB_FAIRY, CO = this.BB_FAIRY_COL;
     const gw = rows[0].length, gh = rows.length;        /* 16 × 24 칸 */
-    const u = (p.h * sc) / 22;                           /* 그림 높이 23칸보다 살짝 작게 */
+    const u = (p.h * sc) / 26;                           /* 그림(28칸)을 몸통(30)보다 살짝 작게 */
     /* 둥실거림 — 서 있을 땐 천천히, 걸으면 빠르게, 공중이면 크게 */
     const air = p.onGround ? 0 : Math.min(1, Math.abs(p.vy) / 420);
     const bob = p.onGround ? Math.sin(p.anim * 1.2) * 0.45 * u - 0.6 * u
