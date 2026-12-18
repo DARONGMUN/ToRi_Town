@@ -206,6 +206,10 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #sitCard button{background:linear-gradient(180deg,#ffe6a8,#f3d57a);color:#3b2f18;border:none;border-radius:999px;
   font:inherit;font-size:12px;font-weight:900;padding:5px 13px;cursor:pointer;box-shadow:0 2px 0 rgba(90,66,30,.4);}
 #sitCard button:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(90,66,30,.4);}
+/* v27.85 — 🥩 통나무 의자에 앉으면 마시멜로·소고기 버튼이 함께 붙어 좁은 폰에선 두 줄로 접힌다 */
+#sitCard.log{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 14px);row-gap:6px;border-radius:18px;}
+#sitCard.log button{font-size:11px;padding:5px 10px;}
+#sitCard.log #sitBeef{background:linear-gradient(180deg,#ffd9bd,#ff9d6c);}
 @media (min-width:760px){ #sitCard{bottom:150px;} }
 #prompt .key{background:var(--brown);color:var(--cream);font-weight:900;border-radius:999px;padding:1px 8px;font-size:10.5px;}
 
@@ -2746,6 +2750,24 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
 .cafe-ask{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
   background:rgba(28,22,14,.52);padding:18px;}
 .cafe-ask[hidden]{display:none;}
+/* v27.85 — 🔥 모닥불 메뉴(마시멜로 10 · 소고기 100리프) · 🥩 소고기 굽기 확인창 */
+.camp-ask{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+  background:rgba(28,22,14,.52);padding:18px;}
+.camp-ask[hidden]{display:none;}
+.camp-menu-now{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:900;color:var(--brown3);
+  background:#fdfaf0;border:2px solid var(--cream3);border-radius:10px;padding:6px 10px;}
+.camp-menu-now b{color:var(--coral);font-size:12px;font-variant-numeric:tabular-nums;}
+.camp-btns{display:flex;flex-direction:column;gap:7px;}
+.camp-btn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#fffaf0;border:2.5px solid var(--brown);
+  border-radius:13px;padding:8px 10px;cursor:pointer;font:inherit;touch-action:manipulation;box-shadow:0 3px 0 rgba(59,51,40,.25);}
+.camp-btn:active{transform:translateY(2px);box-shadow:none;}
+.camp-btn.beef{background:linear-gradient(180deg,#fff1e6,#ffd9c4);border-color:#a3452a;}
+.camp-btn.off{opacity:.62;}
+.camp-btn .cb-ic{font-size:22px;width:32px;text-align:center;flex:0 0 auto;}
+.camp-btn .cb-t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;}
+.camp-btn .cb-t b{font-size:12.5px;font-weight:900;color:var(--brown);letter-spacing:-.2px;}
+.camp-btn .cb-t small{font-size:9.5px;font-weight:800;color:var(--brown3);}
+.camp-btn .cb-p{font-size:11px;font-weight:900;color:#a3452a;white-space:nowrap;font-variant-numeric:tabular-nums;}
 
 /* ---- 6) v27.38 ToRi's Pick! 진짜 전체화면 (머리글·게임 탭 없이 iframe 이 화면을 꽉) ---- */
 #arcadeModal .modal-card{padding:0;height:100%;max-height:100dvh;background:#08050f;}
@@ -3026,6 +3048,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
       <span class="sit-ic">🪑</span>
       <span class="sit-t">앉아 있어요</span>
       <button id="sitRoast" style="display:none">🍡 마시멜로 굽기 · 10리프</button>
+      <button id="sitBeef" style="display:none">🥩 소고기 구워먹기 · 100리프</button>
       <button id="sitStand">일어나기</button>
     </div>
     <div id="dialog"><div class="d-name" id="dName"></div><div class="d-text" id="dText"></div></div>
@@ -3187,7 +3210,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
           <div class="wm-now" id="wmNow">📍 현재 위치</div>
           <button class="wm-home-btn" id="wmHomeBtn">🏠 내 앞마당</button>
         </div>
-        <div class="wm-hint">지도 그림이나 아래 카드를 누르면 이동해요.</div>
+        <div class="wm-hint">지도 그림이나 아래 카드를 누르면 이동해요. · <b>민트·하늘 점</b>은 지금 접속 중인 다른 플레이어예요.</div>
         <div class="wm-grid" id="wmGrid"></div>
         <div style="margin-top:10px;text-align:right"><button class="cs-board-btn" id="wmClose2">광장으로 돌아가기</button></div>
       </div>
@@ -3987,6 +4010,46 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
       <div class="ma-row">
         <button class="ma-cancel" id="caCancel" type="button">취소</button>
         <button class="ma-buy" id="caBuy" type="button">☕ 50 리프로 주문</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v27.85 · 🔥 모닥불 메뉴 — 마시멜로 10리프 / 소고기 100리프 -->
+  <div class="camp-ask" id="campMenu" hidden>
+    <div class="mr-ask-card">
+      <div class="ma-head"><span class="ma-ic">🔥</span>
+        <div class="ma-name"><b>모닥불</b><small>타닥타닥… 무엇을 구워 먹을까요?</small></div></div>
+      <div class="camp-menu-now"><span>내 리프</span><b id="campMenuRiff">0 리프</b></div>
+      <div class="camp-btns">
+        <button class="camp-btn" id="campMallowBtn" type="button">
+          <span class="cb-ic">🍡</span>
+          <span class="cb-t"><b>마시멜로 굽기</b><small>겉바속촉 달콤한 마시멜로</small></span>
+          <span class="cb-p">10 리프</span>
+        </button>
+        <button class="camp-btn beef" id="campBeefBtn" type="button">
+          <span class="cb-ic">🥩</span>
+          <span class="cb-t"><b>소고기 구워먹기</b><small>모닥불에 지글지글 노릇노릇</small></span>
+          <span class="cb-p">100 리프</span>
+        </button>
+      </div>
+      <div class="ma-row"><button class="ma-cancel" id="campMenuClose" type="button">닫기</button></div>
+    </div>
+  </div>
+
+  <!-- v27.85 · 🥩 소고기 구워먹기 확인창 (100리프 · 지금/굽고 난 후 리프) -->
+  <div class="camp-ask" id="beefAsk" hidden>
+    <div class="mr-ask-card">
+      <div class="ma-head"><span class="ma-ic">🥩</span>
+        <div class="ma-name"><b>소고기 구워먹기</b><small>모닥불에 지글지글 노릇노릇 구워 먹어요</small></div></div>
+      <div class="ma-rows">
+        <div><span>가격</span><b id="bePrice">100 리프</b></div>
+        <div><span>지금</span><b id="beNow">0 리프</b></div>
+        <div><span>굽고 난 후</span><b id="beAfter">0 리프</b></div>
+      </div>
+      <div class="ma-msg" id="beMsg"></div>
+      <div class="ma-row">
+        <button class="ma-cancel" id="beCancel" type="button">취소</button>
+        <button class="ma-buy" id="beBuy" type="button">🥩 100 리프로 구워먹기</button>
       </div>
     </div>
   </div>
@@ -8125,6 +8188,15 @@ function flowerBed(c, tx, ty, tw) {
    · interacts 의 1칸 여백 덕분에 숨은 피크·악보 스폰(sheetTilePool)이 이 구역을 피한다.
    ============================================================ */
 const CAMP_KEY = 'pixelmusic.camp.v1';
+/* v27.85 — 🥩 소고기 지글지글 소리 (높은 노이즈 여러 번) */
+function sfxSizzle(v) {
+  const k = (v == null) ? 1 : v;
+  noiseHit(0.14, 0.020 * k, 0, 5200);
+  noiseHit(0.11, 0.015 * k, 0.12, 6600);
+  noiseHit(0.13, 0.017 * k, 0.27, 4900);
+  noiseHit(0.10, 0.014 * k, 0.44, 7200);
+  noiseHit(0.12, 0.016 * k, 0.60, 5600);
+}
 function sfxCrackle(vol) {
   const v = (vol == null) ? 1 : vol;
   noiseHit(0.05, 0.026 * v, 0, 3000);
@@ -8154,6 +8226,10 @@ const CAMP = {
   bulbs: [],
   ROAST_DUR: 1.9,
   ROAST_PRICE: 10,                                           /* v27.66 — 마시멜로 굽기 10 리프 */
+  /* v27.85 — 🥩 소고기 구워먹기 (다롱 님 #16081 "캠핑장에 소고기 100리프 구워먹기!! 넣어줘!") */
+  BEEF_DUR: 2.6,                                             /* 지글지글 굽는 시간(초) */
+  BEEF_PRICE: 100,
+  BEEF_TOAST: '🥩 지글지글~ 노릇노릇 소고기를 구워 먹었어요! (-100리프)',
   LINES: [
     '🍡 노릇노릇 마시멜로 한 입! 겉은 바삭 속은 쫀득, 마음까지 따뜻해져요 ♥',
     '🔥 타닥타닥… 🍡 마시멜로가 딱 알맞게 익었어요! 캠핑 쉼터가 포근해요',
@@ -8167,9 +8243,14 @@ const CAMP = {
     '텐트 문을 살짝 열어 봤어요 — 따뜻한 담요 냄새가 솔솔 🧣',
   ],
   roasting: false,
+  roastKind: 'mallow',                                       /* v27.85 — 'mallow' | 'beef' */
   roastT: 0,
   crackleT: 0.7,
+  sizzleT: 0,
   roasts: 0,
+  beefs: 0,                                                  /* v27.85 — 오늘 구워 먹은 소고기 수 */
+  remoteRoasts: [],                                          /* v27.85 — NetPlay 이웃이 굽는 중인 꼬치 */
+  _menuT: 0, _askT: 0,
   d: null,
 
   load() {
@@ -8178,15 +8259,17 @@ const CAMP = {
     try { raw = JSON.parse(localStorage.getItem(CAMP_KEY) || 'null'); } catch (e) { raw = null; }
     const d = (raw && typeof raw === 'object') ? raw : {};
     d.roasts = Math.max(0, d.roasts | 0);
+    d.beefs = Math.max(0, d.beefs | 0);
     this.d = d;
     return d;
   },
   save() {
-    try { localStorage.setItem(CAMP_KEY, JSON.stringify(this.d || { roasts: this.roasts })); } catch (e) { }
+    try { localStorage.setItem(CAMP_KEY, JSON.stringify(this.d || { roasts: this.roasts, beefs: this.beefs })); } catch (e) { }
   },
   start() {
     const d = this.load();
     this.roasts = d.roasts | 0;
+    this.beefs = d.beefs | 0;
   },
   nearFire(wx, wy, r) {
     return Math.hypot(wx - this.fire.x, wy - this.fire.y) < (r == null ? 96 : r);
@@ -8209,17 +8292,149 @@ const CAMP = {
     /* v27.66 — 굽기를 시작할 때 딱 한 번만 10 리프를 쓴다 (saveRiff → 계정 자동 저장으로 서버에도 올라간다) */
     if (price > 0) addRiff(-price, false);
     this.roasting = true;
+    this.roastKind = 'mallow';
     this.roastT = 0;
     toast('🍡 마시멜로 굽기 시작 · ' + price + ' 리프를 썼어요', 1400);
     try { sfxCrackle(); } catch (e) { }
     addBubble('player', '🍡', 1.6);
     addSparkle(this.fire.x + 2, this.fire.y - 24);
+    this.emitNet('mallow');
     return true;
   },
+
+  /* ---------- v27.85 — 🔥 모닥불 메뉴 (마시멜로 10리프 · 소고기 100리프) ---------- */
+  openMenu() {
+    if (!state.entered || state.scene !== 'plaza') return false;
+    const box = document.getElementById('campMenu');
+    if (!box) return false;
+    const set = (k, v) => { const e = document.getElementById(k); if (e) e.textContent = v; };
+    set('campMenuRiff', (state.riff | 0).toLocaleString('ko-KR') + ' 리프');
+    const bb = document.getElementById('campBeefBtn');
+    if (bb) bb.classList.toggle('off', state.riff < this.BEEF_PRICE);
+    box.hidden = false;
+    this._menuT = performance.now();
+    try { sfxBlip(); } catch (e) { }
+    return true;
+  },
+  closeMenu() {
+    const box = document.getElementById('campMenu');
+    if (box) box.hidden = true;
+  },
+  menuOpen() {
+    const box = document.getElementById('campMenu');
+    return !!(box && !box.hidden);
+  },
+  pickMallow() {
+    if (performance.now() - (this._menuT || 0) < 320) return false;   /* 메뉴가 열린 직후 고스트클릭 방지 */
+    this.closeMenu();
+    return this.startRoast();
+  },
+  pickBeef() {
+    if (performance.now() - (this._menuT || 0) < 320) return false;
+    this.closeMenu();
+    return this.askBeef();
+  },
+
+  /* ---------- v27.85 — 🥩 소고기 구워먹기 (100 리프 · 확인창 → 굽기 시작) ---------- */
+  askBeef() {
+    if (!state.entered || state.scene !== 'plaza') return false;
+    if (this.roasting) {
+      toast('🔥 아직 굽는 중이에요! 잠시만 기다려 주세요', 1500);
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    const box = document.getElementById('beefAsk');
+    if (!box) return false;
+    const set = (k, v) => { const e = document.getElementById(k); if (e) e.textContent = v; };
+    const won = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const price = this.BEEF_PRICE | 0;
+    set('bePrice', won(price) + ' 리프');
+    set('beNow', won(state.riff) + ' 리프');
+    const poor = state.riff < price;
+    const af = document.getElementById('beAfter');
+    if (af) {
+      af.textContent = poor ? (won(price - state.riff) + ' 리프 부족') : (won(state.riff - price) + ' 리프');
+      af.className = poor ? 'bad' : '';
+    }
+    const msg = document.getElementById('beMsg');
+    if (msg) { msg.textContent = ''; msg.className = 'ma-msg'; }
+    const buy = document.getElementById('beBuy');
+    if (buy) {
+      buy.disabled = poor;
+      buy.classList.toggle('off', poor);
+      buy.textContent = poor ? '리프 부족' : ('🥩 ' + won(price) + ' 리프로 굽기');
+    }
+    box.hidden = false;
+    this._askT = performance.now();
+    try { sfxBlip(); } catch (e) { }
+    return true;
+  },
+  closeBeefAsk() {
+    const box = document.getElementById('beefAsk');
+    if (box) box.hidden = true;
+  },
+  beefAskOpen() {
+    const box = document.getElementById('beefAsk');
+    return !!(box && !box.hidden);
+  },
+  confirmBeef() {
+    const box = document.getElementById('beefAsk');
+    if (!box || box.hidden) return false;
+    if (performance.now() - (this._askT || 0) < 400) return false;    /* 확인창 열림 직후 고스트클릭 방지 */
+    if (state.riff < this.BEEF_PRICE) {
+      const msg = document.getElementById('beMsg');
+      if (msg) { msg.textContent = '리프가 조금 부족해요'; msg.className = 'ma-msg'; }
+      const buy = document.getElementById('beBuy');
+      if (buy) { buy.disabled = true; buy.classList.add('off'); buy.textContent = '리프 부족'; }
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    this.closeBeefAsk();
+    return this.startBeef();
+  },
+  startBeef() {
+    if (this.roasting) return false;                 /* 굽는 중에는 다시 시작하지 않는다 — 중복 차감 방지 */
+    if (!state.entered || state.scene !== 'plaza') return false;
+    const price = this.BEEF_PRICE | 0;
+    if (state.riff < price) {
+      toast('🎵 리프가 부족해요 · 🥩 소고기 구워먹기 ' + price + ' 리프', 2600);
+      try { sfxBlip(); } catch (e) { }
+      return false;
+    }
+    if (price > 0) addRiff(-price, false);
+    this.roasting = true;
+    this.roastKind = 'beef';
+    this.roastT = 0;
+    this.sizzleT = 0;
+    toast('🥩 소고기 굽기 시작 · ' + price + ' 리프를 썼어요', 1400);
+    try { sfxCrackle(); sfxSizzle(); } catch (e) { }
+    addBubble('player', '🥩', 1.6);
+    addSparkle(this.fire.x + 2, this.fire.y - 24);
+    this.emitNet('beef');
+    return true;
+  },
+
   finishRoast() {
+    const kind = this.roastKind || 'mallow';
     this.roasting = false;
     this.roastT = 0;
+    this.roastKind = 'mallow';
     const d = this.load();
+    if (kind === 'beef') {
+      /* v27.85 — 🥩 소고기 완성: 오늘 구운 수 저장 · 말풍선 · 토스트 */
+      d.beefs = (d.beefs | 0) + 1;
+      this.beefs = d.beefs;
+      this.save();
+      try { playEmote('smile'); } catch (e) { }
+      addBubble('player', ['😋', '🥩', '❤️'][Math.floor(Math.random() * 3)], 2.2);
+      addSparkle(player.x, player.y - 30);
+      state.effects.push({ x: player.x - 9, y: player.y - 36, vy: -18, vx: -5, life: 1.6, max: 1.6, txt: '🥩', col: '#ff9a6a', sz: 16 });
+      state.effects.push({ x: player.x + 9, y: player.y - 32, vy: -22, vx: 5, life: 1.5, max: 1.5, txt: '😋', col: '#ffd166', sz: 14 });
+      state.effects.push({ x: player.x, y: player.y - 40, vy: -26, vx: 0, life: 1.4, max: 1.4, txt: '🔥', col: '#ffb347', sz: 13 });
+      toast(this.BEEF_TOAST.replace('100리프', ((this.BEEF_PRICE | 0) + '리프')), 3200);
+      try { tone(784, 0.14, 'triangle', 0.03); tone(988, 0.16, 'triangle', 0.03, 0.1); tone(1175, 0.22, 'triangle', 0.03, 0.2); } catch (e) { }
+      return;
+    }
     d.roasts = (d.roasts | 0) + 1;
     this.roasts = d.roasts;
     this.save();
@@ -8232,11 +8447,38 @@ const CAMP = {
     toast(line.replace('{n}', d.roasts), 3200);
     try { tone(784, 0.16, 'triangle', 0.03); tone(1046, 0.22, 'triangle', 0.03, 0.12); } catch (e) { }
   },
+
+  /* ---------- v27.85 — NetPlay 이웃 화면 동기화 (broadcast 'camp') ---------- */
+  emitNet(kind) {
+    try { window.dispatchEvent(new CustomEvent('net', { detail: { type: 'camp', local: true, kind: kind === 'beef' ? 'beef' : 'mallow' } })); } catch (e) { }
+  },
+  receive(d) {
+    if (!d) return;
+    const kind = d.kind === 'beef' ? 'beef' : 'mallow';
+    const nick = String(d.nick || '누군가').slice(0, 12);
+    const dur = kind === 'beef' ? this.BEEF_DUR : this.ROAST_DUR;
+    this.remoteRoasts.push({ id: String(d.id || ''), nick: nick, kind: kind, at: performance.now(), dur: dur });
+    if (this.remoteRoasts.length > 4) this.remoteRoasts.shift();
+    if (state.scene === 'plaza') {
+      toast(kind === 'beef' ? ('🥩 ' + nick + ' 님이 모닥불에 지글지글 소고기를 구워 먹었어요!') : ('🍡 ' + nick + ' 님이 모닥불에 마시멜로를 구워 먹었어요!'), 2400);
+      try { addSparkle(this.fire.x, this.fire.y - 20); } catch (e) { }
+    }
+  },
+
   update(dt) {
     if (state.scene === 'plaza' && state.entered && !state.modal) {
       if (this.roasting) {
         this.roastT += dt;
-        if (this.roastT >= this.ROAST_DUR) this.finishRoast();
+        /* v27.85 — 소고기는 지글지글 소리와 함께 더 오래(2.6초) 노릇노릇 구워진다 */
+        if (this.roastKind === 'beef' && state.sound) {
+          this.sizzleT -= dt;
+          if (this.sizzleT <= 0) {
+            this.sizzleT = 0.44 + Math.random() * 0.22;
+            try { sfxSizzle(); } catch (e) { }
+          }
+        }
+        const dur = (this.roastKind === 'beef') ? this.BEEF_DUR : this.ROAST_DUR;
+        if (this.roastT >= dur) this.finishRoast();
       }
       /* 모닥불 근처에 서 있으면 타닥타닥 장작 타는 소리 (은은하게) */
       if (this.nearFire(player.x, player.y, 96) && state.sound) {
@@ -8249,6 +8491,12 @@ const CAMP = {
     } else if (this.roasting) {
       this.roasting = false;
       this.roastT = 0;
+      this.roastKind = 'mallow';
+    }
+    /* v27.85 — 이웃 모닥불 굽기 표시는 시간이 지나면 스스로 사라진다 */
+    if (this.remoteRoasts.length) {
+      const nowP = performance.now();
+      this.remoteRoasts = this.remoteRoasts.filter(r => (nowP - r.at) < r.dur * 1000);
     }
   },
 
@@ -8571,33 +8819,111 @@ const CAMP = {
     c.globalAlpha = 1;
   },
 
+  /* v27.85 — 🥩 소고기 한 덩이 (날것 → 노릇노릇 → 살짝 탄 자국) + 연기 · 기름방울 */
+  drawBeefSlice(c, mx, my, k, t, sc) {
+    const s = sc || 1;
+    /* 지글지글 튀는 기름방울 */
+    for (let i = 0; i < 5; i++) {
+      const p = ((t * 1.15 + i * 0.23) % 1);
+      const sx = mx + Math.sin(t * 7 + i * 2.2) * (5 + i) * s + (i - 2) * 2.2 * s;
+      const sy = my + 4 * s - p * 9 * s;
+      if (p < 0.85) {
+        c.globalAlpha = (1 - p) * 0.9;
+        px(c, Math.round(sx), Math.round(sy), 2, 2, i % 2 ? '#ffe08a' : '#ffb347');
+      }
+    }
+    c.globalAlpha = 1;
+    /* 위로 피어오르는 연기 */
+    for (let i = 0; i < 4; i++) {
+      const p = ((t * 0.55 + i * 0.27) % 1);
+      const sy = my - 6 * s - p * 26 * s;
+      const sx = mx + Math.sin(p * 5 + i * 1.9 + t) * 4 * s + (i - 1.5) * 1.5 * s;
+      c.globalAlpha = (1 - p) * 0.42;
+      c.fillStyle = '#f4efe6';
+      c.beginPath(); c.arc(sx, sy, (2.2 + p * 3.2) * s, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+    /* 고기 한 덩이 (약 14×10px) */
+    const W2 = Math.round(7 * s), H2 = Math.round(5 * s);
+    const outer = k < 0.34 ? '#c94f45' : (k < 0.72 ? '#a8542c' : '#8a4622');
+    const mid = k < 0.34 ? '#e8776a' : (k < 0.72 ? '#c76b3c' : '#a65a2c');
+    const fat = k < 0.34 ? '#ffd9cd' : (k < 0.72 ? '#f2c79c' : '#e0ab7a');
+    px(c, mx - W2 + 1, my - H2, W2 * 2 - 2, H2 * 2, outer);
+    px(c, mx - W2, my - H2 + 1, W2 * 2, H2 * 2 - 2, outer);
+    px(c, mx - W2 + 1, my - H2 + 1, W2 * 2 - 2, H2 * 2 - 2, mid);
+    px(c, mx - 4 * s, my - 2 * s, 2, 2, fat);
+    px(c, mx + 1 * s, my + 1 * s, 2, 2, fat);
+    if (k < 0.5) px(c, mx + 2 * s, my - 3 * s, 2, 1, fat);
+    if (k > 0.45) { px(c, mx - 5 * s, my - 1 * s, 4, 1, '#7a3d1c'); px(c, mx + 1 * s, my + 2 * s, 4, 1, '#7a3d1c'); }
+    if (k > 0.8) { px(c, mx - 6 * s, my + 3 * s, 2, 1, '#5c2d12'); px(c, mx + 4 * s, my - 2 * s, 2, 1, '#5c2d12'); }
+    c.globalAlpha = 0.7 + 0.3 * Math.sin(t * 9);
+    px(c, mx - 3 * s, my - 3 * s, 2, 1, '#fff3d6');
+    c.globalAlpha = 1;
+  },
+
   drawFire(c, t) {
     if (state.scene !== 'plaza') return;
     const f = this.fire;
     this.drawFlame(c, f.x, f.y - 1, t);
-    /* 마시멜로 굽기 — 꼬치에 꽂아 모닥불 위에서 노릇노릇 */
+    /* v27.85 — 이웃이 NetPlay('camp')로 굽는 중이면 모닥불 위에 그 꼬치도 함께 보인다 */
+    if (this.remoteRoasts.length) {
+      const nowP = performance.now();
+      for (let i = 0; i < this.remoteRoasts.length; i++) {
+        const rr = this.remoteRoasts[i];
+        const el2 = (nowP - rr.at) / 1000;
+        if (el2 < 0 || el2 > rr.dur) continue;
+        const kk = Math.max(0, Math.min(1, el2 / (rr.dur * 0.86)));
+        const rx = f.x - 11 + (i % 2) * 15, ry = f.y - 21 + Math.sin(t * 3.1 + i) * 1.2;
+        c.save();
+        c.strokeStyle = '#8a6244'; c.lineWidth = 1.5; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(f.x - 16 + (i % 2) * 15, f.y - 2); c.lineTo(rx, ry); c.stroke();
+        c.restore();
+        if (rr.kind === 'beef') {
+          this.drawBeefSlice(c, rx, ry, kk, t, 0.85);
+        } else {
+          const body = kk < 0.5 ? '#fff6e2' : (kk < 0.8 ? '#ffe2ac' : '#f0b463');
+          const edge = kk < 0.5 ? '#ecd9b8' : (kk < 0.8 ? '#e3b576' : '#c4813a');
+          px(c, rx - 3, ry - 2, 6, 5, edge);
+          px(c, rx - 2, ry - 2, 4, 4, body);
+        }
+      }
+    }
+    /* 내가 굽는 중 — 꼬치에 꽂아 모닥불 위에서 노릇노릇 */
     if (this.roasting) {
-      const k = Math.max(0, Math.min(1, this.roastT / (this.ROAST_DUR * 0.86)));
-      const ext = Math.min(1, this.roastT / 0.3);
+      const dur = (this.roastKind === 'beef') ? this.BEEF_DUR : this.ROAST_DUR;
+      const k = Math.max(0, Math.min(1, this.roastT / (dur * 0.86)));
       const mx = f.x + 4 + Math.sin(t * 2.1) * 2.2;
       const my = f.y - 23 + Math.sin(t * 3.3) * 1.4;
-      const sx0 = player.x + (mx - player.x) * (1 - ext), sy0 = player.y - 20 + (my - (player.y - 20)) * (1 - ext);
       c.save();
       c.strokeStyle = '#8a6244'; c.lineWidth = 1.7; c.lineCap = 'round';
       c.beginPath(); c.moveTo(player.x, player.y - 20); c.lineTo(mx, my); c.stroke();
       c.restore();
-      /* 마시멜로 8x8 — 익을수록 크림색 → 노릇한 황금빛 */
-      const body = k < 0.5 ? '#fff6e2' : (k < 0.8 ? '#ffe2ac' : '#f0b463');
-      const edge = k < 0.5 ? '#ecd9b8' : (k < 0.8 ? '#e3b576' : '#c4813a');
-      px(c, mx - 4, my - 3, 8, 7, edge);
-      px(c, mx - 3, my - 4, 6, 9, edge);
-      px(c, mx - 3, my - 3, 6, 7, body);
-      px(c, mx - 2, my - 3, 3, 2, '#fffdf2');
-      if (k > 0.55) px(c, mx + 1, my + 1, 2, 2, '#b5712e');
-      if (k > 0.85) px(c, mx - 3, my + 2, 2, 2, '#c4813a');
-      c.globalAlpha = 0.85;
-      px(c, mx - 1, my - 9, 2, 2, '#ffe08a'); px(c, mx + 4, my - 6 + Math.sin(t * 5) * 2, 2, 2, '#ffd166');
-      c.globalAlpha = 1;
+      if (this.roastKind === 'beef') {
+        /* v27.85 — 🥩 소고기: 연기·기름방울·노릇노릇 고기 + 지글지글 글씨 */
+        this.drawBeefSlice(c, mx, my, k, t, 1);
+        c.save();
+        c.font = '900 9px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.globalAlpha = 0.6 + 0.4 * Math.sin(t * 10);
+        c.lineWidth = 2.6; c.strokeStyle = 'rgba(72,32,12,.92)';
+        c.strokeText('지글지글', f.x, f.y - 47 - Math.sin(t * 3.2) * 1.6);
+        c.fillStyle = '#ffe08a';
+        c.fillText('지글지글', f.x, f.y - 47 - Math.sin(t * 3.2) * 1.6);
+        c.restore();
+      } else {
+        /* 마시멜로 8x8 — 익을수록 크림색 → 노릇한 황금빛 */
+        const body = k < 0.5 ? '#fff6e2' : (k < 0.8 ? '#ffe2ac' : '#f0b463');
+        const edge = k < 0.5 ? '#ecd9b8' : (k < 0.8 ? '#e3b576' : '#c4813a');
+        px(c, mx - 4, my - 3, 8, 7, edge);
+        px(c, mx - 3, my - 4, 6, 9, edge);
+        px(c, mx - 3, my - 3, 6, 7, body);
+        px(c, mx - 2, my - 3, 3, 2, '#fffdf2');
+        if (k > 0.55) px(c, mx + 1, my + 1, 2, 2, '#b5712e');
+        if (k > 0.85) px(c, mx - 3, my + 2, 2, 2, '#c4813a');
+        c.globalAlpha = 0.85;
+        px(c, mx - 1, my - 9, 2, 2, '#ffe08a'); px(c, mx + 4, my - 6 + Math.sin(t * 5) * 2, 2, 2, '#ffd166');
+        c.globalAlpha = 1;
+      }
     }
   },
 };
@@ -8609,6 +8935,11 @@ CAMP.bulbs = (() => {
   }
   return out;
 })();
+/* v27.85 — 이웃이 보낸 모닥불 굽기(NetPlay broadcast 'camp')를 받는다 */
+window.addEventListener('net', (e) => {
+  const d = (e && e.detail) || {};
+  if (d.type === 'camp' && !d.local && typeof CAMP !== 'undefined') { try { CAMP.receive(d); } catch (err) { } }
+});
 
 /* ============================================================
    v27.71 — 📮 마을 우체국 (광장 북쪽 줄 · 기타토리 영화관 왼편 x18~23 · y2~7)
@@ -8973,7 +9304,7 @@ const plaza = makeScene({
     /* v27.57 — 🎣 연못 부두 끝: 찌를 던지는 자리 (v27.68 — 낚시 도감 표지판은 없애고 HUD 아이콘으로 옮겼다 · #14928) */
     { id: 'fish-spot', x: 68, y: 23.0, w: 3, h: 2.8, name: '🎣 낚시하기', act: 'fishing', reach: 30 },
     /* v27.65 — 🔥 캠핑 쉼터: 모닥불 마시멜로 굽기 · 텐트 살펴보기 */
-    { id: 'campfire', x: 69.65, y: 47.35, w: 2.5, h: 2.3, name: '🍡 마시멜로 굽기 (10리프)', act: 'campfire', reach: 28 },
+    { id: 'campfire', x: 69.65, y: 47.35, w: 2.5, h: 2.3, name: '🔥 모닥불에서 굽기 (마시멜로·소고기)', act: 'campfire', reach: 28 },
     { id: 'camp-tent', x: 64.3, y: 47.3, w: 1.8, h: 1.2, name: '⛺ 텐트 살펴보기', act: 'camp-tent', reach: 28 },
     /* v20: 안내 표지판은 그림만 남기고 상호작용은 없앴다 (벤치를 누르려다
        표지판이 먼저 잡히던 문제 — 다롱 님 요청) */
@@ -11310,7 +11641,7 @@ function charLook() {
    ============================================================ */
 /* v27.84 — 다롱 님 #16062 "동일하게 조잔다 계정에도 넣어줘!" — 조잔다도 배토리와 똑같이
    실사 펫 6종 · 흰색 피크 후두두 · 미니룸 실사 소품 6종을 자동 보유한다.
-   (+100,000 리프 보너스는 진짜토리 전용 그대로 — maybeGiftVipToriRiff 가 따로 확인한다) */
+   (+100,000 리프 보너스는 진짜토리·조잔다 각자 1회씩 — 배토리는 제외 · maybeGiftVipToriRiff 가 따로 확인한다 · v27.85 #16174) */
 const VIP_NICKS = ['진짜토리', '배토리', '조잔다'];
 function isVipTori() {
   try { return (typeof state !== 'undefined') && VIP_NICKS.indexOf(String(state.name || '').trim()) >= 0; } catch (e) { return false; }
@@ -11327,8 +11658,10 @@ const VIP_PET_META = {
   vstrat: { item: 'v_strat', name: 'Fender USA Stratocaster Deluxe',  ic: '🎸', kind: 'guitar', dot: 32, w: 172, h: 520, get img() { return STRAT_PHOTO; } },
   vtele:  { item: 'v_tele',  name: 'Fender Japan Telecaster Thinline', ic: '🎸', kind: 'guitar', dot: 32, w: 173, h: 520, get img() { return TELE_PHOTO; } },
   vtokai: { item: 'v_tokai', name: 'Tokai Love Rock Les Paul',         ic: '🎸', kind: 'guitar', dot: 32, w: 181, h: 520, get img() { return TOKAI_PHOTO; } },
-  vquad:  { item: 'v_quad',  name: 'Neural DSP Quad Cortex',           ic: '🎛️', kind: 'fx',     dot: 16, w: 439, h: 299, get img() { return QUAD_PHOTO; } },
-  vhelix: { item: 'v_helix', name: 'Line 6 HELIX',                     ic: '🎛️', kind: 'fx',     dot: 17, w: 751, h: 400, get img() { return HELIX_PHOTO; } },
+  /* v27.85 — 다롱 님 #16127: 실제 크기 비율 — 기타 약 100cm 기준 HELIX 가로 약 56cm(기타 높이의 56% ≒ 18.4칸),
+     Quad Cortex 가로 약 29cm(기타의 30%, HELIX의 절반 ≒ 11.2칸). 화면(390px 폭)에서 HELIX 44~45px · Quad 27px. */
+  vquad:  { item: 'v_quad',  name: 'Neural DSP Quad Cortex',           ic: '🎛️', kind: 'fx',     dot: 11.2, w: 439, h: 299, get img() { return QUAD_PHOTO; } },
+  vhelix: { item: 'v_helix', name: 'Line 6 HELIX',                     ic: '🎛️', kind: 'fx',     dot: 18.4, w: 751, h: 400, get img() { return HELIX_PHOTO; } },
 };
 function petKeyOk(k) {
   if (!k || typeof k !== 'string') return false;
@@ -18338,16 +18671,27 @@ function maybeGiftV20Riff() {
    · 입장 직후 토스트·채팅으로 알리고, 보호 계정이면 서버에도 곧 저장한다.
    ============================================================ */
 const RIFF_VIP_KEY = 'pixelmusic.tori_vip_leaf_v1';
+/* v27.85 — 다롱 님 #16174 "아 조잔다 계정에도 리프 두둑히 넣어줘" — 조잔다도 각자 1회 +100,000.
+   닉네임별 가드 키라 서로 겹치지 않고, 배토리는 리프 보너스 제외 그대로다. */
+const RIFF_VIP_KEY_JOJANDA = 'pixelmusic.jojanda_vip_leaf_v1';
 const VIP_LEAF_BONUS = 100000;
+function vipLeafKeyFor(nick) {
+  const n = String(nick == null ? '' : nick).trim();
+  if (n === '진짜토리') return RIFF_VIP_KEY;
+  if (n === '조잔다') return RIFF_VIP_KEY_JOJANDA;
+  return '';                                            /* 배토리 등은 리프 보너스 제외 */
+}
 function maybeGiftVipToriRiff() {
-  if (String((state && state.name) || '').trim() !== '진짜토리') return false;
+  const key = vipLeafKeyFor(state && state.name);
+  if (!key) return false;
   let done = false;
-  try { done = localStorage.getItem(RIFF_VIP_KEY) === '1'; } catch (e) { done = false; }
+  try { done = localStorage.getItem(key) === '1'; } catch (e) { done = false; }
   if (done) return false;
   state.riff = Math.max(0, (state.riff | 0) + VIP_LEAF_BONUS);
   saveRiff();
-  try { localStorage.setItem(RIFF_VIP_KEY, '1'); } catch (e) { }
+  try { localStorage.setItem(key, '1'); } catch (e) { }
   state.vipLeafGift = true;
+  state.vipLeafGiftNick = String((state && state.name) || '').trim();
   return true;
 }
 
@@ -19474,9 +19818,14 @@ function updateSitCard(show) {
   if (!el) return;
   el.classList.toggle('show', !!show);
   el.setAttribute('aria-hidden', show ? 'false' : 'true');
-  /* v27.65 — 통나무 의자에 앉았을 뿐 모닥불 마시멜로 버튼이 함께 보인다 */
+  /* v27.65 — 통나무 의자에 앉았을 뿐 모닥불 마시멜로 버튼이 함께 보인다
+     v27.85 — 🥩 소고기 구워먹기(100리프) 버튼도 나란히 (좁은 폰에선 두 줄로 접힌다) */
+  const logSit = !!(show && player.sit && player.sit.logSeat);
   const rb = document.getElementById('sitRoast');
-  if (rb) rb.style.display = (show && player.sit && player.sit.logSeat) ? '' : 'none';
+  if (rb) rb.style.display = logSit ? '' : 'none';
+  const bb = document.getElementById('sitBeef');
+  if (bb) bb.style.display = logSit ? '' : 'none';
+  el.classList.toggle('log', logSit);
 }
 function standUp(silent) {
   if (!player.sitting) return;
@@ -20798,6 +21147,30 @@ function drawMini() {
     c.textBaseline = 'alphabetic';
   }
 
+  /* v27.85 — 🗺️ 미니맵에 다른 플레이어(NetPlay) 위치 점 — 마을 지도일 때
+     마커(흰 삼각형)와 구별되게 민트·하늘·주황… 색 점 + 흰 테두리. 창 밖이면 가장자리에 붙인다 */
+  miniPeerMarks = [];
+  if (S.id === 'plaza') {
+    const peersMini = mapPlazaPeers();
+    for (let i = 0; i < peersMini.length; i++) {
+      const p = peersMini[i];
+      const qx = ox + (p.x / T) * k, qy = oy + (p.y / T) * k;
+      const dx0 = clamp(qx, 9, W - 9), dy0 = clamp(qy, 9, H - 9);
+      const edge = (Math.abs(dx0 - qx) > 0.5 || Math.abs(dy0 - qy) > 0.5);
+      const rr = W * (edge ? 0.028 : 0.038);
+      const col = mapPeerColor(p.id);
+      c.beginPath(); c.arc(dx0, dy0, rr + Math.max(1.6, W * 0.013), 0, Math.PI * 2);
+      c.fillStyle = 'rgba(255,255,255,.95)'; c.fill();
+      c.globalAlpha = edge ? 0.78 : 1;
+      c.beginPath(); c.arc(dx0, dy0, rr, 0, Math.PI * 2);
+      c.fillStyle = col; c.fill();
+      c.lineWidth = Math.max(1, W * 0.012);
+      c.strokeStyle = 'rgba(59,51,40,.9)'; c.stroke();
+      c.globalAlpha = 1;
+      miniPeerMarks.push({ id: p.id, nick: p.nick || '', x: +dx0.toFixed(1), y: +dy0.toFixed(1), col: col, edge: edge, r: +rr.toFixed(1) });
+    }
+  }
+
   /* the character marker: only this turns */
   const mx = clamp(ox + px, 6, W - 6), my = clamp(oy + py, 6, H - 6);
   const ar = W * 0.043;
@@ -20865,6 +21238,11 @@ function loop(now) {
   if (typeof Fishing !== 'undefined') { try { Fishing.update(dt); Fishing.zoneTick(); } catch (e) { } }
   render(elapsed, dt);
   drawMini();
+  /* v27.85 — 🗺️ 전체 지도 모달이 열려 있으면 다른 플레이어 위치를 실시간으로 따라 그린다 */
+  if (state.modal === 'worldmapModal') {
+    const wmNow = performance.now();
+    if (wmNow - wmLastDraw > 60) { wmLastDraw = wmNow; try { drawWorldDiagram(); } catch (e) { } }
+  }
   updatePrompt();
   placeFootUi();
   updateDecoButton();
@@ -21075,6 +21453,10 @@ const NetPlay = {
       else if (ev === 'bell') {
         try { window.dispatchEvent(new CustomEvent('net', { detail: Object.assign({ type: 'bell' }, d) })); } catch (e) { }
       }
+      /* v27.85 — 🔥 모닥불에 굽는 이웃 (마시멜로·소고기) */
+      else if (ev === 'camp') {
+        try { window.dispatchEvent(new CustomEvent('net', { detail: Object.assign({ type: 'camp' }, d) })); } catch (e) { }
+      }
       else if (ev === 'bye') { delete this.peers[d.id]; this.paintHud(); }
     }
   },
@@ -21208,6 +21590,12 @@ const NetPlay = {
     } else if (d.type === 'scene') {
       this.trackPresence();
       this.forceSend();
+    } else if (d.type === 'camp') {
+      /* v27.85 — 🔥 모닥불 굽기(마시멜로·소고기)를 이웃 화면에도 */
+      this.send(this.ROOM, 'broadcast', {
+        type: 'broadcast', event: 'camp',
+        payload: { id: this.id, nick: state.name || '나', scene: state.scene, kind: d.kind === 'beef' ? 'beef' : 'mallow' },
+      }, null);
     }
   },
 
@@ -27230,15 +27618,22 @@ const VIP_ROOM_META = [
 ];
 const VIP_ROOM_BY_ID = {};
 VIP_ROOM_META.forEach(d => { VIP_ROOM_BY_ID[d.id] = d; });
-/* 칸(타일) 단위 크기 — 기타는 세로(높이 2.2칸 ≒ 125px), 이펙터는 가로 1.4칸 ≒ 80px */
-const VIP_ROOM_TILE = { guitarH: 2.2, fxW: 1.4 };
+/* 칸(타일) 단위 크기 — 1칸 = MR_S 57px.
+   v27.85 — 다롱 님 #16127 "기타랑 이펙터 크기 실제 크기 비교해서 비율조정해줘!"
+     실제 치수: 일렉기타 약 100cm · HELIX Floor 가로 약 56cm(기타의 ~56%) · Quad Cortex 가로 약 29cm(기타의 ~30%, HELIX의 절반)
+   · 기타 4종: 세로 2.2칸 = 125.4px 유지
+   · HELIX (vr_helix): 가로 70px(1.23칸) · 세로 ~37px
+   · Quad Cortex (vr_quad): 가로 39px(0.68칸) · 세로 ~27px — 예전 80px(1.4칸)에서 절반 수준 */
+const VIP_ROOM_TILE = { guitarH: 2.2, fxW: 1.4, fxPx: { vhelix: 70, vquad: 39 } };
 /* 사진 실제 픽셀 크기(v27.79/80 검증값) 대비 타일 폭·높이 — 비율 그대로 */
 function vipRoomTileSize(d) {
   const m = VIP_PET_META[d.vkey];
   const r = m ? (m.w / m.h) : 0;
   if (!r) return { w: 1, h: 1 };
   if (d.kind === 'guitar') { const h = VIP_ROOM_TILE.guitarH; return { w: h * r, h: h }; }
-  const w = VIP_ROOM_TILE.fxW; return { w: w, h: w / r };
+  const wpx = (VIP_ROOM_TILE.fxPx && VIP_ROOM_TILE.fxPx[d.vkey] != null) ? VIP_ROOM_TILE.fxPx[d.vkey] : (VIP_ROOM_TILE.fxW * MR_S);
+  const w = wpx / MR_S;
+  return { w: w, h: w / r };
 }
 /* 실사 사진 캐시 — 처음 그릴 때 디코드하고, 로드되면 방을 다시 그린다 */
 const VIP_ROOM_IMG = {};
@@ -28236,6 +28631,14 @@ const MiniRoomNet = {
     return n || '게스트';
   },
 
+  /* v27.85 — 닉네임이 비어 있거나 '게스트'면 서버 town_minirooms 에 올리지 않는다.
+     (시작 화면에서 닉네임 없이 바로 입장하면 마을에 '게스트' 미니룸 행이 계속 생기던 문제.
+      로컬 저장·플레이는 그대로 두고 서버 업로드만 건너뛴다.) */
+  isGuestNick(n) {
+    const w2 = String(n == null ? '' : n).trim();
+    return !w2 || w2 === '게스트';
+  },
+
   /* 서버 한 줄 → 게임이 쓰는 방 모양 (이상한 값은 버린다) */
   norm(row) {
     if (!row || typeof row !== 'object') return null;
@@ -28439,12 +28842,15 @@ const MiniRoomNet = {
 
   /* ---------- 내 방 올리기 (꾸미는 즉시, 0.7초 모아서) ---------- */
   queueSave() {
+    if (this.isGuestNick(this.myNick())) return;          /* v27.85 — 게스트·빈 닉네임은 서버에 올리지 않는다 */
     if (this.saveT) return;
     this.saveT = setTimeout(() => { this.saveT = 0; this.flushSave(); }, 700);
   },
 
   async flushSave() {
     if (typeof MiniRoom === 'undefined') return;
+    /* v27.85 — 빈 닉네임 · '게스트'는 town_minirooms 서버 업로드 금지 (로컬 저장은 그대로) */
+    if (this.isGuestNick(this.myNick())) return;
     /* v27.82 — 아직 미니룸 창을 연 적이 없어 data 가 비어 있어도, 펫을 바꾸면
        방 줄(avatar.pets)이 서버에 올라가야 다른 사람 화면·방에 그대로 보인다. */
     if (!MiniRoom.data) { try { MiniRoom.load(); } catch (e) { return; } }
@@ -28493,6 +28899,8 @@ const MiniRoomNet = {
   async saveGarden(garden, nick) {
     const me = this.myNick();
     const target = String(nick || '').slice(0, 12) || me;
+    /* v27.85 — 게스트·빈 닉네임은 town_minirooms 서버 업로드 금지 (로컬 화분 저장은 그대로) */
+    if (this.isGuestNick(me) || this.isGuestNick(target)) return false;
     const body = gardenNorm(garden);
     try {
       if (target === me) {
@@ -31684,11 +32092,14 @@ function enterWorld() {
     toast('🎁 리프 600 선물이 도착했어요!', 3600);
     Chat.add('안내', '🎁 리프 600 선물이 도착했어요! 잡화점에서 써 보세요.', false);
   }
-  /* v27.82 — 🌟 진짜토리 님에게 한 번만 100,000 리프 (주인공 보너스 · 배토리는 리프 제외) */
+  /* v27.82 — 🌟 진짜토리 님에게 한 번만 100,000 리프 (주인공 보너스 · 배토리는 리프 제외)
+     v27.85 — 조잔다 님에게도 각자 한 번씩 (#16174) */
   if (state.vipLeafGift || maybeGiftVipToriRiff()) {
+    const gnick = (state.vipLeafGiftNick || String(state.name || '').trim() || '진짜토리');
     state.vipLeafGift = false;
-    toast('🌟 진짜토리 주인공 보너스! 리프 100,000이 도착했어요!', 4200);
-    Chat.add('안내', '🌟 진짜토리 주인공 보너스로 리프 100,000을 지급했어요! 잡화점 🐾 펫에서 히든 실사 펫 6종을 만나 보세요.', false);
+    state.vipLeafGiftNick = '';
+    toast('🌟 ' + gnick + ' 주인공 보너스! 리프 100,000이 도착했어요!', 4200);
+    Chat.add('안내', '🌟 ' + gnick + ' 주인공 보너스로 리프 100,000을 지급했어요! 잡화점 🐾 펫에서 히든 실사 펫 6종을 만나 보세요.', false);
     updateRiffHud(true);
     setTimeout(() => {
       try {
@@ -31858,13 +32269,18 @@ function runInteract(it) {
     case 'garden-log': if (typeof GardenUI !== 'undefined') GardenUI.openLog(); break;
     /* v27.57 — 🎣 마을 연못 낚시 */
     case 'fishing': if (typeof Fishing !== 'undefined') Fishing.tap(); break;
-    /* v27.65 — 🔥 캠핑 쉼터: 마시멜로 굽기 · 텐트 살펴보기 */
-    case 'campfire': if (typeof CAMP !== 'undefined') CAMP.startRoast(); break;
+    /* v27.65 — 🔥 캠핑 쉼터: 마시멜로 굽기 · 텐트 살펴보기
+       v27.85 — 모닥불을 누르면 메뉴(🍡 마시멜로 10리프 / 🥩 소고기 100리프)가 열린다 */
+    case 'campfire': if (typeof CAMP !== 'undefined') CAMP.openMenu(); break;
     case 'camp-tent': {
       if (typeof CAMP !== 'undefined') {
         const lines = CAMP.TENT_LINES;
         const n = (typeof CAMP.roasts === 'number' && CAMP.roasts > 0) ? CAMP.roasts : 0;
-        const extra = n > 0 ? ' (오늘 구운 마시멜로 ' + n + '개 🍡)' : '';
+        const b2 = (typeof CAMP.beefs === 'number' && CAMP.beefs > 0) ? CAMP.beefs : 0;
+        const parts = [];
+        if (n > 0) parts.push('마시멜로 ' + n + '개 🍡');
+        if (b2 > 0) parts.push('소고기 ' + b2 + '접시 🥩');
+        const extra = parts.length ? ' (오늘 구운 ' + parts.join(' · ') + ')' : '';
         showDialog('⛺ 캠핑 텐트', lines[Math.floor(Math.random() * lines.length)] + extra, 5200);
         addBubble('player', '💤', 1.4);
         sfxBlip();
@@ -32100,7 +32516,7 @@ function openWorldMap() {
     bc.className = 'wm-item';
     bc.innerHTML = '<div class="wm-ic">🔥</div>' +
       '<div><div class="wm-n">캠핑 쉼터</div><div class="wm-s">CAMP SHELTER</div>' +
-      '<div class="wm-d">집터 오른쪽 잔디밭 · 모닥불 옆 통나무 의자에 앉아 마시멜로 구워요 (10리프)</div></div>' +
+      '<div class="wm-d">집터 오른쪽 잔디밭 · 모닥불에서 마시멜로 10리프 · 소고기 100리프를 구워 먹어요</div></div>' +
       '<div class="wm-go">이동 →</div>';
     bindTap(bc, () => { closeModal(); worldDiagramGo('camp'); });
     box.appendChild(bc);
@@ -32223,25 +32639,46 @@ function worldDiagramTap(ev) {
   if (!hit) return;
   worldDiagramGo(hit.scene);
 }
-function drawWorldDiagram() {
-  const cv = $('wmDiagram');
-  if (!cv) return;
-  const rect = cv.getBoundingClientRect();
-  if (rect.width < 40) return;
-  const d2 = Math.min(2, window.devicePixelRatio || 1);
-  const W = Math.round(rect.width), H = Math.round((W - 28) * VIL_H / VIL_W + 50);
-  cv.width = Math.round(W * d2); cv.height = Math.round(H * d2);
-  cv.style.height = H + 'px';
-  const c = cv.getContext('2d');
+/* v27.85 — 🗺️ 지도 · 미니맵에 현재 접속 중인 다른 플레이어(NetPlay 원격 플레이어) 표시
+   · 출처: NetPlay.peers — 'pos' 브로드캐스트로 실시간 x·y 가 갱신되고, 프레즌스 이탈(leaves) · bye ·
+     90초 무소식이면 지워진다 → 지도에서도 실시간으로 따라오고 사라진다.
+   · 마을(plaza)에 있는 다른 플레이어만 올린다 (건물 안 x·y 는 그 건물 기준 좌표).
+   · 내 위치(흰 바탕 + 붉은 링 + 점 / 미니맵 흰 삼각형)와 구별되게 민트·하늘·주황·보라·분홍 점.
+   · 전체 지도 모달에서는 닉네임 라벨까지 — 점·내 위치와 겹치지 않는 자리를 골라 붙인다. */
+const MAP_PEER_COLS = ['#10c4b2', '#2f9df4', '#ff9a3d', '#a06bff', '#ff6fa8'];
+function mapPeerColor(id) {
+  const s = String(id || '');
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return MAP_PEER_COLS[Math.abs(h) % MAP_PEER_COLS.length];
+}
+function mapPlazaPeers() {
+  const out = [];
+  if (typeof NetPlay === 'undefined' || !NetPlay.peers) return out;
+  for (const id in NetPlay.peers) {
+    const p = NetPlay.peers[id];
+    if (!p || (NetPlay.id && id === NetPlay.id)) continue;
+    if (p.scene !== 'plaza') continue;
+    if (p.x === null || p.y === null || p.x === undefined || p.y === undefined) continue;
+    if (!isFinite(+p.x) || !isFinite(+p.y)) continue;
+    out.push(p);
+  }
+  out.sort((a, b) => String(a.id) < String(b.id) ? -1 : (String(a.id) > String(b.id) ? 1 : 0));
+  return out;
+}
+let miniPeerMarks = [];        /* 마지막 미니맵 그리기에서 찍은 다른 플레이어 점 (검수용) */
+let wmPeerMarks = [];          /* 마지막 전체 지도 그리기에서 찍은 다른 플레이어 점·라벨 (검수용) */
+let wmBase = null, wmBaseGeom = null, wmLastDraw = 0;
+
+/* 전체 지도 바탕(양피지 + 마을 그림 + 구역 이름표) — 크기가 그대로면 다시 굽지 않는다 */
+function buildWorldDiagramBase(W, H, d2, sc, ox, oy) {
+  const bc = document.createElement('canvas');
+  bc.width = Math.round(W * d2); bc.height = Math.round(H * d2);
+  const c = bc.getContext('2d');
   c.setTransform(d2, 0, 0, d2, 0, 0);
   c.imageSmoothingEnabled = true;
-
   const VW = VIL_W, VH = VIL_H;
-  const pad = 14, top = 26, bottom = 24;
-  const sc = Math.min((W - pad * 2) / VW, (H - top - bottom) / VH);
-  const ox = (W - VW * sc) / 2, oy = top + (H - top - bottom - VH * sc) / 2;
   const X = tx => ox + tx * sc, Y = ty => oy + ty * sc;
-  WM_GEOM = { sc, ox, oy, W, H };      /* 지도 그림 터치 → 타일 계산 */
 
   /* parchment board + the shared village plan painter (v13) */
   c.fillStyle = '#efe6cb'; c.fillRect(0, 0, W, H);
@@ -32265,27 +32702,17 @@ function drawWorldDiagram() {
   if (typeof POND !== 'undefined') {
     tag('🎣 연못 낚시터', X(POND.cx / T - 6.6), Y(POND.cy / T - POND.ry / T - 2.3), 'rgba(46,96,120,.88)', '#eafaff');
   }
-  /* v27.65 — 🔥 캠핑 쉼터 (연못 북쪽 공터 위에 표시) */
+  /* v27.65 — 🔥 캠핑 쉼터 */
   if (typeof CAMP !== 'undefined') {
     const lbl = '🔥 캠핑 쉼터';
     const tw2 = c.measureText(lbl).width + 12;
     const tx2 = Math.min(X(CAMP.area.x + 0.8), W - tw2 - 5);
     tag(lbl, tx2, Math.max(22, Y(CAMP.area.y - 0.1) - 16), 'rgba(150,72,28,.90)', '#fff4e0');
   }
-  /* v27.71 — 📮 마을 우체국 (북쪽 줄 · 문 앞 잔디) — 이름표는 villagePlanLabels 가 놓는다 */
   c.strokeStyle = 'rgba(90,74,52,.34)';
   c.setLineDash([4, 4]); c.lineWidth = 1;
   c.beginPath(); c.moveTo(X(0), Y(VILLAGE_PLAN.zoneSplit)); c.lineTo(X(VW), Y(VILLAGE_PLAN.zoneSplit)); c.stroke();
   c.setLineDash([]);
-
-  /* player marker */
-  if (state.scene === 'plaza') {
-    const mx = X(player.x / T), my = Y(player.y / T);
-    c.beginPath(); c.arc(mx, my, 6, 0, Math.PI * 2);
-    c.fillStyle = 'rgba(255,255,255,.92)'; c.fill();
-    c.lineWidth = 2; c.strokeStyle = '#c94a29'; c.stroke();
-    c.beginPath(); c.arc(mx, my, 2.6, 0, Math.PI * 2); c.fillStyle = '#c94a29'; c.fill();
-  }
 
   /* frame + caption */
   c.strokeStyle = '#6b5a3e'; c.lineWidth = 2;
@@ -32295,6 +32722,118 @@ function drawWorldDiagram() {
   c.fillStyle = 'rgba(122,102,68,.55)';
   c.fillText('VILLAGE MAP', W - 8, 12);
   c.textAlign = 'left';
+  return bc;
+}
+
+function drawWorldDiagram() {
+  const cv = $('wmDiagram');
+  if (!cv) return;
+  const rect = cv.getBoundingClientRect();
+  if (rect.width < 40) return;
+  const d2 = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.round(rect.width), H = Math.round((W - 28) * VIL_H / VIL_W + 50);
+  if (cv.width !== Math.round(W * d2) || cv.height !== Math.round(H * d2)) {
+    cv.width = Math.round(W * d2); cv.height = Math.round(H * d2);
+    cv.style.height = H + 'px';
+  }
+  const c = cv.getContext('2d');
+
+  const VW = VIL_W, VH = VIL_H;
+  const pad = 14, top = 26, bottom = 24;
+  const sc = Math.min((W - pad * 2) / VW, (H - top - bottom) / VH);
+  const ox = (W - VW * sc) / 2, oy = top + (H - top - bottom - VH * sc) / 2;
+  const X = tx => ox + tx * sc, Y = ty => oy + ty * sc;
+  WM_GEOM = { sc, ox, oy, W, H };      /* 지도 그림 터치 → 타일 계산 */
+
+  if (!wmBase || !wmBaseGeom || wmBaseGeom.W !== W || wmBaseGeom.H !== H || wmBaseGeom.d2 !== d2) {
+    wmBase = buildWorldDiagramBase(W, H, d2, sc, ox, oy);
+    wmBaseGeom = { W, H, d2, sc, ox, oy };
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.drawImage(wmBase, 0, 0);
+  c.setTransform(d2, 0, 0, d2, 0, 0);
+  c.imageSmoothingEnabled = true;
+
+  const hasMe = (state.scene === 'plaza');
+  const meX = hasMe ? X(player.x / T) : 0, meY = hasMe ? Y(player.y / T) : 0;
+  const peers = mapPlazaPeers();
+
+  /* v27.85 — 다른 플레이어 점 + 겹치지 않는 닉네임 라벨 자리를 먼저 정한다 */
+  const marks = peers.map(p => ({
+    id: p.id, nick: String(p.nick || '플레이어').slice(0, 12),
+    x: Math.max(4, Math.min(W - 4, X(+p.x / T))), y: Math.max(4, Math.min(H - 4, Y(+p.y / T))),
+    col: mapPeerColor(p.id), label: null, labelText: '',
+  }));
+  const hit = (a, b) => !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  const taken = [];
+  if (hasMe) taken.push({ x: meX - 8, y: meY - 8, w: 16, h: 16 });
+  for (const m of marks) taken.push({ x: m.x - 6, y: m.y - 6, w: 12, h: 12 });
+  c.font = '900 8.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  c.textBaseline = 'middle';
+  for (const m of marks) {
+    let name = m.nick;
+    while (name.length > 1 && c.measureText(name).width > 88) name = name.slice(0, -1);
+    const tw = Math.min(100, Math.ceil(c.measureText(name).width) + 12), th = 14;
+    const cands = [
+      [m.x - tw / 2, m.y - 7 - th - 2],        /* 위 */
+      [m.x - tw / 2, m.y + 7 + 2],             /* 아래 */
+      [m.x + 7 + 3, m.y - th / 2],             /* 오른쪽 */
+      [m.x - 7 - 3 - tw, m.y - th / 2],        /* 왼쪽 */
+      [m.x - tw / 2, m.y - 7 - th * 2 - 4],    /* 위-위 */
+      [m.x - tw / 2, m.y + 7 + 4 + th],        /* 아래-아래 */
+      [m.x + 7 + 3, m.y - 7 - th - 2],         /* 오른쪽 위 */
+      [m.x - 7 - 3 - tw, m.y + 7 + 2],         /* 왼쪽 아래 */
+    ];
+    let box = null;
+    for (const cd of cands) {
+      const r2 = { x: Math.max(2, Math.min(W - tw - 2, cd[0])), y: Math.max(2, Math.min(H - th - 2, cd[1])), w: tw, h: th };
+      if (!taken.some(o => hit(r2, o))) { box = r2; break; }
+    }
+    if (!box) {
+      const cd = cands[0];
+      box = { x: Math.max(2, Math.min(W - tw - 2, cd[0])), y: Math.max(2, Math.min(H - th - 2, cd[1])), w: tw, h: th };
+    }
+    taken.push(box);
+    m.label = box; m.labelText = name;
+  }
+
+  /* 점 — 흰 테두리 + 진한 외곽선 + 색 */
+  for (const m of marks) {
+    c.beginPath(); c.arc(m.x, m.y, 6.2, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.96)'; c.fill();
+    c.beginPath(); c.arc(m.x, m.y, 4.4, 0, Math.PI * 2); c.fillStyle = m.col; c.fill();
+    c.lineWidth = 1.3; c.strokeStyle = '#3b3328'; c.stroke();
+  }
+  /* 닉네임 라벨 — 작은 둥근 이름표 (점 색 테두리) */
+  if (marks.length) {
+    c.font = '900 8.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    c.textBaseline = 'middle';
+    c.textAlign = 'left';
+    for (const m of marks) {
+      const r2 = m.label;
+      if (!r2) continue;
+      c.save();
+      c.fillStyle = 'rgba(253,250,240,.97)';
+      c.beginPath();
+      if (c.roundRect) c.roundRect(r2.x, r2.y, r2.w, r2.h, 7); else c.rect(r2.x, r2.y, r2.w, r2.h);
+      c.fill();
+      c.lineWidth = 1.4; c.strokeStyle = m.col; c.stroke();
+      c.fillStyle = '#3b3328';
+      c.fillText(m.labelText || m.nick, r2.x + 6, r2.y + r2.h / 2 + 0.5);
+      c.restore();
+    }
+  }
+  /* player marker — 내 위치 (흰 바탕 + 붉은 링 + 점) */
+  if (hasMe) {
+    c.beginPath(); c.arc(meX, meY, 6, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255,255,255,.92)'; c.fill();
+    c.lineWidth = 2; c.strokeStyle = '#c94a29'; c.stroke();
+    c.beginPath(); c.arc(meX, meY, 2.6, 0, Math.PI * 2); c.fillStyle = '#c94a29'; c.fill();
+  }
+  wmPeerMarks = marks.map(m => ({ id: m.id, nick: m.nick, x: +m.x.toFixed(1), y: +m.y.toFixed(1), col: m.col,
+    label: m.label ? { x: +m.label.x.toFixed(1), y: +m.label.y.toFixed(1), w: +m.label.w.toFixed(1), h: +m.label.h.toFixed(1), text: m.labelText || m.nick } : null }));
+  c.textAlign = 'left';
+  c.textBaseline = 'alphabetic';
 }
 
 /* ---------- leaderboard (v25.10 — 파트 × 스타일 16개 순위표) ---------- */
@@ -32606,9 +33145,9 @@ function drawShopChar(cv, it, emo) {
     try {
       const vm = (typeof VIP_PET_META !== 'undefined') ? VIP_PET_META[it.pet] : null;
       if (vm) {
-        /* v27.83 — 실사 이펙터(가로형)는 작아진 16/17칸에 맞춰 0.80 배율 · 기타는 커진 32칸 그대로 */
+        /* v27.85 — 실사 펫 6종 모두 실제 비율 그대로: 기타 32칸(높이) · HELIX 18.4칸 · Quad Cortex 11.2칸(폭) */
         const fx = vm.kind === 'fx';
-        petDraw(c, fx ? (W / 2 + 14) : (W / 2 + 16), H * 0.955, it.pet, 1.72 * 0.92 * (fx ? 0.80 : 1), performance.now() / 1000, 1, 0, 'left');
+        petDraw(c, fx ? (W / 2 + 14) : (W / 2 + 16), H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left');
       } else {
         petDraw(c, W / 2 + 16, H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left');
       }
@@ -34644,6 +35183,19 @@ function wireUi() {
   bindTap($('sitStand'), () => { if (player.sitting) standUp(); });
   /* v27.65 — 🔥 통나무 의자에 앉은 채로 마시멜로 굽기 */
   bindTap($('sitRoast'), () => { if (player.sitting && player.sit && player.sit.logSeat && typeof CAMP !== 'undefined') CAMP.startRoast(); });
+  /* v27.85 — 🥩 통나무 의자에 앉은 채로 소고기 구워먹기 (100리프 확인창) · 🔥 모닥불 메뉴 */
+  bindTap($('sitBeef'), () => { if (player.sitting && player.sit && player.sit.logSeat && typeof CAMP !== 'undefined') CAMP.askBeef(); });
+  bindTap($('campMallowBtn'), () => { if (typeof CAMP !== 'undefined') CAMP.pickMallow(); });
+  bindTap($('campBeefBtn'), () => { if (typeof CAMP !== 'undefined') CAMP.pickBeef(); });
+  bindTap($('campMenuClose'), () => { if (typeof CAMP !== 'undefined') CAMP.closeMenu(); });
+  bindTap($('beCancel'), () => { if (typeof CAMP !== 'undefined') CAMP.closeBeefAsk(); });
+  bindTap($('beBuy'), () => { if (typeof CAMP !== 'undefined') CAMP.confirmBeef(); });
+  (function () {
+    const ask = $('beefAsk');
+    if (ask) ask.addEventListener('click', e => { if (e.target === ask && typeof CAMP !== 'undefined') CAMP.closeBeefAsk(); });
+    const menu = $('campMenu');
+    if (menu) menu.addEventListener('click', e => { if (e.target === menu && typeof CAMP !== 'undefined') CAMP.closeMenu(); });
+  })();
   bindTap($('sheetClose'), closeModal);
   /* v27.58 — 🎸 피크 도감 */
   bindTap($('pickClose'), closeModal);
@@ -36485,6 +37037,7 @@ const ACCT_KEYS = [
   'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
   'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
   'pixelmusic.tori_vip_leaf_v1', /* v27.82 — 🌟 진짜토리 주인공 보너스 +100,000 리프 1회 가드 (배토리는 리프 제외) */
+  'pixelmusic.jojanda_vip_leaf_v1', /* v27.85 — 🌟 조잔다 주인공 보너스 +100,000 리프 1회 가드 (#16174 · 닉네임별 따로) */
 ];
 
 function acctHex(bytes) {
@@ -40844,10 +41397,19 @@ window.__pxw = {
     info: () => ({ fire: { x: CAMP.fire.x, y: CAMP.fire.y }, tent: CAMP.tent, spawn: CAMP.spawn, area: CAMP.area,
       logs: CAMP.logs.map(L => ({ id: L.id, cx: L.cx, hip: L.hip })),
       poles: CAMP.poles.map(p => ({ x: p.x, y: p.y })), bulbs: CAMP.bulbs.map(b => ({ x: b.x, y: b.y })),
-      roasting: CAMP.roasting, roastT: CAMP.roastT, roasts: CAMP.roasts, dur: CAMP.ROAST_DUR }),
+      roasting: CAMP.roasting, roastKind: CAMP.roastKind, roastT: CAMP.roastT, roasts: CAMP.roasts, dur: CAMP.ROAST_DUR,
+      beefs: CAMP.beefs, beefDur: CAMP.BEEF_DUR, beefPrice: CAMP.BEEF_PRICE, mallowPrice: CAMP.ROAST_PRICE,
+      remoteRoasts: CAMP.remoteRoasts.map(r => ({ id: r.id, nick: r.nick, kind: r.kind, age: Math.round(performance.now() - r.at) })) }),
     roast: () => CAMP.startRoast(),
     price: () => CAMP.ROAST_PRICE,
     finish: () => CAMP.finishRoast(),
+    /* v27.85 — 🥩 소고기 구워먹기 · 🔥 모닥불 메뉴 검수용 */
+    openMenu: () => CAMP.openMenu(), closeMenu: () => CAMP.closeMenu(), menuOpen: () => CAMP.menuOpen(),
+    pickMallow: () => CAMP.pickMallow(), pickBeef: () => CAMP.pickBeef(),
+    askBeef: () => CAMP.askBeef(), beefAskOpen: () => CAMP.beefAskOpen(), confirmBeef: () => CAMP.confirmBeef(),
+    closeBeefAsk: () => CAMP.closeBeefAsk(), startBeef: () => CAMP.startBeef(),
+    beefPrice: () => CAMP.BEEF_PRICE, beefToast: () => CAMP.BEEF_TOAST,
+    receive: (d) => CAMP.receive(d),
     near: (r) => CAMP.nearFire(player.x, player.y, r == null ? 96 : r),
     inArea: (wx, wy) => CAMP.inArea(wx == null ? player.x : wx, wy == null ? player.y : wy),
     prompt: () => { const n = nearestInteract(); return n ? (n.kind === 'obj' ? n.it.name : n.kind === 'seat' ? 'seat' : n.kind) : ''; },
@@ -40860,6 +41422,18 @@ window.__pxw = {
     key: () => CAMP_KEY,
     lit: () => (typeof NIGHT !== 'undefined' ? NIGHT.lit : 0),
     fires: () => (typeof NIGHT !== 'undefined' ? NIGHT.fires.slice() : []),
+  },
+  /* v27.85 — 🗺️ 지도·미니맵 다른 플레이어 위치 검수용 */
+  mapPlayers: {
+    peers: () => mapPlazaPeers().map(p => ({ id: p.id, nick: p.nick || '', x: +(+p.x).toFixed(1), y: +(+p.y).toFixed(1), scene: p.scene, col: mapPeerColor(p.id) })),
+    geom: () => WM_GEOM ? Object.assign({}, WM_GEOM) : null,
+    wm: () => ({ open: state.modal === 'worldmapModal', base: !!wmBase, marks: wmPeerMarks.map(m => JSON.parse(JSON.stringify(m))) }),
+    mini: () => miniPeerMarks.map(m => Object.assign({}, m)),
+    addPeer: (id, nick, x, y, scene) => { NetPlay.onPos({ id: id, nick: nick, scene: scene || 'plaza', x: x, y: y, dir: 'down', moving: 0, emo: 'neutral' }); return !!NetPlay.peers[id]; },
+    movePeer: (id, x, y) => { const p = NetPlay.peers[id]; if (!p) return false; p.x = x; p.y = y; p.tx = x; p.ty = y; return true; },
+    dropPeer: (id) => { delete NetPlay.peers[id]; return true; },
+    colors: () => MAP_PEER_COLS.slice(),
+    color: (id) => mapPeerColor(id),
   },
   seats: (sid) => ((SCENES[sid || state.scene].seats) || []).map(s => ({ tx: s.tx, ty: s.ty, back: !!s.back })),
   sit: (i) => { const S = sceneOf(); const s = (S.seats || [])[i | 0]; if (s) sitDown(s); return player.sitting; },
