@@ -1284,6 +1284,10 @@ canvas#game { touch-action: none; }
   font-size:7.5px;font-weight:800;padding:3px 1px;cursor:pointer;display:flex;flex-direction:column;
   align-items:center;gap:1px;line-height:1.1;touch-action:manipulation;}
 .mr-item .ic{font-size:15px;}
+/* v27.84 — 🌟 진짜토리·배토리·조잔다 전용 미니룸 실사 소품 버튼 (자동 보유 · 금색 테두리) */
+.mr-item.vip{border-color:#d9b25c;background:linear-gradient(180deg,#fffaf0,#f8ecd0);color:#6b4a1c;}
+.mr-item.vip .ic{filter:drop-shadow(0 1px 0 rgba(160,110,20,.25));}
+.mr-item.vip.sel{background:var(--yellow);border-color:var(--brown);color:var(--brown);}
 .mr-item.sel{background:var(--yellow);border-color:var(--brown);color:var(--brown);}
 #mrMotto{width:100%;background:#fdfaf0;border:2px solid var(--brown3);border-radius:8px;color:var(--brown);
   font:inherit;font-size:11px;padding:6px 8px;outline:none;}
@@ -11304,7 +11308,10 @@ function charLook() {
    · petDraw 가 사진 원본 비율(naturalWidth/naturalHeight) 그대로 그려
      기울거나 찌그러지지 않는다 — 기타는 세로형, Quad Cortex/HELIX 는 가로형.
    ============================================================ */
-const VIP_NICKS = ['진짜토리', '배토리'];
+/* v27.84 — 다롱 님 #16062 "동일하게 조잔다 계정에도 넣어줘!" — 조잔다도 배토리와 똑같이
+   실사 펫 6종 · 흰색 피크 후두두 · 미니룸 실사 소품 6종을 자동 보유한다.
+   (+100,000 리프 보너스는 진짜토리 전용 그대로 — maybeGiftVipToriRiff 가 따로 확인한다) */
+const VIP_NICKS = ['진짜토리', '배토리', '조잔다'];
 function isVipTori() {
   try { return (typeof state !== 'undefined') && VIP_NICKS.indexOf(String(state.name || '').trim()) >= 0; } catch (e) { return false; }
 }
@@ -27198,6 +27205,87 @@ const MR_ITEMS = [
 const MR_ITEM_BY_ID = {};
 MR_ITEMS.forEach(i => MR_ITEM_BY_ID[i.id] = i);
 
+/* ============================================================
+   v27.84 — 🌟 진짜토리 · 배토리 · 조잔다 전용 미니룸 실사 소품 6종
+   ------------------------------------------------------------
+   다롱 님 요청(#16050 "진짜토리 배토리 계정 미니룸에 넣을 수 있게 만들어줘!" ·
+   #16062 "동일하게 조잔다 계정에도 넣어줘!") — VIP_NICKS 에게만 미니룸
+   [가구 · 소품] 목록에 실사 기타 4종·이펙터 2종이 자동 보유로 보인다.
+   · 사진은 v27.78~80 HID_GUITAR · HID_FX 실사 WebP 6종을 그대로 쓴다
+     (PRS_PHOTO · STRAT_PHOTO · TELE_PHOTO · TOKAI_PHOTO · QUAD_PHOTO · HELIX_PHOTO).
+   · 크기(칸, 1칸 = MR_S 57px): 기타는 높이 2.2칸(약 125px) 세로형, 이펙터는
+     가로 1.4칸(약 80px) 가로형. 폭/높이는 사진 원본 비율(w/h)에서 계산하므로
+     mrItemSize · 선택 테두리 · 끌기 · drawImage 모두 원본 비율 왜곡 0%.
+   · DECO_MAP · MR_ITEM_BY_ID 에는 항상 등록해 방문객 화면에서도 서버
+     town_minirooms.items 를 그대로 그릴 수 있게 하고, 목록(MR_ITEMS) · 보유
+     (Leaf 'item') · 저장(roomRow)은 VIP 닉네임에게만 연다(일반 유저 미노출).
+   ============================================================ */
+const VIP_ROOM_META = [
+  { id: 'vr_prs',   vkey: 'vprs',   kind: 'guitar', ic: '🎸', short: 'PRS 홀콤',     name: 'PRS SE Mark Holcomb Signature' },
+  { id: 'vr_strat', vkey: 'vstrat', kind: 'guitar', ic: '🎸', short: 'USA 스트랫',   name: 'Fender USA Stratocaster Deluxe' },
+  { id: 'vr_tele',  vkey: 'vtele',  kind: 'guitar', ic: '🎸', short: '텔레 씬라인',  name: 'Fender Japan Telecaster Thinline' },
+  { id: 'vr_tokai', vkey: 'vtokai', kind: 'guitar', ic: '🎸', short: '토카이 레스폴', name: 'Tokai Love Rock Les Paul' },
+  { id: 'vr_quad',  vkey: 'vquad',  kind: 'fx',     ic: '🎛️', short: 'Quad Cortex', name: 'Neural DSP Quad Cortex' },
+  { id: 'vr_helix', vkey: 'vhelix', kind: 'fx',     ic: '🎛️', short: 'HELIX',       name: 'Line 6 HELIX' },
+];
+const VIP_ROOM_BY_ID = {};
+VIP_ROOM_META.forEach(d => { VIP_ROOM_BY_ID[d.id] = d; });
+/* 칸(타일) 단위 크기 — 기타는 세로(높이 2.2칸 ≒ 125px), 이펙터는 가로 1.4칸 ≒ 80px */
+const VIP_ROOM_TILE = { guitarH: 2.2, fxW: 1.4 };
+/* 사진 실제 픽셀 크기(v27.79/80 검증값) 대비 타일 폭·높이 — 비율 그대로 */
+function vipRoomTileSize(d) {
+  const m = VIP_PET_META[d.vkey];
+  const r = m ? (m.w / m.h) : 0;
+  if (!r) return { w: 1, h: 1 };
+  if (d.kind === 'guitar') { const h = VIP_ROOM_TILE.guitarH; return { w: h * r, h: h }; }
+  const w = VIP_ROOM_TILE.fxW; return { w: w, h: w / r };
+}
+/* 실사 사진 캐시 — 처음 그릴 때 디코드하고, 로드되면 방을 다시 그린다 */
+const VIP_ROOM_IMG = {};
+function vipRoomImage(vkey) {
+  let im = VIP_ROOM_IMG[vkey];
+  if (!im) {
+    const m = VIP_PET_META[vkey];
+    if (!m) return null;
+    try {
+      im = new Image();
+      im.decoding = 'async';
+      im.onload = () => { try { if (typeof MiniRoom !== 'undefined' && MiniRoom.open_ && typeof MiniRoom.draw === 'function') MiniRoom.draw(); } catch (e) { } };
+      im.src = m.img;
+      VIP_ROOM_IMG[vkey] = im;
+    } catch (e) { return null; }
+  }
+  return im;
+}
+function vipRoomDeco(d) {
+  const sz = vipRoomTileSize(d);
+  return {
+    id: d.id, name: d.name, ic: d.ic, w: sz.w, h: sz.h, vipOnly: 1, vipRoom: 1,
+    draw: (c, x, y, dw, dh) => {
+      const im = vipRoomImage(d.vkey);
+      if (!im) return;
+      const W = dw || sz.w * 16, H = dh || sz.h * 16;
+      c.save();
+      try {
+        /* 실사 사진은 픽셀 확대가 아니라 매끄럽게 — 이 방 그리기에서만 켜고 되돌린다 */
+        c.imageSmoothingEnabled = true;
+        c.imageSmoothingQuality = 'high';
+        if (im.complete && im.naturalWidth) c.drawImage(im, x || 0, y || 0, W, H);
+      } catch (e) { }
+      c.restore();
+    },
+  };
+}
+/* 렌더·검증(norm)은 누구에게나 — 방문객이 VIP 방의 items 를 그대로 그릴 수 있게 */
+VIP_ROOM_META.forEach(d => { MR_ITEM_BY_ID[d.id] = { id: d.id, name: d.name, short: d.short, ic: d.ic, vipOnly: 1 }; });
+/* VIP 닉네임이면 보유 소품(Leaf 'item')으로 올려 둔다 — 자동 보유(지급) */
+function vipRoomGrant() {
+  if (!isVipTori()) return;
+  try {
+    if (typeof Leaf !== 'undefined' && Leaf && Leaf.grant) VIP_ROOM_META.forEach(d => Leaf.grant('item', d.id));
+  } catch (e) { }
+}
+
 function mrItemSize(id) {
   const def = (typeof DECO_MAP !== 'undefined') ? DECO_MAP[id] : null;
   const w = def ? def.w : 1, h = def ? def.h : 1;
@@ -27257,6 +27345,13 @@ const MiniRoom = {
     }
     if (!MR_THEMES.some(t => t.id === d.theme)) d.theme = 'cream';
     d.items = d.items.filter(it => MR_ITEM_BY_ID[it.id]);
+    /* v27.84 — 🌟 미니룸 실사 소품(vr_*)은 VIP 닉네임 전용. 일반 유저 저장본에 섞여 있으면
+       무시한다(닉네임이 아직 비어 있는 페이지 시작 때는 건드리지 않는다). */
+    if (!isVipTori() && String((typeof state !== 'undefined' && state.name) || '').trim()) {
+      const before = d.items.length;
+      d.items = d.items.filter(it => !VIP_ROOM_BY_ID[it.id]);
+      if (d.items.length !== before) { try { localStorage.setItem(MR_KEY, JSON.stringify(d)); } catch (e) { } }
+    }
     /* v27.50 — 뽑기 소품이 1.5칸으로 커지면서 예전에 방 가장자리에 놓아 둔 칸이
        밖으로 넘칠 수 있어, 불러올 때 한 번 안쪽으로 당겨 둔다 */
     try {
@@ -27356,6 +27451,15 @@ const MiniRoom = {
     if (performance.now() - (this.closedAt || 0) < 450) return;
     try { if (typeof Claw !== 'undefined') Claw.syncDolls(); } catch (e) { }
     this.load();
+    /* v27.84 — 🌟 미니룸 실사 소품(vr_*)은 VIP 닉네임 전용 — 페이지 시작 때 닉네임이
+       비어 있어 못 걸러 둔 일반 유저 저장본을 방을 열 때 한 번 더 정리한다 */
+    try {
+      if (!isVipTori() && typeof VIP_ROOM_BY_ID !== 'undefined' && this.data && Array.isArray(this.data.items)) {
+        const b4 = this.data.items.length;
+        this.data.items = this.data.items.filter(it => !VIP_ROOM_BY_ID[it.id]);
+        if (this.data.items.length !== b4) { try { localStorage.setItem(MR_KEY, JSON.stringify(this.data)); } catch (e) { } }
+      }
+    } catch (e) { }
     this.ready = true;
     /* v27.12 — openModal() 은 지금 열려 있는 창을 먼저 닫고, 그게 미니룸이면
        leaveRoom() 으로 mode='mine'·visitData=null·open_=false 로 되돌린다.
@@ -27548,15 +27652,23 @@ const MiniRoom = {
     const box = document.getElementById('mrItems');
     if (!box) return;
     box.innerHTML = '';
-    MR_ITEMS.forEach(it => {
+    /* v27.84 — 🌟 진짜토리·배토리·조잔다에게만 미니룸 실사 소품 6종을 자동 보유로 보여 준다 */
+    const vip = (typeof isVipTori === 'function') ? isVipTori() : false;
+    if (vip) {
+      try { vipRoomGrant(); } catch (e) { }
+      VIP_ROOM_META.forEach(d => { try { vipRoomImage(d.vkey); } catch (e) { } });
+    }
+    const list = vip ? MR_ITEMS.concat(VIP_ROOM_META.map(d => ({ id: d.id, name: d.name, short: d.short, ic: d.ic, vipOnly: 1 }))) : MR_ITEMS;
+    list.forEach(it => {
       const b = document.createElement('button');
-      b.className = 'mr-item' + (this.chip === it.id ? ' sel' : '');
+      b.className = 'mr-item' + (this.chip === it.id ? ' sel' : '') + (it.vipOnly ? ' vip' : '');
       b.type = 'button';
       b.dataset.item = it.id;
-      const price = (typeof LEAF_ITEMS !== 'undefined') ? (LEAF_ITEMS[it.id] || 0) : 0;
-      const owned = !price || Leaf.has('item', it.id);
+      if (it.vipOnly) { b.dataset.name = it.name; b.title = it.name; }
+      const price = it.vipOnly ? 0 : ((typeof LEAF_ITEMS !== 'undefined') ? (LEAF_ITEMS[it.id] || 0) : 0);
+      const owned = it.vipOnly ? true : (!price || Leaf.has('item', it.id));
       if (!owned) b.classList.add('lock');
-      b.innerHTML = '<span class="ic">' + it.ic + '</span>' + it.name +
+      b.innerHTML = '<span class="ic">' + it.ic + '</span>' + (it.short || it.name) +
         (owned ? '' : '<i class="mr-price">🎵 ' + price + '</i>');
       bindTap(b, () => {
         if (this.mode !== 'mine') return;
@@ -28368,7 +28480,8 @@ const MiniRoomNet = {
       nick: me || this.myNick(),
       theme: (m && m.theme) || 'cream',
       motto: String((m && m.motto) || '').slice(0, 40),
-      items: ((m && m.items) || []).slice(0, 60),
+      /* v27.84 — 🌟 미니룸 실사 소품(vr_*)은 VIP 닉네임만 서버에 올린다 (일반 유저 저장 차단) */
+      items: ((m && m.items) || []).filter(it => !VIP_ROOM_BY_ID[it.id] || isVipTori()).slice(0, 60),
       avatar: av,
       house_style: (typeof House !== 'undefined') ? House.load() : 'cream',
       updated_at: new Date().toISOString(),
@@ -31427,6 +31540,8 @@ const DECO_ITEMS = [
 ];
 const DECO_MAP = {};
 DECO_ITEMS.forEach(d => DECO_MAP[d.id] = d);
+/* v27.84 — 🌟 진짜토리·배토리·조잔다 전용 미니룸 실사 소품 6종 (미니룸 캔버스 전용 def) */
+VIP_ROOM_META.forEach(d => { DECO_MAP[d.id] = vipRoomDeco(d); });
 const DEFAULT_DECO = [
   { id: 'rug', tx: 9, ty: 13 }, { id: 'sofa', tx: 12, ty: 9 },
   { id: 'guitar', tx: 5, ty: 9 }, { id: 'plant', tx: 19, ty: 18 },
@@ -31583,6 +31698,8 @@ function enterWorld() {
   }
   /* v27.82 — 🌟 진짜토리·배토리 전용 실사 펫 6종 — 입장 직후 지급·기본 장착을 맞춘다 */
   try { Shop.ensureVip(); } catch (e) { }
+  /* v27.84 — 🌟 진짜토리·배토리·조잔다 — 미니룸 실사 소품 6종 자동 보유(지급) */
+  try { if (typeof vipRoomGrant === 'function') vipRoomGrant(); } catch (e) { }
   /* v27.21 — 블루 외관을 확인창 없이 사며 쓴 300 리프를 한 번만 복구 (외관은 유지) */
   if (maybeRefundBlueHouse()) {
     toast('🏠 블루 외관 실수 구매분 300리프가 복구됐어요', 4200);
