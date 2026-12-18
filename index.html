@@ -1319,7 +1319,9 @@ canvas#game { touch-action: none; }
 @media (max-width:760px){
   .mr-body{grid-template-columns:1fr;padding:8px 9px 11px;gap:8px;}
   .mr-frame{max-height:38vh;display:flex;justify-content:center;background:#e8dcc0;}
-  #mrCanvas{height:38vh;width:auto;max-width:100%;}
+  /* v27.83 — height:38vh + max-width:100% 가 겹치면 캔버스가 비율을 잃고 세로로 늘어나
+     실사 사진(기타)이 가로로 찌부돼 보였다. 높이 한도 안에 드는 폭을 골라 비율(560:440)을 지킨다. */
+  #mrCanvas{width:min(100%, calc((38vh - 8px) * 1.272727));height:auto;}
   .mr-items{grid-template-columns:repeat(6,1fr);max-height:116px;}
   .mr-book{max-height:96px;}
 }
@@ -2606,6 +2608,80 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   padding:8px 11px;cursor:pointer;box-shadow:0 2px 0 rgba(59,51,40,.22);touch-action:manipulation;white-space:nowrap;}
 .gd-grow .gd-ask .gd-ano{background:var(--cream2);border-color:var(--brown);color:var(--brown);}
 .gd-grow .gd-ask .gd-ago.off{opacity:.55;}
+/* ---- v27.83 🌱 화분 바둑판(4열) · 🌿 전체 수확 버튼 · 씨앗 바둑판(2열) ----
+   다롱 님: "아 그리고 작물도 바둑판처럼 해주고 한번에 수확하는 버튼 만들어줘!" */
+.gd-pots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+.gd-pot{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;
+  background:linear-gradient(180deg,#fdf8ea,#f5e8cf);border:2px solid var(--brown3);border-radius:11px;
+  padding:13px 3px 6px;font:inherit;color:var(--brown);cursor:pointer;touch-action:manipulation;
+  box-shadow:0 2px 0 rgba(59,51,40,.14);text-align:center;}
+.gd-pot:active{transform:translateY(2px);box-shadow:none;}
+.gd-pot.sel{border-color:#c98a2e;box-shadow:0 0 0 2px rgba(255,196,90,.6),0 2px 0 rgba(59,51,40,.14);}
+.gd-pot.empty{border-style:dashed;border-color:#c9a97a;background:linear-gradient(180deg,#fbf5e4,#f1e4c8);}
+.gd-pot.empty.sel{border-color:#c98a2e;box-shadow:0 0 0 2px rgba(255,196,90,.6),0 2px 0 rgba(59,51,40,.14);}
+.gd-pot.grow{border-color:#7aa95c;}
+.gd-pot.ready{border-color:#c98a2e;background:linear-gradient(180deg,#fff8dc,#ffe9a8);
+  animation:gdReadyGlow 1.3s ease-in-out infinite;}
+@keyframes gdReadyGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,90,0),0 2px 0 rgba(59,51,40,.14);}
+  50%{box-shadow:0 0 0 4px rgba(255,200,90,.5),0 2px 0 rgba(59,51,40,.14);}}
+.gd-pot .gd-pn{position:absolute;left:4px;top:3px;font-size:7.5px;font-weight:900;color:var(--brown3);line-height:1.2;}
+.gd-pot .gd-pic{font-size:21px;line-height:1;height:24px;display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Color Emoji','Apple Color Emoji',sans-serif;}
+.gd-pot.empty .gd-pic{font-size:15px;color:#b08a5a;font-weight:900;}
+.gd-pot .gd-pnm{font-size:9.5px;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:100%;letter-spacing:-.2px;}
+.gd-pot .gd-pst{font-size:8px;font-weight:900;color:var(--brown2);line-height:1.25;word-break:keep-all;}
+.gd-pot.grow .gd-pst{color:#3c6f36;}
+.gd-pot.ready .gd-pst{color:#a3620c;}
+.gd-pot.empty .gd-pst{color:#2f7a46;}
+.gd-pot .gd-pbar{width:100%;height:6px;border-radius:999px;background:#e6dbc2;border:1.5px solid var(--brown3);
+  overflow:hidden;margin-top:2px;}
+.gd-pot .gd-pbar i{display:block;height:100%;background:linear-gradient(90deg,#8fd06a,#57a94a);
+  transition:width .3s linear;}
+.gd-pot.ready .gd-pbar i{background:linear-gradient(90deg,#ffd75e,#f0a83c);}
+.gd-sec{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:900;color:var(--brown2);
+  letter-spacing:.02em;margin-top:3px;}
+.gd-sec b{color:var(--brown);font-size:11px;}
+.gd-sec .gd-sec-r{margin-left:auto;font-size:9px;font-weight:800;color:var(--brown3);white-space:nowrap;}
+.gd-seeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.gd-seed{flex-direction:column;align-items:center;gap:3px;text-align:center;padding:8px 5px 7px;min-width:0;}
+.gd-seed .gd-ic{font-size:24px;}
+.gd-seed .gd-tx{flex:0 0 auto;width:100%;gap:1px;align-items:center;}
+.gd-seed .gd-tx b{font-size:11px;line-height:1.2;}
+.gd-seed .gd-tx small{font-size:8.5px;line-height:1.3;}
+.gd-seed .gd-cost{font-size:9.5px;background:#fff6e2;border:1.5px solid #d8c39a;border-radius:999px;padding:2px 7px;}
+.gd-seed.gold{grid-column:1/-1;flex-direction:row;align-items:center;text-align:left;gap:8px;padding:8px 10px;}
+.gd-seed.gold .gd-ic{font-size:25px;}
+.gd-seed.gold .gd-tx{flex:1;min-width:0;align-items:flex-start;}
+.gd-seed.gold .gd-cost{background:#fff0b8;border-color:#c79a2e;}
+.gd-seed.poor{opacity:.55;}
+.gd-detail{display:flex;flex-direction:column;gap:6px;}
+/* v27.83 — 씨앗 탭 확인 카드: [한 곳만 심기] / [빈 화분 전체 심기 (N칸)] */
+.gd-pick{display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#eaf7e2,#d9eecb);
+  border:2px solid #7aa95c;border-radius:12px;padding:8px 9px;box-shadow:0 2px 0 rgba(40,90,46,.16);}
+.gd-pick .gd-pk-h{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#245a2e;line-height:1.2;}
+.gd-pick .gd-pk-h .gd-ic{font-size:20px;}
+.gd-pick .gd-pk-h .gd-pk-s{margin-left:auto;font-size:9px;font-weight:800;color:#3c6f36;white-space:nowrap;}
+.gd-pick .gd-pk-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.gd-pick .gd-pk-b .gd-pk-btn:only-child{grid-column:1/-1;}
+.gd-pick .gd-pk-btn{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;
+  background:linear-gradient(180deg,#ffe6a8,#f0b552);border:2px solid #a8792f;border-radius:11px;
+  color:#4a2f12;font:inherit;font-size:10.5px;font-weight:900;padding:8px 5px;line-height:1.22;
+  word-break:keep-all;cursor:pointer;box-shadow:0 2px 0 rgba(59,51,40,.22);touch-action:manipulation;}
+.gd-pick .gd-pk-btn b{font-size:11.5px;}
+.gd-pick .gd-pk-btn.all{background:linear-gradient(180deg,#c8f1a8,#8cd46a);border-color:#4a8a3c;color:#143d1a;}
+.gd-pick .gd-pk-btn:active{transform:translateY(2px);box-shadow:none;}
+.gd-pick .gd-pk-btn.off{opacity:.55;}
+.gd-pick .gd-pk-f{font-size:9px;font-weight:800;color:#35603a;line-height:1.4;text-align:center;word-break:keep-all;}
+.gd-pick .gd-pk-x{align-self:center;background:var(--cream2);border:2px solid var(--brown);border-radius:999px;
+  color:var(--brown);font:inherit;font-size:10px;font-weight:900;padding:6px 16px;cursor:pointer;
+  box-shadow:0 2px 0 rgba(59,51,40,.22);touch-action:manipulation;}
+.gd-pick .gd-pk-x:active{transform:translateY(2px);box-shadow:none;}
+/* v27.83 — 수확 확인 카드 (#16005): 심기 확인 카드와 같은 모양, 따뜻한 금색 */
+.gd-pick.harvest{background:linear-gradient(180deg,#fff6d8,#ffe7ae);border-color:#b98a3c;box-shadow:0 2px 0 rgba(120,84,30,.16);}
+.gd-pick.harvest .gd-pk-h{color:#7a4c10;}
+.gd-pick.harvest .gd-pk-h .gd-pk-s{color:#8a5f22;}
+.gd-pick.harvest .gd-pk-f{color:#7a5a2a;}
 
 /* ---- 5) v27.38 ☕ 토리 카페 · 커피(거대·미니) · 초콜릿(물체 변신) 버프 ---- */
 .cf-card{width:min(430px,100%);}
@@ -11236,12 +11312,16 @@ function isVipTori() {
    w/h 는 임베드 사진의 실제 픽셀 크기(v27.79/80 검증값) — 표시 비율은
    이미지가 로드된 뒤 naturalWidth/naturalHeight 로 다시 잡는다. */
 const VIP_PET_META = {
-  vprs:   { item: 'v_prs',   name: 'PRS SE Mark Holcomb Signature',   ic: '🎸', kind: 'guitar', dot: 24, w: 169, h: 510, get img() { return PRS_PHOTO; } },
-  vstrat: { item: 'v_strat', name: 'Fender USA Stratocaster Deluxe',  ic: '🎸', kind: 'guitar', dot: 24, w: 172, h: 520, get img() { return STRAT_PHOTO; } },
-  vtele:  { item: 'v_tele',  name: 'Fender Japan Telecaster Thinline', ic: '🎸', kind: 'guitar', dot: 24, w: 173, h: 520, get img() { return TELE_PHOTO; } },
-  vtokai: { item: 'v_tokai', name: 'Tokai Love Rock Les Paul',         ic: '🎸', kind: 'guitar', dot: 24, w: 181, h: 520, get img() { return TOKAI_PHOTO; } },
-  vquad:  { item: 'v_quad',  name: 'Neural DSP Quad Cortex',           ic: '🎛️', kind: 'fx',     dot: 27, w: 439, h: 299, get img() { return QUAD_PHOTO; } },
-  vhelix: { item: 'v_helix', name: 'Line 6 HELIX',                     ic: '🎛️', kind: 'fx',     dot: 29, w: 751, h: 400, get img() { return HELIX_PHOTO; } },
+  /* v27.83 — 다롱 님(#15966 "기타가 뭔가 찌부된 느낌인데" · #15985 "그 이펙터 크기 작게 기타는 좀더 크게!")
+     기타는 24 → 32칸(마을 화면 높이 58px → 78px · 폭 26~27px)으로 키우고,
+     이펙터는 27/29 → 16/17칸(가로 66/71px → 39/41px)으로 줄인다.
+     비율은 m.w/m.h 가 아니라 로드된 사진의 naturalWidth/naturalHeight 로 그대로 쓴다. */
+  vprs:   { item: 'v_prs',   name: 'PRS SE Mark Holcomb Signature',   ic: '🎸', kind: 'guitar', dot: 32, w: 169, h: 510, get img() { return PRS_PHOTO; } },
+  vstrat: { item: 'v_strat', name: 'Fender USA Stratocaster Deluxe',  ic: '🎸', kind: 'guitar', dot: 32, w: 172, h: 520, get img() { return STRAT_PHOTO; } },
+  vtele:  { item: 'v_tele',  name: 'Fender Japan Telecaster Thinline', ic: '🎸', kind: 'guitar', dot: 32, w: 173, h: 520, get img() { return TELE_PHOTO; } },
+  vtokai: { item: 'v_tokai', name: 'Tokai Love Rock Les Paul',         ic: '🎸', kind: 'guitar', dot: 32, w: 181, h: 520, get img() { return TOKAI_PHOTO; } },
+  vquad:  { item: 'v_quad',  name: 'Neural DSP Quad Cortex',           ic: '🎛️', kind: 'fx',     dot: 16, w: 439, h: 299, get img() { return QUAD_PHOTO; } },
+  vhelix: { item: 'v_helix', name: 'Line 6 HELIX',                     ic: '🎛️', kind: 'fx',     dot: 17, w: 751, h: 400, get img() { return HELIX_PHOTO; } },
 };
 function petKeyOk(k) {
   if (!k || typeof k !== 'string') return false;
@@ -11385,6 +11465,12 @@ const SHOP_ITEMS = {
     id: 'fx_pick', cat: 'effect', name: '피크 후두두', price: 10000, ic: '🎸', fx: 'pick',   /* v27.68 — 다롱 님 #14857 '피크 후두두를 10000리프로!' */
     desc: '알록달록 피크가 발밑에 후두두',
   },
+  /* v27.83 — 🤍 흰색 피크 후두두 (다롱 님 #16018 · 진짜토리·배토리 전용 · 자동 보유 · 일반 상점 미노출)
+     기존 피크 후두두와 같은 0.49배 미니 피크 · 흩날림/낙하/튕김 물리 그대로, 색만 순백(#FFFFFF)+밝은 회색 테두리. */
+  fx_pick_white: {
+    id: 'fx_pick_white', cat: 'effect', vipOnly: true, name: '흰색 피크 후두두', price: 0, ic: '🤍', fx: 'wpick',
+    desc: '새하얀 피크만 후두두 · 주인공 전용',
+  },
 };
 /* v27.30 — 잡화점 첫 화면의 네 가게 (게임방 선택창 느낌) */
 const SHOP_CATS = [
@@ -11527,6 +11613,8 @@ const Shop = {
   buy(id) {
     const it = SHOP_ITEMS[id];
     if (!it || it.hide) return { ok: false, msg: '없는 상품이에요' };
+    /* v27.83 — 주인공 전용(vipOnly) 상품은 진짜토리·배토리만 (일반 닉네임은 0리프 구매도 막는다) */
+    if (it.vipOnly && !isVipTori()) return { ok: false, msg: '주인공 전용 상품이에요' };
     if (this.has(id)) return { ok: false, msg: '이미 가지고 있어요' };
     if (state.riff < it.price) return { ok: false, msg: '리프가 부족해요 (필요 ' + it.price.toLocaleString('ko-KR') + ' 리프)' };
     addRiff(-it.price, true);
@@ -12377,6 +12465,8 @@ function rideThumb(key, px) {
    v27.72 — 다롱 님 #15118 '아 그리고 피크 이펙트 지금보다 더 작게 해줘!' → 피크만 0.70 → 0.49 (음표는 0.70 그대로) */
 const TRAIL_FX = {
   pick:    { ic: '🎸', gap: 0.085, gapRide: 0.058, idle: 0, size: 0.49 },
+  /* v27.83 — 🤍 흰색 피크 후두두: 피크 후두두와 같은 0.49배 미니 사이즈 · 같은 흩날림 간격 */
+  wpick:   { ic: '🤍', gap: 0.085, gapRide: 0.058, idle: 0, size: 0.49 },
   note:    { ic: '🎵', gap: 0.130, gapRide: 0.100, idle: 0, size: 0.70 },
   star:    { ic: '✨', gap: 0.080, gapRide: 0.060, idle: 1.25 },
   petal:   { ic: '🌸', gap: 0.120, gapRide: 0.090, idle: 1.70 },
@@ -12404,6 +12494,10 @@ const TRAIL_PICK_COLS = [
   { o: '#8d826e', l: '#ffffff', f: '#fff7e0', d: '#e9dcbd' },   /* 크림·흰색 */
   { o: '#274f70', l: '#d6f0ff', f: '#7fd0ff', d: '#4fa8dd' },   /* 하늘 */
   { o: '#7a3355', l: '#ffd6e8', f: '#ff9ecb', d: '#e06aa0' },   /* 핑크 */
+];
+/* v27.83 — 🤍 흰색 피크 후두두: 피크 모양(TRAIL_PICK_ART) 그대로, 색만 순백(#FFFFFF)+밝은 회색 테두리 */
+const TRAIL_WHITE_PICK_COLS = [
+  { o: '#b9c1cc', l: '#ffffff', f: '#ffffff', d: '#eceff3' },
 ];
 const TRAIL_NOTE_ART = [
   '...oooo',
@@ -12477,6 +12571,7 @@ function trailSprite(kind, v, v2) {
   if (TRAIL_SPR[k]) return TRAIL_SPR[k];
   let rows, cols;
   if (kind === 'pick') { rows = TRAIL_PICK_ART; cols = TRAIL_PICK_COLS[((v % 7) + 7) % 7]; }
+  else if (kind === 'wpick') { rows = TRAIL_PICK_ART; cols = TRAIL_WHITE_PICK_COLS[0]; }
   else if (kind === 'note') { rows = TRAIL_NOTE_ART; cols = TRAIL_NOTE_COLS[((v % 5) + 5) % 5]; }
   else if (kind === 'star') { rows = (v2 ? TRAIL_STAR_ART2 : TRAIL_STAR_ART); cols = TRAIL_STAR_COLS[((v % 3) + 3) % 3]; }
   else if (kind === 'petal') { rows = TRAIL_PETAL_ART; cols = TRAIL_PETAL_COLS[((v % 2) + 2) % 2]; }
@@ -12501,6 +12596,8 @@ function trailSprite(kind, v, v2) {
 /* 미리보기용 — 발밑 둘레에 흩뿌린 모습 [dx, dy, 색idx, 모양idx, 크기, 기울기] */
 const TRAIL_DEMO = {
   pick: [[-22, 3, 0, 0, 1.3, 0.5], [-11, 8, 1, 0, 1.3, -0.4], [0, 2, 2, 0, 1.3, 0.2], [11, 9, 3, 0, 1.3, 0.9], [22, 4, 4, 0, 1.3, -0.6], [-15, -4, 5, 0, 1.1, 0.1], [7, -5, 6, 0, 1.1, -0.3]],
+  /* v27.83 — 🤍 흰색 피크 후두두 미리보기 (같은 배치, 모두 흰 피크) */
+  wpick: [[-22, 3, 0, 0, 1.3, 0.5], [-11, 8, 1, 0, 1.3, -0.4], [0, 2, 2, 0, 1.3, 0.2], [11, 9, 3, 0, 1.3, 0.9], [22, 4, 4, 0, 1.3, -0.6], [-15, -4, 5, 0, 1.1, 0.1], [7, -5, 6, 0, 1.1, -0.3]],
   note: [[-16, -2, 0, 0, 1.3, 0], [0, -12, 1, 0, 1.3, 0.15], [15, -6, 2, 0, 1.3, -0.15], [-8, -24, 3, 0, 1.15, 0.2], [9, -26, 4, 0, 1.15, -0.2]],
   star: [[-18, -8, 0, 0, 1.15, 0], [14, -15, 1, 1, 1.1, 0], [-5, -24, 2, 0, 1.2, 0], [20, -3, 0, 1, 1.0, 0], [-25, -2, 1, 0, 1.0, 0], [3, -32, 2, 1, 1.0, 0]],
   petal: [[-20, -10, 0, 0, 1.5, 1.3], [-6, -20, 1, 0, 1.5, 0.4], [9, -7, 0, 0, 1.5, -0.8], [22, -17, 1, 0, 1.5, 2.0], [-26, -24, 0, 0, 1.35, -1.6], [16, -27, 1, 0, 1.5, 2.6]],
@@ -12550,7 +12647,7 @@ const Trail = {
   _push(p) { this.parts.push(p); if (this.parts.length > TRAIL_MAX) this.parts.splice(0, this.parts.length - TRAIL_MAX); },
 
   _spawn(k, x, y, dir, z, riding) {
-    if (k === 'pick') this._emitPick(x, y, dir, z, riding);
+    if (k === 'pick' || k === 'wpick') this._emitPick(x, y, dir, z, riding, k);
     else if (k === 'note') this._emitNote(x, y, dir, z, riding);
     else if (k === 'star') this._emitStar(x, y, dir, z, riding);
     else if (k === 'petal') this._emitPetal(x, y, dir, z, riding);
@@ -12560,19 +12657,24 @@ const Trail = {
     if (k === 'star' || k === 'petal' || k === 'rainbow') this._spawn(k, x, y + 1, 'down', 0, false);
   },
 
-  /* 🎸 피크 후두두 — 발밑/뒤로 알록달록 피크가 떨어져 바닥에 살짝 튕긴 뒤 서서히 사라진다 */
-  _emitPick(x, y, dir, z, riding) {
+  /* 🎸 피크 후두두 — 발밑/뒤로 알록달록 피크가 떨어져 바닥에 살짝 튕긴 뒤 서서히 사라진다
+     v27.83 — kind 'wpick' 이면 같은 물리·크기로 🤍 흰색 피크만 후두두 떨어진다 */
+  _emitPick(x, y, dir, z, riding, kind) {
+    kind = (kind === 'wpick') ? 'wpick' : 'pick';
     const b = trailBack(dir);
     const lat = (Math.random() - 0.5) * 20;
     const back = 3 + Math.random() * (riding ? 16 : 11);
     const px_ = x + b[0] * back + (b[1] ? lat : lat * 0.35);
     const py_ = y + b[1] * back + (b[0] ? lat * 0.35 : 0) + 2;
-    let ci = Math.floor(Math.random() * TRAIL_PICK_COLS.length);
-    if (ci === this._lastPick) ci = (ci + 1 + Math.floor(Math.random() * (TRAIL_PICK_COLS.length - 1))) % TRAIL_PICK_COLS.length;
-    this._lastPick = ci;
+    let ci = 0;
+    if (kind === 'pick') {
+      ci = Math.floor(Math.random() * TRAIL_PICK_COLS.length);
+      if (ci === this._lastPick) ci = (ci + 1 + Math.floor(Math.random() * (TRAIL_PICK_COLS.length - 1))) % TRAIL_PICK_COLS.length;
+      this._lastPick = ci;
+    }
     const life = 1.25 + Math.random() * 0.55;
     this._push({
-      k: 'pick', v: ci, v2: 0,
+      k: kind, v: ci, v2: 0,
       x: px_, y: py_, h: 2 + Math.random() * (6 + Math.min(18, (z || 0) * 0.4)),
       vx: b[0] * (8 + Math.random() * 18) + (Math.random() - 0.5) * 18,
       vy: b[1] * (8 + Math.random() * 18) + (Math.random() - 0.5) * 18,
@@ -12745,14 +12847,14 @@ const Trail = {
   drawGround(c) {
     if (!this.parts.length) return;
     c.save(); c.imageSmoothingEnabled = false;
-    for (const p of this.parts) if (p.k === 'pick') this._paint(c, p, 0);
+    for (const p of this.parts) if (p.k === 'pick' || p.k === 'wpick') this._paint(c, p, 0);
     c.restore();
   },
   /* 공중의 음표·별·꽃잎·무지개는 캐릭터 위에 */
   drawAir(c) {
     if (!this.parts.length) return;
     c.save(); c.imageSmoothingEnabled = false;
-    for (const p of this.parts) if (p.k !== 'pick') this._paint(c, p, 0);
+    for (const p of this.parts) if (p.k !== 'pick' && p.k !== 'wpick') this._paint(c, p, 0);
     c.restore();
   },
   /* 잡화점 미리보기 — 캐릭터 발밑에 흩뿌린 모습 */
@@ -28658,6 +28760,91 @@ const Garden = {
     return out;
   },
 
+  /* v27.83 — 🌿 다 자란 작물만 골라 한 번에 수확
+     다롱 님(2026-12-18): "아 그리고 작물도 바둑판처럼 해주고 한번에 수확하는 버튼 만들어줘!"
+     · 열린 화분(4·6·8칸) 중 '다 자란' 화분만 모아, 물 보너스(+20%)까지 붙여 합산 수확한다.
+     · 자라는 중·빈 화분은 건드리지 않는다. 다 자란 화분이 없으면 리프·저장 모두 그대로. */
+  readyIdx() {
+    const d = this.load();
+    const slots = d.slots || 4;
+    const now = Date.now();
+    const out = [];
+    for (let i = 0; i < slots; i++) {
+      const p = d.pots[i];
+      if (p && gardenPotState(p, now).ready) out.push(i);
+    }
+    return out;
+  },
+  readyTotal() {
+    const d = this.load();
+    const slots = d.slots || 4;
+    const now = Date.now();
+    let n = 0, sum = 0, bonus = 0;
+    for (let i = 0; i < slots; i++) {
+      const p = d.pots[i];
+      if (!p) continue;
+      if (!gardenPotState(p, now).ready) continue;
+      const crop = gardenCrop(p.c);
+      if (!crop) continue;
+      n++;
+      sum += Math.round(crop.harvest * (p.b ? GARDEN_BONUS : 1));
+      if (p.b) bonus++;
+    }
+    return { n: n, sum: sum, bonus: bonus };
+  },
+  harvestAll() {
+    if (!Yard.isMine()) { toast('🌱 내 화분에서만 수확할 수 있어요', 2200); sfxBlip(); return 0; }
+    const d = this.load();
+    const slots = d.slots || 4;
+    const now = Date.now();
+    const crops = [];
+    let got = 0;
+    for (let i = 0; i < slots; i++) {
+      const p = d.pots[i];
+      if (!p) continue;
+      if (!gardenPotState(p, now).ready) continue;
+      const crop = gardenCrop(p.c);
+      if (!crop) continue;
+      got += Math.round(crop.harvest * (p.b ? GARDEN_BONUS : 1));
+      crops.push({ i: i, crop: crop, b: !!p.b });
+    }
+    if (!crops.length) {
+      toast('🌿 다 자란 작물이 없어요 · 시간이 지나면 수확할 수 있어요', 2400);
+      sfxBlip();
+      return 0;
+    }
+    crops.forEach(x => { d.pots[x.i] = null; });
+    addRiff(got, true);
+    this.save();
+    try { sfxCheer(); } catch (e) { }
+    try {
+      const hb = (typeof BUILDING_BY_SCENE !== 'undefined') ? BUILDING_BY_SCENE.home : null;
+      if (hb) {
+        const f = this.houseFront(hb);
+        const spots = this.villageSpots(f.cx, f.cy, f.w, d.slots || 4);
+        crops.forEach(x => {
+          const s = spots[x.i];
+          if (!s) return;
+          for (let k = 0; k < 3; k++) addSparkle(s.cx + (k - 1) * 6, s.cy - 10 - k * 5);
+          addNote(s.cx, s.cy - 22, x.crop.note, '#ffe08a');
+        });
+      }
+    } catch (e) { }
+    try {
+      if (typeof GardenUI !== 'undefined') {
+        if ((GardenUI.mode === 'info' || GardenUI.mode === 'pick') && !this.pots()[GardenUI.slot]) {
+          GardenUI.mode = 'seed';
+          GardenUI.slot = crops[0].i;
+        }
+        if (typeof GardenUI.paint === 'function') GardenUI.paint();
+      }
+    } catch (e) { }
+    const bonusN = crops.filter(x => x.b).length;
+    toast('🌿 다 자란 화분 ' + crops.length + '개 한 번에 수확! +' + got.toLocaleString('ko-KR') + ' 리프' +
+      (bonusN ? ' · 💧 물 보너스 ' + bonusN + '칸 포함' : ''), 3200);
+    return got;
+  },
+
   /* v27.53 — 🪴 빈 화분 전체에 같은 씨앗 한 번에 심기
      다롱 님(2026-12-16): "아 그리고 화분 전체에 같은 씨앗 심기 만들어줘"
      · 빈 칸만 채운다 — 자라는 중·수확 대기 중인 화분은 건드리지 않는다
@@ -29379,7 +29566,8 @@ const GardenUI = {
     if (!this.t) this.t = setInterval(() => {
       const mm = document.getElementById('gardenModal');
       if (!mm || !mm.classList.contains('show')) return;
-      if (this.mode === 'info' || this.mode === 'log') this.paint();
+      /* v27.83 — 씨앗 고르는 중에는 씨앗 버튼을 다시 그리지 않고 카드·전체 수확만 조용히 갱신 */
+      this.tick();
     }, 1000);
   },
   close() {
@@ -29436,7 +29624,13 @@ const GardenUI = {
     const mine = Yard.isMine();
     if (mine) {
       if (st.empty) { this.open(i, 'seed'); return; }
-      if (st.ready) { Garden.harvest(i); return; }
+      if (st.ready) {
+        /* v27.83 (#16005) — 다 자란 화분이 2개 이상이면 [이 화분만 수확] / [전체 수확] 고르기,
+           1개뿐이면 바로 수확한다 (심기와 같은 확인 카드 UX) */
+        if (Garden.readyIdx().length >= 2) { this.open(i, 'pick'); return; }
+        Garden.harvest(i);
+        return;
+      }
       this.open(i, 'info');
       return;
     }
@@ -29465,6 +29659,131 @@ const GardenUI = {
       '<small>' + gardenAgo(r.at) + ' · 남은 시간 30% 단축 + 수확 20% 보너스</small></span></div>'
     ).join('') + '</div>';
   },
+  /* ---------- v27.83 · 🪴 화분 바둑판 카드 · 🌿 전체 수확 ---------- */
+  /* 카드에 보여 줄 한 줄 상태 (빈 화분 · ⏳ 남은 시간 · 🌾 수확 리프) */
+  potLine(i, pots, now, mine) {
+    const pot = pots[i] || null;
+    const st = gardenPotState(pot, now);
+    if (st.empty) return mine ? '＋ 씨앗 심기' : '빈 화분';
+    const crop = st.crop;
+    if (!crop) return '';
+    if (st.ready) {
+      if (!mine) return '🌾 다 자랐어요';
+      const got = Math.round(crop.harvest * (pot.b ? GARDEN_BONUS : 1));
+      return '🌾 +' + got.toLocaleString('ko-KR') + (pot.b ? ' 💧' : '');
+    }
+    if (mine) return '⏳ ' + gardenTimeText(st.left);
+    const me = (typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.myNick() : '';
+    const given = (pot.w || []).some(x => x.n === me);
+    return given ? '💧 ✓ 물 줬어요' : '💧 물 주기 +10';
+  },
+  potCard(i, pots, now, mine) {
+    const pot = pots[i] || null;
+    const st = gardenPotState(pot, now);
+    const crop = st.crop || null;
+    let cls = 'gd-pot', pic = '＋', nm = '빈 화분';
+    const line = this.potLine(i, pots, now, mine);
+    let bar = '';
+    if (st.empty) {
+      cls += ' empty';
+      if (!mine) pic = '🪴';
+    } else if (crop) {
+      pic = crop.em; nm = crop.name;
+      const pct = st.ready ? 100 : Math.max(2, Math.round(st.frac * 100));
+      cls += st.ready ? ' ready' : ' grow';
+      bar = '<span class="gd-pbar"><i style="width:' + pct + '%"></i></span>';
+    }
+    if ((this.slot === i) && (this.mode === 'info' || this.mode === 'seed' || this.mode === 'pick')) cls += ' sel';
+    return '<button class="' + cls + '" data-gd="pot" data-pot="' + i + '" aria-label="화분 ' + (i + 1) + ' ' + escapeHtml(nm) + '">' +
+      '<span class="gd-pn">' + (i + 1) + '</span>' +
+      '<span class="gd-pic">' + pic + '</span>' +
+      '<span class="gd-pnm">' + escapeHtml(nm) + '</span>' +
+      '<span class="gd-pst">' + line + '</span>' + bar + '</button>';
+  },
+  subText(mine, slots, nReady, nEmpty, have) {
+    const who = mine ? '' : (String(Yard.owner).slice(0, 12) + ' 님 · ');
+    return who + '🌾 수확 가능 ' + nReady + ' · 🪴 빈 화분 ' + nEmpty + ' · 🌿 ' + (have | 0).toLocaleString('ko-KR');
+  },
+  /* 카드 탭: 빈 칸 → 씨앗 고르기 · 자라는 중 → 상세 · 다 자람 → 바로 수확 */
+  pickPot(i) {
+    i = i | 0;
+    const pots = Garden.view();
+    const st = gardenPotState(pots[i], Date.now());
+    const mine = Yard.isMine();
+    if (mine) {
+      if (st.empty) { this.open(i, 'seed'); return; }
+      if (st.ready) {
+        /* v27.83 (#16005) — 다 자란 화분이 2개 이상이면 확인 카드에서 고르고, 1개뿐이면 바로 수확 */
+        if (Garden.readyIdx().length >= 2) { this.open(i, 'pick'); return; }
+        Garden.harvest(i);
+        this.slot = i;
+        this.mode = 'seed';
+        this.bulk = false; this.pend = null;
+        this.paint();
+        return;
+      }
+      this.open(i, 'info');
+      return;
+    }
+    if (st.empty) { toast('🌱 ' + Yard.owner + ' 님이 아직 심지 않은 화분이에요', 2200); return; }
+    if (st.ready) { toast('🌾 이미 다 자랐어요 · 주인만 수확할 수 있어요', 2200); return; }
+    const me = (typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.myNick() : '';
+    if ((pots[i].w || []).some(x => x.n === me)) { this.open(i, 'info'); return; }
+    this.close();
+    Garden.water(Yard.owner, i);
+  },
+  /* 🌿 전체 수확 — 다 자란 화분을 모두 수확한다 (Garden.harvestAll 이 합산·저장·효과·토스트·다시 그리기) */
+  harvestAll() {
+    return Garden.harvestAll();
+  },
+  /* v27.83 — 1초마다 조용히 갱신: 씨앗 고르는 중에는 씨앗 버튼을 다시 그리지 않는다 (탭이 끊기지 않게) */
+  tick() {
+    if (this.mode === 'log' || this.mode === 'info' || this.mode === 'pick') { this.paint(); return; }
+    const body = document.getElementById('gdBody');
+    if (!body) return;
+    const mine = Yard.isMine();
+    const pots = Garden.view();
+    const now = Date.now();
+    const d = Garden.load();
+    const room = (!mine && typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.byNick[Yard.owner] : null;
+    const slots = mine ? (d.slots || 4) : gardenNorm(room && room.garden).slots;
+    let nReady = 0, sumReady = 0, bonusN = 0, nEmpty = 0;
+    for (let i = 0; i < slots; i++) {
+      const p = pots[i];
+      if (!p) { nEmpty++; continue; }
+      const s2 = gardenPotState(p, now);
+      if (s2.ready && s2.crop) {
+        nReady++;
+        sumReady += Math.round(s2.crop.harvest * (p.b ? GARDEN_BONUS : 1));
+        if (p.b) bonusN++;
+      }
+    }
+    body.querySelectorAll('.gd-pot[data-pot]').forEach(el => {
+      const i = +(el.dataset.pot || 0);
+      const pot = pots[i] || null;
+      const st = gardenPotState(pot, now);
+      el.classList.toggle('empty', !!st.empty);
+      el.classList.toggle('grow', !st.empty && !st.ready);
+      el.classList.toggle('ready', !st.empty && !!st.ready);
+      const pst = el.querySelector('.gd-pst');
+      if (pst) pst.textContent = this.potLine(i, pots, now, mine);
+      let bar = el.querySelector('.gd-pbar');
+      if (st.empty) { if (bar) bar.remove(); }
+      else {
+        if (!bar) {
+          bar = document.createElement('span'); bar.className = 'gd-pbar';
+          bar.innerHTML = '<i style="width:2%"></i>';
+          el.appendChild(bar);
+        }
+        const bi = bar.querySelector('i');
+        if (bi) bi.style.width = (st.ready ? 100 : Math.max(2, Math.round(st.frac * 100))) + '%';
+      }
+    });
+    if (mine) {
+      const sub = document.getElementById('gdSub');
+      if (sub) sub.textContent = this.subText(mine, slots, nReady, nEmpty, state.riff | 0);
+    }
+  },
   paint() {
     const body = document.getElementById('gdBody');
     const title = document.getElementById('gdTitle');
@@ -29475,77 +29794,128 @@ const GardenUI = {
     const pots = Garden.view();
     const now = Date.now();
     const who = mine ? '' : (String(Yard.owner).slice(0, 12) + ' 님의 ');
+    const d = Garden.load();
+    const room = (!mine && typeof MiniRoomNet !== 'undefined') ? MiniRoomNet.byNick[Yard.owner] : null;
+    const slots = mine ? (d.slots || 4) : gardenNorm(room && room.garden).slots;
     if (this.mode === 'log') {
       if (title) title.textContent = '💧 물 준 기록';
       if (sub) sub.textContent = mine ? '내 화분에 물을 준 친구들' : (who + '화분을 돌본 친구들');
       body.innerHTML = this.logRows();
       return;
     }
-    const st = gardenPotState(pots[this.slot], now);
-    if (this.mode === 'seed') {
-      /* v27.53 — 🪴 빈 화분 전체에 같은 씨앗 한 번에 심기 */
-      const have = state.riff | 0;
-      const nEmpty = mine ? Garden.emptyIdx().length : 0;
-      if (!mine || nEmpty < 2) { this.bulk = false; this.pend = null; }
-      if (this.bulk && !gardenCrop(this.pend)) this.pend = null;
-      if (title) title.textContent = this.bulk
-        ? '🪴 빈 화분 ' + nEmpty + '칸 · 같은 씨앗'
-        : '🌱 화분 ' + (this.slot + 1) + ' · 씨앗 고르기';
-      if (sub) sub.textContent = this.bulk
-        ? '고른 씨앗을 빈 화분 ' + nEmpty + '칸에 한 번에 심어요 · 지금 ' + have + ' 리프'
-        : '심은 씨앗은 시간이 지나면 자라요 · 지금 ' + have + ' 리프';
-      let html = '';
-      if (nEmpty >= 2) {
-        html += '<button class="gd-allbtn' + (this.bulk ? ' on' : '') + '" data-gd="bulk">' +
-          (this.bulk ? '✓ 빈 화분 ' + nEmpty + '칸 전체 심기 · 한 칸 심기로 돌아가기'
-            : '🪴 빈 화분 ' + nEmpty + '칸에 같은 씨앗 한 번에 심기') + '</button>';
+    if ((this.slot | 0) < 0 || (this.slot | 0) >= slots) this.slot = 0;
+    /* v27.83 — 씨앗 고르기인데 고른 화분이 이미 자라고 있으면 첫 빈 화분으로 옮긴다 */
+    if (this.mode === 'seed' && mine && pots[this.slot]) {
+      const em = Garden.emptyIdx();
+      if (em.length) this.slot = em[0];
+    }
+    let nReady = 0, sumReady = 0, nEmpty = 0, bonusN = 0;
+    for (let i = 0; i < slots; i++) {
+      const p = pots[i];
+      if (!p) { nEmpty++; continue; }
+      const s2 = gardenPotState(p, now);
+      if (s2.ready && s2.crop) {
+        nReady++;
+        sumReady += Math.round(s2.crop.harvest * (p.b ? GARDEN_BONUS : 1));
+        if (p.b) bonusN++;
       }
+    }
+    const have = state.riff | 0;
+    const stSel = gardenPotState(pots[this.slot], now);
+    let mode = (this.mode === 'info' && stSel.empty) ? 'seed' : this.mode;
+    /* v27.83 — 수확 확인 카드인데 고른 화분이 더 이상 다 자라 있지 않으면 빈 화분이면 씨앗, 아니면 상세로 */
+    if (mode === 'pick' && !stSel.ready) mode = stSel.empty ? 'seed' : 'info';
+    if (title) title.textContent = mine ? ('🌱 내 화분 · ' + slots + '칸') : ('🌱 ' + String(Yard.owner).slice(0, 12) + ' 님 화분');
+    if (sub) sub.textContent = this.subText(mine, slots, nReady, nEmpty, have);
+    let html = '';
+    /* 1) 화분 바둑판 (4열) — 빈 화분 · 자라는 중 · 다 자람을 한눈에 */
+    /* (v27.83 #16005 — 별도 전체 수확 버튼 없이, 다 자란 화분을 탭했을 때 확인 카드에서 고른다) */
+    html += '<div class="gd-sec"><b>🪴 화분 ' + slots + '칸</b><span class="gd-sec-r">' +
+      (nReady ? '🌾 ' + nReady + '개 다 자랐어요!' : '카드를 눌러 심고 수확해요') + '</span></div>' +
+      '<div class="gd-pots">';
+    for (let i = 0; i < slots; i++) html += this.potCard(i, pots, now, mine);
+    html += '</div>';
+    if (mode === 'pick') {
+      /* 2) 수확 확인 카드 (#16005) — [이 화분만 수확] / [다 자란 전체 수확 (N칸 · +XXX 리프)] */
+      const cropP = stSel.crop;
+      const potP = pots[this.slot] || {};
+      const gotP = cropP ? Math.round(cropP.harvest * (potP.b ? GARDEN_BONUS : 1)) : 0;
+      html += '<div class="gd-pick harvest">' +
+        '<div class="gd-pk-h"><span class="gd-ic">' + (cropP ? cropP.em : '🌾') + '</span><b>' + escapeHtml(cropP ? cropP.name : '다 자란 작물') + '</b>' +
+        '<span class="gd-pk-s">화분 ' + (this.slot + 1) + ' · 수확 +' + gotP.toLocaleString('ko-KR') + ' 리프' + (potP.b ? ' 💧' : '') + '</span></div>' +
+        '<div class="gd-pk-b">' +
+        '<button class="gd-pk-btn one" data-gd="harvestone">🌾 이 화분만 수확<b>+' + gotP.toLocaleString('ko-KR') + ' 리프</b></button>' +
+        (nReady >= 2
+          ? '<button class="gd-pk-btn all" data-gd="harvestall">🌿 다 자란 전체 수확<b>' + nReady + '칸 · +' + sumReady.toLocaleString('ko-KR') + ' 리프</b></button>'
+          : '') +
+        '</div>' +
+        (nReady >= 2
+          ? '<div class="gd-pk-f">다 자란 화분 ' + nReady + '개' + (bonusN ? ' (💧 보너스 ' + bonusN + '칸)' : '') + ' · 고른 곳만 수확하면 나머지는 그대로 둬요</div>'
+          : '') +
+        '<button class="gd-pk-x" data-gd="cancelall">취소</button></div>';
+      body.innerHTML = html;
+      return;
+    }
+    if (mode === 'seed') {
+      /* 3) 씨앗 바둑판 (2열) — v27.83 (#15996): 전체 심기 토글 버튼 없이,
+         씨앗을 탭하면 확인 카드에서 [한 곳만 심기] / [빈 화분 전체 심기 (N칸)] 중 고른다. */
+      if (!mine) {
+        html += '<div class="gd-empty">🌱 이웃 화분에는 씨앗을 심을 수 없어요 · 자라는 화분에 💧 물을 줄 수 있어요</div>';
+        body.innerHTML = html;
+        return;
+      }
+      if (!this.pend || !gardenCrop(this.pend)) this.pend = null;
+      html += '<div class="gd-sec"><b>🌱 화분 ' + (this.slot + 1) + '에 씨앗 심기</b><span class="gd-sec-r">' +
+        (nEmpty >= 2 ? '빈 화분 ' + nEmpty + '칸 · 씨앗을 고르면 심는 곳을 골라요' : '씨앗을 고르면 이 화분에 심어요') + '</span></div>';
       html += '<div class="gd-seeds">' + GARDEN_CROPS.map(c => {
-        const cnt = this.bulk ? Math.max(1, nEmpty) : 1;
-        const need = c.seed * cnt;
-        const poor = have < need;
+        const poor = have < c.seed;
         return '<button class="gd-seed' + (poor ? ' poor' : '') + (c.rare ? ' gold' : '') +
-          (this.bulk && this.pend === c.id ? ' pend' : '') + '" data-gd="plant" data-crop="' + c.id + '">' +
+          (this.pend === c.id ? ' pend' : '') + '" data-gd="plant" data-crop="' + c.id + '">' +
           '<span class="gd-ic">' + c.em + '</span>' +
           '<span class="gd-tx"><b>' + c.name + (c.rare ? '<span class="gd-goldtag">희귀</span>' : '') + '</b>' +
           '<small>' + gardenTimeText(c.min * 60000) + ' 뒤 수확 · 수확 ' + c.harvest.toLocaleString('ko-KR') + ' 리프' +
           (poor ? ' · 리프 부족' : '') + '</small></span>' +
-          '<span class="gd-cost">' + (this.bulk
-            ? '×' + cnt + '칸 · ' + need.toLocaleString('ko-KR')
-            : '씨앗 ' + c.seed.toLocaleString('ko-KR')) + '</span></button>';
+          '<span class="gd-cost">씨앗 ' + c.seed.toLocaleString('ko-KR') + '</span></button>';
       }).join('') + '</div>';
-      if (this.bulk && this.pend) {
+      if (this.pend) {
         const c = gardenCrop(this.pend);
-        const need = c.seed * nEmpty;
-        const poor = have < need;
-        html += '<div class="gd-all' + (poor ? ' poor' : '') + '">' +
-          '<span class="gd-altx">' + c.em + ' <b>' + c.name + ' ×' + nEmpty + '칸</b> = ' +
-          need.toLocaleString('ko-KR') + ' 리프<br>지금 ' + have.toLocaleString('ko-KR') + ' 리프' +
-          (poor ? ' · 🎵 ' + (need - have).toLocaleString('ko-KR') + ' 리프 더 필요해요'
-            : ' · 심은 뒤 ' + (have - need).toLocaleString('ko-KR') + ' 리프') + '</span>' +
-          '<button class="gd-go' + (poor ? ' off' : '') + '" data-gd="plantall">🌱 전체 심기</button>' +
-          '<button class="gd-cancel" data-gd="cancelall">취소</button></div>';
+        const onePoor = have < c.seed;
+        const allNeed = c.seed * Math.max(1, nEmpty);
+        const allPoor = have < allNeed;
+        html += '<div class="gd-pick">' +
+          '<div class="gd-pk-h"><span class="gd-ic">' + c.em + '</span><b>' + c.name + '</b>' +
+          '<span class="gd-pk-s">' + gardenTimeText(c.min * 60000) + ' 뒤 · 수확 ' + c.harvest.toLocaleString('ko-KR') + ' 리프</span></div>' +
+          '<div class="gd-pk-b">' +
+          '<button class="gd-pk-btn one' + (onePoor ? ' off' : '') + '" data-gd="plantone">🌱 한 곳만 심기<b>' + c.seed.toLocaleString('ko-KR') + ' 리프</b></button>' +
+          (nEmpty >= 2
+            ? '<button class="gd-pk-btn all' + (allPoor ? ' off' : '') + '" data-gd="plantall">🪴 빈 화분 ' + nEmpty + '칸 전체 심기<b>' + allNeed.toLocaleString('ko-KR') + ' 리프</b></button>'
+            : '') +
+          '</div>' +
+          '<div class="gd-pk-f">지금 ' + have.toLocaleString('ko-KR') + ' 리프' +
+          ((onePoor && allPoor) ? ' · 🎵 리프가 부족해요'
+            : ((nEmpty >= 2 && allPoor) ? ' · 전체 ' + nEmpty + '칸은 🎵 ' + (allNeed - have).toLocaleString('ko-KR') + ' 리프 더 필요해요'
+              : ((nEmpty >= 2) ? ' · 전체 ' + nEmpty + '칸이면 ' + (have - allNeed).toLocaleString('ko-KR') + ' 리프 남아요'
+                : (onePoor ? ' · 🎵 리프가 부족해요' : '')))) +
+          '</div>' +
+          '<button class="gd-pk-x" data-gd="cancelall">취소</button></div>';
       }
-      html += '<div class="gd-note">' + (this.bulk
-        ? '🪴 빈 화분 ' + nEmpty + '칸에 같은 씨앗을 심어요 · 자라고 있는 화분은 그대로 둬요'
+      html += '<div class="gd-note">' + (nEmpty >= 2
+        ? '🪴 씨앗을 고르면 [한 곳만 심기] / [빈 화분 ' + nEmpty + '칸 전체 심기] 중 골라요 · 자라는 화분은 그대로 둬요'
         : '🎸 오래 기다리는 작물일수록 수확이 커요 · 친구가 물을 주면 남은 시간 30%가 줄어요') + '</div>';
       body.innerHTML = html;
       return;
     }
-    /* info */
-    const crop = st.crop;
-    if (title) title.textContent = (crop ? crop.em + ' ' + crop.name : '🌱 빈 화분') + ' · 화분 ' + (this.slot + 1);
-    if (sub) sub.textContent = mine ? '내 화분' : (who + '화분');
-    if (st.empty) {
-      body.innerHTML = '<div class="gd-empty">아직 아무것도 심지 않았어요</div>';
-      return;
-    }
-    const pct = Math.round(st.frac * 100);
+    /* 4) 선택한 화분 상세 (진행 막대 · 물 보너스 · 물 준 친구 · 수확/물주기) */
     const pot = pots[this.slot] || {};
-    body.innerHTML =
+    const st = stSel;
+    const crop = st.crop;
+    const pct = Math.round(st.frac * 100);
+    html += '<div class="gd-sec"><b>' + (crop ? crop.em + ' ' + escapeHtml(crop.name) : '🌱 빈 화분') + ' · 화분 ' + (this.slot + 1) + '</b>' +
+      '<span class="gd-sec-r">' + (mine ? '내 화분' : who + '화분') + '</span></div>' +
+      '<div class="gd-detail">' +
       '<div class="gd-bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="gd-line">' + (st.ready
-        ? '🌾 다 자랐어요!' + (mine ? ' · 화분을 누르면 바로 수확' : ' · 주인만 수확할 수 있어요')
+        ? '🌾 다 자랐어요!' + (mine ? ' · 화분 카드를 누르면 바로 수확' : ' · 주인만 수확할 수 있어요')
         : '⏳ ' + gardenTimeText(st.left) + ' 남았어요 (' + pct + '%)') + '</div>' +
       (pot.b ? '<div class="gd-line gd-bonus">💧 친구가 물을 줘서 수확 +20% 보너스가 붙었어요</div>' : '') +
       '<div class="gd-wlab">💧 물 준 친구</div>' +
@@ -29558,7 +29928,9 @@ const GardenUI = {
         ? '<div class="gd-row">' +
           (mine && st.ready ? '<button class="gd-btn pri" data-gd="harvest">🌾 수확하기</button>' : '') +
           (!mine && !st.ready ? '<button class="gd-btn pri" data-gd="water" data-pot="' + this.slot + '">💧 물 주기 (+10 리프)</button>' : '') + '</div>'
-        : '');
+        : '') +
+      '</div>';
+    body.innerHTML = html;
   },
   /* v27.48 — 화분 창 아래에 늘 붙어 있는 확장 칸 (화분 늘리기 · 자동 스프링클러) */
   paintGrow() {
@@ -29630,17 +30002,25 @@ function gardenInit() {
       ev.preventDefault();
       const a = b.dataset.gd;
       if (a === 'close') { GardenUI.close(); return; }
+      /* v27.83 — 🪴 화분 바둑판 카드 · 🌿 전체 수확 */
+      if (a === 'pot') { GardenUI.pickPot(+(b.dataset.pot || 0)); return; }
+      if (a === 'harvestall') { GardenUI.harvestAll(); return; }
       if (a === 'plant') {
-        const cid = b.dataset.crop;
-        /* v27.53 — 전체 심기 모드에서는 씨앗을 고르고 [전체 심기]로 확정한다 */
-        if (GardenUI.bulk) { GardenUI.pend = cid; GardenUI.paint(); return; }
-        const i = GardenUI.slot;
-        if (Garden.plant(i, cid)) GardenUI.open(i, 'info');
-        else { GardenUI.close(); }
+        /* v27.83 — 다롱 님(#15996): 씨앗을 탭하면 바로 심지 않고 [한 곳만 심기] /
+           [빈 화분 전체 심기 (N칸)] 중 고르는 확인 카드를 펼친다 (전체 심기 토글 버튼 없음) */
+        GardenUI.pend = b.dataset.crop;
+        GardenUI.paint();
         return;
       }
-      /* v27.53 — 🪴 빈 화분 전체 같은 씨앗 심기 */
-      if (a === 'bulk') { GardenUI.bulk = !GardenUI.bulk; GardenUI.pend = null; GardenUI.paint(); return; }
+      if (a === 'plantone') {
+        const cid = GardenUI.pend;
+        if (!cid) return;
+        const i = GardenUI.slot;
+        if (Garden.plant(i, cid)) GardenUI.open(i, 'info');
+        else { GardenUI.paint(); }
+        return;
+      }
+      /* v27.83 — 빈 화분 전체 같은 씨앗 심기 (확인 카드의 [빈 화분 N칸 전체 심기]) */
       if (a === 'plantall') {
         const cid = GardenUI.pend;
         const n = cid ? Garden.plantAll(cid) : 0;
@@ -29648,8 +30028,22 @@ function gardenInit() {
         if (n) { GardenUI.close(); } else { GardenUI.paint(); }
         return;
       }
-      if (a === 'cancelall') { GardenUI.pend = null; GardenUI.paint(); return; }
-      if (a === 'harvest') { Garden.harvest(GardenUI.slot); GardenUI.close(); return; }
+      if (a === 'cancelall') {
+        GardenUI.pend = null;
+        if (GardenUI.mode === 'pick') GardenUI.mode = 'info';   /* 수확 고르기 취소 → 그 화분 상세로 */
+        GardenUI.paint();
+        return;
+      }
+      /* v27.83 (#16005) — 수확 확인 카드: [이 화분만 수확] / [다 자란 전체 수확] */
+      if (a === 'harvestone') {
+        Garden.harvest(GardenUI.slot);
+        GardenUI.mode = 'seed';
+        GardenUI.pend = null;
+        GardenUI.paint();
+        return;
+      }
+      if (a === 'harvestall') { GardenUI.harvestAll(); return; }
+      if (a === 'harvest') { GardenUI.pickPot(GardenUI.slot); return; }
       /* v27.48 — 화분 늘리기 · 스프링클러 · 전체 물주기 */
       /* v27.56 — 누르면 바로 결제하지 않고 확인줄을 거친다 (다롱 님: "화분 확장이랑
          스프링클러 누르면 확인창 없이 바로 사져") */
@@ -32095,9 +32489,9 @@ function drawShopChar(cv, it, emo) {
     try {
       const vm = (typeof VIP_PET_META !== 'undefined') ? VIP_PET_META[it.pet] : null;
       if (vm) {
-        /* 실사 이펙터(가로형)는 미리보기 칸(58칸 폭) 안에 들어오게 조금 작게 · 기타는 세로 그대로 */
+        /* v27.83 — 실사 이펙터(가로형)는 작아진 16/17칸에 맞춰 0.80 배율 · 기타는 커진 32칸 그대로 */
         const fx = vm.kind === 'fx';
-        petDraw(c, fx ? (W / 2 + 12) : (W / 2 + 16), H * 0.955, it.pet, 1.72 * 0.92 * (fx ? 0.66 : 1), performance.now() / 1000, 1, 0, 'left');
+        petDraw(c, fx ? (W / 2 + 14) : (W / 2 + 16), H * 0.955, it.pet, 1.72 * 0.92 * (fx ? 0.80 : 1), performance.now() / 1000, 1, 0, 'left');
       } else {
         petDraw(c, W / 2 + 16, H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left');
       }
@@ -39938,7 +40332,7 @@ window.__pxw = {
     harvest: (i) => Garden.harvest(i),
     water: (n, i) => Garden.water(n || Yard.owner, i),
     pot: (i) => Garden.pot(i),
-    setPot: (i, t, d, cut) => { const g = Garden.load(); g.pots[i] = { c: 'note', t: t, d: d, cut: cut || 0, b: 0, w: [] }; Garden.d = g; try { localStorage.setItem(GARDEN_KEY, JSON.stringify(g)) } catch (e) { } },
+    setPot: (i, t, d, cut, c, b) => { const g = Garden.load(); g.pots[i] = { c: c || 'note', t: t, d: d, cut: cut || 0, b: b ? 1 : 0, w: [] }; Garden.d = g; try { localStorage.setItem(GARDEN_KEY, JSON.stringify(g)) } catch (e) { } },
     clear: () => { Garden.d = gardenNorm(null); try { localStorage.setItem(GARDEN_KEY, JSON.stringify(Garden.d)) } catch (e) { } },
     log: () => Garden.waterLog(),
     ui: () => GardenUI,
@@ -39965,7 +40359,15 @@ window.__pxw = {
     plantAll: (c) => Garden.plantAll(c),
     uiBulk: (on) => { GardenUI.bulk = !!on; GardenUI.pend = null; GardenUI.paint(); },
     uiPend: (c) => { GardenUI.pend = c || null; GardenUI.paint(); },
-    uiBulkState: () => ({ bulk: !!GardenUI.bulk, pend: GardenUI.pend || '', empty: Garden.emptyIdx().length }),
+    uiBulkState: () => ({ bulk: !!GardenUI.bulk, pend: GardenUI.pend || '', empty: Garden.emptyIdx().length, pick: !!document.querySelector('#gdBody .gd-pick') }),
+    /* v27.83 — 씨앗 탭 확인 카드 (#15996) */
+    pickInfo: () => {
+      const el = document.querySelector('#gdBody .gd-pick');
+      if (!el) return null;
+      return { title: ((el.querySelector('.gd-pk-h b') || {}).textContent || ''),
+        foot: ((el.querySelector('.gd-pk-f') || {}).textContent || ''),
+        buttons: Array.from(el.querySelectorAll('[data-gd]')).map(x => ({ a: x.dataset.gd, t: x.textContent, off: x.classList.contains('off') })) };
+    },
     uiHtml: () => (document.getElementById('gdBody') || {}).innerHTML || '',
     /* v27.56 — 화분 확장 · 스프링클러 구매 확인줄 */
     ask: () => GardenUI.ask || '',
@@ -39973,6 +40375,27 @@ window.__pxw = {
     askBuy: () => GardenUI.askBuy(),
     askCancel: () => GardenUI.askCancel(),
     settling: () => GardenUI.settling(),
+    /* v27.83 — 🌱 화분 바둑판 · 🌿 전체 수확 검수용 */
+    readyIdx: () => Garden.readyIdx(),
+    readyTotal: () => Garden.readyTotal(),
+    harvestAll: () => Garden.harvestAll(),
+    harvestAllUi: () => GardenUI.harvestAll(),
+    pickPot: (i) => GardenUI.pickPot(i | 0),
+    potCards: () => Array.from(document.querySelectorAll('#gdBody .gd-pot')).map(el => ({
+      pot: +(el.dataset.pot || 0), cls: el.className,
+      name: ((el.querySelector('.gd-pnm') || {}).textContent || ''),
+      st: ((el.querySelector('.gd-pst') || {}).textContent || ''),
+    })),
+    /* v27.83 (#16005) — 별도 전체 수확 버튼은 없앴다 (다 자란 화분 탭 → 확인 카드). 해 두되 null 이 정상 */
+    harvestBtn: () => { const b = document.querySelector('#gdBody .gd-hbtn'); return b ? { text: b.textContent, disabled: !!b.disabled, off: b.classList.contains('off') } : null; },
+    harvestTop: () => !!document.querySelector('#gdBody .gd-top'),
+    gridInfo: () => {
+      const g = document.querySelector('#gdBody .gd-pots'), sd = document.querySelector('#gdBody .gd-seeds');
+      const cs = (el) => el ? getComputedStyle(el) : null;
+      const cols = (el) => { const c = cs(el); return c ? c.gridTemplateColumns.split(' ').filter(x => x.trim()).length : 0; };
+      return { potsDisplay: cs(g) ? cs(g).display : '', potCols: cols(g), potCards: g ? g.children.length : 0,
+        seedDisplay: cs(sd) ? cs(sd).display : '', seedCols: cols(sd), seedCards: sd ? sd.children.length : 0 };
+    },
   },
   miniroomRefresh: () => MiniRoomNet.refresh(),
   /* v27.57 — 🎣 마을 연못 낚시 */
@@ -40075,7 +40498,9 @@ window.__pxw = {
     spawn: (k, x, y, dir, z, ride) => Trail._spawn(k, x == null ? player.x : x, y == null ? player.y : y, dir || 'down', z || 0, !!ride),
     tick: (dt) => Trail.update(dt),
     keys: () => Object.keys(TRAIL_FX),
-    pix: () => ['pick', 'note', 'star', 'petal', 'rainbow'].map(k => { const s = trailSprite(k, 0, 0); return s ? s.w + 'x' + s.h : null; }),
+    pix: () => ['pick', 'note', 'star', 'petal', 'rainbow', 'wpick'].map(k => { const s = trailSprite(k, 0, 0); return s ? s.w + 'x' + s.h : null; }),
+    /* v27.83 — 🤍 흰색 피크 후두두 검수용: 스프라이트에 쓰인 색 전부 */
+    whiteCols: () => { const s = trailSprite('wpick', 0, 0); if (!s) return []; const d = s.cv.getContext('2d').getImageData(0, 0, s.w, s.h).data; const out = {}; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 10) continue; const k = '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); out[k] = (out[k] || 0) + 1; } return out; },
     roomFx: () => { try { return MiniRoomNet.byNick[MiniRoomNet.myNick()] ? MiniRoomNet.byNick[MiniRoomNet.myNick()].avatar.fx : null; } catch (e) { return null; } },
     rowFx: () => { try { return MiniRoomNet.roomRow(MiniRoomNet.myNick()).avatar.fx; } catch (e) { return 'ERR:' + e; } },
     stored: () => { try { return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null'); } catch (e) { return null; } },
