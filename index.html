@@ -11217,6 +11217,66 @@ function charLook() {
    ============================================================ */
 'use strict';
 
+/* ============================================================
+   v27.82 — 🌟 진짜토리 · 배토리 전용 히든 실사 펫 6종
+   ------------------------------------------------------------
+   다롱 님 요청(#15894 · #15908) — 닉네임이 '진짜토리' 또는 '배토리' 일 때만
+   잡화점 🐾 펫 탭에 실사 WebP 6종(기타 4 · 이펙터 2)이 자동 보유 상태로 나타난다.
+   · 일반 유저 상점에는 보이지 않고, 일반 유저 저장본에 섞여 있어도 무시된다.
+   · 사진은 v27.78~80 에서 구운 HID_GUITAR · HID_FX 실사 WebP 를 그대로 쓴다
+     (PRS_PHOTO · STRAT_PHOTO · TELE_PHOTO · TOKAI_PHOTO · QUAD_PHOTO · HELIX_PHOTO).
+   · petDraw 가 사진 원본 비율(naturalWidth/naturalHeight) 그대로 그려
+     기울거나 찌그러지지 않는다 — 기타는 세로형, Quad Cortex/HELIX 는 가로형.
+   ============================================================ */
+const VIP_NICKS = ['진짜토리', '배토리'];
+function isVipTori() {
+  try { return (typeof state !== 'undefined') && VIP_NICKS.indexOf(String(state.name || '').trim()) >= 0; } catch (e) { return false; }
+}
+/* kind:'guitar' 는 dot=세로(높이) 칸수, kind:'fx' 는 dot=가로(폭) 칸수.
+   w/h 는 임베드 사진의 실제 픽셀 크기(v27.79/80 검증값) — 표시 비율은
+   이미지가 로드된 뒤 naturalWidth/naturalHeight 로 다시 잡는다. */
+const VIP_PET_META = {
+  vprs:   { item: 'v_prs',   name: 'PRS SE Mark Holcomb Signature',   ic: '🎸', kind: 'guitar', dot: 24, w: 169, h: 510, get img() { return PRS_PHOTO; } },
+  vstrat: { item: 'v_strat', name: 'Fender USA Stratocaster Deluxe',  ic: '🎸', kind: 'guitar', dot: 24, w: 172, h: 520, get img() { return STRAT_PHOTO; } },
+  vtele:  { item: 'v_tele',  name: 'Fender Japan Telecaster Thinline', ic: '🎸', kind: 'guitar', dot: 24, w: 173, h: 520, get img() { return TELE_PHOTO; } },
+  vtokai: { item: 'v_tokai', name: 'Tokai Love Rock Les Paul',         ic: '🎸', kind: 'guitar', dot: 24, w: 181, h: 520, get img() { return TOKAI_PHOTO; } },
+  vquad:  { item: 'v_quad',  name: 'Neural DSP Quad Cortex',           ic: '🎛️', kind: 'fx',     dot: 27, w: 439, h: 299, get img() { return QUAD_PHOTO; } },
+  vhelix: { item: 'v_helix', name: 'Line 6 HELIX',                     ic: '🎛️', kind: 'fx',     dot: 29, w: 751, h: 400, get img() { return HELIX_PHOTO; } },
+};
+function petKeyOk(k) {
+  if (!k || typeof k !== 'string') return false;
+  return !!(PET_PIX[k] || VIP_PET_META[k]);
+}
+function vipPetGeo(key) {
+  const m = VIP_PET_META[key];
+  if (!m) return null;
+  const r = m.w / m.h;
+  let cw, hh;
+  if (m.kind === 'guitar') { hh = m.dot; cw = hh * r; }
+  else { cw = m.dot; hh = cw / r; }
+  return { w: Math.ceil(cw), h: Math.ceil(hh), minC: 0, maxC: Math.max(0, Math.ceil(cw) - 1), cx: cw / 2, cw: cw, hh: hh, top: hh, vip: 1 };
+}
+/* 실사 펫 이미지 캐시 — 처음 필요할 때 data URI 를 디코드한다 (PRS_PHOTO 등은
+   이 파일 뒤쪽에서 정의되므로 정의 시점이 아니라 호출 시점에 읽는다). */
+const VIP_IMG = {};
+function vipPetImage(key) {
+  const m = VIP_PET_META[key];
+  if (!m) return null;
+  let im = VIP_IMG[key];
+  if (!im) {
+    try {
+      im = new Image();
+      im.decoding = 'async';
+      im.src = m.img;
+      VIP_IMG[key] = im;
+    } catch (e) { return null; }
+  }
+  return im;
+}
+function vipPetPreload() {
+  Object.keys(VIP_PET_META).forEach(k => { try { vipPetImage(k); } catch (e) { } });
+}
+
 const SHOP_ITEMS = {
   c1: {
     id: 'c1', cat: 'coordi', name: '무스탕 세트', price: 560, ic: '🧥', spr: 'm',
@@ -11274,6 +11334,13 @@ const SHOP_ITEMS = {
     id: 'p_prs', cat: 'pet', name: 'PRS 기타', price: 2000, ic: '🎸', pet: 'prs',
     desc: '다크 블루 버스트 PRS · 얼굴 없이 반짝이며 따라와요',
   },
+  /* v27.82 — 🌟 진짜토리 · 배토리 전용 히든 실사 펫 6종 (vipOnly · 자동 보유 · 일반 상점 미노출) */
+  v_prs:   { id: 'v_prs',   cat: 'pet', vipOnly: true, name: 'PRS SE Mark Holcomb Signature',    price: 0, ic: '🎸', pet: 'vprs',   desc: '🌟 주인공 전용 실사 펫 · PRS SE 마크 홀콤' },
+  v_strat: { id: 'v_strat', cat: 'pet', vipOnly: true, name: 'Fender USA Stratocaster Deluxe',   price: 0, ic: '🎸', pet: 'vstrat', desc: '🌟 주인공 전용 실사 펫 · 펜더 USA 스트랫' },
+  v_tele:  { id: 'v_tele',  cat: 'pet', vipOnly: true, name: 'Fender Japan Telecaster Thinline', price: 0, ic: '🎸', pet: 'vtele',  desc: '🌟 주인공 전용 실사 펫 · 펜더 재팬 텔레 씬라인' },
+  v_tokai: { id: 'v_tokai', cat: 'pet', vipOnly: true, name: 'Tokai Love Rock Les Paul',          price: 0, ic: '🎸', pet: 'vtokai', desc: '🌟 주인공 전용 실사 펫 · 토카이 러브 록 레스폴' },
+  v_quad:  { id: 'v_quad',  cat: 'pet', vipOnly: true, name: 'Neural DSP Quad Cortex',            price: 0, ic: '🎛️', pet: 'vquad',  desc: '🌟 주인공 전용 실사 펫 · 뉴럴 DSP 쿼드 코텍스' },
+  v_helix: { id: 'v_helix', cat: 'pet', vipOnly: true, name: 'Line 6 HELIX',                      price: 0, ic: '🎛️', pet: 'vhelix', desc: '🌟 주인공 전용 실사 펫 · 라인 6 헬릭스' },
   /* v27.60 — 🛹 탈것 3종 (다롱 님 선택: 큰 리프 소비처 ①)
      · 스케이트보드 5,000 / 자전거 9,000 / 구름 15,000 리프
      · 장착하면 마을(광장)에서 [타기/내리기] 버튼·R 키로 타고 내린다.
@@ -11366,6 +11433,9 @@ const Shop = {
     for (const id of d.equipped.pets) {
       const it = SHOP_ITEMS[id];
       if (!it || it.cat !== 'pet' || it.hide) continue;
+      /* v27.82 — 🐾 실사 펫(petKeyOk)도 함께. vipOnly 펫은 아래 petIds() 가
+         지금 닉네임(진짜토리·배토리)에 맞춰 걸러 준다 (저장본은 지우지 않는다). */
+      if (typeof petKeyOk === 'function' ? !petKeyOk(it.pet) : !PET_PIX[it.pet]) continue;
       if (keep.indexOf(id) >= 0 || keep.length >= PET_MAX) continue;
       keep.push(id);
     }
@@ -11375,17 +11445,68 @@ const Shop = {
     if (typeof d.rideOn !== 'boolean') d.rideOn = false;
     if (!d.equipped.ride) d.rideOn = false;
     this._d = d;
+    /* v27.82 — 🌟 진짜토리·배토리면 실사 펫 6종 자동 보유 + (처음 한 번) 대표 3종 자동 장착 */
+    if (isVipTori()) { try { if (this._vipStamp(d)) this.save(); } catch (e) { } }
     return d;
+  },
+  /* v27.82 — 🌟 주인공 전용 실사 펫 6종 자동 지급 · 첫 접속 기본 3종(PRS·Quad Cortex·Tokai) */
+  _vipStamp(d) {
+    let ch = false;
+    for (const id in SHOP_ITEMS) {
+      if (!SHOP_ITEMS[id] || !SHOP_ITEMS[id].vipOnly) continue;
+      if (d.owned.indexOf(id) < 0) { d.owned.push(id); ch = true; }
+    }
+    if (!d.vipDef) {
+      d.vipDef = 1; ch = true;
+      /* 이미 데리고 다니는 펫이 있으면 그대로 두고, 비어 있을 때만 대표 3종을 장착해 둔다 */
+      const cur = (Array.isArray(d.equipped.pets) ? d.equipped.pets : [])
+        .filter(id => SHOP_ITEMS[id] && SHOP_ITEMS[id].cat === 'pet' && SHOP_ITEMS[id].vipOnly !== true);
+      if (!cur.length) {
+        const def = ['v_prs', 'v_quad', 'v_tokai'].filter(id => SHOP_ITEMS[id] && SHOP_ITEMS[id].vipOnly).slice(0, PET_MAX);
+        if (def.length) {
+          d.equipped.pets = def;
+          d.equipped.pet = def[0];
+        }
+      }
+    }
+    return ch;
+  },
+  ensureVip() {
+    if (!isVipTori()) return false;
+    const d = this.load();
+    const ch = this._vipStamp(d);
+    if (ch) { this.save(); try { Pet.sync(); } catch (e) { } }
+    return ch;
   },
   save() { try { localStorage.setItem(SHOP_KEY, JSON.stringify(this._d)); } catch (e) { } },
   owned() { return this.load().owned.slice(); },
-  has(id) { return this.load().owned.indexOf(id) >= 0; },
+  /* v27.82 — vipOnly 실사 펫은 진짜토리·배토리에게 자동 보유 (owned 배열과 별개로도 보장) */
+  has(id) {
+    const it = SHOP_ITEMS[id];
+    if (it && it.vipOnly) return isVipTori();
+    return this.load().owned.indexOf(id) >= 0;
+  },
   equipped() { return Object.assign({}, this.load().equipped); },
   /* v27.60 — 🛹 탈것을 타고 있는 상태 */
   rideOn() { return !!this.load().rideOn; },
   setRideOn(v) { const d = this.load(); d.rideOn = !!v; this.save(); return d.rideOn; },
-  /* v27.59 — 데리고 다니는 펫 목록 (상품 id 배열, 최대 3) */
-  petIds() { const p = this.load().equipped.pets; return Array.isArray(p) ? p.slice(0, PET_MAX) : []; },
+  /* v27.59 — 데리고 다니는 펫 목록 (상품 id 배열, 최대 3)
+     v27.82 — vipOnly 실사 펫은 진짜토리·배토리에게만 보이고, 실사 펫 키(petKeyOk)도 포함 */
+  petIds() {
+    const p = this.load().equipped.pets;
+    if (!Array.isArray(p)) return [];
+    const out = [];
+    for (const id of p) {
+      const it = SHOP_ITEMS[id];
+      if (!it || it.cat !== 'pet' || it.hide) continue;
+      if (it.vipOnly && !isVipTori()) continue;
+      if (typeof petKeyOk === 'function' ? !petKeyOk(it.pet) : !PET_PIX[it.pet]) continue;
+      if (out.indexOf(id) >= 0) continue;
+      out.push(id);
+      if (out.length >= PET_MAX) break;
+    }
+    return out;
+  },
   petItems() { return this.petIds().map(id => SHOP_ITEMS[id]).filter(Boolean); },
   petOn(id) { return this.petIds().indexOf(id) >= 0; },
   equippedIn(cat) {
@@ -11665,6 +11786,8 @@ function petSize(key) { return PET_SIZE[key] || 1; }
 const PET_GEO = {};
 function petGeo(key) {
   if (PET_GEO[key]) return PET_GEO[key];
+  /* v27.82 — 🌟 실사 펫(vipOnly 키)은 사진 비율로 계산한 geo 를 쓴다 */
+  if (typeof VIP_PET_META !== 'undefined' && VIP_PET_META[key]) { PET_GEO[key] = vipPetGeo(key); return PET_GEO[key]; }
   const rows = PET_PIX[key];
   if (!rows || !rows.length) return null;
   const cols = PET_COLS[key] || {};
@@ -11693,6 +11816,11 @@ function petGeo(key) {
 
 /* 펫 한 마리 그리기 — x,y = 발밑(월드 px), u = art 1px 의 월드 크기 */
 function petDraw(c, x, y, key, u, t, moving, hopY, dir) {
+  /* v27.82 — 🌟 진짜토리·배토리 전용 실사 펫 6종 — 사진을 원본 비율 그대로 그린다 */
+  if (typeof VIP_PET_META !== 'undefined' && VIP_PET_META[key]) {
+    vipPetDraw(c, x, y, key, u * petSize(key), t, moving, hopY, dir);
+    return;
+  }
   const rows = PET_PIX[key];
   if (!rows) return;
   const cols = PET_COLS[key] || {};
@@ -11735,6 +11863,47 @@ function petDraw(c, x, y, key, u, t, moving, hopY, dir) {
     px(c, x - (half + 0.8) * u, y - (geo.top * 0.46) * u - bob, Math.max(1, u * 0.8), Math.max(1, u * 0.8), '#d9f6ff');
     c.restore();
   }
+}
+
+/* v27.82 — 🌟 실사 펫 그리기 — x,y = 발밑, u = 도트(칸) 하나의 월드 크기.
+   원본 사진의 naturalWidth/naturalHeight 비율을 그대로 써서 1px도
+   찌그러뜨리지 않는다. 둥실둥실 떠오르고 반짝이 두 개가 붙는다. */
+function vipPetDraw(c, x, y, key, u, t, moving, hopY, dir) {
+  const m = VIP_PET_META[key];
+  if (!m) return;
+  const geo = petGeo(key);
+  if (!geo) return;
+  const im = vipPetImage(key);
+  /* 둥실둥실 — 기타는 살짝 느리게, 이펙터는 살짝 다르게 떠오른다 */
+  const hover = (0.55 + 0.55 * Math.sin((t || 0) * 2.2 + (m.kind === 'fx' ? 1.3 : 0))) * u * (m.kind === 'fx' ? 0.8 : 1);
+  const bob = (hopY || 0) + hover;
+  /* 발밑 그림자 — 사진 폭에 맞춰 (너무 넓지 않게) */
+  c.save();
+  c.fillStyle = 'rgba(28,26,16,.22)';
+  c.beginPath();
+  c.ellipse(x, y - 1, Math.max(4, Math.min(geo.cw * 0.42, 13) * u), 2 * u, 0, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+  if (!im || !im.complete || !im.naturalWidth || !im.naturalHeight) return;
+  /* 원본 비율 그대로: 기타는 높이(m.dot 칸), 이펙터는 폭(m.dot 칸)을 기준으로 잡는다 */
+  const ar = im.naturalWidth / im.naturalHeight;
+  let w, h;
+  if (m.kind === 'guitar') { h = m.dot * u; w = h * ar; }
+  else { w = m.dot * u; h = w / ar; }
+  const dx = x - w / 2, dy = y - h - bob;
+  c.save();
+  /* 픽셀 아트 캔버스에서는 smoothing 이 꺼져 있으므로 실사 사진만 켠다 */
+  c.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'high';
+  try { c.drawImage(im, dx, dy, w, h); } catch (e) { }
+  c.restore();
+  /* 반짝이 — 기존 떠다니는 펫(음표 요정·PRS 기타)과 같은 자리 */
+  const k2 = 0.5 + 0.5 * Math.sin((t || 0) * 4 + 0.6);
+  c.save();
+  c.globalAlpha = 0.35 + 0.55 * k2;
+  px(c, x + w / 2 + 0.4 * u, y - h * 0.82 - bob, Math.max(1, u), Math.max(1, u), '#fffbe0');
+  px(c, x - w / 2 - 0.8 * u, y - h * 0.45 - bob, Math.max(1, u * 0.8), Math.max(1, u * 0.8), '#d9f6ff');
+  c.restore();
 }
 
 /* v27.51 — 펫이 주인 뒤에 꼭 끼어 가려지지 않게, 위·아래를 볼 때는
@@ -11800,10 +11969,10 @@ const Pet = {
   x: 0, y: 0, dir: 'down', moving: 0, hop: 0, scene: '', started: false,
   ids() { try { return Shop.petIds(); } catch (e) { return []; } },
   keys() {
-    return this.ids().map(id => (SHOP_ITEMS[id] || {}).pet).filter(k => k && PET_PIX[k]).slice(0, PET_MAX);
+    return this.ids().map(id => (SHOP_ITEMS[id] || {}).pet).filter(k => k && petKeyOk(k)).slice(0, PET_MAX);
   },
   keyOfs() { return this.keys(); },
-  items() { return this.ids().map(id => SHOP_ITEMS[id]).filter(it => it && PET_PIX[it.pet]); },
+  items() { return this.ids().map(id => SHOP_ITEMS[id]).filter(it => it && petKeyOk(it.pet)); },
   item() { const it = this.items(); return it.length ? it[0] : null; },
   id() { const it = this.item(); return it ? it.id : null; },
   keyOf() { const k = this.keys(); return k.length ? k[0] : ''; },
@@ -11822,7 +11991,7 @@ const Pet = {
   },
   /* 상품 목록과 따라다니는 펫 목록을 맞춘다 (자리·걸음 상태는 이어받는다) */
   _syncList() {
-    const ids = this.ids().filter(id => SHOP_ITEMS[id] && PET_PIX[SHOP_ITEMS[id].pet]);
+    const ids = this.ids().filter(id => SHOP_ITEMS[id] && petKeyOk(SHOP_ITEMS[id].pet));
     const sig = ids.join('|');
     if (sig === this._sig && this.pets.length === ids.length) { this._mirror(); return this.pets; }
     this._sig = sig;
@@ -18029,6 +18198,7 @@ function loadProfile() {
   state.riff = (typeof r === 'number' && isFinite(r)) ? Math.max(0, r | 0) : 500;
   maybeRestoreBaetoriRiff();
   maybeGiftV20Riff();
+  maybeGiftVipToriRiff();
 }
 
 /* v20 (사용자 요청): 「배토리」 닉네임으로 접속하면 무스탕 세트를 바로 사 볼 수
@@ -18044,6 +18214,31 @@ function maybeGiftV20Riff() {
   saveRiff();
   try { localStorage.setItem(RIFF_GIFT_V20_KEY, '1'); } catch (e) { }
   state.riffGiftV20 = true;
+  return true;
+}
+
+/* ============================================================
+   v27.82 — 🌟 진짜토리 전용 주인공 보너스 · 리프 +100,000 (1회성)
+   ------------------------------------------------------------
+   다롱 님 요청(#15894 · #15919) — 리프 보너스는 '진짜토리' 에게만.
+   (배토리 님은 "리프는 괜찮아" — 배토리 리프는 건드리지 않고 실사 펫 6종만 지급)
+   닉네임이 '진짜토리' 로 로드/입장할 때 가드 키(pixelmusic.tori_vip_leaf_v1)가
+   없으면 딱 한 번 100,000 리프를 지급한다.
+   가드 키는 ACCT_KEYS 에 들어가 계정 저장본(town_accounts)과 함께 서버에
+   올라가므로 새로고침·다른 폰 불러오기로도 중복 지급되지 않는다.
+   · 입장 직후 토스트·채팅으로 알리고, 보호 계정이면 서버에도 곧 저장한다.
+   ============================================================ */
+const RIFF_VIP_KEY = 'pixelmusic.tori_vip_leaf_v1';
+const VIP_LEAF_BONUS = 100000;
+function maybeGiftVipToriRiff() {
+  if (String((state && state.name) || '').trim() !== '진짜토리') return false;
+  let done = false;
+  try { done = localStorage.getItem(RIFF_VIP_KEY) === '1'; } catch (e) { done = false; }
+  if (done) return false;
+  state.riff = Math.max(0, (state.riff | 0) + VIP_LEAF_BONUS);
+  saveRiff();
+  try { localStorage.setItem(RIFF_VIP_KEY, '1'); } catch (e) { }
+  state.vipLeafGift = true;
   return true;
 }
 
@@ -19897,8 +20092,8 @@ function render(t, dt) {
       /* v27.48 — 이웃의 펫도 그 사람 뒤로 따라온다
          (v27.58 — 그 사람이 변신 중이어도 펫은 그대로 보인다)
          v27.59 — 이웃도 최대 3마리, 같은 삼각 대형으로 */
-      const qKeys = (Array.isArray(q.pets) && q.pets.length) ? q.pets.filter(k => PET_PIX[k]).slice(0, PET_MAX)
-        : ((q.pet && PET_PIX[q.pet]) ? [q.pet] : []);
+      const qKeys = (Array.isArray(q.pets) && q.pets.length) ? q.pets.filter(k => petKeyOk(k)).slice(0, PET_MAX)
+        : ((q.pet && petKeyOk(q.pet)) ? [q.pet] : []);
       if (qKeys.length && !q.sit) {
         const at = petSlotsAt(q.x, q.y, q.dir, qKeys);
         for (let qi = 0; qi < qKeys.length; qi++) {
@@ -20948,8 +21143,8 @@ const NetPlay = {
     p.bs = Math.max(0.2, Math.min(2.5, +d.bs || 1));
     p.bm = d.bm || null;
     /* v27.48 — 그 사람이 데리고 다니는 펫 (v27.59 — pets 배열, 예전 pet 도 받는다) */
-    const dpets = Array.isArray(d.pets) ? d.pets.filter(k => typeof k === 'string' && PET_PIX[k]).slice(0, PET_MAX) : null;
-    p.pets = dpets || ((typeof d.pet === 'string' && PET_PIX[d.pet]) ? [d.pet] : []);
+    const dpets = Array.isArray(d.pets) ? d.pets.filter(k => typeof k === 'string' && petKeyOk(k)).slice(0, PET_MAX) : null;
+    p.pets = dpets || ((typeof d.pet === 'string' && petKeyOk(d.pet)) ? [d.pet] : []);
     p.pet = p.pets.length ? p.pets[0] : null;
     /* v27.60 — 이웃이 타고 있는 탈것 (서 있거나 연주 중이면 내린 것으로 본다 · v27.63 — 변신 중에도 그대로 보인다) */
     p.ride = (typeof d.ride === 'string' && typeof RIDE_PIX !== 'undefined' && RIDE_PIX[d.ride]) ? d.ride : null;
@@ -26988,6 +27183,22 @@ const MiniRoom = {
 
   /* 지금 보여 주는 방 — 내 방이면 내 것, 남의 방이면 그 사람의 것 */
   room() { return this.visitData || this.load(); },
+  /* v27.82 — 🐾 이 방 주인이 데리고 다니는 펫 키 (내 방이면 지금 장착한 펫,
+     남의 방이면 서버에 저장된 avatar.pets). 실사 펫(vip) 키도 petKeyOk 로 통과시켜
+     다른 사람 방에서도 똑같이 보인다. */
+  petKeys() {
+    const mine = this.mode === 'mine';
+    const av = mine ? { pets: (typeof Pet !== 'undefined') ? Pet.keyOfs() : [] } : ((this.visitData && this.visitData.avatar) || {});
+    const arr = (Array.isArray(av.pets) && av.pets.length) ? av.pets : ((typeof av.pet === 'string' && av.pet) ? [av.pet] : []);
+    const out = [];
+    for (const k of arr) {
+      if (typeof k !== 'string' || !petKeyOk(k)) continue;
+      if (out.indexOf(k) >= 0) continue;
+      out.push(k);
+      if (out.length >= PET_MAX) break;
+    }
+    return out;
+  },
   myNick() {
     const n = String((typeof state !== 'undefined' && state.name) ? state.name : '').trim().slice(0, 12);
     return n || '게스트';
@@ -27523,6 +27734,26 @@ const MiniRoom = {
         } catch (e) { }
       },
     });
+    /* v27.82 — 🐾 미니룸에도 데리고 다니는 펫이 함께 (진짜토리·배토리 실사 펫 6종 포함 ·
+       다른 사람 방에 놀러 가도 avatar.pets 그대로 보인다) */
+    try {
+      const mKeys = this.petKeys();
+      if (mKeys.length) {
+        const mu = 3.2 * 0.92;                 /* 미니룸 캐릭터 배율(3.2)에 맞춘 펫 도트 배율 */
+        const CH2 = 12 * 3.2;                  /* 캐릭터 몸 절반 폭 */
+        const halfK = k => { const g = petGeo(k); return ((g ? g.cw : 12) * 0.92 * 3.2) / 2; };
+        let at;
+        if (mKeys.length === 1) at = [[chX + CH2 + halfK(mKeys[0]) + 2, chY + 2]];
+        else if (mKeys.length === 2) at = [[chX - CH2 - halfK(mKeys[0]) - 2, chY + 3], [chX + CH2 + halfK(mKeys[1]) + 3, chY + 5]];
+        else at = [[chX - CH2 - halfK(mKeys[0]) - 2, chY + 3], [chX + CH2 + halfK(mKeys[1]) + 3, chY + 5], [chX - CH2 - halfK(mKeys[2]) - 16, chY - 28]];
+        const mt = performance.now() / 1000;
+        for (let mi = 0; mi < mKeys.length; mi++) {
+          const a = at[mi]; if (!a) continue;
+          const mk = mKeys[mi], mx0 = a[0], my0 = a[1];
+          list.push({ y: my0, draw: () => { try { petDraw(c, mx0, my0, mk, mu, mt, 0, 0, 'down'); } catch (e) { } } });
+        }
+      }
+    } catch (e) { }
     list.sort((a, b) => (a.flat === b.flat) ? (a.y - b.y) : (a.flat ? -1 : 1));
     for (const it of list) it.draw();
 
@@ -27818,10 +28049,10 @@ const MiniRoomNet = {
       glasses: av.glasses !== false,
       bgm: typeof av.bgm === 'string' ? av.bgm.slice(0, 12) : 'village',
       badge: typeof av.badge === 'string' ? av.badge.slice(0, 4) : '',
-      /* v27.48 — 데리고 다니는 펫 키(cat·dog·ham·fairy) — v27.59 최대 3마리 */
-      pet: (typeof av.pet === 'string' && PET_PIX[av.pet]) ? av.pet : '',
-      pets: (Array.isArray(av.pets) ? av.pets : ((typeof av.pet === 'string' && PET_PIX[av.pet]) ? [av.pet] : []))
-        .filter(k => typeof k === 'string' && PET_PIX[k]).slice(0, PET_MAX),
+      /* v27.48 — 데리고 다니는 펫 키(cat·dog·ham·fairy) — v27.59 최대 3마리 — v27.82 실사 펫 포함 */
+      pet: (typeof av.pet === 'string' && petKeyOk(av.pet)) ? av.pet : '',
+      pets: (Array.isArray(av.pets) ? av.pets : ((typeof av.pet === 'string' && petKeyOk(av.pet)) ? [av.pet] : []))
+        .filter(k => typeof k === 'string' && petKeyOk(k)).slice(0, PET_MAX),
       /* v27.67 — ✨ 장착한 트레일 이펙트 키 (pick·note·star·petal·rainbow) */
       fx: (typeof av.fx === 'string' && typeof TRAIL_FX !== 'undefined' && TRAIL_FX[av.fx]) ? av.fx : '',
     };
@@ -27999,7 +28230,10 @@ const MiniRoomNet = {
   },
 
   async flushSave() {
-    if (typeof MiniRoom === 'undefined' || !MiniRoom.data) return;
+    if (typeof MiniRoom === 'undefined') return;
+    /* v27.82 — 아직 미니룸 창을 연 적이 없어 data 가 비어 있어도, 펫을 바꾸면
+       방 줄(avatar.pets)이 서버에 올라가야 다른 사람 화면·방에 그대로 보인다. */
+    if (!MiniRoom.data) { try { MiniRoom.load(); } catch (e) { return; } }
     if (MiniRoom.mode !== 'mine') return;
     const me = this.myNick();
     const row = this.roomRow(me);
@@ -30941,6 +31175,20 @@ function enterWorld() {
     toast('🎁 리프 600 선물이 도착했어요!', 3600);
     Chat.add('안내', '🎁 리프 600 선물이 도착했어요! 잡화점에서 써 보세요.', false);
   }
+  /* v27.82 — 🌟 진짜토리 님에게 한 번만 100,000 리프 (주인공 보너스 · 배토리는 리프 제외) */
+  if (state.vipLeafGift || maybeGiftVipToriRiff()) {
+    state.vipLeafGift = false;
+    toast('🌟 진짜토리 주인공 보너스! 리프 100,000이 도착했어요!', 4200);
+    Chat.add('안내', '🌟 진짜토리 주인공 보너스로 리프 100,000을 지급했어요! 잡화점 🐾 펫에서 히든 실사 펫 6종을 만나 보세요.', false);
+    updateRiffHud(true);
+    setTimeout(() => {
+      try {
+        if (typeof Account !== 'undefined' && Account.me && Account.me.nick === state.name && !Account.paused) Account.pushNow();
+      } catch (e) { }
+    }, 2600);
+  }
+  /* v27.82 — 🌟 진짜토리·배토리 전용 실사 펫 6종 — 입장 직후 지급·기본 장착을 맞춘다 */
+  try { Shop.ensureVip(); } catch (e) { }
   /* v27.21 — 블루 외관을 확인창 없이 사며 쓴 300 리프를 한 번만 복구 (외관은 유지) */
   if (maybeRefundBlueHouse()) {
     toast('🏠 블루 외관 실수 구매분 300리프가 복구됐어요', 4200);
@@ -31842,13 +32090,24 @@ function drawShopChar(cv, it, emo) {
   if (it && it.cat === 'effect' && typeof Trail !== 'undefined') {
     try { Trail.drawDemo(c, it.fx, W / 2, H * 0.955); } catch (e) { }
   }
-  /* v27.48 — 펫 카드에서는 옆에 그 펫이 서 있다 */
-  if (it && it.cat === 'pet' && PET_PIX[it.pet]) {
-    try { petDraw(c, W / 2 + 16, H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left'); } catch (e) { }
+  /* v27.48 — 펫 카드에서는 옆에 그 펫이 서 있다 (v27.82 — 실사 펫 6종도 미리보기) */
+  if (it && it.cat === 'pet' && petKeyOk(it.pet)) {
+    try {
+      const vm = (typeof VIP_PET_META !== 'undefined') ? VIP_PET_META[it.pet] : null;
+      if (vm) {
+        /* 실사 이펙터(가로형)는 미리보기 칸(58칸 폭) 안에 들어오게 조금 작게 · 기타는 세로 그대로 */
+        const fx = vm.kind === 'fx';
+        petDraw(c, fx ? (W / 2 + 12) : (W / 2 + 16), H * 0.955, it.pet, 1.72 * 0.92 * (fx ? 0.66 : 1), performance.now() / 1000, 1, 0, 'left');
+      } else {
+        petDraw(c, W / 2 + 16, H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left');
+      }
+    } catch (e) { }
   }
 }
 /* 잡화점 카드의 펫 그림 */
 function petThumb(key, px) {
+  /* v27.82 — 🌟 실사 펫은 사진을 원본 비율 그대로 contain 으로 그린 썸네일 */
+  if (typeof VIP_PET_META !== 'undefined' && VIP_PET_META[key]) return vipPetThumb(key, px);
   const rows = PET_PIX[key];
   if (!rows) return null;
   const geo = petGeo(key);
@@ -31863,6 +32122,39 @@ function petThumb(key, px) {
      여기서 되돌려 카드 그림 크기는 예전 그대로 둔다 (마을에서 따라올 때만 작아진다) */
   const u = u0 / petSize(key);
   try { petDraw(c, cv.width / 2, cv.height - Math.ceil(2 * u0) - 1, key, u, 0, 0, 0, 'down'); } catch (e) { return null; }
+  return cv;
+}
+/* v27.82 — 실사 펫 썸네일 — 카드 칸(px × px*1.34) 안에 원본 비율 그대로 */
+function vipPetThumb(key, px) {
+  const m = VIP_PET_META[key];
+  if (!m) return null;
+  const cv = document.createElement('canvas');
+  cv.width = px; cv.height = Math.round(px * 1.34);
+  cv.dataset.vipPet = key;
+  const c = cv.getContext('2d');
+  const draw = () => {
+    const im = vipPetImage(key);
+    if (!im || !im.complete || !im.naturalWidth || !im.naturalHeight) return;
+    c.clearRect(0, 0, cv.width, cv.height);
+    const g = c.createRadialGradient(cv.width / 2, cv.height * 0.52, 4, cv.width / 2, cv.height * 0.52, cv.width * 0.72);
+    g.addColorStop(0, 'rgba(255,214,120,.34)'); g.addColorStop(1, 'rgba(255,214,120,0)');
+    c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
+    c.fillStyle = 'rgba(28,26,16,.16)';
+    c.beginPath(); c.ellipse(cv.width / 2, cv.height - 14, cv.width * 0.24, 4, 0, 0, Math.PI * 2); c.fill();
+    const padX = 10, padTop = 10, padBot = 22;
+    const bw = cv.width - padX * 2, bh = cv.height - padTop - padBot;
+    const ar = im.naturalWidth / im.naturalHeight;
+    let w = bw, h = w / ar;
+    if (h > bh) { h = bh; w = h * ar; }
+    c.save();
+    c.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'high';
+    c.drawImage(im, (cv.width - w) / 2, padTop + (bh - h) / 2, w, h);
+    c.restore();
+  };
+  draw();
+  const im = vipPetImage(key);
+  if (im && (!im.complete || !im.naturalWidth)) { try { im.addEventListener('load', draw, { once: true }); } catch (e) { } }
   return cv;
 }
 function renderShop() {
@@ -31893,7 +32185,8 @@ function renderShop() {
     : info.hint;
   grid.innerHTML = '';
   const eq = Shop.equipped();
-  Object.values(SHOP_ITEMS).filter(it => !it.hide && it.cat === shopCat).forEach(it => {
+  /* v27.82 — 🌟 진짜토리·배토리 전용 실사 펫(vipOnly)은 그 두 닉네임에게만 보인다 */
+  Object.values(SHOP_ITEMS).filter(it => !it.hide && it.cat === shopCat && (!it.vipOnly || isVipTori())).forEach(it => {
     const owned = Shop.has(it.id);
     /* v27.59 — 펫은 여러 마리를 동시에 데리고 다닐 수 있다 */
     const on = it.cat === 'pet' ? Shop.petOn(it.id) : eq[it.cat] === it.id;
@@ -31906,7 +32199,7 @@ function renderShop() {
       '<div class="si-ic">' + it.ic + '</div>' +
       '<div class="si-n">' + escapeHtml(it.name) + '</div>' +
       '<div class="si-d">' + escapeHtml(it.desc) + '</div>' +
-      '<div class="si-b"><span class="price">🎵 ' + it.price.toLocaleString('ko-KR') + '</span><span class="bwrap"></span></div>';
+      '<div class="si-b"><span class="price">' + (it.vipOnly ? '✨ 주인공 전용' : ('🎵 ' + it.price.toLocaleString('ko-KR'))) + '</span><span class="bwrap"></span></div>';
     div.onclick = () => { shopSel = it.id; renderShop(); sfxBlip(); };
     grid.appendChild(div);
     /* the set itself, drawn with the player's own hair colour */
@@ -31923,9 +32216,13 @@ function renderShop() {
         sw.textContent = it.badge || '🎸';
         div.insertBefore(sw, div.firstChild.nextSibling);
       } else if (it.cat === 'pet') {
-        /* v27.48 — 펫 카드에는 그 펫 도트를 그대로 */
+        /* v27.48 — 펫 카드에는 그 펫 도트를 그대로 (v27.82 — 실사 펫은 사진 썸네일) */
         const th = petThumb(it.pet, 112);
-        if (th) { th.className = 'si-thumb'; div.insertBefore(th, div.firstChild.nextSibling); }
+        if (th) {
+          th.className = 'si-thumb';
+          if (it.vipOnly) { th.style.imageRendering = 'auto'; th.style.background = '#f6efdc'; }
+          div.insertBefore(th, div.firstChild.nextSibling);
+        }
       } else if (it.cat === 'ride') {
         /* v27.60 — 탈것 카드에는 그 탈것 도트를 그대로 */
         const th = rideThumb(it.ride, 112);
@@ -31971,7 +32268,7 @@ function renderShopDetail() {
   if (ic) ic.textContent = it.ic;
   if (nm) nm.textContent = it.name;
   if (d) d.textContent = it.desc;
-  if (pr) pr.textContent = owned ? '✔ 보유 중' : ('🎵 ' + it.price.toLocaleString('ko-KR') + ' 리프');
+  if (pr) pr.textContent = owned ? (it.vipOnly ? '✨ 주인공 전용 · 자동 보유' : '✔ 보유 중') : ('🎵 ' + it.price.toLocaleString('ko-KR') + ' 리프');
   const buy = $('sdBuy'), eqb = $('sdEquip'), off = $('sdTakeOff'), note = $('sdNote');
   const poor = state.riff < it.price;
   if (buy) {
@@ -32000,7 +32297,7 @@ function renderShopDetail() {
   if (note) note.textContent = (owned
     ? (it.cat === 'dye' ? '지금 이 염색약을 쓰고 있어요.'
       : (it.cat === 'badge' ? '이 뱃지를 달고 있어요.'
-        : (it.cat === 'pet' ? (on ? '이 펫과 함께 마을을 걸어다니고 있어요.' : '보유한 펫이에요 · 데리고 다닐 수 있어요.')
+        : (it.cat === 'pet' ? (on ? (it.vipOnly ? '주인공 님만의 히든 실사 펫과 함께 걸어다니고 있어요.' : '이 펫과 함께 마을을 걸어다니고 있어요.') : (it.vipOnly ? '주인공 님만의 히든 실사 펫이에요 · 데리고 다닐 수 있어요.' : '보유한 펫이에요 · 데리고 다닐 수 있어요.'))
           : (it.cat === 'ride' ? (on ? '지금 장착한 탈것이에요 · 마을에서 [타기] 버튼(또는 R 키)으로 타고 내려요.' : '보유한 탈것이에요 · 장착하면 마을에서 [타기] 버튼이 떠요.')
             : (it.cat === 'effect' ? (on ? '지금 장착한 이펙트예요 · 걸어가거나 탈것을 타면 발밑에 나타나요.' : '보유한 이펙트예요 · 장착하면 걸을 때 발밑에 나타나요.')
               : (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.'))))))
@@ -35676,6 +35973,7 @@ const ACCT_KEYS = [
   'pixelmusic.effector.v1',   /* v27.77 — 🎛️ 이펙터 강화 (강화 단계 · 이펙터 수집 도감) */
   'tori.refund.bluehouse.v1', /* v27.21 — 블루 외관 300리프 복구를 한 번만 */
   'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
+  'pixelmusic.tori_vip_leaf_v1', /* v27.82 — 🌟 진짜토리 주인공 보너스 +100,000 리프 1회 가드 (배토리는 리프 제외) */
 ];
 
 function acctHex(bytes) {
@@ -39417,6 +39715,7 @@ function startApp() {
   miniroomInit();
   try { gardenInit(); } catch (e) { }
   try { v27Init(); } catch (e) { }
+  try { vipPetPreload(); } catch (e) { }
   document.body.classList.add('entry');
   boot();
   /* v27.58 — 🎸 오늘 숨은 피크 3개 깔기.
@@ -39726,6 +40025,12 @@ window.__pxw = {
     off: () => Shop.unequip('pet'),
     sync: () => Pet.sync(),
     pix: () => Object.keys(PET_PIX),
+    /* v27.82 — 🌟 진짜토리·배토리 전용 실사 펫 검수용 */
+    vip: () => Object.keys(VIP_PET_META),
+    vipItems: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'pet' && it.vipOnly).map(it => ({ id: it.id, name: it.name, price: it.price, key: it.pet, owned: Shop.has(it.id), on: Shop.petOn(it.id), w: VIP_PET_META[it.pet].w, h: VIP_PET_META[it.pet].h })),
+    isVip: () => isVipTori(),
+    vipGeo: (k) => petGeo(k),
+    vipImg: (k) => { const im = vipPetImage(k); return im ? { w: im.naturalWidth || 0, h: im.naturalHeight || 0, ok: !!(im.complete && im.naturalWidth) } : null; },
     stored: () => { try { return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null'); } catch (e) { return null; } },
     roomPet: () => { try { return MiniRoomNet.byNick[MiniRoomNet.myNick()] ? MiniRoomNet.byNick[MiniRoomNet.myNick()].avatar.pet : null; } catch (e) { return null; } },
     roomPets: () => { try { return MiniRoomNet.byNick[MiniRoomNet.myNick()] ? (MiniRoomNet.byNick[MiniRoomNet.myNick()].avatar.pets || []) : []; } catch (e) { return []; } },
