@@ -4282,7 +4282,7 @@ function spr5Paint(style, emo) {
   const d = img.data;
   const base = spr5Colours(style);
   /* v27.18 — 솜사탕처럼 위에서 아래로 번지는 염색약이면 y마다 머리색이 달라진다 */
-  const hg = hairGradBand(style.hair, grid, [2, 3]);
+  const hg = hairGradBand(style.hair, grid, [2, 3], c0BandOpt(grid, [4, 5], [2, 3], true));
   const g = grid.g;
   const fm = SPR6_FACE_MASK[emo || 'neutral'];
   const hm = SPR6_HAND_MASK[emo || 'neutral'];
@@ -4731,7 +4731,7 @@ function seatCanvas(style, pose) {
   const img = c.createImageData(w, h);
   const d = img.data;
   const base = seatColour(style);
-  const hg = hairGradBand(style.hairColor, grid, [2, 3]);
+  const hg = hairGradBand(style.hairColor, grid, [2, 3], c0BandOpt(grid, [4, 5], [2, 3], false));
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const code = grid.g[y * w + x];
@@ -5146,7 +5146,7 @@ function outfitSeatCanvas(style, set, pose) {
   const d = img.data;
   const dyn = outfitColours(style);
   /* v27.73 — 앉아도 투톤 경계선이 눈 높이 (같은 코디 기준) */
-  const hg = hairGradBand(style.hairColor, grid, [200, 201], { splitRow: outfitSplitRow(set, grid) });
+  const hg = hairGradBand(style.hairColor, grid, [200, 201], { splitRow: outfitSplitRow(set, grid, [210, 211], [200, 201], false) });
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const code = grid.g[y * w + x];
@@ -5276,7 +5276,10 @@ function perfCanvas(style, key) {
     69: hexRgb(shirtHex), 70: hexRgb(shade(shirtHex, -14)),
     71: hexRgb(pantsHex), 72: hexRgb(shade(pantsHex, 16)),
   };
-  const hg = hairGradBand(hairHex, grid, [88, 89], { splitRow: outfitSplitRow(key, grid, [83, 84]) });
+  const perfOpt = (key === 'plain')
+    ? c0BandOpt(grid, [83, 84], [88, 89], false)
+    : { splitRow: outfitSplitRow(key, grid, [83, 84], [88, 89], false) };
+  const hg = hairGradBand(hairHex, grid, [88, 89], perfOpt);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const code = grid.g[y * w + x];
@@ -10339,7 +10342,10 @@ function gradMix(stops, t) {
    가장 넓게 잡힌 그림(합집합 bbox)을 함께 쓴다.  화남(h4)처럼 팔에 가려 머리 끝이
    짧게 잡히는 표정에서만 경계선이 눈 위로 튀어 오르던 것을 막는다.
    opt.top/opt.bot 을 주면 그 두 줄을 기준선으로 쓴다(코디별 고정 기준선).
-   opt.splitRow 를 주면 경계 줄을 그 줄에 딱 맞춘다(앉기·연주처럼 다른 그림). */
+   opt.splitRow 를 주면 그 줄을 'p=52% 일 때의 기준 줄'(눈 높이)로 쓰고,
+   사용자가 고른 경계%(def.split · p)만큼 그 줄에서 위/아래로 옮긴 줄이 경계가 된다.
+   v27.81 — 🌈 투톤 염색 영역 지정(경계 높이 슬라이더) 반영: v27.73 에서 눈 높이를
+   고정 기준 줄로 바꾸면서 p 를 무시해 슬라이더가 안 먹던 것을 되살렸다. */
 const HAIR_BAND_CACHE = new WeakMap();
 function hairBandSpan(grid, codes) {
   const w = grid.w, h = grid.h || Math.floor(grid.g.length / w), g = grid.g;
@@ -10374,8 +10380,14 @@ function hairGradBand(v, grid, codes, opt) {
   /* 경계(투톤이 끊기는 줄)를 어디에 둘지 — 기본은 머리 구간의 52%
      (두 색 stops 의 경계가 split 이므로 t=split 에서 경계가 온다) */
   const splitT = (def.split !== undefined) ? def.split : 0.52;
-  /* opt.splitRow 가 있으면 그 줄이 딱 경계가 되도록 위·아래 구간을 따로 편다 */
-  const sr = (o && o.splitRow !== undefined) ? Math.max(top + 1, Math.min(bot - 1, o.splitRow)) : null;
+  /* v27.81 — opt.splitRow 는 p=52% 기준 줄(눈 높이). 사용자가 고른 p% 만큼
+     머리 구간 span 의 (p−52)/100 만큼 위(−)/아래(+)로 옮긴 줄이 실제 경계.
+     p=52 이면 예전 그대로, p=30~70 이면 슬라이더를 따라 경계가 움직인다. */
+  let sr = null;
+  if (o && o.splitRow !== undefined && o.splitRow !== null) {
+    sr = Math.floor(o.splitRow + (splitT - 0.52) * span);
+    sr = Math.max(top + 1, Math.min(bot - 1, sr));
+  }
   const base = new Array(h), sh = new Array(h);
   for (let y = 0; y < h; y++) {
     let t;
@@ -10409,17 +10421,69 @@ function hairSkinTop(grid, codes) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (codes.indexOf(g[y * w + x]) >= 0) return y;
   return -1;
 }
-function outfitSplitRow(set, grid, skinCodes) {
+/* v27.81 — 기준 줄(anchor, p=52% 기준) 찾기
+   1) 서기 그림: 같은 코디 6표정이 같은 280행 틀을 쓰므로 실측한 기준 줄 하나로 통일
+      (v27.73 은 표정마다 skinTop 이 달라 3~5행씩 튀었다).
+   2) 앞을 보는 앉기·연주: 얼굴 피부가 위쪽(그림 높이 절반 안)에서 시작하면 그 줄 + 오프셋.
+   3) 얼굴이 안 보이는 뒤모습(공연장·영화관 뒷자리): 서기 기준선이 머리 구간의 몇 %인지
+      그대로 이 그림의 머리 구간에 옮긴다(뒤모습에서 skinTop 이 손·목을 잡아 경계가
+      맨 아래/맨 위로 튀던 것도 함께 고침). */
+function outfitSplitRow(set, grid, skinCodes, hairCodes, standing) {
+  const h = grid.h || Math.floor(grid.g.length / grid.w);
+  if (standing && OUTFIT_SPLIT_ROW[set] !== undefined) return OUTFIT_SPLIT_ROW[set];
   const off = OUTFIT_EYE_OFF[set];
   const st = hairSkinTop(grid, skinCodes || [210, 211]);
-  if (off !== undefined && st >= 0) return st + off;
+  if (off !== undefined && st >= 0 && st < h * 0.5) return st + off;
+  const ref = outfitBandRef(set);
+  const hb = hairBandSpan(grid, hairCodes || [200, 201]);
+  if (ref && hb && OUTFIT_SPLIT_ROW[set] !== undefined) {
+    const frac = (OUTFIT_SPLIT_ROW[set] - ref.top) / Math.max(1, ref.bot - ref.top);
+    return hb.top + frac * (hb.bot - hb.top);
+  }
   return OUTFIT_SPLIT_ROW[set];
 }
 function outfitBandOpt(set, grid, skinCodes) {
   const ref = outfitBandRef(set);
   const o = {};
   if (ref) { o.top = ref.top; o.bot = ref.bot; }
-  const sr = outfitSplitRow(set, grid, skinCodes);
+  const sr = outfitSplitRow(set, grid, skinCodes, null, true);
+  if (sr !== undefined && sr !== null) o.splitRow = sr;
+  return o;
+}
+/* v27.81 — 기본 캐릭터(c0) 기준 머리 구간(서기 6표정 합집합)과 기준 줄.
+   c0 는 예전부터 '머리 구간의 p%' 가 경계라 p=52% 를 기준 줄로 삼는다(기본 모습 유지). */
+const C0_BAND = { ref: undefined };
+const C0_EYE_OFF = 36;
+function c0BandRef() {
+  if (C0_BAND.ref !== undefined) return C0_BAND.ref;
+  let top = -1, bot = -1;
+  if (typeof SPR5_GRIDS !== 'undefined') {
+    for (const e in SPR5_GRIDS) {
+      const sp = hairBandSpan(SPR5_GRIDS[e], [2, 3]);
+      if (!sp) continue;
+      if (top < 0 || sp.top < top) top = sp.top;
+      if (sp.bot > bot) bot = sp.bot;
+    }
+  }
+  C0_BAND.ref = (top < 0) ? null : { top: top, bot: bot, anchor: top + 0.52 * (bot - top) };
+  return C0_BAND.ref;
+}
+function c0SplitRow(grid, skinCodes, hairCodes, standing) {
+  const ref = c0BandRef();
+  if (!ref) return undefined;
+  if (standing) return ref.anchor;
+  const h = grid.h || Math.floor(grid.g.length / grid.w);
+  const st = hairSkinTop(grid, skinCodes || [4, 5]);
+  if (st >= 0 && st < h * 0.5) return st + C0_EYE_OFF;
+  const hb = hairBandSpan(grid, hairCodes || [2, 3]);
+  const frac = (ref.anchor - ref.top) / Math.max(1, ref.bot - ref.top);
+  return hb ? (hb.top + frac * (hb.bot - hb.top)) : ref.anchor;
+}
+function c0BandOpt(grid, skinCodes, hairCodes, standing) {
+  const ref = c0BandRef();
+  const o = {};
+  if (ref) { o.top = ref.top; o.bot = ref.bot; }
+  const sr = c0SplitRow(grid, skinCodes, hairCodes, standing);
   if (sr !== undefined && sr !== null) o.splitRow = sr;
   return o;
 }
