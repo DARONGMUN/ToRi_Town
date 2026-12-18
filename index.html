@@ -8844,13 +8844,14 @@ const CAMP = {
     c.globalAlpha = 1;
   },
 
-  /* ---------- v27.86 — 🥩 소고기는 꼬치가 아니라 모닥불 위 철판(그릴 팬)에서 굽는다 ----------
-     · 마시멜로(kind === 'mallow')는 그대로 꼬치에 꽂아 굽는다.
-     · 소고기(kind === 'beef')는 불꽃 위에 삼발이 거치대 + 까만 둥근 철판(그릴 팬 · 손잡이)을 올리고
-       그 판 위에서 고기 덩이(날것 → 노릇노릇 → 그릴 마크)가 지글지글 익는다. */
+  /* ---------- v27.88 — 🥩🍄🧄🌿 아기자기 모둠 스테이크 한 판 (모닥불 위 아담한 철판) ----------
+     · 다롱 님 #16377 "거기에 불판을 좀더 작게해줘" · #16387 "지금은 너무 투박해ㅋㅋ"
+     · v27.86 철판(rx17·ry6 · 굵은 삼발이)을 아담한 rx13 · ry4.5 판 + 1px 도트 삼발이·테두리·손잡이로 다듬는다.
+     · 판 위: 분홍 마블링 스테이크(날것 → 노릇한 갈색 + 그릴 마크 + 윤기) + 🍄버섯 · 🧄통마늘 · 🌿아스파라거스 가니쉬.
+     · 마시멜로(kind === 'mallow')는 그대로 꼬치. */
   grillGeo() {
     const f = this.fire;
-    return { cx: Math.round(f.x), cy: Math.round(f.y) - 29, rx: 17, ry: 6, ground: Math.round(f.y) + 5 };
+    return { cx: Math.round(f.x), cy: Math.round(f.y) - 26, rx: 13, ry: 4.5, ground: Math.round(f.y) + 4 };
   },
   /* 픽셀 타원 채우기 — 가로줄 스캔(안티에일리어싱 없이 또렷한 픽셀) */
   ellipsePx(c, cx, cy, rx, ry, col) {
@@ -8863,114 +8864,184 @@ const CAMP = {
       c.fillRect(Math.round(cx - w), y, w * 2 + 1, 1);
     }
   },
-  /* 철판 거치대 — 불꽃 위로 번지는 열기 · 쇠다리 세 개 · 발끝 */
+  /* v27.88 — 1px 계단 도트 선 (삼발이 가느다란 쇠다리) */
+  dotLine(c, x0, y0, x1, y1, col) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    c.fillStyle = col;
+    for (let i = 0; i <= n; i++) {
+      const u = n ? i / n : 0;
+      c.fillRect(Math.round(x0 + (x1 - x0) * u), Math.round(y0 + (y1 - y0) * u), 1, 1);
+    }
+  },
+  /* v27.88 — 픽셀 도트맵 찍기 (문자 → 색) */
+  dotMap(c, rows, x0, y0, pal) {
+    for (let j = 0; j < rows.length; j++) {
+      const row = rows[j];
+      for (let i = 0; i < row.length; i++) {
+        const col = pal[row.charAt(i)];
+        if (col) px(c, x0 + i, y0 + j, 1, 1, col);
+      }
+    }
+  },
+  /* v27.88 — 아담한 1px 도트 삼발이 거치대 — 은은한 열기 + 가느다란 쇠다리 셋 + 아기 발끝 */
   drawGrillStand(c, g, t) {
     const cx = g.cx, cy = g.cy, gy = g.ground;
     c.save();
     const fl = 0.78 + 0.22 * Math.sin(t * 8.3);
-    const rg = c.createRadialGradient(cx, cy + 7, 1, cx, cy + 7, 24);
-    rg.addColorStop(0, 'rgba(255,150,60,' + (0.5 * fl).toFixed(3) + ')');
+    const rg = c.createRadialGradient(cx, cy + 6, 1, cx, cy + 6, 19);
+    rg.addColorStop(0, 'rgba(255,150,60,' + (0.4 * fl).toFixed(3) + ')');
     rg.addColorStop(1, 'rgba(255,120,40,0)');
     c.fillStyle = rg;
-    c.beginPath(); c.ellipse(cx, cy + 6, 21, 11, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(cx, cy + 5, 16, 8, 0, 0, Math.PI * 2); c.fill();
     c.restore();
-    const leg = (x0, y0, x1, y1, w) => {
-      c.save(); c.lineCap = 'round';
-      c.strokeStyle = '#2b2523'; c.lineWidth = w;
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-      c.strokeStyle = '#5d534e'; c.lineWidth = Math.max(1, w - 1.6);
-      c.beginPath(); c.moveTo(x0 - 0.5, y0); c.lineTo(x1 - 0.5, y1); c.stroke();
-      c.restore();
-    };
-    leg(cx + 1, cy + 3, cx + 2, gy - 5, 2.6);          /* 뒤다리(가운데) */
-    px(c, cx - 3, gy - 6, 9, 2, '#221d1b');
-    leg(cx - 12, cy + 2, cx - 19, gy, 3);              /* 왼 앞다리 */
-    leg(cx + 12, cy + 2, cx + 19, gy, 3);              /* 오른 앞다리 */
-    px(c, cx - 23, gy - 1, 6, 2, '#241f1d'); px(c, cx + 17, gy - 1, 6, 2, '#241f1d');
-    px(c, cx - 22, gy - 2, 2, 1, '#ff9a45'); px(c, cx + 19, gy - 2, 2, 1, '#ff9a45');
-    c.save(); c.globalAlpha = 0.5 + 0.25 * Math.sin(t * 10.3);
-    px(c, cx - 19, gy - 8, 1, 4, '#ff9a45'); px(c, cx + 17, gy - 8, 1, 4, '#ff9a45');
+    /* 뒤다리(가운데) — 1px */
+    this.dotLine(c, cx, cy + 4, cx, gy - 3, '#443d39');
+    px(c, cx - 1, gy - 3, 3, 1, '#241f1d');
+    /* 왼·오른 앞다리 — 1px 계단 도트 */
+    this.dotLine(c, cx - 9, cy + 3, cx - 14, gy - 1, '#3f3936');
+    this.dotLine(c, cx + 9, cy + 3, cx + 14, gy - 1, '#3f3936');
+    px(c, cx - 15, gy - 1, 3, 1, '#241f1d');
+    px(c, cx + 13, gy - 1, 3, 1, '#241f1d');
+    /* 금속 반짝임 1px + 숯불 반사 발끝 불빛 */
+    px(c, cx - 11, cy + 13, 1, 1, '#80756e');
+    px(c, cx + 11, cy + 13, 1, 1, '#80756e');
+    px(c, cx - 14, gy - 2, 1, 1, '#ff9a45');
+    px(c, cx + 14, gy - 2, 1, 1, '#ff9a45');
+    c.save(); c.globalAlpha = 0.45 + 0.3 * Math.sin(t * 10.3);
+    px(c, cx - 16, gy - 4, 1, 3, '#ff9a45'); px(c, cx + 16, gy - 4, 1, 3, '#ff9a45');
     c.restore();
   },
-  /* 철판(그릴 팬) — 까만 둥근 판 + 오른쪽 손잡이 + 숯불에 달궈진 아래 테두리 */
+  /* v27.88 — 🍳 아담하고 섬세한 철판(그릴 팬): 27×9 px 둥근 판 + 1px 반짝 테두리 + 작은 나무 손잡이 */
   drawGrillPan(c, g, t) {
-    const cx = g.cx, cy = g.cy, rx = g.rx, ry = g.ry;
+    const cx = g.cx, cy = g.cy;
     const fl = 0.72 + 0.28 * Math.sin(t * 11.4);
-    /* 손잡이 — 오른쪽 위로 뻗은 쇠목 + 나무 손잡이 */
-    c.save(); c.lineCap = 'round';
-    c.strokeStyle = '#2f2a28'; c.lineWidth = 3.2;
-    c.beginPath(); c.moveTo(cx + rx - 2, cy - 1); c.lineTo(cx + rx + 8, cy - 4); c.stroke();
-    c.strokeStyle = '#6a605b'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(cx + rx - 2, cy - 2); c.lineTo(cx + rx + 8, cy - 5); c.stroke();
-    c.restore();
-    px(c, cx + rx + 7, cy - 7, 12, 5, '#7d5130');
-    px(c, cx + rx + 8, cy - 7, 11, 2, '#b57d4b');
-    px(c, cx + rx + 8, cy - 4, 11, 2, '#63401f');
-    px(c, cx + rx + 18, cy - 6, 2, 4, '#4a2f1c');
-    px(c, cx + rx + 11, cy - 5, 2, 2, '#3a2414');   /* 걸이 구멍 */
-    /* 접시 아래쪽 두께 */
-    this.ellipsePx(c, cx, cy + 3, rx, ry - 1, '#191615');
-    this.ellipsePx(c, cx, cy + 1, rx, ry, '#221e1d');
-    /* 철판 테두리 */
-    this.ellipsePx(c, cx, cy, rx, ry, '#413b38');
-    this.ellipsePx(c, cx, cy - 1, rx - 1, ry - 1, '#665d58');
-    /* 안쪽 판면 — 살짝 꺼진 검은 철판 */
-    this.ellipsePx(c, cx, cy, rx - 3, ry - 1.5, '#33302f');
-    this.ellipsePx(c, cx, cy - 0.5, rx - 4, ry - 2, '#3d3836');
-    /* 판면 가로 그릴 줄 */
-    px(c, cx - 8, cy, 16, 1, '#211d1c');
-    px(c, cx - 6, cy - 2, 12, 1, '#211d1c');
-    px(c, cx - 6, cy + 2, 12, 1, '#211d1c');
-    /* 윗 테두리 반짝임 */
-    px(c, cx - 10, cy - ry + 1, 5, 1, '#958c86');
-    px(c, cx - 13, cy - ry + 3, 2, 1, '#7d746e');
-    px(c, cx + 9, cy - ry + 2, 3, 1, '#7d746e');
-    /* 숯불에 달궈진 아래 테두리 — 주황빛이 지글지글 */
-    c.save(); c.globalAlpha = 0.42 + 0.36 * fl;
-    c.fillStyle = '#ff8f40';
-    for (let i = -rx + 4; i <= rx - 4; i++) {
-      const u = i / rx;
-      const yy = Math.round(cy + ry * Math.sqrt(Math.max(0, 1 - u * u)));
-      c.fillRect(cx + i, yy, 1, 1);
-    }
+    /* 손잡이 — 가는 쇠목(1px) + 아담한 나무 그립(6×3 px) */
+    px(c, cx + 13, cy - 2, 2, 1, '#6b625c');
+    px(c, cx + 13, cy - 3, 1, 1, '#9c928a');
+    px(c, cx + 15, cy - 4, 5, 1, '#c08a57');
+    px(c, cx + 15, cy - 4, 1, 1, '#e6b884');
+    px(c, cx + 15, cy - 3, 6, 1, '#96633a');
+    px(c, cx + 16, cy - 3, 1, 1, '#4a2e18');      /* 걸이 구멍 1px */
+    px(c, cx + 20, cy - 3, 1, 1, '#7e5130');
+    px(c, cx + 15, cy - 2, 6, 1, '#6e4526');
+    /* 판 몸통(바깥 테두리) — rx13 · ry4.5 둥근 실루엣 */
+    const rim = [[-4, 7], [-3, 10], [-2, 12], [-1, 13], [0, 13], [1, 13], [2, 12], [3, 10], [4, 7]];
+    for (const r of rim) px(c, cx - r[1], cy + r[0], r[1] * 2 + 1, 1, '#57504b');
+    /* 판 두께(아래쪽 1px 그림자) */
+    px(c, cx - 6, cy + 4, 13, 1, '#39332f');
+    /* 안쪽 판면 */
+    const dish = [[-3, 8], [-2, 10], [-1, 11], [0, 11], [1, 11], [2, 10], [3, 8]];
+    for (const r of dish) px(c, cx - r[1], cy + r[0], r[1] * 2 + 1, 1, '#2e2927');
+    for (const r of [[-1, 9], [0, 9], [1, 9]]) px(c, cx - r[1], cy + r[0], r[1] * 2 + 1, 1, '#3a3431');
+    /* 윗 테두리 1px 반짝임 */
+    px(c, cx - 6, cy - 4, 5, 1, '#c3b6ab');
+    px(c, cx - 9, cy - 3, 2, 1, '#988d85');
+    px(c, cx + 2, cy - 4, 3, 1, '#948980');
+    px(c, cx + 6, cy - 3, 2, 1, '#7b716a');
+    px(c, cx - 11, cy - 2, 1, 1, '#857a73');
+    /* 안쪽 은은한 반사 */
+    px(c, cx - 8, cy - 2, 3, 1, '#443d3a');
+    px(c, cx + 8, cy - 2, 2, 1, '#3f3936');
+    px(c, cx - 9, cy + 2, 3, 1, '#453f3b');
+    /* 숯불에 달궈진 아래 테두리 — 주황빛 지글지글 */
+    c.save(); c.globalAlpha = 0.5 + 0.4 * fl;
+    px(c, cx - 5, cy + 4, 11, 1, '#ff9445');
+    px(c, cx - 9, cy + 3, 2, 1, '#e5813a'); px(c, cx + 8, cy + 3, 2, 1, '#e5813a');
     c.restore();
   },
-  /* v27.86 — 🥩 소고기 한 덩이 (날것 → 노릇노릇 → 그릴 마크) */
-  drawBeefPiece(c, mx, my, k, t, s, seed) {
-    const W2 = Math.round(7 * s), H2 = Math.round(5 * s);
-    const outer = k < 0.34 ? '#c94f45' : (k < 0.72 ? '#a8542c' : '#8a4622');
-    const mid = k < 0.34 ? '#e8776a' : (k < 0.72 ? '#c76b3c' : '#a65a2c');
-    const fat = k < 0.34 ? '#ffd9cd' : (k < 0.72 ? '#f2c79c' : '#e0ab7a');
-    mx = Math.round(mx); my = Math.round(my);
+  /* v27.88 — 🥩 마블링 스테이크 (10×6 px): 날것 = 분홍 살 + 하얀 마블링 / 익으면 노릇한 갈색 + 그릴 마크 + 윤기 */
+  drawBeefPiece(c, mx, my, k, t, seed) {
+    const raw = k < 0.34, midK = k < 0.72;
+    const pal = raw
+      ? { O: '#c05556', B: '#f28d86', L: '#f9b5ad', M: '#fff5ec', D: '#a53f47' }
+      : (midK ? { O: '#9a5229', B: '#d08148', L: '#e9aa72', M: '#f9debb', D: '#7d3f1e' }
+              : { O: '#743519', B: '#c0703a', L: '#de9a58', M: '#f6cfa0', D: '#5c2812' });
+    const MAP = [
+      '..OOOOOO..',
+      '.OLBBMBBO.',
+      'OBMMBMMBBO',
+      'OBMBMBMBBO',
+      '.OBBMMBBO.',
+      '..DDDDDD..',
+    ];
+    const x0 = Math.round(mx) - 5, y0 = Math.round(my) - 3;
     /* 철판 위 그림자 */
-    c.save(); c.globalAlpha = 0.38; px(c, mx - W2, my + H2 - 1, W2 * 2, 2, '#0e0c0b'); c.restore();
-    px(c, mx - W2 + 1, my - H2, W2 * 2 - 2, H2 * 2, outer);
-    px(c, mx - W2, my - H2 + 1, W2 * 2, H2 * 2 - 2, outer);
-    px(c, mx - W2 + 1, my - H2 + 1, W2 * 2 - 2, H2 * 2 - 2, mid);
-    px(c, Math.round(mx - 4 * s), Math.round(my - 2 * s), 2, 2, fat);
-    px(c, Math.round(mx + 1 * s), Math.round(my + 1 * s), 2, 2, fat);
-    if (k < 0.5) px(c, Math.round(mx + 2 * s), Math.round(my - 3 * s), 2, 1, fat);
-    /* 그릴 마크 — 살이 익어 갈수록 검게 긋는 자국 */
-    if (k > 0.4) {
-      const gcol = k > 0.78 ? '#5a2a12' : '#7a3d1c';
-      px(c, Math.round(mx - 3 * s), Math.round(my - 2 * s), 1, Math.max(2, Math.round(4 * s)), gcol);
-      px(c, Math.round(mx + 1 * s), Math.round(my - 2 * s), 1, Math.max(2, Math.round(4 * s)), gcol);
-      if (s >= 0.75) px(c, Math.round(mx + 4 * s), Math.round(my - 1 * s), 1, Math.max(2, Math.round(3 * s)), gcol);
+    c.save(); c.globalAlpha = 0.35; px(c, x0 + 1, y0 + 6, 9, 1, '#0e0c0b'); c.restore();
+    this.dotMap(c, MAP, x0, y0, pal);
+    /* 그릴 마크 — 살이 익어 갈수록 진해지는 세로 자국 3줄 */
+    if (k > 0.36) {
+      const gcol = k > 0.78 ? '#421d0c' : '#6b3417';
+      const len = k > 0.78 ? 2 : 1;
+      px(c, x0 + 2, y0 + 2, 1, len + 1, gcol);
+      px(c, x0 + 5, y0 + 1, 1, len + 2, gcol);
+      px(c, x0 + 8, y0 + 2, 1, len + 1, gcol);
     }
-    if (k > 0.8) { px(c, Math.round(mx - 5 * s), Math.round(my + 3 * s), 2, 1, '#4f2410'); px(c, Math.round(mx + 3 * s), Math.round(my - 3 * s), 2, 1, '#4f2410'); }
+    /* 윤기 하이라이트 — 익을수록 반짝 */
+    if (k > 0.5) {
+      c.save(); c.globalAlpha = 0.55 + 0.4 * Math.sin(t * 8 + seed * 1.7);
+      px(c, x0 + 1, y0 + 1, 2, 1, '#fff0cf');
+      px(c, x0 + 6, y0 + 3, 1, 1, '#ffe2a8');
+      c.restore();
+    }
     /* 지글지글 튀는 기름결 */
     c.save();
-    c.globalAlpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 9 + (seed || 0) * 1.7));
-    px(c, Math.round(mx - 3 * s), Math.round(my - 3 * s), 2, 1, '#fff3d6');
-    px(c, Math.round(mx + 2 * s), Math.round(my + 1 * s), 1, 1, '#ffe9b8');
+    c.globalAlpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 9 + seed * 1.7));
+    px(c, x0 + 6, y0, 1, 1, '#fff3d6');
+    px(c, x0 + 3, y0 + 4, 2, 1, '#ffe9b8');
     c.restore();
+  },
+  /* v27.88 — 🍄 귀여운 버섯 (통통한 갈색 갓 + 크림색 대) — 익을수록 노릇해지고 살짝 그을림 */
+  drawMushroom(c, x0, y0, k) {
+    const pal = k < 0.34
+      ? { O: '#8a4e26', C: '#e09a5a', L: '#ffedd0', D: '#b06a34', S: '#fff8e8', s: '#e8d2ac' }
+      : (k < 0.72 ? { O: '#7a421f', C: '#d08a4c', L: '#fbe0b8', D: '#9a5a2c', S: '#fbe6c0', s: '#dcb98a' }
+                  : { O: '#6b3c1c', C: '#c68448', L: '#f6cc98', D: '#9c6432', S: '#fae2b4', s: '#d6b078' });
+    this.dotMap(c, [
+      '.OOOO.',
+      'OCLLCO',
+      'OCCCCD',
+      '.ODDD.',
+      '..SS..',
+      '..Ss..',
+    ], x0, y0, pal);
+    if (k > 0.8) px(c, x0 + 1, y0 + 2, 1, 1, '#4a2410');   /* 살짝 그을린 점 */
+  },
+  /* v27.88 — 🌿 아스파라거스 (길쭉하고 선명한 초록 줄기 2대 + 봉오리 · 살짝 그을림) */
+  drawAsparagus(c, cx, cy, k, t) {
+    const pal = k < 0.34
+      ? { l: '#8bd96a', b: '#4fa844', d: '#2f7a33', h: '#c4f094' }
+      : (k < 0.72 ? { l: '#8ccf62', b: '#569e3e', d: '#336f2f', h: '#b6e682' }
+                  : { l: '#7cbb54', b: '#4c8c3a', d: '#2e6430', h: '#a6d874' });
+    const spear = (tx, ty, n) => {
+      for (let i = 0; i < n; i++) {
+        const x = cx + tx - Math.floor(i / 2), y = cy + ty + i;
+        if (i < 2) { px(c, x, y, 2, 1, pal.d); px(c, x, y, 1, 1, pal.h); }
+        else { px(c, x, y, 1, 1, pal.l); px(c, x + 1, y, 1, 1, pal.b); }
+      }
+      if (k > 0.72) px(c, cx + tx - 2, cy + ty + n - 1, 1, 1, '#7a6a2a');   /* 살짝 그을린 끝 */
+    };
+    spear(8, -5, 6);
+    spear(11, -4, 5);
+  },
+  /* v27.88 — 🧄 동글동글 통마늘 (노르스름한 마늘 쪽 4×3 px) */
+  drawGarlicClove(c, x0, y0, k) {
+    const pal = k < 0.34
+      ? { Y: '#f9e7a2', H: '#fffdf0', S: '#d9b25c' }
+      : (k < 0.72 ? { Y: '#f7d463', H: '#fff2b0', S: '#c7952e' }
+                  : { Y: '#efb93e', H: '#ffe07a', S: '#ad701c' });
+    this.dotMap(c, [
+      '.YY.',
+      'YHYY',
+      '.SS.',
+    ], x0, y0, pal);
+    if (k > 0.8) px(c, x0 + 1, y0 + 2, 1, 1, '#8a5a1e');   /* 살짝 그을린 점 */
   },
   /* v27.86 — 소고기 위로 튀는 기름방울 · 피어오르는 연기 */
   drawBeefFx(c, mx, my, t, s) {
     const sc = s || 1;
     for (let i = 0; i < 6; i++) {
       const p = ((t * 1.15 + i * 0.19) % 1);
-      const sx = mx + (i - 2.5) * 4.2 * sc + Math.sin(t * 7 + i * 2.2) * 1.6 * sc;
+      const sx = mx + (i - 2.5) * 3.8 * sc + Math.sin(t * 7 + i * 2.2) * 1.4 * sc;
       const sy = my + 5 * sc - p * 10 * sc;
       if (p < 0.85) {
         c.save(); c.globalAlpha = (1 - p) * 0.9;
@@ -8989,13 +9060,16 @@ const CAMP = {
     }
     c.restore();
   },
-  /* v27.86 — 철판 위 소고기 3덩이 (뒤→앞) + 기름방울·연기 */
+  /* v27.88 — 🥩🍄🧄🌿 아기자기 모둠 스테이크 한 판 (뒤→앞 순서: 버섯 → 아스파라거스 → 스테이크 → 통마늘) + 기름방울·연기 */
   drawGrillBeef(c, g, k, t) {
     const cx = g.cx, cy = g.cy;
     const kk = (d) => Math.max(0, Math.min(1, (k - d) / (1 - d)));
-    this.drawBeefPiece(c, cx + 2, cy - 3, kk(0.12), t, 0.56, 2);
-    this.drawBeefPiece(c, cx - 6, cy - 1, kk(0.0), t, 0.80, 1);
-    this.drawBeefPiece(c, cx + 6, cy, kk(0.06), t, 0.72, 3);
+    this.drawMushroom(c, cx, cy - 6, kk(0.05));             /* 🍄 버섯 (뒤 가운데-오른쪽) */
+    this.drawAsparagus(c, cx, cy, kk(0.08), t);              /* 🌿 아스파라거스 (뒤 오른쪽) */
+    this.drawBeefPiece(c, cx - 5, cy + 1, kk(0.0), t, 1);   /* 🥩 마블링 스테이크 (앞 왼쪽) */
+    this.drawGarlicClove(c, cx + 0, cy + 1, kk(0.12));      /* 🧄 통마늘 3알 (앞 오른쪽) */
+    this.drawGarlicClove(c, cx + 4, cy + 2, kk(0.16));
+    this.drawGarlicClove(c, cx + 7, cy + 1, kk(0.14));
     this.drawBeefFx(c, cx, cy - 3, t, 1);
   },
 
@@ -9030,9 +9104,9 @@ const CAMP = {
         c.textAlign = 'center'; c.textBaseline = 'middle';
         c.globalAlpha = 0.6 + 0.4 * Math.sin(t * 10);
         c.lineWidth = 2.6; c.strokeStyle = 'rgba(72,32,12,.92)';
-        c.strokeText('지글지글', g.cx, f.y - 53 - Math.sin(t * 3.2) * 1.6);
+        c.strokeText('지글지글', g.cx, g.cy - 25 - Math.sin(t * 3.2) * 1.6);
         c.fillStyle = '#ffe08a';
-        c.fillText('지글지글', g.cx, f.y - 53 - Math.sin(t * 3.2) * 1.6);
+        c.fillText('지글지글', g.cx, g.cy - 25 - Math.sin(t * 3.2) * 1.6);
         c.restore();
       }
     }
