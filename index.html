@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v27.89 — 🏷️ 닉네임 컬러 & 칭호 상점 (앞/뒤 조합 칭호 · 🔮 스페셜 히든 칭호 8종 30판 해금) -->
+<!-- ToRi_Town v27.90 — 🏷️ 칭호 칩 중앙 정렬(15px 칩·간격 3px·정중앙 기준) + 포켓 칭호 아이콘 = 인마이포켓 원형 로고 이미지 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1987,6 +1987,9 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   font:900 10.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 1.5px 0 rgba(59,51,40,.22);letter-spacing:-.3px;}
 .ti-chip.lock{background:#ece4d2;color:#8a7a5c;border:1.5px dashed #b3a486;box-shadow:none;}
+/* v27.90 — 🎯 포켓 칭호 타일 칩·상세 아이콘: 인마이포켓 원형 로고 */
+.ti-chip .ti-ico{width:13px;height:13px;display:block;flex:0 0 auto;border-radius:50%;}
+.shop-detail .sd-ic img{width:24px;height:24px;display:block;border-radius:50%;}
 .nt-prog{display:flex;align-items:center;gap:4px;margin-top:1px;}
 .nt-prog i{flex:1;height:5px;border-radius:3px;background:#e4dac2;overflow:hidden;position:relative;display:block;}
 .nt-prog i b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#f3d57a,#e6a93e);}
@@ -12094,6 +12097,25 @@ const NAME_COLORS = [
   { id: 'nc_rainbow', name: '무지개 그라데이션', price: 20000, colors: ['#ff5a5a', '#ff9f43', '#ffd93b', '#4fd36b', '#3fa9ff', '#8a5cff', '#e05cff'],
     desc: '일곱 빛깔 무지개가 흐르는 그라데이션' },
 ];
+/* v27.90 — 🎯 '포켓' 칭호 아이콘: 인마이포켓 원형 로고 (다롱 님 고화질 원본 B96DE3EC… → 바깥 투명·안쪽 흰 원 + 검은 로고 64×64 PNG, data URI 인라인) */
+const IMP_LOGO_URI = 'data:image/png;base64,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';
+const TITLE_ICONS = {
+  imp: { src: IMP_LOGO_URI, img: null, size: 11, ready: false },
+};
+(function () {
+  const ic = TITLE_ICONS.imp;
+  try {
+    const im = new Image();
+    im.onload = () => { ic.ready = true; };
+    im.src = IMP_LOGO_URI;
+    ic.img = im;
+  } catch (e) { }
+})();
+/* 칭호에 붙은 아이콘(ts_pocket → 'imp')이 이미지 로드까지 끝났을 때만 그림 — 아니면 em(🎵) 글자로 대체 */
+function titleIconOf(id) {
+  const ic = (id && typeof TITLE_ICONS !== 'undefined') ? TITLE_ICONS[id] : null;
+  return (ic && ic.ready && ic.img) ? ic : null;
+}
 /* ✨ 앞 칭호(수식어) · 🏷️ 뒤 칭호(명사) — 따로 사서 자유롭게 조합! (둘 다 달면 "앞칭호 뒤칭호" · 예: 인마이 포켓 · 낭만적인 락스타) */
 const TITLE_PREFIXES = [
   { id: 'tp_romantic', name: '낭만적인', price: 5000, em: '🌙', bg: ['#efe4ff', '#d6c4ff'], fg: '#4f3490', bd: '#9c86d4', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
@@ -12115,7 +12137,7 @@ const TITLE_SUFFIXES = [
   { id: 'ts_pickfairy', name: '피크 요정', price: 5000, em: '🧚', bg: ['#d6fbf0', '#a6efdc'], fg: '#0e6b5b', bd: '#5bb09e', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
   { id: 'ts_gourmet', name: '미식가', price: 5000, em: '🍽️', bg: ['#ffefc7', '#ffdf9e'], fg: '#835312', bd: '#c79a4a', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
   { id: 'ts_smith', name: '대장장이', price: 5000, em: '🔨', bg: ['#ece2fa', '#d8c6f2'], fg: '#53338a', bd: '#9a85c4', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
-  { id: 'ts_pocket', name: '포켓', price: 5000, em: '👝', bg: ['#dff2ff', '#b9dcff'], fg: '#1c4f8a', bd: '#6f9fcc', desc: '뒤 칭호(명사) · 앞 칭호 ‘인마이’와 합치면 인마이 포켓!' },
+  { id: 'ts_pocket', name: '포켓', price: 5000, em: '🎵', icon: 'imp', bg: ['#dff2ff', '#b9dcff'], fg: '#1c4f8a', bd: '#6f9fcc', desc: '뒤 칭호(명사) · 앞 칭호 ‘인마이’와 합치면 인마이 포켓!' },
 ];
 /* 🔮 스페셜 히든 칭호 8종 — 게임마다 PLAY_GOAL 판 누적하면 자동 해금 (다롱 님 확정 이름) */
 const PLAY_GOAL = 30;
@@ -12152,12 +12174,12 @@ NAME_COLORS.forEach(c => {
 const TITLE_PREFIX_BY_ID = {};
 TITLE_PREFIXES.forEach(t => {
   TITLE_PREFIX_BY_ID[t.id] = t;
-  SHOP_ITEMS[t.id] = { id: t.id, cat: 'titleprefix', part: 'prefix', name: t.name, price: t.price, ic: t.em, desc: t.desc };
+  SHOP_ITEMS[t.id] = { id: t.id, cat: 'titleprefix', part: 'prefix', name: t.name, price: t.price, ic: t.em, icon: t.icon || '', desc: t.desc };
 });
 const TITLE_SUFFIX_BY_ID = {};
 TITLE_SUFFIXES.forEach(t => {
   TITLE_SUFFIX_BY_ID[t.id] = t;
-  SHOP_ITEMS[t.id] = { id: t.id, cat: 'titlesuffix', part: 'suffix', name: t.name, price: t.price, ic: t.em, desc: t.desc };
+  SHOP_ITEMS[t.id] = { id: t.id, cat: 'titlesuffix', part: 'suffix', name: t.name, price: t.price, ic: t.em, icon: t.icon || '', desc: t.desc };
 });
 const TITLE_SPECIAL_BY_ID = {};
 const HIDDEN_BY_GAME = {};
@@ -12172,13 +12194,15 @@ HIDDEN_TITLES.forEach(h => {
 /* 장착된 칭호 → 이름표에 그릴 칭호 정보 (스페셜 우선, 아니면 앞+뒤 조합) */
 function titleInfoOf(pId, sId, spId) {
   const sp = (typeof TITLE_SPECIAL_BY_ID !== 'undefined' && spId && TITLE_SPECIAL_BY_ID[spId]) ? TITLE_SPECIAL_BY_ID[spId] : null;
-  if (sp) return { text: sp.name, em: sp.emInName ? '' : (sp.em || ''), bg: sp.bg, fg: sp.fg, bd: sp.bd, kind: 'special', p: null, s: null, sp: sp };
+  if (sp) return { text: sp.name, em: sp.emInName ? '' : (sp.em || ''), icon: '', bg: sp.bg, fg: sp.fg, bd: sp.bd, kind: 'special', p: null, s: null, sp: sp };
   const p = (typeof TITLE_PREFIX_BY_ID !== 'undefined' && pId && TITLE_PREFIX_BY_ID[pId]) ? TITLE_PREFIX_BY_ID[pId] : null;
   const s = (typeof TITLE_SUFFIX_BY_ID !== 'undefined' && sId && TITLE_SUFFIX_BY_ID[sId]) ? TITLE_SUFFIX_BY_ID[sId] : null;
   if (!p && !s) return null;
   const text = [p ? p.name : '', s ? s.name : ''].filter(Boolean).join(' ');
   const st = s || p;
-  return { text: text, em: st.em || '', bg: st.bg, fg: st.fg, bd: st.bd, kind: 'combo', p: p, s: s, sp: null };
+  /* v27.90 — 🎯 ts_pocket('포켓')은 원형 로고 아이콘(icon: 'imp')을 쓴다 · em(🎵)은 이미지 로드 전·텍스트 전용 대체 */
+  const icon = (st && st.icon) || (s && s.icon) || (p && p.icon) || '';
+  return { text: text, em: st.em || '', icon: icon, bg: st.bg, fg: st.fg, bd: st.bd, kind: 'combo', p: p, s: s, sp: null };
 }
 function syncTitleState() {
   const info = titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial);
@@ -21396,12 +21420,12 @@ function drawOverlay(t) {
    v27.89 — 🏷️ 머리 위 이름표: 닉네임 컬러(그라데이션 포함) + 칭호 칩
    ------------------------------------------------------------
    · 이름 알약은 그대로(높이 15 · 잉크 기준 정중앙) 두고,
-     칭호가 있으면 그 위에 2px 띄운 13px 칩을 그린다 (이름과 겹치지 않음).
-   · 칭호 칩이 생기면 말풍선도 NAME_TITLE_H(15) 만큼 더 올린다.
+     v27.90 — 칭호가 있으면 그 위에 3px 띄운 15px 칩을 그린다 (알약과 같은 높이 · 가운데 정렬).
+   · 칭호 칩이 생기면 말풍선도 NAME_TITLE_H(18 = 15 + 3) 만큼 더 올린다.
    · 닉네임 글자는 이름 알약 크림색 위에서도 또렷하게 살짝 아래 그림자.
    · 기존 은은한 숨쉬기(몸통만 1px)와 무관하게 이름표는 고정 위치.
    ============================================================ */
-const NAME_TITLE_H = 15;
+const NAME_TITLE_H = 18;
 const NT_NAME_FONT = '900 10px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 const NT_BADGE_FONT = '11px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 const NT_TITLE_FONT = '800 9px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
@@ -21418,13 +21442,17 @@ function nameTagBox(c, name, badge, titleInfo) {
   if (bd) { c.font = NT_BADGE_FONT; ew = c.measureText(bd).width; gap = 4; }
   const content = ew + gap + nw;
   const tw = Math.max(26, content + 14);
-  let titleW = 0, titleEmW = 0, titleTw = 0;
+  let titleW = 0, titleEmW = 0, titleTw = 0, titleIconW = 0, titleIcon = null;
   if (titleInfo) {
-    if (titleInfo.em) { c.font = NT_TITLE_EM_FONT; titleEmW = c.measureText(titleInfo.em).width; }
+    /* v27.90 — 🎯 아이콘(인마이포켓 원형 로고)이 있으면 이모지 대신 11px 원형 이미지를 칩에 그린다 */
+    titleIcon = titleInfo.icon ? titleIconOf(titleInfo.icon) : null;
+    if (titleIcon) titleIconW = titleIcon.size || 11;
+    else if (titleInfo.em) { c.font = NT_TITLE_EM_FONT; titleEmW = c.measureText(titleInfo.em).width; }
     c.font = NT_TITLE_FONT; titleTw = c.measureText(titleInfo.text || '').width;
-    titleW = Math.max(26, titleEmW + (titleEmW ? 2 : 0) + titleTw + 14);
+    const leadW = titleIconW || titleEmW;
+    titleW = Math.max(26, titleIconW + titleEmW + (leadW ? 2 : 0) + titleTw + 14);
   }
-  return { bd, ew, gap, nw, content, tw, th: 15, titleW, titleEmW, titleTw, ch: 13, tgap: 2, hasTitle: !!titleInfo };
+  return { bd, ew, gap, nw, content, tw, th: 15, titleW, titleEmW, titleIconW, titleIcon, titleTw, ch: 15, tgap: 3, hasTitle: !!titleInfo };
 }
 function drawNameTag(c, x, y, name, col, badge, nameColorId, titleInfo) {
   /* v27.13 — 다롱 님: "왕관뱃지 위치 조정해야겠다 중앙이 아니야".
@@ -21433,11 +21461,11 @@ function drawNameTag(c, x, y, name, col, badge, nameColorId, titleInfo) {
   const { bd, ew, gap, nw, content, tw } = box;
   const h = 15, y0 = y - 13;
   c.textAlign = 'left';
-  /* v27.89 — 🏷️ 칭호 칩: 이름 알약 위에 2px 띄워 그려 겹치지 않는다 */
+  /* v27.90 — 🏷️ 칭호 칩: 이름 알약 위에 3px 띄운 15px 칩(알약과 같은 높이) — iOS Safari 에서도 글자·이모지가 칩 정중앙에 */
   if (titleInfo) {
     const ch = box.ch, cw = box.titleW, cx0 = x - cw / 2, cy0 = y0 - box.tgap - ch;
     c.fillStyle = 'rgba(59,51,40,.22)';
-    c.beginPath(); c.roundRect(cx0, cy0 + 1.5, cw, ch, 6.5); c.fill();
+    c.beginPath(); c.roundRect(cx0, cy0 + 1.5, cw, ch, 7.5); c.fill();
     let bg = (titleInfo.bg && titleInfo.bg.length) ? titleInfo.bg[0] : '#f3ead2';
     if (titleInfo.bg && titleInfo.bg.length > 1) {
       const g = c.createLinearGradient(cx0, cy0, cx0 + cw, cy0);
@@ -21445,13 +21473,19 @@ function drawNameTag(c, x, y, name, col, badge, nameColorId, titleInfo) {
       bg = g;
     }
     c.fillStyle = bg;
-    c.beginPath(); c.roundRect(cx0, cy0, cw, ch, 6.5); c.fill();
+    c.beginPath(); c.roundRect(cx0, cy0, cw, ch, 7.5); c.fill();
     c.strokeStyle = titleInfo.bd || '#b3a07a'; c.lineWidth = 1;
-    c.beginPath(); c.roundRect(cx0 + 0.5, cy0 + 0.5, cw - 1, ch - 1, 6); c.stroke();
-    const ty = cy0 + ch / 2 + 0.6;
+    c.beginPath(); c.roundRect(cx0 + 0.5, cy0 + 0.5, cw - 1, ch - 1, 7); c.stroke();
+    const ty = cy0 + ch / 2;
     c.textBaseline = 'middle';
-    let tcx = cx0 + (cw - (box.titleEmW + (box.titleEmW ? 2 : 0) + box.titleTw)) / 2;
-    if (box.titleEmW) { c.font = NT_TITLE_EM_FONT; c.fillStyle = titleInfo.fg || '#5a4a2a'; c.fillText(titleInfo.em, tcx, ty); tcx += box.titleEmW + 2; }
+    const leadW = box.titleIconW || box.titleEmW;
+    let tcx = cx0 + (cw - (box.titleIconW + box.titleEmW + (leadW ? 2 : 0) + box.titleTw)) / 2;
+    if (box.titleIconW && box.titleIcon) {
+      /* v27.90 — 🎯 포켓 칭호: 이모지 대신 인마이포켓 원형 로고를 칩 세로 정중앙에 */
+      const isz = box.titleIconW;
+      try { c.drawImage(box.titleIcon.img, tcx, cy0 + ch / 2 - isz / 2, isz, isz); } catch (e) { }
+      tcx += isz + 2;
+    } else if (box.titleEmW) { c.font = NT_TITLE_EM_FONT; c.fillStyle = titleInfo.fg || '#5a4a2a'; c.fillText(titleInfo.em, tcx, ty); tcx += box.titleEmW + 2; }
     c.font = NT_TITLE_FONT; c.fillStyle = titleInfo.fg || '#5a4a2a';
     c.fillText(titleInfo.text || '', tcx, ty);
   }
@@ -33674,8 +33708,10 @@ function nameColorPillHtml(it) {
 }
 function titleChipHtml(td) {
   const bg = (td && td.bg && td.bg.length > 1) ? ('linear-gradient(180deg,' + td.bg.join(',') + ')') : ((td && td.bg && td.bg[0]) || '#f3ead2');
-  const label = td ? (td.emInName ? td.name : (((td.em || '') + ' ' + (td.name || '')).trim())) : '';
-  return '<span class="ti-chip" style="background:' + bg + ';color:' + ((td && td.fg) || '#5a4a2a') + ';border:1px solid ' + ((td && td.bd) || '#b3a07a') + '">' + escapeHtml(label) + '</span>';
+  /* v27.90 — 🎯 포켓 칭호는 이모지 대신 인마이포켓 원형 로고 이미지 (텍스트 전용 대체는 em 🎵) */
+  const ico = (td && td.icon && typeof TITLE_ICONS !== 'undefined' && TITLE_ICONS[td.icon]) ? TITLE_ICONS[td.icon] : null;
+  const label = !td ? '' : ((td.emInName || ico) ? (td.name || '') : (((td.em || '') + ' ' + (td.name || '')).trim()));
+  return '<span class="ti-chip" style="background:' + bg + ';color:' + ((td && td.fg) || '#5a4a2a') + ';border:1px solid ' + ((td && td.bd) || '#b3a07a') + '">' + (ico ? '<img class="ti-ico" alt="" src="' + ico.src + '">' : '') + escapeHtml(label) + '</span>';
 }
 function shopCatInfo(id) {
   for (const c of SHOP_CATS) if (c.id === id) return c;
@@ -33877,7 +33913,7 @@ function renderShop() {
           : (shopCat === 'effect' ? (Trail.has() ? ('장착한 이펙트: ' + Trail.item().ic + ' ' + Trail.item().name) : info.sub)
             : (shopCat === 'nametag'
               ? (ntSub === 'namecolor' ? (state.nameColor && NAME_COLOR_BY_ID[state.nameColor] ? ('장착한 컬러: ' + NAME_COLOR_BY_ID[state.nameColor].name) : info.sub)
-                : (curTitle ? ('장착한 칭호: ' + curTitle.em + ' ' + curTitle.text) : info.sub))
+                : (curTitle ? ('장착한 칭호: ' + ((curTitle.em && !curTitle.icon) ? (curTitle.em + ' ') : '') + curTitle.text) : info.sub))
               : info.sub))))
       : '무엇을 살까요?');
   if (hint && inCat) hint.textContent = shopCat === 'pet'
@@ -34022,7 +34058,12 @@ function renderShopDetail() {
   const lockedHidden = !!(it.hidden && !owned);
   const progHidden = it.hidden ? Math.min(PLAY_GOAL, PlayCounts.count(it.game)) : 0;
   const ic = $('sdIc'), nm = $('sdName'), d = $('sdDesc'), pr = $('sdPrice');
-  if (ic) ic.textContent = lockedHidden ? '🔒' : it.ic;
+  if (ic) {
+    /* v27.90 — 🎯 포켓 칭호 상세 아이콘도 인마이포켓 원형 로고 이미지 */
+    const dIco = (!lockedHidden && it.icon && typeof TITLE_ICONS !== 'undefined') ? TITLE_ICONS[it.icon] : null;
+    if (dIco) ic.innerHTML = '<img alt="" src="' + dIco.src + '">';
+    else ic.textContent = lockedHidden ? '🔒' : it.ic;
+  }
   if (nm) nm.textContent = lockedHidden ? ('🔒 ??? (' + progHidden + '/' + PLAY_GOAL + ')') : it.name;
   if (d) d.textContent = lockedHidden
     ? ('🔮 히든 칭호 — ' + (gInfo ? (gInfo.em + ' ' + gInfo.hint) : '게임 30판') + '… (' + progHidden + '/' + PLAY_GOAL + ')')
@@ -42409,16 +42450,17 @@ window.__pxw = {
     resetCounts: () => { const d = PlayCounts.load(); d.counts = {}; d.at = Date.now(); PlayCounts.save(); return true; },
     state: () => ({ nameColor: state.nameColor || '', title: state.title || '', titlePrefix: state.titlePrefix || '', titleSuffix: state.titleSuffix || '', titleSpecial: state.titleSpecial || '',
       color: NAME_COLOR_BY_ID[state.nameColor] ? { id: state.nameColor, name: NAME_COLOR_BY_ID[state.nameColor].name, colors: NAME_COLOR_BY_ID[state.nameColor].colors.slice() } : null,
-      info: (() => { const i = titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial); return i ? { text: i.text, em: i.em, kind: i.kind, fg: i.fg, bd: i.bd, bg: i.bg.slice ? i.bg.slice() : [] } : null; })() }),
-    infoOf: (p, s, sp) => { const i = titleInfoOf(p, s, sp); return i ? { text: i.text, em: i.em, kind: i.kind } : null; },
+      info: (() => { const i = titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial); return i ? { text: i.text, em: i.em, icon: i.icon || '', kind: i.kind, fg: i.fg, bd: i.bd, bg: i.bg.slice ? i.bg.slice() : [] } : null; })() }),
+    infoOf: (p, s, sp) => { const i = titleInfoOf(p, s, sp); return i ? { text: i.text, em: i.em, icon: i.icon || '', kind: i.kind } : null; },
     sub: () => ntSub,
     subTo: (s2) => { shopNtSub(s2); return ntSub; },
-    items: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'namecolor' || it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial').map(it => ({ id: it.id, cat: it.cat, name: it.name, price: it.price, hidden: !!it.hidden, basic: !!it.basic, game: it.game || '', owned: Shop.has(it.id), on: Shop.equipped()[it.cat] === it.id })),
+    items: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'namecolor' || it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial').map(it => ({ id: it.id, cat: it.cat, name: it.name, price: it.price, hidden: !!it.hidden, basic: !!it.basic, game: it.game || '', icon: it.icon || '', ic: it.ic, owned: Shop.has(it.id), on: Shop.equipped()[it.cat] === it.id })),
     profile: () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch (e) { return null; } },
     countsStored: () => { try { return JSON.parse(localStorage.getItem(PLAY_COUNT_KEY) || 'null'); } catch (e) { return null; } },
     key: PLAY_COUNT_KEY,
     goal: PLAY_GOAL,
     titleH: NAME_TITLE_H,
+    icons: () => Object.keys(TITLE_ICONS).map(k => ({ id: k, ready: TITLE_ICONS[k].ready, size: TITLE_ICONS[k].size, src: TITLE_ICONS[k].src, w: (TITLE_ICONS[k].img && TITLE_ICONS[k].img.naturalWidth) || 0, h: (TITLE_ICONS[k].img && TITLE_ICONS[k].img.naturalHeight) || 0 })),
   },
   cinema: { open: openCinema, play: playVideo, idx: () => cinemaIdx, videos: VIDEOS, build: buildCinema },
   paintBuskCard,
