@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- ToRi_Town v27.89 — 🏷️ 닉네임 컬러 & 칭호 상점 (앞/뒤 조합 칭호 · 🔮 스페셜 히든 칭호 8종 30판 해금) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1967,6 +1968,29 @@ body.inst-open canvas#game, body.inst-open canvas#ui { filter:blur(1.5px) bright
   border:1px solid rgba(60,50,40,.22);box-shadow:inset 0 -6px 0 rgba(0,0,0,.06);}
 .shop-item .si-swatch.badge{display:flex;align-items:center;justify-content:center;
   font-size:26px;background:#f5eedf;}
+/* ============================================================
+   v27.89 · 🏷️ 칭호·이름 상점 (닉네임 컬러 · 특별 칭호 · 히든 칭호)
+   ============================================================ */
+.shop-tile.wide{grid-column:1/-1;flex-direction:row;gap:8px;min-height:56px;}
+.nt-subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 8px;}
+@media (min-width:760px){ .nt-subtabs{grid-template-columns:repeat(4,minmax(0,1fr));} }
+.nt-sub{background:#fdfaf0;border:2px solid var(--brown3);border-radius:999px;color:var(--brown2);
+  font:inherit;font-size:10.5px;font-weight:900;padding:6px 5px;cursor:pointer;touch-action:manipulation;letter-spacing:-.3px;white-space:nowrap;}
+.nt-sub.sel{background:var(--yellow);border-color:var(--brown);color:var(--brown);box-shadow:0 2px 0 rgba(59,51,40,.2);}
+.shop-item .si-ic.nc-ic,.shop-item .si-ic.ti-ic{background:#f3ead2;padding:0 4px;}
+.nc-pill{display:inline-flex;align-items:center;justify-content:center;max-width:100%;height:23px;padding:0 10px;border-radius:999px;
+  background:#faf5e5;border:1px solid #3b3328;box-shadow:0 1.5px 0 rgba(59,51,40,.22);overflow:hidden;}
+.nc-txt{display:inline-block;font:900 12.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1;white-space:nowrap;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+.nc-txt.solid{-webkit-text-fill-color:currentColor;color:#3b3328;background-image:none;}
+.ti-chip{display:inline-flex;align-items:center;justify-content:center;gap:2px;max-width:100%;padding:3px 8px;border-radius:999px;
+  font:900 10.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 1.5px 0 rgba(59,51,40,.22);letter-spacing:-.3px;}
+.ti-chip.lock{background:#ece4d2;color:#8a7a5c;border:1.5px dashed #b3a486;box-shadow:none;}
+.nt-prog{display:flex;align-items:center;gap:4px;margin-top:1px;}
+.nt-prog i{flex:1;height:5px;border-radius:3px;background:#e4dac2;overflow:hidden;position:relative;display:block;}
+.nt-prog i b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#f3d57a,#e6a93e);}
+.nt-prog span{font-size:8px;font-weight:900;color:var(--brown3);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .house-item.locked{opacity:.82;}
 .mr-theme.lock,.mr-item.lock{opacity:.80;}
 .mr-price{display:block;font-style:normal;font-size:9px;font-weight:900;color:#8a6a34;margin-top:1px;}
@@ -3581,6 +3605,8 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
           <button class="shop-tile" id="shopGoPet"><span class="am-ic">🐾</span><b>펫</b></button>
           <button class="shop-tile" id="shopGoRide"><span class="am-ic">🛹</span><b>탈것</b></button>
           <button class="shop-tile" id="shopGoEffect"><span class="am-ic">✨</span><b>이펙트</b></button>
+          <!-- v27.89 — 🏷️ 닉네임 컬러 · 칭호 · 히든 칭호 -->
+          <button class="shop-tile wide" id="shopGoNametag"><span class="am-ic">📛</span><b>칭호·이름</b></button>
         </div>
       </div>
       <!-- 2단계 · 고른 상점 -->
@@ -3607,6 +3633,13 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
             </div>
             <div class="sd-note" id="sdNote">결제는 [구매하기]를 눌렀을 때만 돼요.</div>
           </div>
+        </div>
+        <!-- v27.89 — 📛 칭호·이름 안의 네 갈래: 닉네임 컬러 / 앞 칭호(수식어) / 뒤 칭호(명사) / 히든 칭호 -->
+        <div class="nt-subtabs pane-off" id="ntSubTabs">
+          <button class="nt-sub sel" id="ntSubColor" type="button">🎨 닉네임 컬러</button>
+          <button class="nt-sub" id="ntSubPrefix" type="button">✨ 앞 칭호</button>
+          <button class="nt-sub" id="ntSubSuffix" type="button">🏷️ 뒤 칭호</button>
+          <button class="nt-sub" id="ntSubHidden" type="button">🔮 히든 칭호</button>
         </div>
         <div class="shop-main">
           <div class="shop-grid" id="shopGrid"></div>
@@ -12034,6 +12067,194 @@ const SHOP_ITEMS = {
     desc: '새하얀 피크만 후두두 · VIP 전용',
   },
 };
+/* ============================================================
+   v27.89 — 🏷️ 닉네임 컬러 & 칭호 상점 (잡화점 📛 칭호·이름)
+   ------------------------------------------------------------
+   · 🎨 닉네임 컬러 6종 (3,000~20,000리프 · 가격 낮은 순) + 기본(해제)
+   · 🏆 특별 칭호 8종 (3,000~20,000리프 · 가격 낮은 순)
+   · 🔮 히든 칭호 8종 — 게임 8종을 각각 30판 플레이하면 자동 해금
+     (PlayCounts 가 localStorage pixelmusic.playcounts.v1 에 누적)
+   · 장착하면 머리 위 이름표에 닉네임 색(그라데이션 포함)과 칭호 칩이
+     그려지고, 프로필(pixelmusic.profile.v3)·NetPlay·미니룸 avatar 로
+     이웃 화면에도 그대로 보인다.
+   ============================================================ */
+const NAME_COLORS = [
+  { id: 'nc_basic', name: '기본(해제)', price: 0, basic: true, colors: [],
+    desc: '닉네임 컬러를 빼고 기본 색으로 되돌려요' },
+  { id: 'nc_creamgold', name: '크림 골드', price: 3000, colors: ['#e8b93f', '#a86f14'],
+    desc: '크림빛이 감도는 따뜻한 골드' },
+  { id: 'nc_mintneon', name: '민트 네온', price: 4000, colors: ['#38e0b2', '#0d997f'],
+    desc: '톡톡 튀는 민트빛 네온' },
+  { id: 'nc_blossom', name: '벚꽃 핑크', price: 5000, colors: ['#ff86b9', '#d94a8a'],
+    desc: '봄날 벚꽃처럼 사랑스러운 핑크' },
+  { id: 'nc_royal', name: '로열 퍼플', price: 7000, colors: ['#a877f0', '#6531b2'],
+    desc: '고급스러운 로열 퍼플' },
+  { id: 'nc_goldlight', name: '황금 빛', price: 12000, colors: ['#ffe066', '#e5a714', '#b37a00'],
+    desc: '반짝반짝 황금빛으로 빛나는 이름' },
+  { id: 'nc_rainbow', name: '무지개 그라데이션', price: 20000, colors: ['#ff5a5a', '#ff9f43', '#ffd93b', '#4fd36b', '#3fa9ff', '#8a5cff', '#e05cff'],
+    desc: '일곱 빛깔 무지개가 흐르는 그라데이션' },
+];
+/* ✨ 앞 칭호(수식어) · 🏷️ 뒤 칭호(명사) — 따로 사서 자유롭게 조합! (둘 다 달면 "앞칭호 뒤칭호" · 예: 인마이 포켓 · 낭만적인 락스타) */
+const TITLE_PREFIXES = [
+  { id: 'tp_romantic', name: '낭만적인', price: 5000, em: '🌙', bg: ['#efe4ff', '#d6c4ff'], fg: '#4f3490', bd: '#9c86d4', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
+  { id: 'tp_suspicious', name: '수상한', price: 5000, em: '🕵️', bg: ['#e6e1d8', '#cfc6b4'], fg: '#4b4435', bd: '#9c917c', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
+  { id: 'tp_sparkling', name: '반짝이는', price: 5000, em: '✨', bg: ['#fff5c9', '#ffe799'], fg: '#7a5a08', bd: '#c9a63c', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
+  { id: 'tp_legendary', name: '전설의', price: 5000, em: '🏆', bg: ['#ffe2cc', '#ffc49b'], fg: '#8a3c14', bd: '#d18a5c', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
+  { id: 'tp_invincible', name: '무적의', price: 5000, em: '🛡️', bg: ['#ffe0e0', '#ffbaba'], fg: '#8f2626', bd: '#d48080', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
+  { id: 'tp_lucky', name: '행운의', price: 5000, em: '🍀', bg: ['#dff5d8', '#b8e5a5'], fg: '#2b6127', bd: '#79ad68', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
+  { id: 'tp_golden', name: '황금빛', price: 5000, em: '🪙', bg: ['#fff0a8', '#f4d05a'], fg: '#6e4a00', bd: '#b78c28', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
+  { id: 'tp_inmypocket', name: '인마이', price: 5000, em: '🎶', bg: ['#ffe4ef', '#ffc2dc'], fg: '#93276a', bd: '#d682b0', desc: '앞 칭호(수식어) · 뒤 칭호 ‘포켓’과 합치면 인마이 포켓!' },
+  { id: 'tp_torifan', name: '토리 바라기', price: 5000, em: '💘', bg: ['#ffe0f2', '#ffb7df'], fg: '#9c2770', bd: '#d67db4', desc: '앞 칭호(수식어) · 뒤 칭호와 합쳐 보세요' },
+];
+const TITLE_SUFFIXES = [
+  { id: 'ts_villager', name: '마을 주민', price: 5000, em: '🏡', bg: ['#f6ecd2', '#e9d9b4'], fg: '#6b5a3a', bd: '#b3a07a', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
+  { id: 'ts_guitarist', name: '기타리스트', price: 5000, em: '🎸', bg: ['#ffe1d6', '#ffc4ad'], fg: '#93341b', bd: '#d08268', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
+  { id: 'ts_rockstar', name: '락스타', price: 5000, em: '🎤', bg: ['#ffdcec', '#ffb1d6'], fg: '#96225f', bd: '#d47aa8', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
+  { id: 'ts_angler', name: '낚시꾼', price: 5000, em: '🎣', bg: ['#dcf2ff', '#b8e0f7'], fg: '#1f5f80', bd: '#6fa8c7', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
+  { id: 'ts_camper', name: '캠핑러', price: 5000, em: '🏕️', bg: ['#e3f4d2', '#c6e4a8'], fg: '#3c6427', bd: '#86ae66', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
+  { id: 'ts_pickfairy', name: '피크 요정', price: 5000, em: '🧚', bg: ['#d6fbf0', '#a6efdc'], fg: '#0e6b5b', bd: '#5bb09e', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
+  { id: 'ts_gourmet', name: '미식가', price: 5000, em: '🍽️', bg: ['#ffefc7', '#ffdf9e'], fg: '#835312', bd: '#c79a4a', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
+  { id: 'ts_smith', name: '대장장이', price: 5000, em: '🔨', bg: ['#ece2fa', '#d8c6f2'], fg: '#53338a', bd: '#9a85c4', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
+  { id: 'ts_pocket', name: '포켓', price: 5000, em: '👝', bg: ['#dff2ff', '#b9dcff'], fg: '#1c4f8a', bd: '#6f9fcc', desc: '뒤 칭호(명사) · 앞 칭호 ‘인마이’와 합치면 인마이 포켓!' },
+];
+/* 🔮 스페셜 히든 칭호 8종 — 게임마다 PLAY_GOAL 판 누적하면 자동 해금 (다롱 님 확정 이름) */
+const PLAY_GOAL = 30;
+const PLAY_GAMES = [
+  { id: 'rhythm',  name: '리듬게임',       em: '🎸', hint: '공연장 리듬게임 30판' },
+  { id: 'fight',   name: '격투게임',       em: '🥊', hint: 'ToRi FIGHT 30판' },
+  { id: 'hockey',  name: '피크 에어하키', em: '🏒', hint: '피크 에어하키 30판' },
+  { id: 'bubble',  name: 'ToRi BUBBLE!',  em: '🫧', hint: 'ToRi BUBBLE! 30판' },
+  { id: 'pick',    name: "ToRi's Pick!",  em: '🎯', hint: "ToRi's Pick! 30판" },
+  { id: 'claw',    name: '소품뽑기',       em: '🧸', hint: '소품뽑기 30번' },
+  { id: 'fishing', name: '연못 낚시',      em: '🎣', hint: '연못 낚시 30마리' },
+  { id: 'repair',  name: '리페어점 강화', em: '🔧', hint: '리페어점 강화 30번' },
+];
+const HIDDEN_TITLES = [
+  { id: 'ht_rhythm',  game: 'rhythm',  name: '🎸 라이브의 신',          em: '🎸', emInName: true, bg: ['#ffdcec', '#ffb1d6'], fg: '#96225f', bd: '#d47aa8' },
+  { id: 'ht_fight',   game: 'fight',   name: '🥊 무패의 락스타',        em: '🥊', emInName: true, bg: ['#ffe3d2', '#ffb99a'], fg: '#923419', bd: '#d07f61' },
+  { id: 'ht_hockey',  game: 'hockey',  name: '🏒 빛의 퍽 마스터',       em: '🏒', emInName: true, bg: ['#d9f4ff', '#aee2ff'], fg: '#155a86', bd: '#67a7cd' },
+  { id: 'ht_bubble',  game: 'bubble',  name: '🫧 음표 방울 요정',       em: '🫧', emInName: true, bg: ['#d6fbf0', '#a6efdc'], fg: '#0e6b5b', bd: '#5bb09e' },
+  { id: 'ht_pick',    game: 'pick',    name: '🎯 전설의 피크 스나이퍼', em: '🎯', emInName: true, bg: ['#fff1b8', '#ffdc75'], fg: '#7a4c05', bd: '#c19a3b' },
+  { id: 'ht_claw',    game: 'claw',    name: '🧸 뽑기 기계 털이범',     em: '🧸', emInName: true, bg: ['#efe0ff', '#d8bcfb'], fg: '#562a8f', bd: '#9c7fcd' },
+  { id: 'ht_fishing', game: 'fishing', name: '🎣 연못의 전설',          em: '🎣', emInName: true, bg: ['#d7ebff', '#a9cff5'], fg: '#1b4a80', bd: '#6c9ac6' },
+  { id: 'ht_repair',  game: 'repair',  name: '🔧 마법의 손',            em: '🔧', emInName: true, bg: ['#dff5d8', '#b8e5a5'], fg: '#2b6127', bd: '#79ad68' },
+];
+const PLAY_GAME_BY_ID = {};
+PLAY_GAMES.forEach(g => { PLAY_GAME_BY_ID[g.id] = g; g.titleId = 'ht_' + g.id; });
+const NAME_COLOR_BY_ID = {};
+NAME_COLORS.forEach(c => {
+  NAME_COLOR_BY_ID[c.id] = c;
+  SHOP_ITEMS[c.id] = {
+    id: c.id, cat: 'namecolor', name: c.name, price: c.price, ic: c.basic ? '⬜' : '🎨',
+    basic: !!c.basic, free: !!c.basic, desc: c.desc,
+  };
+});
+const TITLE_PREFIX_BY_ID = {};
+TITLE_PREFIXES.forEach(t => {
+  TITLE_PREFIX_BY_ID[t.id] = t;
+  SHOP_ITEMS[t.id] = { id: t.id, cat: 'titleprefix', part: 'prefix', name: t.name, price: t.price, ic: t.em, desc: t.desc };
+});
+const TITLE_SUFFIX_BY_ID = {};
+TITLE_SUFFIXES.forEach(t => {
+  TITLE_SUFFIX_BY_ID[t.id] = t;
+  SHOP_ITEMS[t.id] = { id: t.id, cat: 'titlesuffix', part: 'suffix', name: t.name, price: t.price, ic: t.em, desc: t.desc };
+});
+const TITLE_SPECIAL_BY_ID = {};
+const HIDDEN_BY_GAME = {};
+HIDDEN_TITLES.forEach(h => {
+  const g = PLAY_GAME_BY_ID[h.game] || { hint: h.game };
+  h.hint = g.hint;
+  HIDDEN_BY_GAME[h.game] = h;
+  TITLE_SPECIAL_BY_ID[h.id] = h;
+  SHOP_ITEMS[h.id] = { id: h.id, cat: 'titlespecial', hidden: true, game: h.game, price: 0, ic: h.em,
+    name: h.name, desc: '🔮 히든 칭호 · ' + g.hint + ' 달성!' };
+});
+/* 장착된 칭호 → 이름표에 그릴 칭호 정보 (스페셜 우선, 아니면 앞+뒤 조합) */
+function titleInfoOf(pId, sId, spId) {
+  const sp = (typeof TITLE_SPECIAL_BY_ID !== 'undefined' && spId && TITLE_SPECIAL_BY_ID[spId]) ? TITLE_SPECIAL_BY_ID[spId] : null;
+  if (sp) return { text: sp.name, em: sp.emInName ? '' : (sp.em || ''), bg: sp.bg, fg: sp.fg, bd: sp.bd, kind: 'special', p: null, s: null, sp: sp };
+  const p = (typeof TITLE_PREFIX_BY_ID !== 'undefined' && pId && TITLE_PREFIX_BY_ID[pId]) ? TITLE_PREFIX_BY_ID[pId] : null;
+  const s = (typeof TITLE_SUFFIX_BY_ID !== 'undefined' && sId && TITLE_SUFFIX_BY_ID[sId]) ? TITLE_SUFFIX_BY_ID[sId] : null;
+  if (!p && !s) return null;
+  const text = [p ? p.name : '', s ? s.name : ''].filter(Boolean).join(' ');
+  const st = s || p;
+  return { text: text, em: st.em || '', bg: st.bg, fg: st.fg, bd: st.bd, kind: 'combo', p: p, s: s, sp: null };
+}
+function syncTitleState() {
+  const info = titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial);
+  state.title = info ? info.text : '';
+  return info;
+}
+/* v27.89 — 이웃(NetPlay·미니룸)에서 온 이름표 색·칭호 값 검증 (표에 없는 값·이상한 문자열은 버림) */
+function netNameColorId(v) {
+  return (typeof v === 'string' && typeof NAME_COLOR_BY_ID !== 'undefined' && NAME_COLOR_BY_ID[v] && !NAME_COLOR_BY_ID[v].basic) ? v : '';
+}
+function netTitleIds(d) {
+  const p = (d && typeof d.titlePrefix === 'string' && typeof TITLE_PREFIX_BY_ID !== 'undefined' && TITLE_PREFIX_BY_ID[d.titlePrefix]) ? d.titlePrefix : '';
+  const s = (d && typeof d.titleSuffix === 'string' && typeof TITLE_SUFFIX_BY_ID !== 'undefined' && TITLE_SUFFIX_BY_ID[d.titleSuffix]) ? d.titleSuffix : '';
+  const sp = (d && typeof d.titleSpecial === 'string' && typeof TITLE_SPECIAL_BY_ID !== 'undefined' && TITLE_SPECIAL_BY_ID[d.titleSpecial]) ? d.titleSpecial : '';
+  const info = titleInfoOf(p, s, sp);
+  return { titlePrefix: p, titleSuffix: s, titleSpecial: sp, title: info ? info.text : '' };
+}
+/* 🎮 게임별 플레이 카운터 — localStorage 저장 + 계정 자동 저장(ACCT_KEYS) */
+const PLAY_COUNT_KEY = 'pixelmusic.playcounts.v1';
+const PlayCounts = {
+  _d: null,
+  load() {
+    if (this._d) return this._d;
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(PLAY_COUNT_KEY) || 'null'); } catch (e) { raw = null; }
+    const d = { v: 1, counts: {}, at: 0 };
+    if (raw && typeof raw === 'object') {
+      if (raw.counts && typeof raw.counts === 'object') {
+        for (const g of PLAY_GAMES) {
+          const n = Math.max(0, Math.min(9999, raw.counts[g.id] | 0));
+          if (n) d.counts[g.id] = n;
+        }
+      }
+      d.at = +raw.at || 0;
+    }
+    this._d = d;
+    return d;
+  },
+  save() { try { localStorage.setItem(PLAY_COUNT_KEY, JSON.stringify(this._d)); } catch (e) { } },
+  count(id) { return this.load().counts[id] | 0; },
+  unlocked(id) { return this.count(id) >= PLAY_GOAL; },
+  /* 한 판(또는 1회 강화·낚시·뽑기)마다 +1 — 30이 되는 순간 히든 칭호 자동 해금 */
+  bump(id) {
+    if (!PLAY_GAME_BY_ID[id]) return 0;
+    const d = this.load();
+    const was = d.counts[id] | 0;
+    d.counts[id] = Math.min(9999, was + 1);
+    d.at = Date.now();
+    this.save();
+    if (was < PLAY_GOAL && d.counts[id] >= PLAY_GOAL) {
+      try { HiddenTitles.grant(id); } catch (e) { }
+    }
+    return d.counts[id];
+  },
+};
+const HiddenTitles = {
+  item(game) { const h = HIDDEN_BY_GAME[game]; return h ? SHOP_ITEMS[h.id] : null; },
+  unlocked(game) { return PlayCounts.unlocked(game); },
+  /* 해금 = 보유 목록에 넣고 축하 토스트 (이미 있으면 조용히) */
+  grant(game, quiet) {
+    const h = HIDDEN_BY_GAME[game];
+    if (!h) return false;
+    let fresh = false;
+    try {
+      const d = Shop.load();
+      if (d.owned.indexOf(h.id) < 0) { d.owned.push(h.id); Shop.save(); fresh = true; }
+    } catch (e) { }
+    if (!quiet && fresh) {
+      try { toast('🎉 히든 칭호 해금! ‘' + h.name + '’ · 잡화점 📛 칭호·이름에서 달아 보세요!', 3600); } catch (e) { }
+      try { sfxCheer(); } catch (e) { }
+      try { addSparkle(player.x, player.y - 20); } catch (e) { }
+    }
+    return fresh;
+  },
+  sync() { for (const h of HIDDEN_TITLES) { if (PlayCounts.count(h.game) >= PLAY_GOAL) this.grant(h.game, true); } },
+};
 /* v27.30 — 잡화점 첫 화면의 네 가게 (게임방 선택창 느낌) */
 const SHOP_CATS = [
   { id: 'house', name: '집 외관', ic: '🏠', sub: '마을에 있는 내 집 지붕·벽 색', hint: '외관을 누르면 가격을 먼저 보여드려요.' },
@@ -12043,6 +12264,8 @@ const SHOP_CATS = [
   { id: 'pet', name: '펫', ic: '🐾', sub: '졸졸 따라다니는 픽셀 친구', hint: '펫을 누르면 따라다니는 모습을 먼저 볼 수 있어요.' },
   { id: 'ride', name: '탈것', ic: '🛹', sub: '마을을 더 빠르게 쌩쌩 달려요', hint: '탈것을 누르면 타고 달리는 모습을 먼저 볼 수 있어요 · 구매 전에 확인창이 한 번 더 물어봐요.' },
   { id: 'effect', name: '이펙트', ic: '✨', sub: '걸을 때 발밑에 트레일이 남아요', hint: '이펙트를 누르면 장착했을 때의 모습을 먼저 볼 수 있어요 · 걷거나 탈것을 탈 때 나와요.' },
+  /* v27.89 — 🏷️ 칭호·이름: 닉네임 컬러 · 특별 칭호 · 히든 칭호 */
+  { id: 'nametag', name: '칭호·이름', ic: '📛', sub: '머리 위 이름표를 꾸며요', hint: '닉네임 컬러와 칭호를 사서 머리 위 이름표에 달아요 · 히든 칭호는 게임을 각각 30판 플레이하면 열려요.' },
 ];
 /* v18: the shop key moved up — the five old sets are gone and their saved
    ownership has to go with them */
@@ -12132,6 +12355,9 @@ const Shop = {
   has(id) {
     const it = SHOP_ITEMS[id];
     if (it && it.vipOnly) return isVipTori();
+    /* v27.89 — 기본(무료) 컬러는 늘 보유 · 히든 칭호는 게임 30판 달성 즉시 해금 */
+    if (it && it.free) return true;
+    if (it && it.hidden) return (typeof PlayCounts !== 'undefined' && PlayCounts.unlocked(it.game)) || this.load().owned.indexOf(id) >= 0;
     return this.load().owned.indexOf(id) >= 0;
   },
   equipped() { return Object.assign({}, this.load().equipped); },
@@ -12177,6 +12403,8 @@ const Shop = {
     if (!it || it.hide) return { ok: false, msg: '없는 상품이에요' };
     /* v27.83 — VIP 전용(vipOnly) 상품은 진짜토리·배토리만 (일반 닉네임은 0리프 구매도 막는다) */
     if (it.vipOnly && !isVipTori()) return { ok: false, msg: 'VIP 전용 상품이에요' };
+    /* v27.89 — 🔮 히든 칭호는 구매 불가 · 게임을 30판 플레이하면 자동 해금 */
+    if (it.hidden) return { ok: false, msg: '🔒 히든 칭호는 게임을 ' + PLAY_GOAL + '판 플레이하면 열려요' };
     if (this.has(id)) return { ok: false, msg: '이미 가지고 있어요' };
     if (state.riff < it.price) return { ok: false, msg: '리프가 부족해요 (필요 ' + it.price.toLocaleString('ko-KR') + ' 리프)' };
     addRiff(-it.price, true);
@@ -12187,6 +12415,8 @@ const Shop = {
   equip(id) {
     const it = SHOP_ITEMS[id];
     if (!it || it.hide) return { ok: false, msg: '없는 상품이에요' };
+    /* v27.89 — 🔮 히든 칭호는 30판 달성 전에는 장착 불가 */
+    if (it.hidden && !this.has(id)) return { ok: false, msg: '🔒 히든 칭호는 게임을 ' + PLAY_GOAL + '판 플레이하면 열려요' };
     if (!this.has(id)) return { ok: false, msg: '먼저 구매해 주세요' };
     const d = this.load();
     /* v27.59 — 펫은 '데리고 다니기'로 한 마리씩 목록에 더한다 (최대 3마리) */
@@ -12207,6 +12437,27 @@ const Shop = {
     /* v27 — a dye changes the hair colour and a badge rides beside the name */
     if (it.cat === 'dye' && it.dye) { state.hairColor = it.dye; saveProfile(); }
     if (it.cat === 'badge') { state.badge = it.badge || ''; saveProfile(); }
+    /* v27.89 — 🏷️ 닉네임 컬러 · 칭호 장착 → 프로필·이웃(NetPlay)·미니룸에 바로 반영 */
+    if (it.cat === 'namecolor') {
+      state.nameColor = it.basic ? '' : id; saveProfile();
+      try { if (typeof NetPlay !== 'undefined') { NetPlay.forceSend(); if (NetPlay.trackPresence) NetPlay.trackPresence(); } } catch (e) { }
+      try { if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave(); } catch (e) { }
+    }
+    if (it.cat === 'titleprefix' || it.cat === 'titlesuffix') {
+      /* ✨ 앞 칭호 / 🏷️ 뒤 칭호 — 따로 장착하고 둘 다 달면 '앞칭호 뒤칭호' 로 합쳐진다 */
+      if (it.cat === 'titleprefix') state.titlePrefix = id; else state.titleSuffix = id;
+      /* 조합 칭호를 다는 순간 스페셜 히든 칭호는 벗겨져 조합으로 전환된다 */
+      if (state.titleSpecial || d.equipped.titlespecial) { state.titleSpecial = ''; delete d.equipped.titlespecial; this.save(); }
+      syncTitleState(); saveProfile();
+      try { if (typeof NetPlay !== 'undefined') { NetPlay.forceSend(); if (NetPlay.trackPresence) NetPlay.trackPresence(); } } catch (e) { }
+      try { if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave(); } catch (e) { }
+    }
+    if (it.cat === 'titlespecial') {
+      /* 🔮 스페셜 히든 칭호 — 달면 조합 칭호 대신 이 칭호가 보인다 (서로 전환 가능) */
+      state.titleSpecial = id; syncTitleState(); saveProfile();
+      try { if (typeof NetPlay !== 'undefined') { NetPlay.forceSend(); if (NetPlay.trackPresence) NetPlay.trackPresence(); } } catch (e) { }
+      try { if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave(); } catch (e) { }
+    }
     /* v27.48 — 펫을 갈아 타면 바로 발치로 불러오고, 다른 화면에도 알린다 */
     if (it.cat === 'pet') { try { Pet.sync(); } catch (e) { } }
     /* v27.60 — 탈것을 장착하면 마을의 [타기] 버튼이 뜨고 위치 패킷에도 곧 알린다 */
@@ -12232,6 +12483,15 @@ const Shop = {
     this.save();
     if (cat === 'dye' && was) { state.hairColor = HAIR_COLORS[1] ? HAIR_COLORS[1].v : '#2a2422'; saveProfile(); }
     if (cat === 'badge') { state.badge = ''; saveProfile(); }
+    /* v27.89 — 🏷️ 닉네임 컬러 · 칭호 해제 → 프로필·이웃(NetPlay)·미니룸에 바로 반영 */
+    if (cat === 'namecolor') { state.nameColor = ''; saveProfile(); }
+    if (cat === 'titleprefix') { state.titlePrefix = ''; syncTitleState(); saveProfile(); }
+    if (cat === 'titlesuffix') { state.titleSuffix = ''; syncTitleState(); saveProfile(); }
+    if (cat === 'titlespecial') { state.titleSpecial = ''; syncTitleState(); saveProfile(); }
+    if (cat === 'namecolor' || cat === 'titleprefix' || cat === 'titlesuffix' || cat === 'titlespecial') {
+      try { if (typeof NetPlay !== 'undefined') { NetPlay.forceSend(); if (NetPlay.trackPresence) NetPlay.trackPresence(); } } catch (e) { }
+      try { if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave(); } catch (e) { }
+    }
     /* v27.67 — ✨ 이펙트 장착 해제를 이웃 화면에도 알린다 */
     if (cat === 'effect') { try { if (typeof NetPlay !== 'undefined') NetPlay.forceSend(); } catch (e) { } try { if (typeof MiniRoomNet !== 'undefined') MiniRoomNet.queueSave(); } catch (e) { } }
     return { ok: true, cat };
@@ -17752,6 +18012,8 @@ function rhSkip() {
 function rhFinish() {
   if (RH.ended) return;
   RH.ended = true; RH.running = false;
+  /* v27.89 — 🎸 리듬게임 1판 완주 → 히든 칭호 카운터 +1 (30판에 자동 해금) */
+  try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('rhythm'); } catch (e) { }
   stopBacking();
   /* 1:54 — the song fades out and the result screen comes up */
   try { if (typeof RhythmAudio !== 'undefined') RhythmAudio.stop(); } catch (e) { }
@@ -18812,6 +19074,11 @@ const state = {
   emoteId: 'neutral',      /* the expression on screen right now */
   emoteT: 0,               /* seconds left before it falls back to neutral */
   badge: '',               /* v27 — the nickname badge bought at the shop */
+  nameColor: '',           /* v27.89 — 🏷️ 장착한 닉네임 컬러 상품 id ('' = 기본) */
+  titlePrefix: '',         /* v27.89 — ✨ 앞 칭호(수식어) id */
+  titleSuffix: '',         /* v27.89 — 🏷️ 뒤 칭호(명사) id */
+  titleSpecial: '',        /* v27.89 — 🔮 스페셜 히든 칭호 id (조합 칭호와 전환 장착) */
+  title: '',               /* v27.89 — 🏷️ 지금 보이는 칭호 글자 (앞+뒤 조합 또는 스페셜 이름) */
 };
 
 const player = {
@@ -18850,6 +19117,12 @@ function loadProfile() {
     if (typeof p.glasses === 'boolean') state.glasses = p.glasses;
     if (typeof p.eyes === 'string') state.eyes = p.eyes;
     if (typeof p.badge === 'string') state.badge = p.badge.slice(0, 4);
+    /* v27.89 — 🏷️ 닉네임 컬러·칭호(앞/뒤 조합 + 스페셜) 저장본 복원 (표에 없는 값은 조용히 기본값으로) */
+    state.nameColor = (typeof p.nameColor === 'string' && NAME_COLOR_BY_ID[p.nameColor] && !NAME_COLOR_BY_ID[p.nameColor].basic) ? p.nameColor : '';
+    state.titlePrefix = (typeof p.titlePrefix === 'string' && TITLE_PREFIX_BY_ID[p.titlePrefix]) ? p.titlePrefix : '';
+    state.titleSuffix = (typeof p.titleSuffix === 'string' && TITLE_SUFFIX_BY_ID[p.titleSuffix]) ? p.titleSuffix : '';
+    state.titleSpecial = (typeof p.titleSpecial === 'string' && TITLE_SPECIAL_BY_ID[p.titleSpecial]) ? p.titleSpecial : '';
+    syncTitleState();
     /* v27.17 — 털실(🧶) 뱃지는 잡화점에서 없어졌다.  그 뱃지를 달고 있던
        저장본은 이름표를 빈 값으로 되돌린다(그 밖의 값은 그대로). */
     if (state.badge && !badgeIsCurrent(state.badge)) state.badge = '';
@@ -19011,6 +19284,12 @@ function saveProfile() {
     hairColor: state.hairColor, shirt: state.shirt, pants: state.pants,
     shoe: state.shoe, glasses: state.glasses, eyes: state.eyes,
     badge: state.badge || '',
+    /* v27.89 — 🏷️ 닉네임 컬러·칭호 (localStorage · 계정 저장 · NetPlay 동기화) */
+    nameColor: state.nameColor || '',
+    title: state.title || '',
+    titlePrefix: state.titlePrefix || '',
+    titleSuffix: state.titleSuffix || '',
+    titleSpecial: state.titleSpecial || '',
   });
 }
 function saveRiff() { LS.set(RIFF_KEY, state.riff); }
@@ -21038,7 +21317,9 @@ function drawOverlay(t) {
        (거대·미니 커피만 마신 때는 그대로 보인다) */
     if (!pcOv.morph) {
       const sp = w2s(player.x, player.y) ;
-      drawNameTag(uctx, sp.x, sp.y - chPx - 3 - playerLift, state.name, null, state.badge);
+      /* v27.89 — 🏷️ 닉네임 컬러 + 칭호(앞+뒤 조합 / 스페셜 히든) 머리 위 이름표에 */
+      const pTitle = titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial);
+      drawNameTag(uctx, sp.x, sp.y - chPx - 3 - playerLift, state.name, null, state.badge, state.nameColor, pTitle);
     }
   }
   for (const n of NPCS) {
@@ -21064,11 +21345,13 @@ function drawOverlay(t) {
       /* v27.60 — 이웃이 탈것을 타고 있으면 그 높이만큼 이름표도 올라간다 (v27.63 — 변신 중에도 탈것 높이를 반영) */
       const qRideLift = (q.ride && RIDE_PIX[q.ride] && !q.sit && typeof Ride !== 'undefined') ? (Ride.liftWorld(q.ride, t) * cam.zoom) : 0;
       const qLift = ((q.perfT || 0) > 0 ? 0 : liftOf(q.z)) + qRideLift;
-      if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - qChPx - qLift < -50 || sp0.y > cam.vh + 60) continue;
-      if (!qMorphOv) drawNameTag(uctx, sp0.x, sp0.y - qChPx - 3 - qLift, q.nick, '#7fb4ff', q.badge);
+      const qTitle = titleInfoOf(q.titlePrefix, q.titleSuffix, q.titleSpecial);
+      const qTitleLift = qTitle ? NAME_TITLE_H : 0;
+      if (sp0.x < -90 || sp0.x > cam.vw + 90 || sp0.y - qChPx - qLift < -(50 + qTitleLift) || sp0.y > cam.vh + 60) continue;
+      if (!qMorphOv) drawNameTag(uctx, sp0.x, sp0.y - qChPx - 3 - qLift, q.nick, '#7fb4ff', q.badge, q.nameColor, qTitle);
       if (q.bubble) {
         const a = Math.min(1, q.bubble.t / 0.6);
-        drawBubble(uctx, sp0.x, sp0.y - qChPx - 22 - qLift, q.bubble.text, a);
+        drawBubble(uctx, sp0.x, sp0.y - qChPx - 22 - qLift - qTitleLift, q.bubble.text, a);
       }
     }
   }
@@ -21079,7 +21362,11 @@ function drawOverlay(t) {
     const sp = w2s(ox, oy - (peer && peer.cat ? 34 : 0));
     /* v27.8 — 점프한 만큼 말풍선도 몸을 따라 오른다 */
     /* v27.13 — 말풍선은 이름표 위로 올린다 (예전에는 이름표를 살짝 덮었다) */
-    if (!(peer && peer.cat)) sp.y -= chPx + 18 + (peer ? (liftOf(peer.z) + ((peer.ride && RIDE_PIX[peer.ride]) ? Ride.liftWorld(peer.ride, t) * cam.zoom : 0)) : playerLift);
+    /* v27.89 — 🏷️ 칭호 칩이 있으면 그 위로 NAME_TITLE_H 만큼 더 올려 겹치지 않게 */
+    const bTitleLift = peer
+      ? (titleInfoOf(peer.titlePrefix, peer.titleSuffix, peer.titleSpecial) ? NAME_TITLE_H : 0)
+      : (titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial) ? NAME_TITLE_H : 0);
+    if (!(peer && peer.cat)) sp.y -= chPx + 18 + (peer ? (liftOf(peer.z) + ((peer.ride && RIDE_PIX[peer.ride]) ? Ride.liftWorld(peer.ride, t) * cam.zoom : 0)) : playerLift) + bTitleLift;
     const a = Math.min(1, b.life / 0.5) * Math.min(1, (b.max - b.life) / 0.15 + 0.2);
     drawBubble(uctx, sp.x, sp.y, b.text, a);
   }
@@ -21105,30 +21392,69 @@ function drawOverlay(t) {
   }
 }
 
-function drawNameTag(c, x, y, name, col, badge) {
-  /* v27.13 — 다롱 님: "왕관뱃지 위치 조정해야겠다 중앙이 아니야".  뱃지 이모지 폭을
-     13px 로 찍어 두고 이름만 bw/2 만큼 밀어서 알약과 내용이 같이 왼쪽으로
-     치우쳐 있었다.  이제 이모지·이름을 실제로 재서 그 묶음을 알약 정중앙에 앉힌다. */
-  /* v27.16 — 🕊️ 처럼 변이 선택자(U+FE0F)가 붙은 뱃지는 그 선택자까지 붙여야
-     컬러 이모지로 그려진다.  예전에는 '🕊' 만 남아 흑백 글자로 찍혔다. */
+/* ============================================================
+   v27.89 — 🏷️ 머리 위 이름표: 닉네임 컬러(그라데이션 포함) + 칭호 칩
+   ------------------------------------------------------------
+   · 이름 알약은 그대로(높이 15 · 잉크 기준 정중앙) 두고,
+     칭호가 있으면 그 위에 2px 띄운 13px 칩을 그린다 (이름과 겹치지 않음).
+   · 칭호 칩이 생기면 말풍선도 NAME_TITLE_H(15) 만큼 더 올린다.
+   · 닉네임 글자는 이름 알약 크림색 위에서도 또렷하게 살짝 아래 그림자.
+   · 기존 은은한 숨쉬기(몸통만 1px)와 무관하게 이름표는 고정 위치.
+   ============================================================ */
+const NAME_TITLE_H = 15;
+const NT_NAME_FONT = '900 10px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const NT_BADGE_FONT = '11px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const NT_TITLE_FONT = '800 9px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const NT_TITLE_EM_FONT = '10px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function nameTagBox(c, name, badge, titleInfo) {
+  /* v27.16 — 🕊️ 처럼 변이 선택자(U+FE0F)가 붙은 뱃지는 그 선택자까지 붙여야 컬러 이모지로 그려진다. */
   const _bdChars = Array.from(String(badge || ''));
   let _bd = _bdChars.length ? _bdChars[0] : '';
   if (_bdChars[1] === '\uFE0F') _bd += _bdChars[1];
   const bd = _bd;
-  const h = 15, y0 = y - 13;
-  const NAME_FONT = '900 10px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const BADGE_FONT = '11px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.textAlign = 'left';
-  c.font = NAME_FONT;
-  const nw = c.measureText(name).width;
+  c.font = NT_NAME_FONT;
+  const nw = c.measureText(String(name == null ? '' : name)).width;
   let ew = 0, gap = 0;
-  if (bd) {
-    c.font = BADGE_FONT;
-    ew = c.measureText(bd).width;
-    gap = 4;
-  }
+  if (bd) { c.font = NT_BADGE_FONT; ew = c.measureText(bd).width; gap = 4; }
   const content = ew + gap + nw;
   const tw = Math.max(26, content + 14);
+  let titleW = 0, titleEmW = 0, titleTw = 0;
+  if (titleInfo) {
+    if (titleInfo.em) { c.font = NT_TITLE_EM_FONT; titleEmW = c.measureText(titleInfo.em).width; }
+    c.font = NT_TITLE_FONT; titleTw = c.measureText(titleInfo.text || '').width;
+    titleW = Math.max(26, titleEmW + (titleEmW ? 2 : 0) + titleTw + 14);
+  }
+  return { bd, ew, gap, nw, content, tw, th: 15, titleW, titleEmW, titleTw, ch: 13, tgap: 2, hasTitle: !!titleInfo };
+}
+function drawNameTag(c, x, y, name, col, badge, nameColorId, titleInfo) {
+  /* v27.13 — 다롱 님: "왕관뱃지 위치 조정해야겠다 중앙이 아니야".
+     이모지·이름을 실제로 재서 그 묶음을 알약 정중앙에 앉힌다. */
+  const box = nameTagBox(c, name, badge, titleInfo);
+  const { bd, ew, gap, nw, content, tw } = box;
+  const h = 15, y0 = y - 13;
+  c.textAlign = 'left';
+  /* v27.89 — 🏷️ 칭호 칩: 이름 알약 위에 2px 띄워 그려 겹치지 않는다 */
+  if (titleInfo) {
+    const ch = box.ch, cw = box.titleW, cx0 = x - cw / 2, cy0 = y0 - box.tgap - ch;
+    c.fillStyle = 'rgba(59,51,40,.22)';
+    c.beginPath(); c.roundRect(cx0, cy0 + 1.5, cw, ch, 6.5); c.fill();
+    let bg = (titleInfo.bg && titleInfo.bg.length) ? titleInfo.bg[0] : '#f3ead2';
+    if (titleInfo.bg && titleInfo.bg.length > 1) {
+      const g = c.createLinearGradient(cx0, cy0, cx0 + cw, cy0);
+      titleInfo.bg.forEach((s, i) => g.addColorStop(i / (titleInfo.bg.length - 1), s));
+      bg = g;
+    }
+    c.fillStyle = bg;
+    c.beginPath(); c.roundRect(cx0, cy0, cw, ch, 6.5); c.fill();
+    c.strokeStyle = titleInfo.bd || '#b3a07a'; c.lineWidth = 1;
+    c.beginPath(); c.roundRect(cx0 + 0.5, cy0 + 0.5, cw - 1, ch - 1, 6); c.stroke();
+    const ty = cy0 + ch / 2 + 0.6;
+    c.textBaseline = 'middle';
+    let tcx = cx0 + (cw - (box.titleEmW + (box.titleEmW ? 2 : 0) + box.titleTw)) / 2;
+    if (box.titleEmW) { c.font = NT_TITLE_EM_FONT; c.fillStyle = titleInfo.fg || '#5a4a2a'; c.fillText(titleInfo.em, tcx, ty); tcx += box.titleEmW + 2; }
+    c.font = NT_TITLE_FONT; c.fillStyle = titleInfo.fg || '#5a4a2a';
+    c.fillText(titleInfo.text || '', tcx, ty);
+  }
   const x0 = x - tw / 2, hh = h;
   c.fillStyle = 'rgba(59,51,40,.22)';
   c.beginPath(); c.roundRect(x0, y0 + 2, tw, hh, 7); c.fill();
@@ -21140,16 +21466,32 @@ function drawNameTag(c, x, y, name, col, badge) {
   c.textBaseline = 'middle';
   let cx = x0 + (tw - content) / 2;
   if (bd) {
-    c.font = BADGE_FONT;
+    c.font = NT_BADGE_FONT;
     c.fillStyle = '#3b3328';
     c.fillText(bd, cx, cy);
     cx += ew + gap;
   }
-  c.font = NAME_FONT;
-  c.fillStyle = col ? '#8a5a3c' : '#3b3328';
-  c.fillText(name, cx, cy);
+  c.font = NT_NAME_FONT;
+  const ncd = (nameColorId && typeof NAME_COLOR_BY_ID !== 'undefined' && NAME_COLOR_BY_ID[nameColorId]) ? NAME_COLOR_BY_ID[nameColorId] : null;
+  if (ncd && ncd.colors && ncd.colors.length) {
+    let fill;
+    if (ncd.colors.length > 1) {
+      const g = c.createLinearGradient(cx, 0, cx + Math.max(1, nw), 0);
+      ncd.colors.forEach((s, i) => g.addColorStop(i / (ncd.colors.length - 1), s));
+      fill = g;
+    } else fill = ncd.colors[0];
+    c.save();
+    c.shadowColor = 'rgba(59,51,40,.30)'; c.shadowOffsetY = 0.7; c.shadowBlur = 0;
+    c.fillStyle = fill;
+    c.fillText(name, cx, cy);
+    c.restore();
+  } else {
+    c.fillStyle = col ? '#8a5a3c' : '#3b3328';
+    c.fillText(name, cx, cy);
+  }
   c.textBaseline = 'alphabetic';
   c.textAlign = 'left';
+  return { x0: x0, y0: y0, w: tw, h: hh, titleY: titleInfo ? (y0 - box.tgap - box.ch) : null, titleW: titleInfo ? box.titleW : 0, titleH: box.ch };
 }
 
 /* v27.13 — 다롱 님: "말이 길어지면 말줄임표로 보여서… 말풍선에 다 보여줘".
@@ -21699,12 +22041,19 @@ const NetPlay = {
           id: st.id, nick: '플레이어', scene: 'plaza', x: null, y: null, tx: null, ty: null,
           dir: 'down', frame: 0, moving: 0, sit: 0, seat: null, emo: 'neutral',
           coordi: null, colors: null, bubble: null, emoT: 0, last: 0, perfT: 0,
-          bs: 1, bm: null, ride: null,
+          bs: 1, bm: null, ride: null, nameColor: '', title: '', titlePrefix: '', titleSuffix: '', titleSpecial: '',
         });
         if (st.nick) {
           peer.nick = String(st.nick).slice(0, 12);
         }
         if (typeof st.badge === 'string') peer.badge = st.badge.slice(0, 4);
+        /* v27.89 — 🏷️ 닉네임 컬러·칭호도 presence 에 실려 와
+           내가 나중에 들어와도 이웃 이름표가 검증된 색·칭호로 그려진다 */
+        if (st.nameColor !== undefined || st.titlePrefix !== undefined || st.titleSuffix !== undefined || st.titleSpecial !== undefined) {
+          peer.nameColor = netNameColorId(st.nameColor);
+          const tt = netTitleIds(st);
+          peer.title = tt.title; peer.titlePrefix = tt.titlePrefix; peer.titleSuffix = tt.titleSuffix; peer.titleSpecial = tt.titleSpecial;
+        }
         if (st.scene) peer.scene = st.scene;
         /* somebody just joined (or we just joined): make sure they get our
            position right away — a broadcast is not replayed to late joiners */
@@ -21732,6 +22081,12 @@ const NetPlay = {
       coordi: look.coordi || null,
       emo: state.emoteT > 0 ? (state.emoteId || 'neutral') : 'neutral',
       badge: state.badge || '',
+      /* v27.89 — 🏷️ 이름표 색·칭호(앞+뒤 조합 / 스페셜 히든)를 이웃에게도 */
+      nameColor: state.nameColor || '',
+      title: state.title || '',
+      titlePrefix: state.titlePrefix || '',
+      titleSuffix: state.titleSuffix || '',
+      titleSpecial: state.titleSpecial || '',
     };
   },
 
@@ -21740,7 +22095,9 @@ const NetPlay = {
     const s = this.myState();
     this.send(this.ROOM, 'presence', {
       type: 'presence', event: 'track',
-      payload: { id: s.id, nick: s.nick, scene: s.scene, badge: s.badge || '' },
+      payload: { id: s.id, nick: s.nick, scene: s.scene, badge: s.badge || '',
+        nameColor: s.nameColor || '', title: s.title || '',
+        titlePrefix: s.titlePrefix || '', titleSuffix: s.titleSuffix || '', titleSpecial: s.titleSpecial || '' },
     }, null);
   },
 
@@ -21757,6 +22114,12 @@ const NetPlay = {
       emo: s.emo, coordi: s.coordi,
       hair: s.hair, shirt: s.shirt, pants: s.pants, skin: s.skin,
       badge: s.badge || '',
+      /* v27.89 — 🏷️ 이웃 화면에도 이름표 색·칭호가 그대로 보이게 */
+      nameColor: s.nameColor || '',
+      title: s.title || '',
+      titlePrefix: s.titlePrefix || '',
+      titleSuffix: s.titleSuffix || '',
+      titleSpecial: s.titleSpecial || '',
       /* v27.13 — 다른 화면에서도 이웃의 연주 모습이 보이게 */
       busk: (typeof Busk !== 'undefined' && Busk.sheet) ? 1 : 0,
       /* v27.38 — 카페 버프: 배율(거대/미니)·변신 물체도 다른 화면에 보인다 */
@@ -21832,6 +22195,7 @@ const NetPlay = {
       id: d.id, nick: '플레이어', scene: d.scene || 'plaza', x: null, y: null, tx: null, ty: null,
       dir: 'down', frame: 0, moving: 0, sit: 0, seat: null, emo: 'neutral',
       coordi: null, colors: null, bubble: null, emoT: 0, last: 0, perfT: 0, busk: null, ride: null, fx: null,
+      nameColor: '', title: '', titlePrefix: '', titleSuffix: '', titleSpecial: '',
     });
     if (d.nick) p.nick = String(d.nick).slice(0, 12);
     return p;
@@ -21855,6 +22219,10 @@ const NetPlay = {
     p.coordi = d.coordi || null;
     p.colors = { hair: d.hair, shirt: d.shirt, pants: d.pants, skin: d.skin };
     if (typeof d.badge === 'string') p.badge = d.badge.slice(0, 4);
+    /* v27.89 — 🏷️ 이웃의 닉네임 컬러·칭호 (검증 후 보관) */
+    p.nameColor = netNameColorId(d.nameColor);
+    const tt = netTitleIds(d);
+    p.title = tt.title; p.titlePrefix = tt.titlePrefix; p.titleSuffix = tt.titleSuffix; p.titleSpecial = tt.titleSpecial;
     /* v27.13 — 연주 중인 이웃은 자리를 옮기지 않아도 계속 연주 모습이 보여야 한다.
        위치 패킷에 실린 연주 깃발로 상태를 유지한다. */
     if (d.busk !== undefined) {
@@ -24919,6 +25287,8 @@ const Fight = {
   finish(why) {
     if (this.phase === 'end') return;
     this.phase = 'end';
+    /* v27.89 — 🥊 격투게임 1판 종료 → 히든 칭호 카운터 +1 (관전은 제외) */
+    if (this.role !== 'watch') { try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('fight'); } catch (e) { } }
     const aWin = this.a.hp > this.b.hp;
     const drew = this.a.hp === this.b.hp;
     this.msg = why === 'time' ? (aWin ? 'TIME · WIN!' : drew ? 'DRAW' : 'TIME · LOSE') : (this.a.hp > 0 ? 'K.O. WIN!' : 'K.O. LOSE');
@@ -24945,6 +25315,8 @@ const Fight = {
   settleGuest(win) {
     if (this.phase === 'end' && this.autoAt) return;
     this.phase = 'end';
+    /* v27.89 — 🥊 멀티 격투게임 1판 종료 (게스트) → 히든 칭호 카운터 +1 */
+    try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('fight'); } catch (e) { }
     this.reward = 0;
     if (this.paid && win) {
       this.reward = FIGHT_WIN;
@@ -26034,7 +26406,10 @@ const Hockey = {
   },
 
   finish(win) {
+    if (this.phase === 'end') return;
     this.phase = 'end';
+    /* v27.89 — 🏒 피크 에어하키 1판 종료 → 히든 칭호 카운터 +1 */
+    try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('hockey'); } catch (e) { }
     this.result = { win: !!win, me: this.score.me, you: this.score.you };
     if (win && this.paid && !this.rewarded) {
       this.rewarded = true;
@@ -27211,7 +27586,10 @@ const Bubble = {
   },
 
   finish(allClear) {
+    if (this.phase === 'over') return;
     this.phase = 'over';
+    /* v27.89 — 🫧 ToRi BUBBLE! 1판 종료 → 히든 칭호 카운터 +1 */
+    try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('bubble'); } catch (e) { }
     this.holdFire = false;
     this.result = { allClear: !!allClear, score: this.score, stage: this.stage + 1, earned: this.earned };
     const res = document.getElementById('bbRes');
@@ -28050,6 +28428,12 @@ const MiniRoom = {
       skin: l.skin, shoe: l.shoe, glasses: l.glasses !== false,
       bgm: (this.data && this.data.bgm) || 'village',
       badge: state.badge || '',
+      /* v27.89 — 🏷️ 닉네임 컬러·칭호도 방 줄(avatar)에 함께 → 다른 폰·친구 화면에도 */
+      nameColor: state.nameColor || '',
+      title: state.title || '',
+      titlePrefix: state.titlePrefix || '',
+      titleSuffix: state.titleSuffix || '',
+      titleSpecial: state.titleSpecial || '',
       /* v27.48 — 데리고 다니는 펫 (다른 폰·친구 마당에서도 같이 보이게)
          v27.59 — 최대 3마리 (pets 배열 + 예전 한 마리 pet 도 같이) */
       pet: (typeof Pet !== 'undefined' && Pet.has()) ? Pet.keyOf() : '',
@@ -28893,6 +29277,12 @@ const MiniRoomNet = {
       glasses: av.glasses !== false,
       bgm: typeof av.bgm === 'string' ? av.bgm.slice(0, 12) : 'village',
       badge: typeof av.badge === 'string' ? av.badge.slice(0, 4) : '',
+      /* v27.89 — 🏷️ 닉네임 컬러·칭호 (표에 없는 값은 버림) */
+      nameColor: netNameColorId(av.nameColor),
+      titlePrefix: (typeof av.titlePrefix === 'string' && TITLE_PREFIX_BY_ID[av.titlePrefix]) ? av.titlePrefix : '',
+      titleSuffix: (typeof av.titleSuffix === 'string' && TITLE_SUFFIX_BY_ID[av.titleSuffix]) ? av.titleSuffix : '',
+      titleSpecial: (typeof av.titleSpecial === 'string' && TITLE_SPECIAL_BY_ID[av.titleSpecial]) ? av.titleSpecial : '',
+      title: (() => { const i = titleInfoOf((typeof av.titlePrefix === 'string' && TITLE_PREFIX_BY_ID[av.titlePrefix]) ? av.titlePrefix : '', (typeof av.titleSuffix === 'string' && TITLE_SUFFIX_BY_ID[av.titleSuffix]) ? av.titleSuffix : '', (typeof av.titleSpecial === 'string' && TITLE_SPECIAL_BY_ID[av.titleSpecial]) ? av.titleSpecial : ''); return i ? i.text : ''; })(),
       /* v27.48 — 데리고 다니는 펫 키(cat·dog·ham·fairy) — v27.59 최대 3마리 — v27.82 실사 펫 포함 */
       pet: (typeof av.pet === 'string' && petKeyOk(av.pet)) ? av.pet : '',
       pets: (Array.isArray(av.pets) ? av.pets : ((typeof av.pet === 'string' && petKeyOk(av.pet)) ? [av.pet] : []))
@@ -31270,6 +31660,8 @@ const Claw = {
     if (rv) rv.textContent = String(state.riff);
     try { updateRiffHud(); } catch (e) { }
     this.phase = 'down'; this.t = 0; this.held = null; this.slipped = 0; this.slip = null;
+    /* v27.89 — 🧸 소품뽑기 1회 실행 → 히든 칭호 카운터 +1 */
+    try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('claw'); } catch (e) { }
     try { tone(320, 0.08, 'square', 0.02); } catch (e) { }
   },
 
@@ -31575,6 +31967,18 @@ function arcadeMenuInit() {
   on('clawDrop', () => Claw.drop());
   on('arcadeListBtn', () => ArcadeMenu.open());
   Claw.syncDolls();
+  /* v27.89 — 🎯 ToRi's Pick! 플레이 카운터: 아케이드 iframe 이 열릴 때(한 판 시작) +1 */
+  (function () {
+    const fr = document.getElementById('arcadeFrame');
+    if (!fr) return;
+    fr.addEventListener('load', () => {
+      try {
+        const src = String(fr.getAttribute('src') || '');
+        if (src.indexOf('darongmun.github.io/tori-pick') < 0) return;
+        if (typeof PlayCounts !== 'undefined') PlayCounts.bump('pick');
+      } catch (e) { }
+    });
+  })();
 }
 
 /* ============================================================
@@ -33256,6 +33660,23 @@ function placeCornerCloses() {
 let shopStep = 'home';
 let shopCat = 'coordi';
 let shopSel = null;           /* the item currently being previewed (not bought yet) */
+let ntSub = 'namecolor';      /* v27.89 — 📛 칭호·이름 안의 네 갈래: namecolor · titleprefix · titlesuffix · hidden */
+/* v27.89 — 타일 미리보기용: 닉네임 컬러 목업 알약 · 칭호 칩 HTML */
+function ncGradientCss(c) { return 'linear-gradient(90deg,' + (c && c.colors ? c.colors.join(',') : '#3b3328,#3b3328') + ')'; }
+function ncDemoName() { return String(state.name || '닉네임').slice(0, 6) || '닉네임'; }
+function nameColorPillHtml(it) {
+  const c = (it && !it.basic) ? NAME_COLOR_BY_ID[it.id] : null;
+  const nm = escapeHtml(ncDemoName());
+  if (c && c.colors && c.colors.length) {
+    return '<span class="nc-pill"><span class="nc-txt" style="background-image:' + ncGradientCss(c) + '">' + nm + '</span></span>';
+  }
+  return '<span class="nc-pill"><span class="nc-txt solid">' + nm + '</span></span>';
+}
+function titleChipHtml(td) {
+  const bg = (td && td.bg && td.bg.length > 1) ? ('linear-gradient(180deg,' + td.bg.join(',') + ')') : ((td && td.bg && td.bg[0]) || '#f3ead2');
+  const label = td ? (td.emInName ? td.name : (((td.em || '') + ' ' + (td.name || '')).trim())) : '';
+  return '<span class="ti-chip" style="background:' + bg + ';color:' + ((td && td.fg) || '#5a4a2a') + ';border:1px solid ' + ((td && td.bd) || '#b3a07a') + '">' + escapeHtml(label) + '</span>';
+}
 function shopCatInfo(id) {
   for (const c of SHOP_CATS) if (c.id === id) return c;
   return SHOP_CATS[1];
@@ -33263,15 +33684,21 @@ function shopCatInfo(id) {
 function openShop() {
   shopStep = 'home';
   shopCat = 'coordi';
+  ntSub = 'namecolor';
   shopSel = null;
   renderShop();
   openModal('shopModal');
+}
+function shopNtSub(sub) {
+  if (sub !== 'namecolor' && sub !== 'titleprefix' && sub !== 'titlesuffix' && sub !== 'hidden') return;
+  ntSub = sub; shopSel = null; renderShop(); sfxBlip();
 }
 function shopGo(cat) {
   if (cat === 'house') { try { openHouseModal(); } catch (e) { } sfxBlip(); return; }
   /* v27.61 — 🌈 투톤 염색 창 */
   if (cat === 'two') { try { TwoTone.open(); } catch (e) { } return; }
   shopCat = cat;
+  if (cat === 'nametag') ntSub = 'namecolor';
   shopStep = 'cat';
   shopSel = null;
   renderShop();
@@ -33301,9 +33728,12 @@ function drawShopChar(cv, it, emo) {
   g.addColorStop(0, warm ? 'rgba(255,209,102,.30)' : 'rgba(142,240,196,.22)');
   g.addColorStop(1, 'rgba(243,234,210,0)');
   c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
-  const s = cv.width / 58;
+  /* v27.89 — 🏷️ 이름표 미리보기(닉네임 컬러·칭호)는 이름표까지 올라갈 자리를 위해 캔버스를 더 넓게 쓴다 */
+  const ntPrev = !!(it && (it.cat === 'namecolor' || it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial'));
+  const s = cv.width / (ntPrev ? 84 : 58);
   c.setTransform(s, 0, 0, s, 0, 0);
   const W = cv.width / s, H = cv.height / s;
+  const baseScale = ntPrev ? 1.5 : 1.72;
   /* v27.60 — 탈것 미리보기: 캐릭터가 탈것 위에 올라탄 모습 */
   if (it && it.cat === 'ride' && RIDE_PIX[it.ride]) {
     const u = Ride.dotU(it.ride, 1.72);
@@ -33311,7 +33741,7 @@ function drawShopChar(cv, it, emo) {
     try { Ride.drawWith(c, W / 2, H * 0.955, it.ride, it.ride === 'bike' ? 'right' : 'down', 0, false, 0, u); } catch (e) { }
     drawChar(c, W / 2, H * 0.955 - lift, Object.assign({ dir: 'down', frame: 0, scale: 1.72, z: 0 }, lookWithItem(it), { emo: emo || 'smile' }));
   } else {
-    drawChar(c, W / 2, H * 0.955, Object.assign({ dir: 'down', frame: 0, scale: 1.72 }, lookWithItem(it), { emo: emo || 'smile' }));
+    drawChar(c, W / 2, H * 0.955, Object.assign({ dir: 'down', frame: 0, scale: baseScale }, lookWithItem(it), { emo: emo || 'smile' }));
   }
   /* v27.67 — 이펙트 카드에서는 발밑에 그 트레일이 흩뿌려진 모습 */
   if (it && it.cat === 'effect' && typeof Trail !== 'undefined') {
@@ -33324,12 +33754,40 @@ function drawShopChar(cv, it, emo) {
       if (vm) {
         /* v27.85 — 실사 펫 6종 모두 실제 비율 그대로: 기타 32칸(높이) · HELIX 18.4칸 · Quad Cortex 11.2칸(폭) */
         const fx = vm.kind === 'fx';
-        petDraw(c, fx ? (W / 2 + 14) : (W / 2 + 16), H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left');
+        petDraw(c, fx ? (W / 2 + 14) : (W / 2 + 16), H * 0.955, it.pet, baseScale * 0.92, performance.now() / 1000, 1, 0, 'left');
       } else {
-        petDraw(c, W / 2 + 16, H * 0.955, it.pet, 1.72 * 0.92, performance.now() / 1000, 1, 0, 'left');
+        petDraw(c, W / 2 + 16, H * 0.955, it.pet, baseScale * 0.92, performance.now() / 1000, 1, 0, 'left');
       }
     } catch (e) { }
   }
+  /* v27.89 — 🏷️ 머리 위 이름표 미리보기 (고른 컬러·칭호 반영) */
+  if (ntPrev) {
+    try {
+      const parts = ntPreviewParts(it);
+      drawNtPreviewTag(c, W, H * 0.955 - 30 * baseScale - 3, parts);
+    } catch (e) { }
+  }
+}
+/* v27.89 — 이름표 미리보기용 색·칭호 조합 (고른 상품만 미리 반영하고 나머지는 지금 장착 중인 것) */
+function ntPreviewParts(it) {
+  let nc = state.nameColor || '';
+  let p = state.titlePrefix || '', s = state.titleSuffix || '', sp = state.titleSpecial || '';
+  if (it && it.cat === 'namecolor') { nc = it.basic ? '' : it.id; }
+  else if (it && it.cat === 'titleprefix') { p = it.id; sp = ''; }
+  else if (it && it.cat === 'titlesuffix') { s = it.id; sp = ''; }
+  else if (it && it.cat === 'titlespecial') { if (!it.hidden || Shop.has(it.id)) sp = it.id; }
+  return { nc: nc, p: p, s: s, sp: sp, info: titleInfoOf(p, s, sp) };
+}
+function drawNtPreviewTag(c, W, anchorY, parts) {
+  const sample = String(state.name || '닉네임').slice(0, 10) || '닉네임';
+  const box = nameTagBox(c, sample, state.badge, parts.info);
+  const maxW = Math.max(box.tw, box.titleW || 0);
+  const k = Math.min(1, (W - 4) / Math.max(1, maxW));
+  c.save();
+  c.translate(W / 2, anchorY);
+  c.scale(k, k);
+  drawNameTag(c, 0, 0, sample, null, state.badge, parts.nc, parts.info);
+  c.restore();
 }
 /* 잡화점 카드의 펫 그림 */
 function petThumb(key, px) {
@@ -33398,6 +33856,17 @@ function renderShop() {
   set('shopTwoPane', !inTwo);
   set('shopBack', !(inCat || inTwo));
   const info = shopCatInfo(shopCat);
+  const isNt = inCat && shopCat === 'nametag';                 /* v27.89 — 📛 칭호·이름 */
+  set('ntSubTabs', !isNt);
+  const hiddenUnlocked = HIDDEN_TITLES.filter(h => PlayCounts.unlocked(h.game)).length;
+  if (isNt) {
+    const bC = $('ntSubColor'), bP = $('ntSubPrefix'), bS = $('ntSubSuffix'), bH = $('ntSubHidden');
+    if (bC) bC.classList.toggle('sel', ntSub === 'namecolor');
+    if (bP) bP.classList.toggle('sel', ntSub === 'titleprefix');
+    if (bS) bS.classList.toggle('sel', ntSub === 'titlesuffix');
+    if (bH) { bH.classList.toggle('sel', ntSub === 'hidden'); bH.textContent = '🔮 히든 (' + hiddenUnlocked + '/' + HIDDEN_TITLES.length + ')'; }
+  }
+  const curTitle = titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial);
   const ti = $('shopTitle'), su = $('shopSub'), hint = $('shopHint');
   if (ti) ti.textContent = inTwo ? '🌈 투톤 염색' : (inCat ? (info.ic + ' ' + info.name) : '🛍️ 잡화점');
   if (su) su.textContent = inTwo
@@ -33405,15 +33874,27 @@ function renderShop() {
     : (inCat
       ? (shopCat === 'pet' ? ('데리고 다니는 펫 ' + Shop.petIds().length + ' / ' + PET_MAX)
         : (shopCat === 'ride' ? (Ride.has() ? ('장착한 탈것: ' + Ride.item().ic + ' ' + Ride.item().name) : info.sub)
-          : (shopCat === 'effect' ? (Trail.has() ? ('장착한 이펙트: ' + Trail.item().ic + ' ' + Trail.item().name) : info.sub) : info.sub)))
+          : (shopCat === 'effect' ? (Trail.has() ? ('장착한 이펙트: ' + Trail.item().ic + ' ' + Trail.item().name) : info.sub)
+            : (shopCat === 'nametag'
+              ? (ntSub === 'namecolor' ? (state.nameColor && NAME_COLOR_BY_ID[state.nameColor] ? ('장착한 컬러: ' + NAME_COLOR_BY_ID[state.nameColor].name) : info.sub)
+                : (curTitle ? ('장착한 칭호: ' + curTitle.em + ' ' + curTitle.text) : info.sub))
+              : info.sub))))
       : '무엇을 살까요?');
   if (hint && inCat) hint.textContent = shopCat === 'pet'
     ? '펫을 누르면 따라다니는 모습을 먼저 볼 수 있어요 · 최대 ' + PET_MAX + '마리까지 같이 다녀요.'
-    : info.hint;
+    : (shopCat === 'nametag'
+      ? (ntSub === 'namecolor' ? '닉네임 색을 누르면 머리 위 이름표를 미리 볼 수 있어요 · 무지개 그라데이션은 일곱 빛깔!'
+        : (ntSub === 'titleprefix' ? '앞 칭호(수식어)를 골라요 · 뒤 칭호와 함께 달면 “앞칭호 뒤칭호”로 합쳐져요!'
+          : (ntSub === 'titlesuffix' ? '뒤 칭호(명사)를 골라요 · 앞 칭호와 함께 달면 “앞칭호 뒤칭호”로 합쳐져요!'
+            : '🔮 히든 칭호 8종 — 게임마다 30판 플레이하면 자동으로 열려요 · 달성한 칭호는 바로 달 수 있어요.')))
+      : info.hint);
   grid.innerHTML = '';
   const eq = Shop.equipped();
+  const itemCat = shopCat === 'nametag'
+    ? (ntSub === 'namecolor' ? 'namecolor' : (ntSub === 'titleprefix' ? 'titleprefix' : (ntSub === 'titlesuffix' ? 'titlesuffix' : 'titlespecial')))
+    : shopCat;
   /* v27.82 — 🌟 진짜토리·배토리 전용 실사 펫(vipOnly)은 그 두 닉네임에게만 보인다 */
-  Object.values(SHOP_ITEMS).filter(it => !it.hide && it.cat === shopCat && (!it.vipOnly || isVipTori())).forEach(it => {
+  Object.values(SHOP_ITEMS).filter(it => !it.hide && it.cat === itemCat && (!it.vipOnly || isVipTori())).forEach(it => {
     const owned = Shop.has(it.id);
     /* v27.59 — 펫은 여러 마리를 동시에 데리고 다닐 수 있다 */
     const on = it.cat === 'pet' ? Shop.petOn(it.id) : eq[it.cat] === it.id;
@@ -33421,17 +33902,45 @@ function renderShop() {
     const div = document.createElement('div');
     div.className = 'shop-item' + (on ? ' on' : '') + (sel ? ' sel' : '');
     const petNo = (it.cat === 'pet' && on) ? (Shop.petIds().indexOf(it.id) + 1) : 0;
+    /* v27.89 — 🔮 스페셜 히든 칭호: 미해금이면 🔒 ??? (진행도/30) + 은은한 게임 힌트 */
+    const gInfo = it.hidden ? (PLAY_GAME_BY_ID[it.game] || null) : null;
+    const lockedHidden = !!(it.hidden && !owned);
+    const progHidden = it.hidden ? Math.min(PLAY_GOAL, PlayCounts.count(it.game)) : 0;
+    const dispName = lockedHidden ? ('🔒 ??? (' + progHidden + '/' + PLAY_GOAL + ')') : it.name;
+    const dispDesc = lockedHidden ? ('🔮 ' + (gInfo ? (gInfo.em + ' ' + gInfo.hint) : '게임 30판') + '…') : it.desc;
+    const topHtml = on
+      ? '<div class="badge">' + (it.cat === 'pet' ? ('함께 ' + petNo + '번') : (it.cat === 'ride' ? '장착 중' : (it.cat === 'namecolor' && it.basic ? '기본' : ((it.cat === 'namecolor' || it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial') ? '장착 중' : '입고 있음')))) + '</div>'
+      : (lockedHidden ? '<div class="si-prev" style="background:#ece4d2">🔒 잠김</div>'
+        : (owned ? '<div class="si-prev" style="background:#e3ecce">' + (it.basic ? '무료' : '보유') + '</div>' : '<div class="si-prev">미리보기</div>'));
+    const priceHtml = it.vipOnly ? '✨ VIP 전용'
+      : (it.hidden ? (lockedHidden ? ('🔒 ' + progHidden + '/' + PLAY_GOAL) : '✨ 히든 해금')
+        : (it.free ? '무료' : ('🎵 ' + it.price.toLocaleString('ko-KR'))));
     div.innerHTML =
-      (on ? '<div class="badge">' + (it.cat === 'pet' ? ('함께 ' + petNo + '번') : (it.cat === 'ride' ? '장착 중' : '입고 있음')) + '</div>' : (owned ? '<div class="si-prev" style="background:#e3ecce">보유</div>' : '<div class="si-prev">미리보기</div>')) +
+      topHtml +
       '<div class="si-ic">' + it.ic + '</div>' +
-      '<div class="si-n">' + escapeHtml(it.name) + '</div>' +
-      '<div class="si-d">' + escapeHtml(it.desc) + '</div>' +
-      '<div class="si-b"><span class="price">' + (it.vipOnly ? '✨ VIP 전용' : ('🎵 ' + it.price.toLocaleString('ko-KR'))) + '</span><span class="bwrap"></span></div>';
+      '<div class="si-n">' + escapeHtml(dispName) + '</div>' +
+      '<div class="si-d">' + escapeHtml(dispDesc) + '</div>' +
+      (it.hidden ? '<div class="nt-prog"><i><b style="width:' + Math.round(progHidden / PLAY_GOAL * 100) + '%"></b></i><span>' + progHidden + '/' + PLAY_GOAL + '</span></div>' : '') +
+      '<div class="si-b"><span class="price">' + priceHtml + '</span><span class="bwrap"></span></div>';
     div.onclick = () => { shopSel = it.id; renderShop(); sfxBlip(); };
     grid.appendChild(div);
     /* the set itself, drawn with the player's own hair colour */
     try {
-      if (it.cat === 'dye') {
+      if (it.cat === 'namecolor') {
+        const icEl = div.querySelector('.si-ic');
+        if (icEl) { icEl.classList.add('nc-ic'); icEl.innerHTML = nameColorPillHtml(it); }
+      } else if (it.cat === 'titleprefix' || it.cat === 'titlesuffix') {
+        const icEl = div.querySelector('.si-ic');
+        const td = (it.cat === 'titleprefix' ? TITLE_PREFIX_BY_ID : TITLE_SUFFIX_BY_ID)[it.id];
+        if (icEl && td) { icEl.classList.add('ti-ic'); icEl.innerHTML = titleChipHtml(td); }
+      } else if (it.cat === 'titlespecial') {
+        const icEl = div.querySelector('.si-ic');
+        if (icEl) {
+          icEl.classList.add('ti-ic');
+          if (lockedHidden) icEl.innerHTML = '<span class="ti-chip lock">🔒 ???</span>';
+          else { const td = TITLE_SPECIAL_BY_ID[it.id]; icEl.innerHTML = td ? titleChipHtml(td) : it.ic; }
+        }
+      } else if (it.cat === 'dye') {
         const sw = document.createElement('div');
         sw.className = 'si-swatch';
         /* v27.18 — 솜사탕처럼 여러 색이 번지는 염색약은 견본도 그라데이션으로 */
@@ -33482,6 +33991,24 @@ function renderShop() {
   if (inCat) { renderShopDetail(); renderPreviewSmall(); }
   if (inTwo) { try { TwoTone.build(); TwoTone.paint(); } catch (e) { } }
 }
+function _shopOtherNote(it, owned, on) {
+  if (it.cat === 'dye') return owned ? '지금 이 염색약을 쓰고 있어요.' : '미리보기 — 사면 머리색이 이 색으로 바뀌어요.';
+  if (it.cat === 'badge') return owned ? '이 뱃지를 달고 있어요.' : '사면 이름표 옆에 달려요.';
+  if (it.cat === 'pet') {
+    if (!owned) return '사면 바로 발치로 와요 · 최대 ' + PET_MAX + '마리까지 함께 다녀요.';
+    if (on) return it.vipOnly ? 'VIP 전용 히든 실사 펫과 함께 걸어다니고 있어요.' : '이 펫과 함께 마을을 걸어다니고 있어요.';
+    return it.vipOnly ? 'VIP 전용 히든 실사 펫이에요 · 데리고 다닐 수 있어요.' : '보유한 펫이에요 · 데리고 다닐 수 있어요.';
+  }
+  if (it.cat === 'ride') {
+    if (!owned) return '미리보기 — [구매하기]를 누르면 확인창이 한 번 더 물어봐요. 탄 채로 마을을 쌩쌩 달려요!';
+    return on ? '지금 장착한 탈것이에요 · 마을에서 [타기] 버튼(또는 R 키)으로 타고 내려요.' : '보유한 탈것이에요 · 장착하면 마을에서 [타기] 버튼이 떠요.';
+  }
+  if (it.cat === 'effect') {
+    if (!owned) return '미리보기 — 사면 걸어갈 때 발밑에 트레일이 나타나요.';
+    return on ? '지금 장착한 이펙트예요 · 걸어가거나 탈것을 타면 발밑에 나타나요.' : '보유한 이펙트예요 · 장착하면 걸을 때 발밑에 나타나요.';
+  }
+  return owned ? (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.') : '미리보기 중이에요.';
+}
 function renderShopDetail() {
   const panel = $('shopDetail');
   if (!panel) return;
@@ -33491,21 +34018,38 @@ function renderShopDetail() {
   const owned = Shop.has(it.id);
   /* v27.59 — 펫은 '지금 데리고 있는가'로 본다 (최대 3마리) */
   const on = it.cat === 'pet' ? Shop.petOn(it.id) : Shop.equipped()[it.cat] === it.id;
+  const gInfo = it.hidden ? (PLAY_GAME_BY_ID[it.game] || null) : null;
+  const lockedHidden = !!(it.hidden && !owned);
+  const progHidden = it.hidden ? Math.min(PLAY_GOAL, PlayCounts.count(it.game)) : 0;
   const ic = $('sdIc'), nm = $('sdName'), d = $('sdDesc'), pr = $('sdPrice');
-  if (ic) ic.textContent = it.ic;
-  if (nm) nm.textContent = it.name;
-  if (d) d.textContent = it.desc;
-  if (pr) pr.textContent = owned ? (it.vipOnly ? '✨ VIP 전용 · 자동 보유' : '✔ 보유 중') : ('🎵 ' + it.price.toLocaleString('ko-KR') + ' 리프');
+  if (ic) ic.textContent = lockedHidden ? '🔒' : it.ic;
+  if (nm) nm.textContent = lockedHidden ? ('🔒 ??? (' + progHidden + '/' + PLAY_GOAL + ')') : it.name;
+  if (d) d.textContent = lockedHidden
+    ? ('🔮 히든 칭호 — ' + (gInfo ? (gInfo.em + ' ' + gInfo.hint) : '게임 30판') + '… (' + progHidden + '/' + PLAY_GOAL + ')')
+    : it.desc;
+  if (pr) pr.textContent = owned
+    ? (it.vipOnly ? '✨ VIP 전용 · 자동 보유'
+      : (it.basic ? '무료 · 기본 이름'
+        : (it.hidden ? ('✨ 히든 칭호 해금! (' + progHidden + '/' + PLAY_GOAL + ')') : '✔ 보유 중')))
+    : (it.hidden ? ('🔒 ' + progHidden + '/' + PLAY_GOAL + ' · ' + PLAY_GOAL + '판 플레이하면 열려요')
+      : ('🎵 ' + it.price.toLocaleString('ko-KR') + ' 리프'));
   const buy = $('sdBuy'), eqb = $('sdEquip'), off = $('sdTakeOff'), note = $('sdNote');
   const poor = state.riff < it.price;
   if (buy) {
-    buy.style.display = owned ? 'none' : '';
+    buy.style.display = (owned || it.hidden || it.free) ? 'none' : '';
     buy.textContent = poor ? ('리프 부족 · ' + it.price.toLocaleString('ko-KR')) : ('구매하기 (' + it.price.toLocaleString('ko-KR') + ' 리프)');
     buy.classList.toggle('off', poor);
   }
   if (eqb) {
     eqb.style.display = (owned && !on) ? '' : 'none';
-    eqb.textContent = it.cat === 'dye' ? '물들이기' : (it.cat === 'badge' ? '달기' : (it.cat === 'pet' ? '데리고 다니기' : (it.cat === 'ride' || it.cat === 'effect' ? '장착하기' : '입기')));
+    eqb.textContent = it.cat === 'dye' ? '물들이기'
+      : (it.cat === 'badge' ? '달기'
+        : (it.cat === 'pet' ? '데리고 다니기'
+          : (it.cat === 'ride' || it.cat === 'effect' ? '장착하기'
+            : (it.cat === 'namecolor' ? (it.basic ? '기본으로' : '이 색으로')
+              : (it.cat === 'titleprefix' ? '앞 칭호 달기'
+                : (it.cat === 'titlesuffix' ? '뒤 칭호 달기'
+                  : (it.cat === 'titlespecial' ? '칭호 달기' : '입기')))))));
     /* v27.59 — 이미 3마리면 새 펫 자리가 없다는 걸 버튼에서 먼저 보여 준다 */
     if (it.cat === 'pet') {
       const full = Shop.petIds().length >= PET_MAX;
@@ -33515,27 +34059,47 @@ function renderShopDetail() {
   }
   if (off) {
     off.style.display = (owned && on) ? '' : 'none';
-    off.textContent = it.cat === 'dye' ? '기본색으로' : (it.cat === 'badge' ? '떼기' : (it.cat === 'pet' ? '보내기' : (it.cat === 'ride' || it.cat === 'effect' ? '장착 해제' : '벗기')));
+    off.textContent = it.cat === 'dye' ? '기본색으로'
+      : (it.cat === 'badge' ? '떼기'
+        : (it.cat === 'pet' ? '보내기'
+          : (it.cat === 'ride' || it.cat === 'effect' ? '장착 해제'
+            : (it.cat === 'namecolor' ? (it.basic ? '해제' : '색 빼기')
+              : (it.cat === 'titleprefix' ? '앞 칭호 빼기'
+                : (it.cat === 'titlesuffix' ? '뒤 칭호 빼기'
+                  : (it.cat === 'titlespecial' ? '칭호 떼기' : '벗기')))))));
   }
   const petLine = it.cat === 'pet'
     ? ' · 데리고 다니는 펫 ' + Shop.petIds().length + ' / ' + PET_MAX +
       (Shop.petIds().length ? ' (' + Shop.petItems().map(p => p.name).join(' · ') + ')' : '')
     : (it.cat === 'ride' ? ' · 속도 ×' + String(it.speed || 1) : '');
-  if (note) note.textContent = (owned
-    ? (it.cat === 'dye' ? '지금 이 염색약을 쓰고 있어요.'
-      : (it.cat === 'badge' ? '이 뱃지를 달고 있어요.'
-        : (it.cat === 'pet' ? (on ? (it.vipOnly ? 'VIP 전용 히든 실사 펫과 함께 걸어다니고 있어요.' : '이 펫과 함께 마을을 걸어다니고 있어요.') : (it.vipOnly ? 'VIP 전용 히든 실사 펫이에요 · 데리고 다닐 수 있어요.' : '보유한 펫이에요 · 데리고 다닐 수 있어요.'))
-          : (it.cat === 'ride' ? (on ? '지금 장착한 탈것이에요 · 마을에서 [타기] 버튼(또는 R 키)으로 타고 내려요.' : '보유한 탈것이에요 · 장착하면 마을에서 [타기] 버튼이 떠요.')
-            : (it.cat === 'effect' ? (on ? '지금 장착한 이펙트예요 · 걸어가거나 탈것을 타면 발밑에 나타나요.' : '보유한 이펙트예요 · 장착하면 걸을 때 발밑에 나타나요.')
-              : (on ? '지금 입고 있는 코디예요.' : '보유한 코디예요.'))))))
-    : (it.cat === 'dye' ? '미리보기 — 사면 머리색이 이 색으로 바뀌어요.'
-      : (it.cat === 'badge' ? '사면 이름표 옆에 달려요.'
-        : (it.cat === 'pet' ? '사면 바로 발치로 와요 · 최대 ' + PET_MAX + '마리까지 함께 다녀요.'
-          : (it.cat === 'ride' ? '미리보기 — [구매하기]를 누르면 확인창이 한 번 더 물어봐요. 탄 채로 마을을 쌩쌩 달려요!'
-            : (it.cat === 'effect' ? '미리보기 — 사면 걸어갈 때 발밑에 트레일이 나타나요.' : '미리보기 중이에요.')))))) + petLine;
+  if (note) {
+    let base = '';
+    if (it.cat === 'namecolor') {
+      base = owned
+        ? (it.basic ? (on ? '기본 이름 색이에요.' : '기본(해제) — 누르면 이름 색을 기본으로 되돌려요.')
+          : (on ? '지금 이 닉네임 컬러를 쓰고 있어요.' : '보유한 닉네임 컬러예요 · 장착하면 머리 위 이름이 이 색으로 보여요.'))
+        : '미리보기 — 사면 바로 이 색으로 이름이 바뀌어요.';
+    } else if (it.cat === 'titleprefix' || it.cat === 'titlesuffix') {
+      const part = it.cat === 'titleprefix' ? '앞 칭호(수식어)' : '뒤 칭호(명사)';
+      base = owned
+        ? (on ? ('지금 ' + part + '로 달고 있어요.' + (it.cat === 'titleprefix' ? ' 뒤 칭호와 합치면 “' + it.name + ' + 뒤칭호”!' : ' 앞 칭호와 합치면 “앞칭호 + ' + it.name + '”!'))
+          : ('보유한 ' + part + '예요 · 달면 머리 위 이름표 위에 보여요.'))
+        : ('미리보기 — 사면 ' + part + '로 달 수 있어요.');
+    } else if (it.cat === 'titlespecial') {
+      base = lockedHidden
+        ? ('🔒 히든 칭호 — ' + (gInfo ? (gInfo.em + ' ' + gInfo.hint) : '게임 30판') + ' (' + progHidden + '/' + PLAY_GOAL + ') · ' + PLAY_GOAL + '판을 채우면 축하 토스트와 함께 자동으로 열려요!')
+        : (owned
+          ? (on ? '지금 이 히든 칭호를 달고 있어요 · 조합 칭호와 전환해서 달 수 있어요.' : '히든 칭호를 해금했어요 · 달면 조합 칭호 대신 이 칭호가 보여요.')
+          : '보유한 히든 칭호예요.');
+    } else {
+      base = _shopOtherNote(it, owned, on);
+    }
+    note.textContent = base + petLine;
+  }
   drawShopChar($('shopPrevBig'), it, 'smile');
   const cap = $('shopPrevCap');
-  if (cap) cap.textContent = it.cat === 'pet' ? '함께 다니는 모습' : (it.cat === 'ride' ? '타고 달리는 모습' : (it.cat === 'effect' ? '트레일 미리보기' : '내 캐릭터'));
+  if (cap) cap.textContent = it.cat === 'pet' ? '함께 다니는 모습' : (it.cat === 'ride' ? '타고 달리는 모습' : (it.cat === 'effect' ? '트레일 미리보기'
+    : ((it.cat === 'namecolor' || it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial') ? '이름표 미리보기' : '내 캐릭터')));
 }
 function shopBuySel() {
   const it = shopSel ? SHOP_ITEMS[shopSel] : null;
@@ -33547,7 +34111,11 @@ function shopBuySel() {
   if (eq && eq.ok === false) {
     toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + eq.msg, 3200);
   } else {
-    toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? ('바로 데리고 다녀요 (' + Shop.petIds().length + '/' + PET_MAX + ')') : (it.cat === 'ride' ? '장착했어요! 마을에서 [타기] 버튼으로 타고 내려요' : (it.cat === 'effect' ? '장착했어요! 걸어가면 발밑에 나타나요' : '바로 입었어요'))));
+    toast('🛍 ' + it.name + ' 구매 완료! ' + it.price.toLocaleString('ko-KR') + ' 리프를 썼어요 · ' + (it.cat === 'pet' ? ('바로 데리고 다녀요 (' + Shop.petIds().length + '/' + PET_MAX + ')')
+      : (it.cat === 'ride' ? '장착했어요! 마을에서 [타기] 버튼으로 타고 내려요'
+        : (it.cat === 'effect' ? '장착했어요! 걸어가면 발밑에 나타나요'
+          : (it.cat === 'namecolor' ? '장착했어요! 머리 위 이름이 바뀌어요'
+            : ((it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial') ? '달았어요! 머리 위 이름표 위를 봐요' : '바로 입었어요'))))));
   }
   sfxCheer();
   return it;
@@ -33561,17 +34129,24 @@ function renderPreviewSmall() {
   const g = c.createRadialGradient(cv.width / 2, cv.height * 0.72, 4, cv.width / 2, cv.height * 0.72, cv.width * 0.7);
   g.addColorStop(0, 'rgba(255,122,182,.20)'); g.addColorStop(1, 'rgba(13,9,24,0)');
   c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
-  const s = cv.width / 64;
-  c.setTransform(s, 0, 0, s, 0, 0);
   const it = shopSel ? SHOP_ITEMS[shopSel] : null;
+  const ntPrev = !!(it && (it.cat === 'namecolor' || it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial'));
+  const s = cv.width / (ntPrev ? 84 : 64);
+  c.setTransform(s, 0, 0, s, 0, 0);
+  const W = cv.width / s, H = cv.height / s;
   const rk = (it && it.cat === 'ride' && RIDE_PIX[it.ride]) ? it.ride : null;
+  const baseScale = ntPrev ? 1.5 : 1.6;
   if (rk) {
     const u = Ride.dotU(rk, 1.6);
     const lift = Ride.liftOf(rk, u, 0);
     try { Ride.drawWith(c, (cv.width / s) / 2, (cv.height / s) * 0.96, rk, rk === 'bike' ? 'right' : 'down', 0, false, 0, u); } catch (e) { }
     drawChar(c, (cv.width / s) / 2, (cv.height / s) * 0.96 - lift, Object.assign({ dir: 'down', frame: 0, scale: 1.6, z: 0 }, charLook(), { emo: 'neutral' }));
   } else {
-    drawChar(c, (cv.width / s) / 2, (cv.height / s) * 0.96, Object.assign({ dir: 'down', frame: 0, scale: 1.6 }, charLook(), { emo: 'neutral' }));
+    drawChar(c, W / 2, H * 0.96, Object.assign({ dir: 'down', frame: 0, scale: baseScale }, charLook(), { emo: 'neutral' }));
+  }
+  /* v27.89 — 🏷️ 칭호·이름 미리보기에는 머리 위 이름표까지 */
+  if (ntPrev) {
+    try { const parts = ntPreviewParts(it); drawNtPreviewTag(c, W, H * 0.96 - 30 * baseScale - 3, parts); } catch (e) { }
   }
 }
 
@@ -35312,6 +35887,12 @@ function wireUi() {
   bindTap($('shopGoRide'), () => shopGo('ride'));
   /* v27.67 — ✨ 이펙트 탭 */
   bindTap($('shopGoEffect'), () => shopGo('effect'));
+  /* v27.89 — 📛 칭호·이름 탭 (닉네임 컬러 · 앞/뒤 조합 칭호 · 히든 칭호) */
+  bindTap($('shopGoNametag'), () => shopGo('nametag'));
+  bindTap($('ntSubColor'), () => shopNtSub('namecolor'));
+  bindTap($('ntSubPrefix'), () => shopNtSub('titleprefix'));
+  bindTap($('ntSubSuffix'), () => shopNtSub('titlesuffix'));
+  bindTap($('ntSubHidden'), () => shopNtSub('hidden'));
   /* v27.61 — 🌈 투톤 염색 창 · 결제 확인창 */
   bindTap($('shopGoTwo'), () => shopGo('two'));
   bindTap($('ttApply'), () => { try { TwoTone.applyClick(); } catch (e) { } });
@@ -35400,13 +35981,25 @@ function wireUi() {
     const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
     const r = Shop.equip(it.id);
     if (r && r.ok === false) { toast('⚠ ' + r.msg, 2600); sfxBlip(); renderShop(); return; }
-    toast('✔ ' + it.name + (it.cat === 'pet' ? ' 데리고 다녀요! (' + Shop.petIds().length + '/' + PET_MAX + ')' : (it.cat === 'ride' ? ' 장착했어요! 마을에서 [타기] 버튼으로 타고 내려요' : (it.cat === 'effect' ? ' 장착했어요! 걸어가 보세요' : ' 입었어요!'))));
+    let msg = ' 입었어요!';
+    if (it.cat === 'pet') msg = ' 데리고 다녀요! (' + Shop.petIds().length + '/' + PET_MAX + ')';
+    else if (it.cat === 'ride') msg = ' 장착했어요! 마을에서 [타기] 버튼으로 타고 내려요';
+    else if (it.cat === 'effect') msg = ' 장착했어요! 걸어가 보세요';
+    else if (it.cat === 'namecolor') msg = it.basic ? ' 이름 색을 기본으로 되돌렸어요' : ' 장착했어요! 머리 위 이름이 바뀌어요';
+    else if (it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial') msg = ' 달았어요! 머리 위 이름표 위를 봐요';
+    toast('✔ ' + it.name + msg);
     renderShop(); renderPreview(); sfxBlip();
   });
   bindTap($('sdTakeOff'), () => {
     const it = shopSel ? SHOP_ITEMS[shopSel] : null; if (!it) return;
     if (it.cat === 'pet') Shop.releasePet(it.id); else Shop.unequip(it.cat);
-    toast(it.cat === 'pet' ? (it.name + ' 보내줬어요 · ' + Shop.petIds().length + '/' + PET_MAX) : (it.cat === 'ride' || it.cat === 'effect' ? (it.name + ' 장착을 해제했어요') : (it.name + '을(를) 벗었어요')));
+    let msg;
+    if (it.cat === 'pet') msg = it.name + ' 보내줬어요 · ' + Shop.petIds().length + '/' + PET_MAX;
+    else if (it.cat === 'ride' || it.cat === 'effect') msg = it.name + ' 장착을 해제했어요';
+    else if (it.cat === 'namecolor') msg = it.basic ? '기본(해제)을 해제했어요' : '이름 색을 기본으로 되돌렸어요';
+    else if (it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial') msg = it.name + ' 칭호를 뗐어요';
+    else msg = it.name + '을(를) 벗었어요';
+    toast(msg);
     renderShop(); renderPreview(); sfxBlip();
   });
   bindTap($('sdClose'), () => { shopSel = null; renderShop(); sfxBlip(); });
@@ -37195,7 +37788,8 @@ const ACCT_KEY = 'pixelmusic.account.v1';
 const ACCT_AUTO_KEY = 'pixelmusic.account.autologin';
 /* 서버에 올릴 저장 상태 — 이 목록만 백업·복원한다 */
 const ACCT_KEYS = [
-  'pixelmusic.profile.v3',    /* 닉네임 · 머리색 · 염색약 색 · 상의/하의 · 뱃지 */
+  'pixelmusic.profile.v3',    /* 닉네임 · 머리색 · 염색약 색 · 상의/하의 · 뱃지 · 닉네임 컬러·칭호(v27.89) */
+  'pixelmusic.playcounts.v1', /* v27.89 — 🔮 게임별 플레이 카운터 (히든 칭호 30판 해금) */
   'pixelmusic.hair.twotone.v1', /* v27.61 — 🌈 투톤 프리셋 보유 · 믹서 · 마지막 조합 */
   'pixelmusic.riff.v1',       /* 리프 잔액 */
   'pixelmusic.shop.v3',       /* 산 코디(owned) · 입은것(equipped) */
@@ -38829,6 +39423,8 @@ const Fishing = {
     const it = this.pick();
     this.st = 'catch'; this.t = 0; this.fishT = 0; this.fish = it;
     this.add(it.id);
+    /* v27.89 — 🎣 연못 낚시 1마리 성공 → 히든 칭호 카운터 +1 */
+    try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('fishing'); } catch (e) { }
     addRiff(it.riff, true);
     try { sfxCheer(); } catch (e) { }
     try {
@@ -40954,6 +41550,8 @@ const Repair = {
     try { saveRiff(); } catch (e) { }
     try { updateRiffHud(); } catch (e) { }
     this.tries++;
+    /* v27.89 — 🔧 리페어점 강화 1회 실행 (기타·이펙터 공통) → 히든 칭호 카운터 +1 */
+    try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('repair'); } catch (e) { }
     const o = repairOdds(this.lv);
     const r = Math.random() * 100;
     let kind;
@@ -41077,6 +41675,8 @@ function startApp() {
   try { gardenInit(); } catch (e) { }
   try { v27Init(); } catch (e) { }
   try { vipPetPreload(); } catch (e) { }
+  /* v27.89 — 30판 달성한 히든 칭호가 있으면 조용히 보유 목록에 맞춰 둔대 */
+  try { if (typeof HiddenTitles !== 'undefined') HiddenTitles.sync(); } catch (e) { }
   document.body.classList.add('entry');
   boot();
   /* v27.58 — 🎸 오늘 숨은 피크 3개 깔기.
@@ -41795,6 +42395,30 @@ window.__pxw = {
     return it ? { id: it.id, name: it.name, price: it.price, owned: Shop.has(it.id),
       buyLabel: ($('sdBuy') || {}).textContent || '', buyVisible: !!($('sdBuy') && $('sdBuy').style.display !== 'none'),
       shown: !!($('shopDetail') && $('shopDetail').classList.contains('show')) } : null;
+  },
+  /* v27.89 — 🏷️ 닉네임 컬러 · 조합 칭호(앞/뒤) · 스페셜 히든 칭호 검수용 */
+  nametag: {
+    colors: () => NAME_COLORS.map(c => ({ id: c.id, name: c.name, price: c.price, basic: !!c.basic, colors: (c.colors || []).slice(), desc: c.desc, owned: Shop.has(c.id), on: Shop.equipped().namecolor === c.id })),
+    prefixes: () => TITLE_PREFIXES.map(t => ({ id: t.id, name: t.name, price: t.price, em: t.em, bg: t.bg.slice(), fg: t.fg, bd: t.bd, desc: t.desc, owned: Shop.has(t.id), on: Shop.equipped().titleprefix === t.id })),
+    suffixes: () => TITLE_SUFFIXES.map(t => ({ id: t.id, name: t.name, price: t.price, em: t.em, bg: t.bg.slice(), fg: t.fg, bd: t.bd, desc: t.desc, owned: Shop.has(t.id), on: Shop.equipped().titlesuffix === t.id })),
+    hidden: () => HIDDEN_TITLES.map(h => ({ id: h.id, game: h.game, name: h.name, em: h.em, bg: h.bg.slice(), fg: h.fg, bd: h.bd, count: PlayCounts.count(h.game), goal: PLAY_GOAL, unlocked: PlayCounts.unlocked(h.game), owned: Shop.has(h.id), on: Shop.equipped().titlespecial === h.id })),
+    games: () => PLAY_GAMES.map(g => ({ id: g.id, name: g.name, em: g.em, hint: g.hint, count: PlayCounts.count(g.id) })),
+    counts: () => JSON.parse(JSON.stringify(PlayCounts.load())),
+    bump: (game) => PlayCounts.bump(game),
+    setCount: (game, n) => { const d = PlayCounts.load(); d.counts[game] = Math.max(0, Math.min(9999, n | 0)); d.at = Date.now(); PlayCounts.save(); HiddenTitles.sync(); return d.counts[game]; },
+    resetCounts: () => { const d = PlayCounts.load(); d.counts = {}; d.at = Date.now(); PlayCounts.save(); return true; },
+    state: () => ({ nameColor: state.nameColor || '', title: state.title || '', titlePrefix: state.titlePrefix || '', titleSuffix: state.titleSuffix || '', titleSpecial: state.titleSpecial || '',
+      color: NAME_COLOR_BY_ID[state.nameColor] ? { id: state.nameColor, name: NAME_COLOR_BY_ID[state.nameColor].name, colors: NAME_COLOR_BY_ID[state.nameColor].colors.slice() } : null,
+      info: (() => { const i = titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial); return i ? { text: i.text, em: i.em, kind: i.kind, fg: i.fg, bd: i.bd, bg: i.bg.slice ? i.bg.slice() : [] } : null; })() }),
+    infoOf: (p, s, sp) => { const i = titleInfoOf(p, s, sp); return i ? { text: i.text, em: i.em, kind: i.kind } : null; },
+    sub: () => ntSub,
+    subTo: (s2) => { shopNtSub(s2); return ntSub; },
+    items: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'namecolor' || it.cat === 'titleprefix' || it.cat === 'titlesuffix' || it.cat === 'titlespecial').map(it => ({ id: it.id, cat: it.cat, name: it.name, price: it.price, hidden: !!it.hidden, basic: !!it.basic, game: it.game || '', owned: Shop.has(it.id), on: Shop.equipped()[it.cat] === it.id })),
+    profile: () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch (e) { return null; } },
+    countsStored: () => { try { return JSON.parse(localStorage.getItem(PLAY_COUNT_KEY) || 'null'); } catch (e) { return null; } },
+    key: PLAY_COUNT_KEY,
+    goal: PLAY_GOAL,
+    titleH: NAME_TITLE_H,
   },
   cinema: { open: openCinema, play: playVideo, idx: () => cinemaIdx, videos: VIDEOS, build: buildCinema },
   paintBuskCard,
