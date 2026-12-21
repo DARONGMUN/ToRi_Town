@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v27.90 — 🏷️ 칭호 칩 중앙 정렬(15px 칩·간격 3px·정중앙 기준) + 포켓 칭호 아이콘 = 인마이포켓 원형 로고 이미지 -->
+<!-- ToRi_Town v27.91 — 🍡🥩 캠핑장 모닥불 히든 칭호 2종 추가 (마시멜로 굽기·소고기 굽기 30번 → 히든 칭호 10종) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -8492,6 +8492,8 @@ const CAMP = {
       state.effects.push({ x: player.x, y: player.y - 40, vy: -26, vx: 0, life: 1.4, max: 1.4, txt: '🔥', col: '#ffb347', sz: 13 });
       toast(this.BEEF_TOAST.replace('100리프', ((this.BEEF_PRICE | 0) + '리프')) + (bf ? ' · 🥩 5분 버프 ON! 이동 +30% · 강화 +5%p' : ''), 3600);
       try { tone(784, 0.14, 'triangle', 0.03); tone(988, 0.16, 'triangle', 0.03, 0.1); tone(1175, 0.22, 'triangle', 0.03, 0.2); } catch (e) { }
+      /* v27.91 — 🥩 소고기 굽기 완료 → 히든 칭호 카운터 +1 (30번에 자동 해금) */
+      try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('beef'); } catch (e) { }
       return;
     }
     d.roasts = (d.roasts | 0) + 1;
@@ -8507,6 +8509,8 @@ const CAMP = {
     const line = this.LINES[Math.floor(Math.random() * this.LINES.length)];
     toast(line.replace('{n}', d.roasts) + (mf ? ' · 🍡 2분 버프 ON! 이동 +15%' : ''), 3600);
     try { tone(784, 0.16, 'triangle', 0.03); tone(1046, 0.22, 'triangle', 0.03, 0.12); } catch (e) { }
+    /* v27.91 — 🍡 마시멜로 굽기 완료 → 히든 칭호 카운터 +1 (30번에 자동 해금) */
+    try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('marshmallow'); } catch (e) { }
   },
 
   /* ---------- v27.85 — NetPlay 이웃 화면 동기화 (broadcast 'camp') ---------- */
@@ -12075,7 +12079,7 @@ const SHOP_ITEMS = {
    ------------------------------------------------------------
    · 🎨 닉네임 컬러 6종 (3,000~20,000리프 · 가격 낮은 순) + 기본(해제)
    · 🏆 특별 칭호 8종 (3,000~20,000리프 · 가격 낮은 순)
-   · 🔮 히든 칭호 8종 — 게임 8종을 각각 30판 플레이하면 자동 해금
+   · 🔮 히든 칭호 10종 — 게임·활동 10종을 각각 30회 달성하면 자동 해금 (v27.91: 🍡 마시멜로 굽기 · 🥩 소고기 굽기 추가)
      (PlayCounts 가 localStorage pixelmusic.playcounts.v1 에 누적)
    · 장착하면 머리 위 이름표에 닉네임 색(그라데이션 포함)과 칭호 칩이
      그려지고, 프로필(pixelmusic.profile.v3)·NetPlay·미니룸 avatar 로
@@ -12139,7 +12143,7 @@ const TITLE_SUFFIXES = [
   { id: 'ts_smith', name: '대장장이', price: 5000, em: '🔨', bg: ['#ece2fa', '#d8c6f2'], fg: '#53338a', bd: '#9a85c4', desc: '뒤 칭호(명사) · 앞 칭호와 합쳐 보세요' },
   { id: 'ts_pocket', name: '포켓', price: 5000, em: '🎵', icon: 'imp', bg: ['#dff2ff', '#b9dcff'], fg: '#1c4f8a', bd: '#6f9fcc', desc: '뒤 칭호(명사) · 앞 칭호 ‘인마이’와 합치면 인마이 포켓!' },
 ];
-/* 🔮 스페셜 히든 칭호 8종 — 게임마다 PLAY_GOAL 판 누적하면 자동 해금 (다롱 님 확정 이름) */
+/* 🔮 스페셜 히든 칭호 10종 — 게임·활동마다 PLAY_GOAL 판 누적하면 자동 해금 (다롱 님 확정 이름 · v27.91 캠핑장 2종 추가) */
 const PLAY_GOAL = 30;
 const PLAY_GAMES = [
   { id: 'rhythm',  name: '리듬게임',       em: '🎸', hint: '공연장 리듬게임 30판' },
@@ -12150,6 +12154,9 @@ const PLAY_GAMES = [
   { id: 'claw',    name: '소품뽑기',       em: '🧸', hint: '소품뽑기 30번' },
   { id: 'fishing', name: '연못 낚시',      em: '🎣', hint: '연못 낚시 30마리' },
   { id: 'repair',  name: '리페어점 강화', em: '🔧', hint: '리페어점 강화 30번' },
+  /* v27.91 — 🍡🥩 캠핑장 모닥불 히든 칭호 2종 (마시멜로 굽기 · 소고기 굽기 30번) */
+  { id: 'marshmallow', name: '마시멜로 굽기', em: '🍡', hint: '캠핑장 마시멜로 굽기 30번' },
+  { id: 'beef',        name: '소고기 굽기',   em: '🥩', hint: '캠핑장 소고기 굽기 30번' },
 ];
 const HIDDEN_TITLES = [
   { id: 'ht_rhythm',  game: 'rhythm',  name: '🎸 라이브의 신',          em: '🎸', emInName: true, bg: ['#ffdcec', '#ffb1d6'], fg: '#96225f', bd: '#d47aa8' },
@@ -12160,6 +12167,9 @@ const HIDDEN_TITLES = [
   { id: 'ht_claw',    game: 'claw',    name: '🧸 뽑기 기계 털이범',     em: '🧸', emInName: true, bg: ['#efe0ff', '#d8bcfb'], fg: '#562a8f', bd: '#9c7fcd' },
   { id: 'ht_fishing', game: 'fishing', name: '🎣 연못의 전설',          em: '🎣', emInName: true, bg: ['#d7ebff', '#a9cff5'], fg: '#1b4a80', bd: '#6c9ac6' },
   { id: 'ht_repair',  game: 'repair',  name: '🔧 마법의 손',            em: '🔧', emInName: true, bg: ['#dff5d8', '#b8e5a5'], fg: '#2b6127', bd: '#79ad68' },
+  /* v27.91 — 🍡🥩 캠핑장 모닥불 히든 칭호 2종 (따뜻한 크림·마시멜로 핑크 / 스테이크 브라운·코랄 레드) */
+  { id: 'ht_marshmallow', game: 'marshmallow', name: '🍡 모닥불 낭만가', em: '🍡', emInName: true, bg: ['#fff3dc', '#ffc4cf'], fg: '#7a3b2e', bd: '#d48a90' },
+  { id: 'ht_beef',        game: 'beef',        name: '🥩 불판 마스터',   em: '🥩', emInName: true, bg: ['#e9b48c', '#f27e6b'], fg: '#5e2012', bd: '#b8563f' },
 ];
 const PLAY_GAME_BY_ID = {};
 PLAY_GAMES.forEach(g => { PLAY_GAME_BY_ID[g.id] = g; g.titleId = 'ht_' + g.id; });
@@ -33922,7 +33932,7 @@ function renderShop() {
       ? (ntSub === 'namecolor' ? '닉네임 색을 누르면 머리 위 이름표를 미리 볼 수 있어요 · 무지개 그라데이션은 일곱 빛깔!'
         : (ntSub === 'titleprefix' ? '앞 칭호(수식어)를 골라요 · 뒤 칭호와 함께 달면 “앞칭호 뒤칭호”로 합쳐져요!'
           : (ntSub === 'titlesuffix' ? '뒤 칭호(명사)를 골라요 · 앞 칭호와 함께 달면 “앞칭호 뒤칭호”로 합쳐져요!'
-            : '🔮 히든 칭호 8종 — 게임마다 30판 플레이하면 자동으로 열려요 · 달성한 칭호는 바로 달 수 있어요.')))
+            : ('🔮 히든 칭호 ' + HIDDEN_TITLES.length + '종 — 게임·활동마다 30회 달성하면 자동으로 열려요 · 달성한 칭호는 바로 달 수 있어요.'))))
       : info.hint);
   grid.innerHTML = '';
   const eq = Shop.equipped();
