@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v27.91 — 🍡🥩 캠핑장 모닥불 히든 칭호 2종 추가 (마시멜로 굽기·소고기 굽기 30번 → 히든 칭호 10종) -->
+<!-- ToRi_Town v27.92 — 🔔 상단 중복 골든벨 버튼 제거 (소원 분수 창의 [🔔 광장 골든벨 울리기] 는 그대로) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -3029,8 +3029,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
       <div class="tr-row">
         <button class="round-btn" id="soundBtn" title="설정" aria-label="설정"><span>⚙️</span></button>
         <button class="round-btn" id="helpBtn" title="도움말"><span>?</span></button>
-        <!-- v27.60 — 🔔 광장 골든벨 (광장에서만 보이는 버튼) -->
-        <button class="round-btn" id="bellBtn" title="광장 골든벨" style="display:none"><span>🔔</span></button>
+        <!-- v27.92 — 다롱 님: "소원분수에 이미 광장 골든벨 있으니까 위에 골든벨 버튼은 없애주고" → 상단 중복 🔔 버튼 제거 (소원 분수 창에서 연다) -->
         <!-- v27.36 — 다롱 님(IMG_3659): "공연장도 물음표 옆에 버튼 눌러서 창 띄우게" -->
         <button class="round-btn" id="concertBtn" title="리듬게임 열기" style="display:none"><span>🎤</span></button>
         <button class="round-btn" id="cinemaBtn" title="기타토리 영상 보기" style="display:none"><span>🎬</span></button>
@@ -19855,9 +19854,7 @@ function updateZoneHud() {
   /* v27.36 — 공연장 안에서는 🎤 버튼으로 곡·악기 창을 언제든 다시 연다 */
   const ccb = document.getElementById('concertBtn');
   if (ccb) ccb.style.display = (state.entered && S.id === 'concert') ? 'inline-flex' : 'none';
-  /* v27.60 — 🔔 광장 골든벨 버튼은 광장에서만 보인다 */
-  const bellB = document.getElementById('bellBtn');
-  if (bellB) bellB.style.display = (state.entered && S.id === 'plaza') ? 'inline-flex' : 'none';
+  /* v27.92 — 상단 중복 🔔 골든벨 버튼 제거 (소원 분수 창의 [🔔 광장 골든벨 울리기] 만 남긴다) */
   /* v17: a 🛍 button keeps the coordi shop one tap away inside the store */
   const shb = document.getElementById('shopBtn');
   if (shb) shb.style.display = (state.entered && S.id === 'shop') ? 'inline-flex' : 'none';
@@ -35958,8 +35955,7 @@ function wireUi() {
     if (!ask) return;
     ask.addEventListener('click', e => { if (e.target === ask) TwoTone.askClose(); });
   })();
-  /* v27.60 — 🔔 광장 골든벨 창 · 확인창 */
-  bindTap($('bellBtn'), () => { if (state.entered && state.scene === 'plaza') GoldenBell.open(); });
+  /* v27.60 — 🔔 광장 골든벨 창 · 확인창 (v27.92 — 상단 🔔 버튼 제거 · 소원 분수 #gbBell 에서 연다) */
   bindTap($('bellClose'), closeModal);
   bindTap($('bellGo'), () => GoldenBell.askOpen());
   bindTap($('baCancel'), () => GoldenBell.askCancel());
@@ -37510,7 +37506,8 @@ window.addEventListener('net', (e) => {
 
 /* ---------- v27.60 · 🔔 광장 골든벨 ---------- */
 /* 다롱 님 요청: "거기에 골든벨 추가해줘" — 큰 리프 소비처 🔔 광장 골든벨 쏘기 (3,000 리프).
-   · 광장 HUD의 🔔 버튼 · 소원 분수 창의 [🔔 광장 골든벨 울리기] 에서 연다.
+   · v27.92 — 다롱 님: "소원분수에 이미 광장 골든벨 있으니까 위에 골든벨 버튼은 없애주고"
+     → 상단 HUD 🔔 버튼 제거. 여는 곳은 소원 분수 창의 [🔔 광장 골든벨 울리기] 하나.
    · [골든벨 울리기] → 확인창 (3,000 리프 · 지금 · 울린 후 · 깜짝 선물 +100) → [울리기] 에서만 결제.
    · 울리면: 황금 폭죽(광장 하늘)·황금 별가루·종소리·전체 공지 배너 + 채팅 안내
      `🔔 {닉} 님이 광장 골든벨을 울렸어요!` · 나도 포함 깜짝 선물 +100 리프.
