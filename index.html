@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v27.97 — 😴 눕기 A·B 10종(별 비니 B_c3 · 헤드폰 B_c4 완성 · 1:1 원본 비율 · kb 압축 제거) + 누울 때마다 A/B 랜덤 교체 + 이웃 화면에도 같은 자세(liePose) -->
+<!-- ToRi_Town v27.98 — 🎨 캐릭터 창 액자·HUD 얼굴 버튼을 얼굴 클로즈업(안경·머리·볼캡·비니·헤드폰)으로 + #charPill 을 오른쪽 위 [얼굴][⚙️][?][🏠] 줄로 이동 + 🧺 누운 캐릭터를 돗자리 정중앙에(A·B × 5종 코디) + 위쪽 작은 장식 돗자리·바구니 제거 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -163,7 +163,7 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .on-list .on-me i{font-style:normal;font-size:9px;color:#c9c0a4;font-weight:600;}
 
 .hud-tr{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:7px;pointer-events:auto;}
-.tr-row{display:flex;gap:7px;}
+.tr-row{display:flex;gap:7px;align-items:center;}
 .round-btn{width:38px;height:38px;border-radius:50%;background:var(--cream);border:2.5px solid var(--brown);
   box-shadow:var(--shadow);color:var(--brown);font-size:15px;font-weight:900;cursor:pointer;
   display:flex;align-items:center;justify-content:center;line-height:1;padding:0;}
@@ -3000,13 +3000,14 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
    · 👤 캐릭터 / 📚 도감 / 🏆 칭호 · 왼쪽 캐릭터 액자 · 오른쪽 프로필 요약
    · 장착 슬롯 5칸 + 카테고리(코디·탈것/트레일·펫·기타/이펙터·물고기) 4열 점선 칸
    ============================================================ */
-#charPill{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+/* v27.98 — #charPill: 오른쪽 위 [얼굴][⚙️][?][🏠] 줄 · 36×36 원형 + 26px 얼굴 클로즈업 캔버스 */
+#charPill{width:36px;height:36px;flex:0 0 auto;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
   box-shadow:var(--shadow);border:2.5px solid var(--brown);color:var(--brown);font-family:inherit;
   background:linear-gradient(180deg,#fff6e0,#f1d9ac);}
 #charPill:hover{background:linear-gradient(180deg,#fffbf2,#f7e3bf);}
 #charPill:active{transform:translateY(1px);}
-#charPill .ic{width:22px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:0;}
-#charPill .ic canvas{image-rendering:pixelated;display:block;border-radius:50%;}
+#charPill .ic{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:0;border-radius:50%;overflow:hidden;}
+#charPill .ic canvas{image-rendering:pixelated;display:block;border-radius:50%;width:26px;height:26px;}
 .cw-card{width:min(520px,100%);}
 .cw-tabs{display:flex;align-items:flex-end;gap:4px;padding:7px 8px 0;background:var(--cream2);border-bottom:3px solid var(--brown);
   border-radius:13px 13px 0 0;flex:0 0 auto;position:relative;z-index:3;}
@@ -3023,7 +3024,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 .cw-profile{display:flex;gap:10px;align-items:stretch;}
 .cw-frame{position:relative;flex:0 0 auto;width:112px;padding:6px;background:#fdf9ee;border:3px dotted #a98454;border-radius:10px;}
 .cw-frame-in{display:block;background:linear-gradient(180deg,#fffdf5,#f6ecd4);border:2px solid #cdbb92;border-radius:7px;overflow:hidden;}
-#cwChar{display:block;width:100%;height:auto;aspect-ratio:240/280;}
+#cwChar{display:block;width:100%;height:auto;aspect-ratio:240/280;image-rendering:pixelated;}
 .cw-pick{position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;filter:drop-shadow(0 1px 0 rgba(59,51,40,.35));pointer-events:none;}
 .cw-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:center;}
 .cw-nick{font-size:19px;font-weight:900;line-height:1.1;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -3117,7 +3118,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 .cw-shop-link:active{transform:translateY(2px);box-shadow:none;}
 @media (max-width:520px){
   #charPill{width:36px;height:36px;}
-  #charPill .ic{width:22px;height:22px;}
+  #charPill .ic{width:26px;height:26px;}
   .cw-frame{width:104px;}
   .cw-nick{font-size:17.5px;}
   .cw-stats{font-size:10px;}
@@ -3208,10 +3209,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
         <div class="mini-open" id="miniOpen"><span class="mkey">M</span> 지도</div>
       </div>
       <div id="riffPill"><span class="ic">🎸</span><span class="v" id="riffVal">500</span><span class="u">리프</span></div>
-      <!-- v27.96 — 다롱 님: "캐릭터 창에 도감창이 있으니 다른 도감들은 다 없애고 캐릭터창에서 확인" → 악보·피크·낚시 아이콘 3개 제거 · #charPill 1개만 -->
-      <div class="hud-sheetrow">
-        <button id="charPill" title="캐릭터 창 (👤 캐릭터 · 📚 도감 · 🏆 칭호)" aria-label="캐릭터 창"><span class="ic" id="charIc"></span></button>
-      </div>
+      <!-- v27.98 — 다롱 님 "캐릭터 창을 설정창 옆에 둬도 될것같아" → #charPill 을 리프 아래에서 오른쪽 위 설정 줄로 옮겼다 -->
 
       <div id="onlinePanel">
         <div class="on-head"><span class="dot"></span><span>지금 <b id="online">1</b>명</span></div>
@@ -3222,6 +3220,8 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
     <!-- top-right: round buttons + location pill -->
     <div class="hud-tr">
       <div class="tr-row">
+        <!-- v27.98 — [얼굴] [⚙️] [?] [🏠] : 얼굴 클로즈업 원형 버튼(탭 → 캐릭터 창 · 👤 캐릭터 · 📚 도감 · 🏆 칭호) -->
+        <button id="charPill" title="캐릭터 창 (👤 캐릭터 · 📚 도감 · 🏆 칭호)" aria-label="캐릭터 창"><span class="ic" id="charIc"></span></button>
         <button class="round-btn" id="soundBtn" title="설정" aria-label="설정"><span>⚙️</span></button>
         <button class="round-btn" id="helpBtn" title="도움말"><span>?</span></button>
         <!-- v27.92 — 다롱 님: "소원분수에 이미 광장 골든벨 있으니까 위에 골든벨 버튼은 없애주고" → 상단 중복 🔔 버튼 제거 (소원 분수 창에서 연다) -->
@@ -8865,16 +8865,7 @@ const CAMP = {
       px(c, sx, sy, 12, 1, '#ded4bb');
       px(c, sx + 1, sy + 5, 10, 1, '#a89b7f');
     }
-    /* 피크닉 매트 (빨강·크림 체크) — 오른쪽 아래 */
-    const mx = 1168, my = 160, mw = 36, mh = 24;
-    for (let j = 0; j < mh; j += 4) for (let i = 0; i < mw; i += 4) {
-      const odd = (((i / 4) + (j / 4)) & 1) === 0;
-      px(c, mx + i, my + j, 4, 4, odd ? '#e9d9bb' : '#c96a58');
-    }
-    px(c, mx, my, mw, 2, '#8f4334'); px(c, mx, my + mh - 2, mw, 2, '#8f4334');
-    px(c, mx, my, 2, mh, '#8f4334'); px(c, mx + mw - 2, my, 2, mh, '#8f4334');
-    /* 매트 위 작은 바구니 (평면 장식) */
-    px(c, mx + 6, my + 6, 11, 8, '#a9744a'); px(c, mx + 6, my + 6, 11, 2, '#c99565'); px(c, mx + 8, my + 4, 7, 2, '#8a5f3d');
+    /* v27.98 — 다롱 님(IMG_4072): "저 위에 있능 작은 돗자리는 없애주고" → 장식용 36×24 체크 매트·바구니 제거 (바닥 그림 전용이라 충돌·미니맵과 무관) */
     /* 가장자리 꽃·버섯·풀 */
     const flowers = [[996, 60], [1006, 66], [1058, 44], [1196, 58], [1202, 108], [990, 140], [1052, 196], [1190, 198], [1104, 42]];
     for (let i = 0; i < flowers.length; i++) {
@@ -12161,8 +12152,10 @@ function lyingDraw(c, x, y, o) {
   const u = spr5Unit(o.scale);
   const w = meta.w * u, h = meta.h * u;
   const bY = Math.max(0, +o.breath || 0);      /* v27.93 — 서기와 같은 1px 숨쉬기 */
+  /* v27.98 — 다롱 님 "그리고 누웠을때 중간에 오게 해줘": 10장 모두 투명 여백 2px 씩의 대칭 그림이라
+     스프라이트 상자(x0..w, y0..h)의 중심 = 불투명 그림 중심. 앵커 (x, y) 를 그림 정중앙에 맞춘다 */
   const x0 = Math.round(x - w / 2);
-  const y0 = Math.round(y - (meta.h - 2) * u) - bY;
+  const y0 = Math.round(y - h / 2) - bY;
   /* 바닥 그림자 — 누운 몸 폭에 맞춘 타원 */
   c.fillStyle = 'rgba(28,26,16,.18)';
   c.beginPath(); c.ellipse(x, y - 2, w * 0.47, Math.max(3, h * 0.16), 0, 0, Math.PI * 2); c.fill();
@@ -12212,8 +12205,9 @@ const PICNIC = {
     if (!m) return null;
     return { id: 'picnic-lie', x: m.x / T, y: m.y / T, w: m.w / T, h: m.h / T, name: '😴 눕기', act: 'picnic-lie', reach: 220, mat: m };
   },
-  /* 누운 몸(약 28~32px)의 가운데가 돗자리 세로 가운데에 오는 발끝 줄 */
-  lieY(m) { return Math.round(m.y + m.h * 0.5 + 14.5); },
+  /* v27.98 — 누운 그림의 중심 줄 (lyingDraw 앵커가 그림 중심을 맞추므로 돗자리 세로 정중앙)
+     ※ 이름은 검수 훅 호환용으로 lieY 유지 */
+  lieY(m) { return Math.round(m.y + m.h * 0.5); },
   lieDown(silent) {
     if (!state.entered || state.scene !== 'plaza' || state.modal || state.traveling || state.decoMode) return false;
     if (player.lying || player.sitting) return false;
@@ -12224,9 +12218,9 @@ const PICNIC = {
     if (typeof Ride !== 'undefined' && Ride.on()) { try { Ride.stop('', true); } catch (e) { } }
     player.lying = true; player.lieMat = m.id;
     player.liePose = this.pickPose();   /* v27.97 — 누울 때마다 A/B 랜덤(직전과 다르게) */
-    /* 돗자리 안쪽에 나란히 눕는다 — x 는 서 있던 자리를 살짝만 다듬고 y 는 돗자리 가운데 줄로 */
-    player.x = Math.max(m.x + this.SNAP_X, Math.min(m.x + m.w - this.SNAP_X, player.x));
-    player.y = this.lieY(m);
+    /* v27.98 — 다롱 님(IMG_4072): "누웠을때 중간에 오게 해줘" → 서 있던 자리와 상관없이 돗자리 가로·세로 정중앙으로 */
+    player.x = m.x + m.w / 2;
+    player.y = m.y + m.h / 2;
     player.moving = false; player.frame = 0; player.dir = 'down';
     if (typeof joy !== 'undefined') { joy.x = 0; joy.y = 0; }
     state.tapMove = null;
@@ -13003,7 +12997,7 @@ const Shop = {
     d.equipped[it.cat] = id;
     this.save();
     /* v27 — a dye changes the hair colour and a badge rides beside the name */
-    if (it.cat === 'dye' && it.dye) { state.hairColor = it.dye; saveProfile(); }
+    if (it.cat === 'dye' && it.dye) { state.hairColor = it.dye; saveProfile(); try { if (typeof CharWin !== 'undefined' && CharWin.paintPill) CharWin.paintPill(); } catch (e) { } }
     if (it.cat === 'badge') { state.badge = it.badge || ''; saveProfile(); }
     /* v27.89 — 🏷️ 닉네임 컬러 · 칭호 장착 → 프로필·이웃(NetPlay)·미니룸에 바로 반영 */
     if (it.cat === 'namecolor') {
@@ -13049,7 +13043,7 @@ const Shop = {
     /* v27.60 — 탈것 장착을 해제하면 타고 있던 것도 내린다 */
     if (cat === 'ride') { d.rideOn = false; this.save(); try { Ride.paint(); Ride.syncNet(); } catch (e) { } return { ok: true, cat }; }
     this.save();
-    if (cat === 'dye' && was) { state.hairColor = HAIR_COLORS[1] ? HAIR_COLORS[1].v : '#2a2422'; saveProfile(); }
+    if (cat === 'dye' && was) { state.hairColor = HAIR_COLORS[1] ? HAIR_COLORS[1].v : '#2a2422'; saveProfile(); try { if (typeof CharWin !== 'undefined' && CharWin.paintPill) CharWin.paintPill(); } catch (e) { } }
     if (cat === 'badge') { state.badge = ''; saveProfile(); }
     /* v27.89 — 🏷️ 닉네임 컬러 · 칭호 해제 → 프로필·이웃(NetPlay)·미니룸에 바로 반영 */
     if (cat === 'namecolor') { state.nameColor = ''; saveProfile(); }
@@ -35053,6 +35047,7 @@ const TwoTone = {
     this.save();
     state.hairColor = key;
     try { saveProfile(); } catch (e) { }
+    try { if (typeof CharWin !== 'undefined' && CharWin.paintPill) CharWin.paintPill(); } catch (e) { }
     /* 단색 염색약을 입고 있던 자리는 비운다 — 잡화점이 '입고 있음'으로 남지 않게 */
     try {
       const s = Shop.load();
@@ -42461,16 +42456,76 @@ function cwBasicThumb(px) {
   return cv;
 }
 
-/* HUD 캐릭터 버튼 얼굴 아이콘 — 머리+어깨가 동그랗게 보이는 1:1 크롭 */
-function cwFaceThumb(px, emo) {
+/* ============================================================
+   v27.98 — 🎨 캐릭터 얼굴 클로즈업 (캐릭터 창 액자 #cwChar + HUD 원형 #charPill 공용)
+   · 다롱 님: "캐릭터 창 전신말고 얼굴만 해줘! 지금 작은 화면에 전신이 있어서 뭔가 깨져보여"
+   · 코디 5종(기본·무스탕·볼캡·별 비니·헤드폰) · 단색/투톤 염색 · 표정 그대로의 정면 스프라이트에서
+     얼굴·안경·머리카락·모자(볼캡·비니·헤드폰)가 액자에 꽉 차게 크롭한다.
+   · 모든 그리기는 imageSmoothingEnabled = false (이웃 픽셀 그대로) — 뭉개짐·계단 없이 또렷하게.
+   ============================================================ */
+/* 지금 입은 코디(없으면 기본 옷)의 정면 스프라이트 캔버스 + 얼굴 중심 x(anchor) */
+function cwFaceSprite(emo) {
   try {
     const pal = PALETTES[state.pal] || PALETTES[0];
-    const set = spr5Set({ hairColor: state.hairColor, skin: state.skin || pal.skin, shirt: state.shirt, emo: emo || 'smile' });
-    const body = set.body;
-    const cv = document.createElement('canvas'); cv.width = px; cv.height = px;
+    const skin = state.skin || pal.skin;
+    const worn = (typeof Shop !== 'undefined' && Shop.worn) ? Shop.worn() : null;
+    if (worn && worn.spr) {
+      const key = outfitKey({ coordi: worn.spr, emo: emo || 'neutral' });
+      const g = key ? OUTFIT_GRIDS[key] : null;
+      const cv = key ? outfitPaint({ hairColor: state.hairColor, skin: skin }, key) : null;
+      if (cv && g) return { cv: cv, ax: g.ax, kind: 'coordi:' + worn.spr };
+    }
+    const set = spr5Set({ hairColor: state.hairColor, skin: skin, shirt: state.shirt, pants: state.pants, shoe: state.shoe || '#f4eddb', emo: emo || 'neutral' });
+    return { cv: set.body, ax: SPR6_ANCHOR, kind: 'basic' };
+  } catch (e) { return null; }
+}
+/* 불투명(alpha>8) 바운딩 박스 — 스프라이트 캔버스마다 한 번만 잰다 */
+const CW_FACE_BOX = new WeakMap();
+function cwSpriteBox(cv) {
+  let b = CW_FACE_BOX.get(cv);
+  if (b) return b;
+  try {
+    const w = cv.width, h = cv.height;
+    const d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    let x0 = w, x1 = -1, y0 = h, y1 = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+    }
+    if (x1 < 0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+    b = { x0: x0, x1: x1, y0: y0, y1: y1, top: y0, cx: (x0 + x1 + 1) / 2, cy: (y0 + y1 + 1) / 2 };
+  } catch (e) { b = { x0: 0, x1: cv.width - 1, y0: 0, y1: cv.height - 1, top: 0, cx: cv.width / 2, cy: cv.height / 2 }; }
+  CW_FACE_BOX.set(cv, b);
+  return b;
+}
+/* 액자(6:7) 크롭 = 160 × 186.67 아트 px : 머리·안경·모자 + 어깨 윗부분까지 (한 화면에 꽉) */
+const CW_FACE_W = 160, CW_FACE_H = 160 * 7 / 6;
+/* 가로는 얼굴 중심(sp.ax), 세로는 머리 꼭대기(top)에서 3px 여유. pill=true 면 동그란 버튼용 128×128 정사각(얼굴 중심) */
+function cwFaceCrop(sp, w, h, pill) {
+  if (!sp || !sp.cv) return null;
+  const bb = cwSpriteBox(sp.cv);
+  const W = Math.min(w, sp.cv.width), H = Math.min(h, sp.cv.height);
+  let sx = Math.round(sp.ax - W / 2);
+  let sy = pill ? Math.round(bb.top + 84 - H / 2) : Math.round(bb.top - 3);
+  sx = Math.max(0, Math.min(sp.cv.width - W, sx));
+  sy = Math.max(0, Math.min(sp.cv.height - H, sy));
+  return { sx: sx, sy: sy, sw: W, sh: H, box: bb };
+}
+/* HUD 원형 #charPill 얼굴 아이콘 — 128×128 얼굴 클로즈업을 기기 픽셀(px×dpr)로 굽는다 */
+function cwFaceThumb(px, emo) {
+  try {
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    const n = Math.max(48, Math.round((px || 26) * dpr));
+    const sp = cwFaceSprite(emo || 'smile');
+    if (!sp) return null;
+    const cr = cwFaceCrop(sp, 128, 128, true);
+    if (!cr) return null;
+    const cv = document.createElement('canvas'); cv.width = n; cv.height = n;
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
-    const sw = Math.min(body.width, body.height, 240);
-    c.drawImage(body, 0, 0, sw, sw, 0, 0, px, px);
+    c.drawImage(sp.cv, cr.sx, cr.sy, cr.sw, cr.sh, 0, 0, n, n);
+    cv.style.borderRadius = '50%';
+    cv.dataset.crop = [cr.sx, cr.sy, cr.sw, cr.sh, sp.kind].join(',');
     return cv;
   } catch (e) { return null; }
 }
@@ -42538,21 +42593,36 @@ const CharWin = {
 
   drawFrame() {
     const cv = $('cwChar'); if (!cv) return;
+    /* v27.98 — 다롱 님: "캐릭터 창 전신말고 얼굴만 해줘! 지금 작은 화면에 전신이 있어서 뭔가 깨져보여"
+       → 전신을 작게 줄여 그리지 않고, 얼굴·안경·머리·모자(볼캡·비니·헤드폰) 클로즈업을
+       액자에 실제로 찍히는 기기 픽셀(css × dpr) 캔버스에 한 번의 이웃보간으로 꽉 채운다 */
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    const box = cv.getBoundingClientRect();
+    const bw = Math.max(160, Math.round((box.width || 82) * dpr));
+    const bh = Math.round(bw * 280 / 240);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
     const c = cv.getContext('2d');
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, cv.width, cv.height);
-    const g = c.createRadialGradient(cv.width / 2, cv.height * 0.62, 6, cv.width / 2, cv.height * 0.62, cv.width * 0.74);
-    g.addColorStop(0, 'rgba(243,213,122,.32)');
+    c.imageSmoothingEnabled = false;
+    c.clearRect(0, 0, bw, bh);
+    const g = c.createRadialGradient(bw / 2, bh * 0.62, 3, bw / 2, bh * 0.62, bw * 0.74);
+    g.addColorStop(0, 'rgba(243,213,122,.34)');
     g.addColorStop(1, 'rgba(246,240,220,0)');
-    c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
-    const s = cv.width / 62;
-    c.setTransform(s, 0, 0, s, 0, 0);
-    const W = cv.width / s, H = cv.height / s;
+    c.fillStyle = g; c.fillRect(0, 0, bw, bh);
     const emo = (state.emoteId && SPR5_GRIDS[state.emoteId]) ? state.emoteId : 'neutral';
+    const sp = cwFaceSprite(emo);
+    const cr = cwFaceCrop(sp, CW_FACE_W, CW_FACE_H, false);
+    if (!sp || !cr) return;
     const br = (!window.__cwFreeze && typeof idleBreath === 'function') ? idleBreath(performance.now() / 1000) : 0;
-    try {
-      drawChar(c, W / 2, H * 0.945, Object.assign({ dir: 'down', frame: 0, scale: 1.9, z: 0, breath: br }, charLook(), { emo: emo }));
-    } catch (e) { }
+    /* 서 있을 때의 1px 숨쉬기와 같은 결 — 액자에서는 1~2 기기 픽셀만 살짝 */
+    const dy = -Math.round(br * (bh / 210));
+    c.drawImage(sp.cv, cr.sx, cr.sy, cr.sw, cr.sh, 0, dy, bw, bh);
+    /* v27.98 — 코디·염색·옷이 바뀌면 HUD 원형 얼굴 버튼도 같은 얼굴 클로즈업으로 바로 맞춘다 */
+    const sig = sp.kind + '|' + emo + '|' + state.hairColor + '|' + state.shirt + '|' + state.pants;
+    if (sig !== this._pillSig) { this._pillSig = sig; this.paintPill(); }
+    this._face = { kind: sp.kind, emo: emo, ax: sp.ax, sprite: [sp.cv.width, sp.cv.height],
+      crop: [cr.sx, cr.sy, cr.sw, cr.sh], box: [cr.box.x0, cr.box.y0, cr.box.x1, cr.box.y1],
+      canvas: [bw, bh], dpr: dpr, smoothing: c.imageSmoothingEnabled };
   },
 
   paintPill() {
@@ -42560,7 +42630,6 @@ const CharWin = {
     try {
       const cv = cwFaceThumb(26, 'smile');
       if (!cv) return;
-      cv.style.borderRadius = '50%';
       box.innerHTML = ''; box.appendChild(cv);
     } catch (e) { }
   },
@@ -42588,6 +42657,8 @@ const CharWin = {
     this.renderInv();
     const m = $('cwMsg'); if (m) m.textContent = this._msg || '';
     this.drawFrame();
+    /* v27.98 — 코디·염색·표정이 바뀌면 HUD 원형 얼굴 버튼도 같은 클로즈업으로 바로 맞춘다 */
+    this.paintPill();
   },
 
   slotsData() {
@@ -43228,6 +43299,26 @@ CharWin.frameInfo = function () {
   let n = 0, h = 0;
   for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) { n++; h = (h * 31 + d[i] * 7 + d[i + 1] * 13 + d[i + 2] * 17) >>> 0; } }
   return { px: n, hash: h };
+};
+/* v27.98 — 얼굴 클로즈업 검수 정보 (액자 크롭 + HUD 원형 얼굴의 크롭) */
+CharWin.faceInfo = function () {
+  const cv = $('cwChar');
+  const r = cv ? cv.getBoundingClientRect() : null;
+  const pc = document.querySelector('#charPill canvas');
+  const box = document.getElementById('charPill');
+  const br = box ? box.getBoundingClientRect() : null;
+  return {
+    face: this._face || null,
+    frame: cv ? { w: cv.width, h: cv.height, cssW: r ? +r.width.toFixed(1) : 0, cssH: r ? +r.height.toFixed(1) : 0,
+      imgRendering: getComputedStyle(cv).imageRendering, smoothing: cv.getContext('2d').imageSmoothingEnabled } : null,
+    pill: pc ? { w: pc.width, h: pc.height, crop: pc.dataset.crop || '', cssW: Math.round(pc.getBoundingClientRect().width),
+      imgRendering: getComputedStyle(pc).imageRendering } : null,
+    pillBox: br ? { x: Math.round(br.x), y: Math.round(br.y), w: Math.round(br.width), h: Math.round(br.height) } : null,
+    trRow: [...document.querySelectorAll('.hud-tr .tr-row > button')].filter(b => getComputedStyle(b).display !== 'none')
+      .sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x)
+      .map(b => ({ id: b.id, x: Math.round(b.getBoundingClientRect().x), y: Math.round(b.getBoundingClientRect().y), w: Math.round(b.getBoundingClientRect().width) })),
+    leftRow: [...document.querySelectorAll('.hud-tl .hud-sheetrow > button')].map(b => b.id),
+  };
 };
 CharWin.slotsInfo = function () {
   return [...document.querySelectorAll('#cwSlots .cw-slot-wrap')].map(w => {
@@ -44033,6 +44124,18 @@ window.__pxw = {
       }
       return { outside, diff };
     },
+    /* v27.98 — 누운 그림(불투명 부분, 그림자 제외)의 중심이 앵커 (200,150) 에서 얼마나 벗어났는지 (캔버스 px · world px) */
+    center: (ci, pose, hair) => {
+      const key = lyingKeyOf((ci === 0 ? null : ['', 'm', 'b', 'n', 'h'][ci]), pose);
+      const cx = document.createElement('canvas'); cx.width = 400; cx.height = 200;
+      const cc = cx.getContext('2d'); cc.imageSmoothingEnabled = false;
+      const ok = lyingDraw(cc, 200, 150, { coordi: (ci === 0 ? null : ['', 'm', 'b', 'n', 'h'][ci]), hairColor: hair || state.hairColor || '#f3d57a', pose: pose || 'A', breath: 0 });
+      const d = cc.getImageData(0, 0, 400, 200).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+      for (let y = 0; y < 200; y++) for (let x = 0; x < 400; x++) { if (d[(y * 400 + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      const u = spr5Unit();
+      const ccx = (x0 + x1 + 1) / 2, ccy = (y0 + y1 + 1) / 2;
+      return { ok, key, x0, x1, y0, y1, dxPx: +(ccx - 200).toFixed(2), dyPx: +(ccy - 150).toFixed(2), dxW: +(ccx - 200).toFixed(2), dyW: +(ccy - 150).toFixed(2), u: +u.toFixed(5) };
+    },
     /* 실제 lyingDraw 로 그린 크기(px) — 서기 spr5Unit 밀도 확인 */
     measure: (ci, hair, pose) => {
       const key = lyingKeyOf((ci === 0 ? null : ['', 'm', 'b', 'n', 'h'][ci]), pose);
@@ -44144,6 +44247,7 @@ window.__pxw = {
     dex: () => CharWin.dexInfo(),
     titles: () => CharWin.titlesInfo(),
     frame: () => CharWin.frameInfo(),
+    faceInfo: () => CharWin.faceInfo(),
     btn: () => CharWin.btnInfo(),
     paintPill: () => CharWin.paintPill(),
     tapSlot: (k) => CharWin.tapSlot(k),
