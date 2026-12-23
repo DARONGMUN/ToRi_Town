@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v28.05 — ⚔️ 락의 심연 4단계 난이도(노말·하드·마스터·킹스로드) · ⚒️ 무기 단련 +0→+30 MAX 오라 진화(블루→퍼플→황금빛) · 🔮 잠재옵션 3줄 리롤 · 🔊 음향 바 3종 0 저장/실시간 Gain 반영(iOS MediaElementSource→Gain) · 🎉 히든 칭호 채팅 축하 알림 · 🎨 크림 골드/황금빛 구분 · 🐛 입장 직후 깜빡임 수정 -->
+<!-- ToRi_Town v28.06 — ✨ 스킬 Lv.50 + SP 패시브 4종(치명타 피해·쿨타임 감소·리프 행운·강화재료 보너스) · 🎵 상단 미니 PiP 합주 바 · 🔥 캠핑 지글지글/마시멜로 얼굴 가림 수정 · 🗺️ 마을 왼쪽 확장 + 락의 심연/리허설 브레이크 포털 → 공연장/작업실 왼쪽 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -3604,7 +3604,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
    v28.04 · 🎵 미니 PiP 합주 바 + ⏰ 오프라인 합주 보상
    ============================================================ */
 /* ---- 마을 하단 미니 합주 바 (조이스틱·액션/점프·채팅창·[A 일어나기]와 겹침 0) ---- */
-#rbMini{position:fixed;left:calc(50% - 16px);bottom:calc(var(--rbchat,0px) + 6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+#rbMini{position:fixed;left:calc(50% - 16px);top:var(--rbtop, 210px);bottom:auto;transform:translateX(-50%);
   width:118px;height:56px;box-sizing:border-box;z-index:12;display:none;align-items:center;gap:4px;padding:3px 4px 3px 3px;
   border-radius:14px;border:2px solid rgba(255,214,120,.92);cursor:pointer;pointer-events:auto;touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
@@ -3791,6 +3791,22 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
   .ra-fh-lv>b{font-size:21px;}
   .ra-forge-stat i{font-size:7.2px;}
   .ra-forge-foot{font-size:7.2px;}
+}
+
+
+/* ============================================================
+   v28.06 · ✨ SP 패시브 4종 · 🎵 상단 미니 PiP 합주 바
+   ============================================================ */
+/* ---- 💪 성장 패널 — ✨ SP 패시브 구역 (스킬 4종 아래) ---- */
+.rb-pass-head{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-top:3px;padding:0 2px;line-height:1.25;}
+.rb-pass-head>b{font-size:10px;font-weight:900;color:#ffe9b0;letter-spacing:.02em;text-shadow:0 0 8px rgba(255,200,90,.35);white-space:nowrap;}
+.rb-pass-head>span{font-size:7.8px;font-weight:800;color:#9be7ff;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rb-passrows{gap:4px;}
+.rb-passrow{background:linear-gradient(180deg,rgba(255,196,90,.14),rgba(80,50,160,.16));border-color:rgba(255,214,120,.38);}
+.rb-passrow>.ic{font-size:17px;filter:drop-shadow(0 0 6px rgba(255,210,120,.55));}
+.rb-passrow .info>span em{color:#ffe066;}
+@media (max-height:760px){
+  .rb-pass-head>span{font-size:7.2px;}
 }
 
 </style>
@@ -4948,7 +4964,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
     </div>
   </div>
 
-  <!-- v28.04 · 🎵 미니 PiP 합주 바 (마을 아래쪽 floating · 본체 탭 → 전체화면 복귀 · ✕ → 완전 종료) -->
+  <!-- v28.04 · 🎵 미니 PiP 합주 바 (v28.06 — 마을 상단: 미니맵 HUD 와 캐릭터 사이 floating · 본체 탭 → 전체화면 복귀 · ✕ → 완전 종료) -->
   <div id="rbMini" aria-hidden="true">
     <canvas id="rbMiniCv"></canvas>
     <div class="rbm-info">
@@ -8242,14 +8258,15 @@ function villagePlanLabels(sc) {
    ------------------------------------------------------------ */
 function paintVillagePlan(c, sc, X, Y, opt) {
   const o = opt || {};
-  const VW = VIL_W, VH = VIL_H;
+  const PADX = (typeof VIL_PAD === 'number') ? VIL_PAD : 0;   /* v28.06 — 왼쪽 확장 폭(타일) */
+  const VW = VIL_W + PADX, VH = VIL_H;
   const R = (tx, ty, tw, th, col) => { c.fillStyle = col; c.fillRect(X(tx), Y(ty), tw * sc, th * sc); };
 
   /* grass */
-  c.fillStyle = '#8fbb6c'; c.fillRect(X(0), Y(0), VW * sc, VH * sc);
+  c.fillStyle = '#8fbb6c'; c.fillRect(X(-PADX), Y(0), VW * sc, VH * sc);
   const dots = o.dots === undefined ? 240 : o.dots;
   for (let i = 0; i < dots; i++) {
-    const gx = X((i * 37) % VW), gy = Y((i * 61) % VH);
+    const gx = X((i * 37) % VW - PADX), gy = Y((i * 61) % VH);
     c.fillStyle = i % 3 ? 'rgba(70,120,60,.10)' : 'rgba(150,200,120,.16)';
     const s2 = Math.max(0.6, sc * 0.055);
     c.fillRect(gx, gy, s2, s2);
@@ -8257,9 +8274,9 @@ function paintVillagePlan(c, sc, X, Y, opt) {
   /* the two zones, very lightly tinted */
   if (!o.noZones) {
     c.fillStyle = 'rgba(255,255,255,.06)';
-    c.fillRect(X(0), Y(0), VW * sc, VILLAGE_PLAN.zoneSplit * sc);
+    c.fillRect(X(-PADX), Y(0), VW * sc, VILLAGE_PLAN.zoneSplit * sc);
     c.fillStyle = 'rgba(120,90,60,.10)';
-    c.fillRect(X(0), Y(VILLAGE_PLAN.zoneSplit), VW * sc, (VH - VILLAGE_PLAN.zoneSplit) * sc);
+    c.fillRect(X(-PADX), Y(VILLAGE_PLAN.zoneSplit), VW * sc, (VH - VILLAGE_PLAN.zoneSplit) * sc);
   }
 
   /* roads + paved plaza */
@@ -8431,10 +8448,11 @@ function paintVillagePlan(c, sc, X, Y, opt) {
 
 /* the whole plan at a chosen size, for the ⤢ world map */
 function paintVillagePlanInto(c, W, H, pad, top, bottom) {
-  const VW = VIL_W, VH = VIL_H;
+  const PADX = (typeof VIL_PAD === 'number') ? VIL_PAD : 0;
+  const VW = VIL_W + PADX, VH = VIL_H;
   const sc = Math.min((W - pad * 2) / VW, (H - top - bottom) / VH);
   const ox = (W - VW * sc) / 2, oy = top + (H - top - bottom - VH * sc) / 2;
-  const X = tx => ox + tx * sc, Y = ty => oy + ty * sc;
+  const X = tx => ox + (tx + PADX) * sc, Y = ty => oy + ty * sc;
   paintVillagePlan(c, sc, X, Y, {});
 }
 
@@ -8469,37 +8487,44 @@ function makeScene(def) {
   /* v26 — 충돌 격자 한 칸 크기. 예전엔 S.sub 에 4 를 넣어 썼는데, 방 이름표
      (sub: 'LIVE HALL')와 이름이 겹쳐 지도·구역 이름 아래에 "4"가 찍혔다. */
   S.cellPx = SUB;
-  S.cw = def.w * SUB;
+  /* v28.06 — 왼쪽 확장(padX 타일): 씬 캔버스·충돌 격자를 왼쪽으로 넓히고, 기존 타일 좌표는 그대로 쓴다
+     (그림은 paint 안에서 c.translate(padPx, 0), 충돌 색인은 padPx 를 더한다 → 음수 타일 = 새 왼쪽 공간) */
+  S.padX = Math.max(0, def.padX | 0);
+  S.padPx = S.padX * T;
+  S.cw = (def.w + S.padX) * SUB;
   S.ch = def.h * SUB;
   S.solid = new Uint8Array(S.cw * S.ch);
   S.doors = def.doors || [];
   S.interacts = def.interacts || [];
   S.walkRects = def.walkRects || [];      /* flat coverings you may stand on: px rects */
   S.canvas = document.createElement('canvas');
-  S.canvas.width = def.w * T;
+  S.canvas.width = (def.w + S.padX) * T;
   S.canvas.height = def.h * T;
   S.ctx = S.canvas.getContext('2d');
   S.ctx.imageSmoothingEnabled = false;
   /* tile rect (walls, whole rooms) */
   S.block = (tx, ty, tw, th) => {
     for (let y = ty; y < ty + (th || 1); y++) for (let x = tx; x < tx + (tw || 1); x++) {
-      if (x < 0 || y < 0 || x >= S.w || y >= S.h) continue;
+      const gx = x + S.padX;                              /* v28.06 — 격자 열 = 타일 + padX */
+      if (gx < 0 || y < 0 || gx >= S.w + S.padX || y >= S.h) continue;
       for (let sy = 0; sy < SUB; sy++) for (let sx = 0; sx < SUB; sx++) {
-        S.solid[(y * SUB + sy) * S.cw + (x * SUB + sx)] = 1;
+        S.solid[(y * SUB + sy) * S.cw + (gx * SUB + sx)] = 1;
       }
     }
   };
   S.clear = (tx, ty, tw, th) => {
     for (let y = ty; y < ty + (th || 1); y++) for (let x = tx; x < tx + (tw || 1); x++) {
-      if (x < 0 || y < 0 || x >= S.w || y >= S.h) continue;
+      const gx = x + S.padX;
+      if (gx < 0 || y < 0 || gx >= S.w + S.padX || y >= S.h) continue;
       for (let sy = 0; sy < SUB; sy++) for (let sx = 0; sx < SUB; sx++) {
-        S.solid[(y * SUB + sy) * S.cw + (x * SUB + sx)] = 0;
+        S.solid[(y * SUB + sy) * S.cw + (gx * SUB + sx)] = 0;
       }
     }
   };
   /* world-pixel rect (furniture footprint): a 4 px cell is solid when at
      least half of it lies inside the rect */
   S.blockPx = (x, y, w, h) => {
+    x += S.padPx;                                          /* v28.06 — px 좌표도 padPx 만큼 옮겨 색인 */
     const x1 = x + w, y1 = y + h;
     for (let cy = Math.floor(y / SUB); cy <= Math.floor((y1 - 0.001) / SUB); cy++) {
       for (let cx = Math.floor(x / SUB); cx <= Math.floor((x1 - 0.001) / SUB); cx++) {
@@ -8511,6 +8536,7 @@ function makeScene(def) {
     }
   };
   S.clearPx = (x, y, w, h) => {
+    x += S.padPx;
     for (let cy = Math.floor(y / SUB); cy <= Math.floor((y + h - 0.001) / SUB); cy++) {
       for (let cx = Math.floor(x / SUB); cx <= Math.floor((x + w - 0.001) / SUB); cx++) {
         if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) continue;
@@ -8519,7 +8545,7 @@ function makeScene(def) {
     }
   };
   S.solidAtPx = (x, y) => {
-    const cx = Math.floor(x / SUB), cy = Math.floor(y / SUB);
+    const cx = Math.floor((x + S.padPx) / SUB), cy = Math.floor(y / SUB);
     if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) return true;
     return !!S.solid[cy * S.cw + cx];
   };
@@ -8534,6 +8560,7 @@ function makeScene(def) {
   S.lowRects = [];
   S._lowKeys = new Set();
   S.blockLowPx = (x, y, w, h) => {
+    x += S.padPx;
     const key = [Math.round(x), Math.round(y), Math.round(w), Math.round(h)].join(',');
     if (S._lowKeys.has(key)) return;
     S._lowKeys.add(key);
@@ -8556,7 +8583,7 @@ function makeScene(def) {
     }
   };
   S.lowAtPx = (x, y) => {
-    const cx = Math.floor(x / SUB), cy = Math.floor(y / SUB);
+    const cx = Math.floor((x + S.padPx) / SUB), cy = Math.floor(y / SUB);
     if (cx < 0 || cy < 0 || cx >= S.cw || cy >= S.ch) return false;
     return !!S.low[cy * S.cw + cx];
   };
@@ -8610,6 +8637,7 @@ function paintBackWall(c, S, P) {
 function paintSideWalls(c, S, P) {
   for (let y = 2; y < S.h - 1; y++) {
     for (const tx of [0, S.w - 1]) {
+      if (tx === 0 && S.openLeft) continue;               /* v28.06 — 왼쪽 벽을 연 마을(plaza): 왼쪽 울타리 벽 없음 */
       const x = tx * T, yy = y * T;
       px(c, x, yy, T, T, P.base);
       px(c, x, yy, T, 1, P.lt);
@@ -8677,13 +8705,15 @@ function baseShell(S, wallKind, floorFn) {
   if (S.propsPass) return P;
   c.clearRect(0, 0, S.canvas.width, S.canvas.height);
   px(c, 0, 0, S.w * T, S.h * T, '#0b0714');
-  for (let ty = 2; ty < S.h - 1; ty++) for (let tx = 1; tx < S.w - 1; tx++) floorFn(c, tx, ty, S);
+  const fx0 = (S.floorFrom != null) ? S.floorFrom : 1;    /* v28.06 — 왼쪽 확장(plaza)은 음수 타일부터 바닥을 깐다 */
+  for (let ty = 2; ty < S.h - 1; ty++) for (let tx = fx0; tx < S.w - 1; tx++) floorFn(c, tx, ty, S);
   paintBackWall(c, S, P);
   paintSideWalls(c, S, P);
   paintBottomWall(c, S, P);
   /* solids: walls first, the floor is open */
   S.solid.fill(1);
-  S.clear(1, 2, S.w - 2, S.h - 3);
+  const clx0 = S.openLeft ? -S.padX : 1;                  /* v28.06 — 왼쪽 벽을 열면 확장 구역까지 바닥이 열린다 */
+  S.clear(clx0, 2, S.w - 2 - (clx0 - 1), S.h - 3);
   for (const d of S.doors) {
     S.clear(d.x, d.y, d.w, d.h);
     paintDoorway(c, S, d, d.tone);
@@ -8900,11 +8930,22 @@ function floorVillage(c, tx, ty, S) {
    가로를 62 → 80칸으로 넓혀 오른쪽 들판(x62~78)을 만들고 그 안에 마을 연못과
    작은 나무 부두를 놓았다. 왼쪽 활동 구역·집터 6열 구도는 손대지 않는다. */
 const VIL_W = 80, VIL_H = 64;
+/* v28.06 — 다롱 님 #20402 "혹시 던전 두개 위치를 각 건물 왼쪽으로 넣어줄 수 있어? 맵을 넓혀서"
+   왼쪽으로 VIL_PAD 타일(10칸 = 160 px)을 넓혀 음수 타일(x = -10 ~ -1)에 새 공간을 만든다.
+   · 기존 타일 좌표(건물·돗자리·캠핑·펫·NPC·포털·집터)는 한 픽셀도 바꾸지 않는다 (음수/확장 bounds 방식)
+   · 씬 캔버스는 (VIL_W + VIL_PAD) × VIL_H · 그림은 padPx 만큼 오른쪽으로 옮겨 그리고(translate)
+   · 충돌 격자·solidAtPx·lowAtPx 는 padPx 를 더해 색인 → 월드 좌표는 기존 그대로(왼쪽만 음수)
+   · 카메라·미니맵·전체 지도만 확장 폭을 반영한다 */
+const VIL_PAD = 10;
 
 /* the plan shared by the world painter and the full map view */
 const VILLAGE_PLAN = {
   paved: [[21, 9, 20, 14]],
   roads: [
+    /* v28.06 — 왼쪽 확장 구역의 새 길: 공연장 왼쪽(🔥 락의 심연) 앞길 · 작업실 왼쪽(💥 리허설 브레이크) 앞길 · 둘을 잇는 세로 길 */
+    [-4, 10, 8, 2],      /* 락의 심연 포털 앞길 (기존 서쪽 큰길 x3~4 와 이어짐) */
+    [-4, 20, 8, 2],      /* 리허설 브레이크 포털 앞길 (기존 서쪽 큰길 x3~4 와 이어짐) */
+    [-5, 12, 2, 8],      /* 두 앞길을 잇는 왼쪽 세로 길 (x -5~-4) */
     [2, 29, 58, 2],      /* main east-west street */
     [58, 29, 20, 2],     /* v27.57 — 연못 낚시터까지 이어지는 동쪽 큰길 (x58~77) */
     [28, 22, 5, 33],     /* high street: 광장에서 집터까지 (왼쪽 3열과 내 집 사이 큰길) */
@@ -9914,6 +9955,27 @@ const CAMP = {
     const f = this.fire;
     return { cx: Math.round(f.x), cy: Math.round(f.y) - 26, rx: 13, ry: 4.5, ground: Math.round(f.y) + 4 };
   },
+  /* v28.06 — '지글지글' 글씨 세로 위치: 기본은 철판 위(g.cy-25). 모닥불 가까이 앉은 캐릭터가 있으면
+     그 머리(앉은 스프라이트 꼭대기) 위로 10px 띄워 — 얼굴(안경·눈·입) 겹침 0px */
+  sizzleTextY(g) {
+    let ty = g.cy - 25;
+    try {
+      if (typeof player !== 'undefined' && player) {
+        if (Math.abs(player.x - g.cx) < 70) {
+          let top;
+          if (player.sitting) {
+            const ps = (player.sitPose && typeof SEAT_POSE_SCALE === 'object' && SEAT_POSE_SCALE[player.sitPose]) || 1;
+            const u = CHAR_U * (30 / 280) * (SEAT_SCALE || 1) * ps;
+            top = player.y - 252 * u;                     /* 앉기 스프라이트 머리 꼭대기 (hip 줄 ≤ 0.89) */
+          } else {
+            top = player.y - charScreenH();
+          }
+          ty = Math.min(ty, top - 15);
+        }
+      }
+    } catch (e) { }
+    return ty;
+  },
   /* 픽셀 타원 채우기 — 가로줄 스캔(안티에일리어싱 없이 또렷한 픽셀) */
   ellipsePx(c, cx, cy, rx, ry, col) {
     if (!(ry > 0) || !(rx > 0)) return;
@@ -10159,15 +10221,16 @@ const CAMP = {
       if (localBeef) {
         const k = Math.max(0, Math.min(1, this.roastT / (this.BEEF_DUR * 0.86)));
         this.drawGrillBeef(c, g, k, t);
-        /* 지글지글 글씨 — 철판 위로 피어오르는 연기 사이 */
+        /* 지글지글 글씨 — v28.06: 얼굴을 가리지 않게 캐릭터 머리 위(+여유)까지 올려서 그린다 */
+        const sTy = this.sizzleTextY(g) - Math.sin(t * 3.2) * 1.4;
         c.save();
         c.font = '900 9px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
         c.textAlign = 'center'; c.textBaseline = 'middle';
         c.globalAlpha = 0.6 + 0.4 * Math.sin(t * 10);
         c.lineWidth = 2.6; c.strokeStyle = 'rgba(72,32,12,.92)';
-        c.strokeText('지글지글', g.cx, g.cy - 25 - Math.sin(t * 3.2) * 1.6);
+        c.strokeText('지글지글', g.cx, sTy);
         c.fillStyle = '#ffe08a';
-        c.fillText('지글지글', g.cx, g.cy - 25 - Math.sin(t * 3.2) * 1.6);
+        c.fillText('지글지글', g.cx, sTy);
         c.restore();
       }
     }
@@ -10193,7 +10256,8 @@ const CAMP = {
       const my = f.y - 23 + Math.sin(t * 3.3) * 1.4;
       c.save();
       c.strokeStyle = '#8a6244'; c.lineWidth = 1.7; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(player.x, player.y - 20); c.lineTo(mx, my); c.stroke();
+      /* v28.06 — 꼬치 막대는 얼굴(player.y-20)이 아니라 몸 앞/손 높이에서 모닥불 쪽으로 */
+      c.beginPath(); c.moveTo(player.x, player.y - 5); c.lineTo(mx, my); c.stroke();
       c.restore();
       /* 마시멜로 8x8 — 익을수록 크림색 → 노릇한 황금빛 */
       const body = k < 0.5 ? '#fff6e2' : (k < 0.8 ? '#ffe2ac' : '#f0b463');
@@ -10407,6 +10471,7 @@ const REPAIR = {
 const plaza = makeScene({
   id: 'plaza', name: '토리타운', sub: 'TORI TOWN', icon: '🏘️',
   w: VIL_W, h: VIL_H,
+  padX: VIL_PAD, openLeft: true, floorFrom: -VIL_PAD,   /* v28.06 — 왼쪽 VIL_PAD 타일 확장 */
   spawn: { tx: 31, ty: 21.6, dir: 'down' },
   fountain: VILLAGE_PLAN.fountain,
   /* v27.40 — 카페 문 앞 한 줄은 평지(걸을 수 있는 바닥)로 둔다. 건물 그림자와
@@ -11854,10 +11919,11 @@ function deriveSolids(S) {
 
   /* the wall ring is solid: two rows at the back, one row at the bottom,
      one column each side */
+  const lw = S.openLeft ? -(S.padX || 0) : 0;   /* v28.06 — 왼쪽을 연 마을(plaza)은 울타리 벽이 확장 구역 끝(-VIL_PAD)까지 밀린다 */
   for (let cy = 0; cy < ch; cy++) {
     for (let cx = 0; cx < cw; cx++) {
-      const tx = (cx / sub) | 0, ty = (cy / sub) | 0;
-      if (tx <= 0 || ty <= 1 || tx >= S.w - 1 || ty >= S.h - 1) solid[cy * cw + cx] = 1;
+      const tx = ((cx / sub) | 0) - (S.padX || 0), ty = (cy / sub) | 0;
+      if (tx <= lw || ty <= 1 || tx >= S.w - 1 || ty >= S.h - 1) solid[cy * cw + cx] = 1;
     }
   }
   S.solid = solid;
@@ -20962,7 +21028,7 @@ function computeZoom() {
   /* fit = smallest zoom that still covers the viewport; a small
      margin keeps the camera able to pan. v4 pulls this back from
      1.2 so the smaller character is not boxed in. */
-  const fit = Math.max(cam.vw / (S.w * T), cam.vh / (S.h * T));
+  const fit = Math.max(cam.vw / (S.w * T + (S.padPx || 0)), cam.vh / (S.h * T));
   let z = fit * 1.10;
   if (state.decoMode && S.decoBounds) {
     const b = S.decoBounds;
@@ -20982,6 +21048,7 @@ function computeZoom() {
 function camTarget() {
   const S = sceneOf();
   const viewW = cam.vw / cam.zoom, viewH = cam.vh / cam.zoom;
+  const padPx = S.padPx || 0;            /* v28.06 — 왼쪽 확장 구역(-padPx ~ 0)까지 카메라가 따라간다 */
   const maxX = S.w * T - viewW, maxY = S.h * T - viewH;
   let fx = player.x, fy = player.y;
   if (state.decoMode && S.decoBounds) {
@@ -20990,7 +21057,7 @@ function camTarget() {
     fy = (b.y0 + b.y1 + 1) / 2 * T;
   }
   let gx, gy;
-  if (maxX <= 0) gx = maxX / 2; else gx = clamp(fx - viewW / 2, 0, maxX);
+  if (maxX <= 0) gx = maxX / 2; else gx = clamp(fx - viewW / 2, -padPx, maxX);
   if (maxY <= 0) gy = maxY / 2; else gy = clamp(fy - viewH / 2 - (state.decoMode ? 0 : 14), 0, maxY);
   return { x: gx, y: gy };
 }
@@ -21013,7 +21080,7 @@ const fadeEl = document.getElementById('fade');
    the player is still standing in */
 function tileFreeScene(sceneId, tx, ty) {
   const S = SCENES[sceneId] || sceneOf();
-  if (tx < 1 || ty < 1 || tx >= S.w - 1 || ty >= S.h - 1) return false;
+  if (tx < 1 - (S.padX || 0) || ty < 1 || tx >= S.w - 1 || ty >= S.h - 1) return false;
   const cx = (tx + 0.5) * T, cy = (ty + 0.72) * T;
   if (S.solidAtPx(cx, cy)) return false;
   for (const off of [[-6, -4], [6, -4], [-6, 4], [6, 4], [0, -4], [0, 4]]) {
@@ -22488,7 +22555,7 @@ function render(t, dt) {
   ctx.setTransform(dpr * z, 0, 0, dpr * z, ox * dpr, oy * dpr);
 
   const S = sceneOf();
-  ctx.drawImage(S.canvas, 0, 0);
+  ctx.drawImage(S.canvas, -(S.padPx || 0), 0);   /* v28.06 — 캔버스가 왼쪽으로 padPx 만큼 넓다 */
   /* v27.18 — 금색 하우스의 반짝효과는 멈춘 그림 위에 매 프레임 새로 그린다 */
   try { drawHouseSparkles(ctx, t); } catch (e) { }
 
@@ -22781,8 +22848,8 @@ function render(t, dt) {
 function drawBackdrop() {
   // dark patterned board around scenes that do not cover the viewport
   const S = sceneOf();
-  const sw = S.w * T * cam.zoom, sh = S.h * T * cam.zoom;
-  const sx = -cam.x * cam.zoom, sy = -cam.y * cam.zoom;
+  const sw = (S.w * T + (S.padPx || 0)) * cam.zoom, sh = S.h * T * cam.zoom;
+  const sx = (-(S.padPx || 0) - cam.x) * cam.zoom, sy = -cam.y * cam.zoom;
   if (sx <= 1 && sy <= 1 && sx + sw >= cam.vw - 1 && sy + sh >= cam.vh - 1) return;
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -23156,10 +23223,11 @@ function buildMiniBase() {
   if (S.id === 'plaza' && typeof paintVillagePlan === 'function') {
     /* v13: the little map is the same drawing as the ⤢ world map, cropped
        around the player — bright cream buildings, roads, plaza, fountain */
-    miniBase.width = S.w * MINI_TILE;
+    const PADX = S.padX || 0;              /* v28.06 — 왼쪽 확장 폭만큼 미니맵도 넓힌다 */
+    miniBase.width = (S.w + PADX) * MINI_TILE;
     miniBase.height = S.h * MINI_TILE;
     c.clearRect(0, 0, miniBase.width, miniBase.height);
-    paintVillagePlan(c, MINI_TILE, (tx) => tx * MINI_TILE, (ty) => ty * MINI_TILE,
+    paintVillagePlan(c, MINI_TILE, (tx) => (tx + PADX) * MINI_TILE, (ty) => ty * MINI_TILE,
       { noNames: true, dots: 620 });
   } else {
     /* interiors have no plan: use their own floor at full resolution */
@@ -23202,7 +23270,8 @@ function drawMini() {
   const k = MINI_ZOOM * (W / 104);            /* screen px per tile */
   const sc = k / MINI_TILE;
   const mapW = miniBase.width * sc, mapH = miniBase.height * sc;
-  const px = (player.x / T) * k, py = (player.y / T) * k;
+  const padT = S.padX || 0;
+  const px = (player.x / T + padT) * k, py = (player.y / T) * k;
   /* the map never turns: it only slides so the character stays centred */
   let ox, oy;
   if (mapW > W) ox = clamp(cx - px, W - mapW, 0); else ox = (W - mapW) / 2;
@@ -23247,7 +23316,7 @@ function drawMini() {
     const peersMini = mapPlazaPeers();
     for (let i = 0; i < peersMini.length; i++) {
       const p = peersMini[i];
-      const qx = ox + (p.x / T) * k, qy = oy + (p.y / T) * k;
+      const qx = ox + (p.x / T + padT) * k, qy = oy + (p.y / T) * k;
       const dx0 = clamp(qx, 9, W - 9), dy0 = clamp(qy, 9, H - 9);
       const edge = (Math.abs(dx0 - qx) > 0.5 || Math.abs(dy0 - qy) > 0.5);
       const rr = W * (edge ? 0.028 : 0.038);
@@ -34716,7 +34785,7 @@ function openWorldMap() {
 let WM_GEOM = null;            /* 지도 그림의 타일→px 변환 (터치 히트박스용) */
 /* 지도 그림을 눌렀을 때 — 내 집·집터 구역이면 내 앞마당, 건물이면 그 씬으로 */
 function worldDiagramTarget(tx, ty) {
-  if (tx < 0 || ty < 0 || tx > VIL_W || ty > VIL_H) return null;
+  if (tx < -(typeof VIL_PAD === 'number' ? VIL_PAD : 0) || ty < 0 || tx > VIL_W || ty > VIL_H) return null;
   /* v27.65 — 🔥 캠핑 쉼터 공터를 누르면 입구로 */
   if (typeof CAMP !== 'undefined') {
     const a = CAMP.area;
@@ -34840,8 +34909,9 @@ function buildWorldDiagramBase(W, H, d2, sc, ox, oy) {
   const c = bc.getContext('2d');
   c.setTransform(d2, 0, 0, d2, 0, 0);
   c.imageSmoothingEnabled = true;
-  const VW = VIL_W, VH = VIL_H;
-  const X = tx => ox + tx * sc, Y = ty => oy + ty * sc;
+  const PADX = (typeof VIL_PAD === 'number') ? VIL_PAD : 0;   /* v28.06 — 왼쪽 확장 폭 */
+  const VW = VIL_W + PADX, VH = VIL_H;
+  const X = tx => ox + (tx + PADX) * sc, Y = ty => oy + ty * sc;
 
   /* parchment board + the shared village plan painter (v13) */
   c.fillStyle = '#efe6cb'; c.fillRect(0, 0, W, H);
@@ -34874,12 +34944,12 @@ function buildWorldDiagramBase(W, H, d2, sc, ox, oy) {
   }
   c.strokeStyle = 'rgba(90,74,52,.34)';
   c.setLineDash([4, 4]); c.lineWidth = 1;
-  c.beginPath(); c.moveTo(X(0), Y(VILLAGE_PLAN.zoneSplit)); c.lineTo(X(VW), Y(VILLAGE_PLAN.zoneSplit)); c.stroke();
+  c.beginPath(); c.moveTo(X(-PADX), Y(VILLAGE_PLAN.zoneSplit)); c.lineTo(X(VIL_W), Y(VILLAGE_PLAN.zoneSplit)); c.stroke();
   c.setLineDash([]);
 
   /* frame + caption */
   c.strokeStyle = '#6b5a3e'; c.lineWidth = 2;
-  c.strokeRect(X(0) - 2, Y(0) - 2, VW * sc + 4, VH * sc + 4);
+  c.strokeRect(X(-PADX) - 2, Y(0) - 2, VW * sc + 4, VH * sc + 4);
   c.textAlign = 'right';
   c.font = '900 8px "Apple SD Gothic Neo",sans-serif';
   c.fillStyle = 'rgba(122,102,68,.55)';
@@ -34894,19 +34964,20 @@ function drawWorldDiagram() {
   const rect = cv.getBoundingClientRect();
   if (rect.width < 40) return;
   const d2 = Math.min(2, window.devicePixelRatio || 1);
-  const W = Math.round(rect.width), H = Math.round((W - 28) * VIL_H / VIL_W + 50);
+  const PADX = (typeof VIL_PAD === 'number') ? VIL_PAD : 0;
+  const W = Math.round(rect.width), H = Math.round((W - 28) * VIL_H / (VIL_W + PADX) + 50);
   if (cv.width !== Math.round(W * d2) || cv.height !== Math.round(H * d2)) {
     cv.width = Math.round(W * d2); cv.height = Math.round(H * d2);
     cv.style.height = H + 'px';
   }
   const c = cv.getContext('2d');
 
-  const VW = VIL_W, VH = VIL_H;
+  const VW = VIL_W + PADX, VH = VIL_H;
   const pad = 14, top = 26, bottom = 24;
   const sc = Math.min((W - pad * 2) / VW, (H - top - bottom) / VH);
   const ox = (W - VW * sc) / 2, oy = top + (H - top - bottom - VH * sc) / 2;
-  const X = tx => ox + tx * sc, Y = ty => oy + ty * sc;
-  WM_GEOM = { sc, ox, oy, W, H };      /* 지도 그림 터치 → 타일 계산 */
+  const X = tx => ox + (tx + PADX) * sc, Y = ty => oy + ty * sc;
+  WM_GEOM = { sc, ox: ox + PADX * sc, oy, W, H };      /* 지도 그림 터치 → 타일 계산 (v28.06 — 왼쪽 확장 PADX 보정) */
 
   if (!wmBase || !wmBaseGeom || wmBaseGeom.W !== W || wmBaseGeom.H !== H || wmBaseGeom.d2 !== d2) {
     wmBase = buildWorldDiagramBase(W, H, d2, sc, ox, oy);
@@ -43399,7 +43470,7 @@ const RA_REC_KEY = 'pixelmusic.abyss.v1';
 const RA_BG_H = 470;               /* 배경 캔버스 높이 (world px · 바닥선에 아래를 맞춘다) */
 
 /* 마을 공연장 오른쪽 옆 지하 포털 (타일) */
-const RA_PORTAL = { x: 12.0, y: 5.75, w: 3.0, h: 3.3, spawn: { tx: 13.5, ty: 10.1, dir: 'up' } };
+const RA_PORTAL = { x: -2.6, y: 5.75, w: 3.0, h: 3.3, spawn: { tx: -1.1, ty: 10.1, dir: 'up' } };   /* v28.06 — 다롱 님 #20402: 공연장(Live Hall) 왼쪽으로 이동 (맵 왼쪽 확장) */
 
 const RA_MAT_DEFS = [
   { id: 'stone', ic: '🪨', name: '심연의 강화석', short: '강화석', col: '#8fd3ff' },
@@ -44161,7 +44232,7 @@ const RockAbyss = {
       try { noiseHit(0.05, 0.02, 0, 520); } catch (e) { }
       return;
     }
-    this.cds[slot] = sk.cd;
+    this.cds[slot] = sk.cd * ((typeof RehearsalBreak !== 'undefined' && RehearsalBreak) ? RehearsalBreak.cdMul() : 1);   /* v28.06 — ⚡ 쿨타임 감소 패시브 */
     p.atkT = 0; p.atkDur = 0.5;
     const tgt = this.nearestEnemyInFront(p.x, 520, p.dir);
     if (tgt && Math.abs(tgt.e.x - p.x) > 12) p.dir = Math.sign(tgt.e.x - p.x);
@@ -44316,7 +44387,16 @@ const RockAbyss = {
   },
 
   giveMats(g, x, z, hgt) {
-    const add = { stone: g.stone | 0, shard: g.shard | 0, core: g.core | 0 };
+    /* v28.06 — 💎 강화재료 보너스 패시브: 획득량 ×(1+6%/Lv) + 확률(1.5%p/Lv) 추가 1개 → g 를 직접 갱신(배너·결과·기록 공용) */
+    const _bm = (typeof RehearsalBreak !== 'undefined' && RehearsalBreak && RehearsalBreak.matGainMul) ? RehearsalBreak.matGainMul() : 1;
+    const _be = (typeof RehearsalBreak !== 'undefined' && RehearsalBreak && RehearsalBreak.matExtraChance) ? RehearsalBreak.matExtraChance() : 0;
+    const add = { stone: 0, shard: 0, core: 0 };
+    for (const _k of ['stone', 'shard', 'core']) {
+      const _v = g[_k] | 0; if (_v <= 0) continue;
+      let _n = Math.max(1, Math.round(_v * _bm));
+      if (_be > 0 && Math.random() < _be) _n += 1;
+      add[_k] = _n; g[_k] = _n;
+    }
     if (!add.stone && !add.shard && !add.core) return;
     this.runGain.stone += add.stone; this.runGain.shard += add.shard; this.runGain.core += add.core;
     AbyssMats.add(add);
@@ -44364,8 +44444,8 @@ const RockAbyss = {
     const _DF = this.diff || RA_DIFFS[0];
     const gain = { stone: Math.max(0, Math.round(rew.stone[rank] * _DF.rew)), shard: Math.max(0, Math.round(rew.shard[rank] * _DF.rew)), core: Math.max(0, Math.round(rew.core[rank] * _DF.rew)) };
     if (room === 2) gain.core = Math.max(1, gain.core) + (_DF.coreBonus | 0);      /* 보스 처치 — 디스토션 코어 확정 지급 · 킹스로드 코어 +3 */
+    this.giveMats(gain, null);        /* v28.06 — 보너스 패시브가 gain 을 갱신한 뒤 기록한다 */
     this.roomResults.push({ room: room, rank: rank, time: t, combo: cmb, speed: Math.round(speedBonus * 10) / 10, score: Math.round(score * 10) / 10, gain: Object.assign({}, gain) });
-    this.giveMats(gain, null);
     const p = this.player;
     if (p && !p.dead) p.hp = Math.min(p.maxHp, p.hp + 20);
     const gtxt = [];
@@ -44796,7 +44876,7 @@ const RockAbyss = {
     if (this.domCache.goSh !== go) { this.domCache.goSh = go; this.dom.go.classList.toggle('show', go); }
   },
   paintCd(slot, btn, nId) {
-    const c = this.cls ? this.cls.skills[slot].cd : 4, v = this.cds[slot] || 0;
+    const c = (this.cls ? this.cls.skills[slot].cd : 4) * ((typeof RehearsalBreak !== 'undefined' && RehearsalBreak) ? RehearsalBreak.cdMul() : 1), v = this.cds[slot] || 0;   /* v28.06 — 쿨타임 감소 반영 비율 */
     const key = slot + 'Cd';
     if (this.domCache[key] === v.toFixed(2)) return;
     this.domCache[key] = v.toFixed(2);
@@ -45515,7 +45595,7 @@ window.raPaintPortal = raPaintPortal;
 /* ============================================================
    v28.02 · 💥 리허설 브레이크 (Rehearsal Break) — 합주 · 메이플 키우기식 성장 모드
    ------------------------------------------------------------
-   · 입구: 마을 작업실(Studio) 바로 오른쪽 옆 합주실 포털 [A 💥 리허설 브레이크 입장]
+   · 입구: 마을 작업실(Studio) 왼쪽 옆 합주실 포털 [A 💥 리허설 브레이크 입장] (v28.06 이동)
    · 무한 스테이지(Stage 1, 2, 3 …) — AUTO ON/OFF (기본 ON) 자동 전진 + 자동 공격
    · 몬스터: 꼬마 음표악마 3종 · 노이즈 슬라임 · 삐익 하울링 배트 · 고장난 앰프 골렘
             + 5스테이지마다 엘리트 음표악마 (마일스톤!) — v28.00 에셋 100% 재활용
@@ -45534,10 +45614,25 @@ const RB_DEPTH = 190;
 const RB_PH = 150;
 const RB_BG_H = 470;
 const RB_KEY = 'pixelmusic.rehearsal.v1';
-const RB_MAX_SKILL = 20;
+const RB_MAX_SKILL = 50;            /* v28.06 — 스킬 상한 Lv.20 → Lv.50 */
 const RB_SKILL_PER = 0.12;          /* 스킬 1레벨당 그 스킬 데미지 +12% */
 const RB_RIFF_CHANCE = 0.28;        /* ~25~30% 확률로 🍃 리프 드랍 */
 const RB_SKILL_IDS = ['atk', 's1', 's2', 'ult'];
+/* v28.06 — ✨ SP 패시브 4종 (0 → Lv.50 · SP 1씩 소비 · localStorage pixelmusic.rehearsal.v1.passives)
+   · 치명타 피해: 기본 160% + 5%p/Lv (Lv.50 410%) — 리허설 브레이크 · 락의 심연 실전 크리티컬
+   · 쿨타임 감소: -1.2%/Lv (상한 -45%) — 두 던전 스킬 쿨타임 실제 단축
+   · 리프 행운: 드랍 확률 +0.8%p/Lv · 획득량 +4%/Lv — 펫이 줍는 리프 · 오프라인 보상 반영
+   · 강화재료 보너스: 획득량 +6%/Lv · 추가 드랍 확률 +1.5%p/Lv — 락의 심연 🪨🔮🔥 강화재료 */
+const RB_MAX_PASSIVE = 50;
+const RB_PASSIVES = [
+  { id: 'crit', ic: '💥', name: '치명타 피해',     sub: '치명타 데미지 +5%p' },
+  { id: 'cd',   ic: '⚡', name: '쿨타임 감소',     sub: '스킬 쿨타임 -1.2% (상한 -45%)' },
+  { id: 'luck', ic: '🍃', name: '리프 행운',       sub: '리프 드랍 확률 +0.8%p · 획득량 +4%' },
+  { id: 'mats', ic: '💎', name: '강화재료 보너스', sub: '강화재료 획득 +6% · 추가 드랍 +1.5%p' },
+];
+const RB_PASSIVE_IDS = RB_PASSIVES.map(p => p.id);
+const RB_PASSIVE_BY_ID = {}; RB_PASSIVES.forEach(p => { RB_PASSIVE_BY_ID[p.id] = p; });
+function rbPassLv(v) { v = v | 0; return Math.max(0, Math.min(RB_MAX_PASSIVE, v || 0)); }
 const RB_PET_MAX = 3;               /* v28.03 — 마을 장착 펫과 똑같이 최대 3마리까지 동행 */
 const RB_VIP_UNIT = 2.6;            /* v28.03 — VIP 실사 펫 1dot 크기(sc 배율): 기타 높이 83px · HELIX 폭 48px · Quad 폭 29px */
 const RB_PET_FALLBACK = 'cat';      /* v28.03 — 장착한 펫이 0마리일 때만 기본 치즈 냥이 1마리 도우미 */
@@ -45545,7 +45640,7 @@ const RB_PET_FALLBACK = 'cat';      /* v28.03 — 장착한 펫이 0마리일 �
 const RB_OFFLINE_MIN_MS = 2 * 60 * 1000;
 const RB_OFFLINE_MAX_MS = 8 * 60 * 60 * 1000;
 /* 마을 작업실(3~10, 13~18) 바로 오른쪽 옆 합주실 포털 (타일) */
-const RB_PORTAL = { x: 12.8, y: 15.75, w: 3.0, h: 3.3, spawn: { tx: 14.3, ty: 20.1, dir: 'up' } };
+const RB_PORTAL = { x: -2.8, y: 15.75, w: 3.0, h: 3.3, spawn: { tx: -1.3, ty: 20.1, dir: 'up' } };   /* v28.06 — 다롱 님 #20402: 작업실(Studio) 왼쪽으로 이동 (맵 왼쪽 확장) */
 
 const RB_MOB_EXP = { note: 9, slime: 13, bat: 16, golem: 22, fairy: 55 };
 const RB_LEAF_PIX = [
@@ -45567,7 +45662,7 @@ function rbRng(seed) { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(
 
 /* ---------- 저장 (localStorage pixelmusic.rehearsal.v1) ---------- */
 function rbDefaultSave() {
-  return { lv: 1, exp: 0, sp: 0, stage: 1, best: 0, clears: 0, skills: { atk: 1, s1: 1, s2: 1, ult: 1 }, cls: 'swordsman', auto: true, riff: 0, kills: 0, lastActiveAt: 0 };
+  return { lv: 1, exp: 0, sp: 0, stage: 1, best: 0, clears: 0, skills: { atk: 1, s1: 1, s2: 1, ult: 1 }, passives: { crit: 0, cd: 0, luck: 0, mats: 0 }, cls: 'swordsman', auto: true, riff: 0, kills: 0, lastActiveAt: 0 };
 }
 function rbSkillLv(v) { v = v | 0; return Math.max(1, Math.min(RB_MAX_SKILL, v || 1)); }
 const RehSave = {
@@ -45582,6 +45677,8 @@ const RehSave = {
     s.clears = Math.max(0, d.clears | 0);
     const sk = d.skills || {};
     s.skills = { atk: rbSkillLv(sk.atk), s1: rbSkillLv(sk.s1), s2: rbSkillLv(sk.s2), ult: rbSkillLv(sk.ult) };
+    const ps = d.passives || {};                    /* v28.06 — 패시브 저장(없던 기존 저장은 전부 0 = 100% 호환) */
+    s.passives = { crit: rbPassLv(ps.crit), cd: rbPassLv(ps.cd), luck: rbPassLv(ps.luck), mats: rbPassLv(ps.mats) };
     s.cls = (typeof RA_CLS_BY_ID !== 'undefined' && RA_CLS_BY_ID[d.cls] && RA_CLS_BY_ID[d.cls].ready) ? d.cls : 'swordsman';
     s.auto = d.auto !== false;
     s.riff = Math.max(0, d.riff | 0);
@@ -45591,9 +45688,11 @@ const RehSave = {
   },
   save(s) {
     if (!s) return;
+    const ps = s.passives || (s.passives = { crit: 0, cd: 0, luck: 0, mats: 0 });   /* v28.06 — 패시브 저장 */
     LS.set(RB_KEY, {
       lv: s.lv | 0, exp: s.exp | 0, sp: s.sp | 0, stage: s.stage | 0, best: s.best | 0, clears: s.clears | 0,
       skills: { atk: s.skills.atk | 0, s1: s.skills.s1 | 0, s2: s.skills.s2 | 0, ult: s.skills.ult | 0 },
+      passives: { crit: rbPassLv(ps.crit), cd: rbPassLv(ps.cd), luck: rbPassLv(ps.luck), mats: rbPassLv(ps.mats) },
       cls: s.cls, auto: !!s.auto, riff: s.riff | 0, kills: s.kills | 0,
       lastActiveAt: +s.lastActiveAt || 0,
     });
@@ -45845,11 +45944,24 @@ const RehearsalBreak = {
   expNeed(lv) { return 40 + (Math.max(1, lv | 0) - 1) * 26; },
   atkBonus() { return this.stat().atkPct - 100; },
   critPct() { return (this.stat().crit * 100).toFixed(1) + '%'; },
+  /* v28.06 — ✨ SP 패시브 4종 계산 (리허설 브레이크 · 락의 심연 공용) */
+  passLv(id) { const p = this.save && this.save.passives; return rbPassLv(p && p[id]); },
+  critMul() { return 1.6 + 0.05 * this.passLv('crit'); },              /* 기본 160% + 5%p/Lv → Lv.50 410% */
+  cdMul() { return Math.max(0.55, 1 - 0.012 * this.passLv('cd')); },   /* -1.2%/Lv · 상한 -45% */
+  cdRedPct() { return Math.round((1 - this.cdMul()) * 1000) / 10; },
+  riffChance() { return Math.min(0.88, RB_RIFF_CHANCE + 0.008 * this.passLv('luck')); },
+  riffGainMul() { return 1 + 0.04 * this.passLv('luck'); },
+  matGainMul() { return 1 + 0.06 * this.passLv('mats'); },
+  matExtraChance() { return Math.min(0.50, 0.015 * this.passLv('mats')); },
+  passSummary() {
+    return '💥 치명타 ' + Math.round(this.critMul() * 100) + '% · ⚡ 쿨타임 -' + this.cdRedPct() + '% · 🍃 리프 행운 +' + Math.round((this.riffGainMul() - 1) * 100) + '% · 💎 재료 +' + Math.round((this.matGainMul() - 1) * 100) + '%';
+  },
 
   abyssLinkHtml() {
     const g = this.stat(), s = this.save || RehSave.load();
     return '💪 <b>합주 성장 연동</b> — Lv. ' + g.lv + ' · 공격력 +' + (g.atkPct - 100) + '% · 최대 HP ' + g.maxHp + ' · 치타 ' + (g.crit * 100).toFixed(1) + '%' +
       '<br><span>평타 Lv.' + s.skills.atk + ' · 스킬1 Lv.' + s.skills.s1 + ' · 스킬2 Lv.' + s.skills.s2 + ' · 궁극기 Lv.' + s.skills.ult + ' — 💥 리허설 브레이크에서 키운 만큼 여기서도 더 셉니다!</span>' +
+      '<br>✨ <b>패시브</b> — ' + this.passSummary() +   /* v28.06 — 패시브 4종 요약도 함께 */
       ((typeof WeaponUp !== 'undefined' && WeaponUp) ? ('<br>⚒️ <b>무기 단련 +' + WeaponUp.lv() + (WeaponUp.lv() >= 30 ? ' MAX' : '') + '</b> · 공격력 +' + WeaponUp.totalAtkPct() + '%' + (WeaponUp.tier() > 0 ? (' · ' + WeaponUp.aura().ic + ' ' + WeaponUp.aura().name) : '')) : '');
   },
 
@@ -45955,7 +46067,7 @@ const RehearsalBreak = {
     if (this.mini) this.paintMini();   /* v28.04 — 미니 합주 바 Lv/EXP/리프 갱신 */
   },
   paintCd(slot, btn, nId) {
-    const c = this.cls ? this.cls.skills[slot].cd : 4, v = this.cds[slot] || 0;
+    const c = (this.cls ? this.cls.skills[slot].cd : 4) * this.cdMul(), v = this.cds[slot] || 0;   /* v28.06 — 쿨타임 감소 반영 비율 */
     const key = slot + 'Cd';
     if (this.domCache[key] === v.toFixed(2)) return;
     this.domCache[key] = v.toFixed(2);
@@ -46262,7 +46374,7 @@ const RehearsalBreak = {
       try { noiseHit(0.05, 0.02, 0, 520); } catch (e) { }
       return;
     }
-    this.cds[slot] = sk.cd;
+    this.cds[slot] = sk.cd * this.cdMul();   /* v28.06 — ⚡ 쿨타임 감소 패시브 */
     p.atkT = 0; p.atkDur = 0.5;
     const tgt = this.nearestEnemyInFront(p.x, 520, p.dir);
     if (tgt && Math.abs(tgt.e.x - p.x) > 12) p.dir = Math.sign(tgt.e.x - p.x);
@@ -46386,7 +46498,7 @@ const RehearsalBreak = {
     const st = this.stat();
     let d = dmg * (st.atkPct / 100);
     const crit = Math.random() < st.crit;
-    if (crit) { d *= 1.6; opt = Object.assign({}, opt, { col: '#ffd166', big: true, stop: (opt.stop == null ? 0.05 : opt.stop) }); }
+    if (crit) { d *= this.critMul(); opt = Object.assign({}, opt, { col: '#ffd166', big: true, stop: (opt.stop == null ? 0.05 : opt.stop) }); }   /* v28.06 — 💥 치명타 피해 패시브 */
     d = Math.max(1, Math.round(d * (0.94 + Math.random() * 0.12)));
     e.hp -= d; e.flash = 0.13;
     const kb = opt.kb || 60;
@@ -46410,7 +46522,7 @@ const RehearsalBreak = {
     /* 경험치 */
     this.addExp(e.exp | 0, e.x, e.z, e.hgt + 10);
     /* 🍃 리프 드랍 — ~28% 확률, +5~15 */
-    if (Math.random() < RB_RIFF_CHANCE) this.dropRiff(e.x, e.z, 5 + Math.floor(Math.random() * 11));
+    if (Math.random() < this.riffChance()) this.dropRiff(e.x, e.z, 5 + Math.floor(Math.random() * 11));   /* v28.06 — 🍃 리프 행운 (확률) */
     /* 하트 드랍 */
     if (this.player && !this.player.dead && this.player.hp < this.player.maxHp && Math.random() < 0.16) {
       const h = Math.max(6, Math.round(this.player.maxHp * 0.08));
@@ -46453,7 +46565,8 @@ const RehearsalBreak = {
     this.paintGrowBtn(); this.paintHud(); if (this.growOpen) this.renderGrow();
   },
   dropRiff(x, z, val) {
-    const d = { x: Math.max(30, Math.min(RB_STAGE_W - 30, x)), z: Math.max(26, Math.min(RB_DEPTH - 10, z)), val: Math.max(1, val | 0 || 8), t: 0, taken: false, takenT: 0 };
+    /* v28.06 — 🍃 리프 행운 (획득량 +4%/Lv): 펫이 줍는 리프 · 스테이지 클리어 보너스 모두 적용 */
+    const d = { x: Math.max(30, Math.min(RB_STAGE_W - 30, x)), z: Math.max(26, Math.min(RB_DEPTH - 10, z)), val: Math.max(1, Math.round((val | 0 || 8) * this.riffGainMul())), t: 0, taken: false, takenT: 0 };
     this.drops.push(d); if (this.drops.length > 12) this.drops.shift();
     return d;
   },
@@ -46623,9 +46736,25 @@ const RehearsalBreak = {
         '<button class="rb-upbtn" data-rb="sp" data-skill="' + r.id + '"' + (can ? '' : ' disabled') + '>+1 강화</button></div>';
     }).join('');
     const sp = s.sp | 0;
+    /* v28.06 — ✨ SP 패시브 4종 (0 → Lv.50 · 스킬과 같은 +1 강화 버튼) */
+    const PV = { crit: this.passLv('crit'), cd: this.passLv('cd'), luck: this.passLv('luck'), mats: this.passLv('mats') };
+    const pdesc = (id) => {
+      if (id === 'crit') return '치명타 데미지 <em>' + Math.round((1.6 + 0.05 * PV.crit) * 100) + '%</em>' + (PV.crit < RB_MAX_PASSIVE ? ' → <em>' + Math.round((1.6 + 0.05 * (PV.crit + 1)) * 100) + '%</em>' : '');
+      if (id === 'cd') return '스킬 쿨타임 <em>-' + (Math.round((1 - Math.max(0.55, 1 - 0.012 * PV.cd)) * 1000) / 10) + '%</em>' + (PV.cd < RB_MAX_PASSIVE ? ' → <em>-' + (Math.round((1 - Math.max(0.55, 1 - 0.012 * (PV.cd + 1))) * 1000) / 10) + '%</em>' : ' (상한 -45%)');
+      if (id === 'luck') return '드랍 <em>' + (Math.round((RB_RIFF_CHANCE + 0.008 * PV.luck) * 1000) / 10) + '%</em> · 획득 <em>+' + Math.round(4 * PV.luck) + '%</em>' + (PV.luck < RB_MAX_PASSIVE ? ' → +' + Math.round(4 * (PV.luck + 1)) + '%' : '');
+      return '획득 <em>+' + Math.round(6 * PV.mats) + '%</em> · 추가 <em>' + (Math.round(1.5 * PV.mats * 10) / 10) + '%</em>' + (PV.mats < RB_MAX_PASSIVE ? ' → +' + Math.round(6 * (PV.mats + 1)) + '%' : '');
+    };
+    const passRows = RB_PASSIVES.map(p => {
+      const L = PV[p.id], can = sp > 0 && L < RB_MAX_PASSIVE;
+      return '<div class="rb-skillrow rb-passrow" data-sk="' + p.id + '">' +
+        '<span class="ic">' + p.ic + '</span>' +
+        '<div class="info"><b>' + p.name + ' <em>Lv.' + L + '</em>' + (L >= RB_MAX_PASSIVE ? ' <span class="rb-max">MAX</span>' : '') + '</b>' +
+        '<span>' + pdesc(p.id) + '</span></div>' +
+        '<button class="rb-upbtn" data-rb="sp" data-skill="' + p.id + '"' + (can ? '' : ' disabled') + '>+1 강화</button></div>';
+    }).join('');
     host.innerHTML =
       '<div class="rb-grow-inner">' +
-        '<div class="rb-grow-top"><div class="rb-grow-title">💪 성장<span>GROWTH · SP 로 스킬을 강화!</span></div>' +
+        '<div class="rb-grow-top"><div class="rb-grow-title">💪 성장<span>GROWTH · SP 로 스킬·패시브를 강화!</span></div>' +
         '<button class="ra-x" data-rb="closeGrow">닫기 ✕</button></div>' +
         '<div class="rb-gsum">' +
           '<div><b>Lv. ' + g.lv + '</b><span>EXP ' + (s.exp | 0) + ' / ' + this.expNeed(g.lv) + ' · 클리어 ' + (s.clears | 0) + '판</span></div>' +
@@ -46637,6 +46766,8 @@ const RehearsalBreak = {
           '<div class="rb-stat"><i>🎯 치명타</i><b>' + (g.crit * 100).toFixed(1) + '%</b></div>' +
         '</div>' +
         '<div class="rb-skillrows">' + rows + '</div>' +
+        '<div class="rb-pass-head"><b>✨ SP 패시브</b><span>Lv.1 → Lv.' + RB_MAX_PASSIVE + ' · 리허설 브레이크 &amp; ⚔️ 락의 심연 실전 적용</span></div>' +
+        '<div class="rb-skillrows rb-passrows">' + passRows + '</div>' +
         this.petPanelHtml() +
         '<div class="rb-grow-link">💪 여기서 키운 레벨·스탯·스킬 레벨은 <b>⚔️ 락의 심연</b> 실전 데미지·HP에도 그대로 적용돼요!</div>' +
         (sp <= 0 ? '<div class="rb-sel-link">💡 레벨업하면 <b>SP +1</b> — 몬스터를 잡고 스테이지를 클리어해 레벨업하세요!</div>' : '') +
@@ -46644,20 +46775,24 @@ const RehearsalBreak = {
   },
   upgrade(skill, btn) {
     if (!this.save) return;
-    if (RB_SKILL_IDS.indexOf(skill) < 0) return;
-    const L = this.save.skills[skill] | 0;
-    if ((this.save.sp | 0) < 1 || L >= RB_MAX_SKILL) {
+    const _isP = !!RB_PASSIVE_BY_ID[skill];                  /* v28.06 — SP 패시브 4종도 같은 +1 강화 버튼 */
+    if (!_isP && RB_SKILL_IDS.indexOf(skill) < 0) return;
+    if (_isP && !this.save.passives) this.save.passives = { crit: 0, cd: 0, luck: 0, mats: 0 };
+    const L = _isP ? (this.save.passives[skill] | 0) : (this.save.skills[skill] | 0);
+    const _mx = _isP ? RB_MAX_PASSIVE : RB_MAX_SKILL;
+    if ((this.save.sp | 0) < 1 || L >= _mx) {
       try { noiseHit(0.05, 0.02, 0, 520); } catch (e) { }
       if (btn) { btn.classList.remove('deny'); void btn.offsetWidth; btn.classList.add('deny'); }
       return;
     }
-    this.save.sp = (this.save.sp | 0) - 1; this.save.skills[skill] = L + 1;
+    this.save.sp = (this.save.sp | 0) - 1;
+    if (_isP) this.save.passives[skill] = L + 1; else this.save.skills[skill] = L + 1;
     RehSave.save(this.save);
     this.paintHudLite(); this.paintGrowBtn(); this.renderGrow();
     try { sfxBlip(); tone(880, 0.1, 'square', 0.04, 0.05, 1320); } catch (e) { }
     const row = this.dom.grow && this.dom.grow.querySelector('.rb-skillrow[data-sk="' + skill + '"]');
     if (row) { row.classList.remove('up'); void row.offsetWidth; row.classList.add('up'); }
-    if (this.player) this.popup(this.player.x, this.player.z, 190, '💪 스킬 강화!', '#ffe066', 1.05, 1.0);
+    if (this.player) this.popup(this.player.x, this.player.z, 190, _isP ? '✨ 패시브 강화!' : '💪 스킬 강화!', '#ffe066', 1.05, 1.0);
   },
   toggleAuto() {
     if (this.phase !== 'play') return;
@@ -47318,7 +47453,7 @@ try {
         if (tag) d *= smul(tag);
         if (e.boss && typeof WeaponUp !== 'undefined' && WeaponUp) d *= 1 + WeaponUp.bossPct() / 100;   /* v28.05 — 👑 잠재옵션 보스 추가 데미지 */
         let crit = false;
-        if (Math.random() < g.crit) { d *= 1.6; crit = true; }
+        if (Math.random() < g.crit) { d *= RehearsalBreak.critMul(); crit = true; }   /* v28.06 — 💥 치명타 피해 패시브 */
         if (crit) opt = Object.assign({}, opt, { col: '#ffd166', big: true });
         return _hitEnemy.call(this, e, d, opt);
       } catch (err) { return _hitEnemy.call(this, e, dmg, opt); }
@@ -47382,7 +47517,7 @@ Object.assign(RehearsalBreak, {
     if (!this.raf) this.raf = requestAnimationFrame(tt => this.loop(tt));
     try { RehSave.save(this.save); } catch (e) { }
     try { if (typeof VillageBgm !== 'undefined') VillageBgm.release('rehearsal'); } catch (e) { }
-    try { if (typeof toast === 'function') toast('🏠 마을로 나왔어요 · 아래 미니 합주 바로 AUTO 사냥이 계속돼요! (탭=복귀 · ✕=완전 종료)', 3200); } catch (e) { }
+    try { if (typeof toast === 'function') toast('🏠 마을로 나왔어요 · 위 미니 합주 바로 AUTO 사냥이 계속돼요! (탭=복귀 · ✕=완전 종료)', 3200); } catch (e) { }
     try { sfxBlip(); } catch (e) { }
     return true;
   },
@@ -47499,7 +47634,7 @@ Object.assign(RehearsalBreak, {
     const sm = Math.min(30, st);
     /* 실시간 AUTO 사냥(측정: 초반 30초 ≈ EXP 620 · 리프 45)의 약 25% 효율 — 현재 스테이지에 비례 */
     const exp = Math.round(mins * (240 + 18 * sm));
-    const riff = Math.round(mins * (18 + 3 * sm));
+    const riff = Math.round(mins * (18 + 3 * sm) * this.riffGainMul());   /* v28.06 — 🍃 리프 행운: 오프라인 보상에도 반영 */
     return { ms: ms, mins: mins, exp: exp, riff: riff };
   },
   offlinePreview(rw) {
@@ -48173,6 +48308,153 @@ try {
   window.WeaponUp = WeaponUp; window.AbyssDiff = AbyssDiff;
   if (window.__pxw) { window.__pxw.weaponUp = WeaponUp; window.__pxw.abyssDiff = AbyssDiff; }
 } catch (e) { }
+
+
+/* ============================================================
+   v28.06 · 🗺️ 마을 왼쪽 확장 + 🎵 상단 미니 PiP 합주 바 (CSS 는 빌드 스크립트가 넣는다)
+   ============================================================ */
+
+/* ============================================================
+   v28.06 · 🗺️ 마을 왼쪽 확장 구역 그림(음수 타일 x = -VIL_PAD ~ 0) · 🎵 상단 미니 PiP 합주 바 위치
+   ------------------------------------------------------------
+   · plaza.paint 는 c.translate(padPx, 0) 상태에서 기존 그림(건물·캠핑·펫·NPC·포털 포함)을
+     그대로 그리고(좌표 0픽셀 변경 없음), 그 뒤 이 스크립트가 캔버스 왼쪽 띠(0 ~ padPx)를 마무리.
+   · 새 구역 소품(나무·화단·가로등)은 기존 마을 소품과 같은 규칙으로 그림 알파에서 충돌이 파생된다.
+   ============================================================ */
+(function installV2806VillageLeft() {
+  'use strict';
+  function paintVillageLeftExt(c, S) {
+    const padPx = S.padPx || 0, pad = S.padX || 0;
+    if (!padPx) return;
+    /* 왼쪽 띠에도 본편과 똑같은 가장자리 비네트(finishShell 의 방사형 그라디언트)를 먼저 입혀 이음매 0 */
+    if (!GAME_PROPS_PASS) {
+      const cx0 = padPx + S.w * T / 2, cy0 = S.h * T * 0.52;
+      const vg = c.createRadialGradient(cx0, cy0, S.h * T * 0.3, cx0, cy0, S.w * T * 0.78);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(4,2,10,.45)');
+      c.fillStyle = vg; c.fillRect(0, 0, padPx, S.h * T);
+      /* 맨 왼쪽 가장자리만 아주 살짝 더 어둡게 (예전 왼쪽 벽 자리의 여운) */
+      const eg = c.createLinearGradient(0, 0, 14, 0);
+      eg.addColorStop(0, 'rgba(4,2,10,.28)'); eg.addColorStop(1, 'rgba(4,2,10,0)');
+      c.fillStyle = eg; c.fillRect(0, 2 * T, 14, (S.h - 3) * T);
+      /* 위(2줄)·아래(1줄) 외곽 벽 · 맨 아래 그늘은 이미 그려진 오른쪽 벽을 그대로 복사해 이음매 없이 */
+      c.drawImage(S.canvas, padPx, 0, padPx, 2 * T, 0, 0, padPx, 2 * T);
+      c.drawImage(S.canvas, padPx, (S.h - 1) * T, padPx, T, 0, (S.h - 1) * T, padPx, T);
+      c.drawImage(S.canvas, padPx, S.h * T - 5, padPx, 5, 0, S.h * T - 5, padPx, 5);
+    }
+    c.save();
+    c.translate(padPx, 0);
+    /* 잔디 언덕 — 새 구역을 자연스럽게 연결 */
+    if (!GAME_PROPS_PASS) {
+      grassHill(c, -6.5 * T, 7.2 * T, 54, 24);
+      grassHill(c, -6.0 * T, 17.0 * T, 48, 22);
+      grassHill(c, -6.4 * T, 27.6 * T, 52, 22);
+      grassHill(c, -6.6 * T, 40.0 * T, 58, 26);
+      grassHill(c, -6.2 * T, 52.0 * T, 56, 26);
+    }
+    /* 나무 · 화단 (걸음을 막는 소품 — 그림 알파에서 solid 파생) */
+    for (const [tx, ty, sc] of [
+      [-8.5, 3.2, 1], [-8.7, 12.6, 1], [-8.6, 18.4, 0.85], [-8.9, 23.4, 1], [-7.0, 26.8, 0.8], [-8.7, 30.6, 0.9],
+      [-8.2, 36.0, 0.9], [-7.0, 44.2, 0.85], [-8.4, 49.6, 0.9], [-7.2, 56.4, 0.85], [-8.6, 60.0, 0.8],
+    ]) villageTree(c, tx, ty, sc);
+    for (const [tx, ty, tw] of [[-8.8, 8.8, 1], [-8.8, 21.6, 1], [-7.4, 33.4, 2], [-7.4, 45.8, 2]]) flowerBed(c, tx, ty, tw);
+    /* 가로등 — 두 포털 앞길 사이 */
+    for (const [lx, ly] of [[-6.0, 9.6], [-6.0, 20.4]]) {
+      sprLamp(c, lx * T, ly * T);
+      circ(c, (lx + 0.5) * T, (ly + 0.4) * T, 30, 'rgba(255,214,120,.07)');
+    }
+    c.restore();
+  }
+  try {
+    if (typeof plaza !== 'undefined' && plaza && !plaza.__v2806) {
+      plaza.__v2806 = true;
+      const _paint = plaza.paint;
+      plaza.paint = function (c, S) {
+        c.save();
+        c.translate(S.padPx || 0, 0);        /* v28.06 — 왼쪽 확장 폭만큼 그림을 오른쪽으로 옮긴다 (기존 좌표 그대로) */
+        try { _paint.call(this, c, S); } finally { c.restore(); }
+        try { paintVillageLeftExt(c, S); } catch (e) { }
+      };
+    }
+  } catch (e) { try { console.warn('[v2806] plaza paint', e && e.message); } catch (er) { } }
+  window.__v2806PaintLeft = paintVillageLeftExt;
+})();
+
+/* ============================================================
+   v28.06 · 🎵 미니 PiP 합주 바(#rbMini) 위치 — 하단(캠핑 '앉아 있어요' 카드 뒤) →
+   상단 '미니맵/리프/지금 N명' HUD 와 중앙 캐릭터(머리·이름표·칭호 칩) 사이의 빈 공간.
+   · 겹침 0px: 상단 HUD(.hud-tl · .hud-tr 의 보이는 항목 전부) 아래 +8px · 탐 --
+   · 캐릭터 이름표(+칭호 칩) 위 -10px 를 넘지 않게 계산 → 390×844 · 390×700 모두 안전
+   · 300ms 마다(그리고 최소화 직후 · 창 크기 변경 때) 다시 계산
+   ============================================================ */
+(function installV2806MiniTop() {
+  if (typeof RehearsalBreak === 'undefined' || !RehearsalBreak) return;
+  function hudBottom() {
+    let b = 0;
+    try {
+      const tl = document.querySelector('.hud-tl');
+      if (tl) { const r = tl.getBoundingClientRect(); if (r.width > 0 && r.height > 0) b = Math.max(b, r.bottom); }
+      const tr = document.querySelector('.hud-tr');
+      if (tr) for (const ch of tr.children) {
+        let cs; try { cs = getComputedStyle(ch); } catch (e) { continue; }
+        if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+        const r = ch.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) b = Math.max(b, r.bottom);
+      }
+    } catch (e) { }
+    return b;
+  }
+  function charTopScreen() {
+    /* 캐릭터 머리 · 이름표 · 칭호 칩의 가장 위 (화면 px) */
+    let top = window.innerHeight * 0.55;
+    try {
+      if (typeof state === 'undefined' || state.scene !== 'plaza') return top;
+      if (typeof player === 'undefined' || !player) return top;
+      const z = cam.zoom || 1;
+      const sp = w2s(player.x, player.y);
+      const chPx = charScreenH() * z;
+      if (player.sitting && player.sit) {
+        const seatY = (typeof seatTopY === 'function') ? seatTopY(player.sit) : player.y;
+        const u = CHAR_U * (30 / 280) * (1.10 * 227 / 240) * 1.0;
+        top = Math.min(top, (seatY - cam.y) * z - 252 * u * z);
+      } else {
+        const y0 = (sp.y - chPx - 3) - 13;                  /* 이름 알약 top (drawOverlay 와 같은 식) */
+        let t = y0;
+        try {
+          const pTitle = (typeof titleInfoOf === 'function') ? titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial) : null;
+          if (pTitle && typeof nameTagBox === 'function') { const box = nameTagBox(uctx, state.name, state.badge, pTitle); t = y0 - (box.ch + box.tgap); }
+        } catch (e) { }
+        top = Math.min(top, t, sp.y - chPx - 3);
+      }
+    } catch (e) { }
+    return top;
+  }
+  function place() {
+    try {
+      const el = document.getElementById('rbMini'); if (!el) return 0;
+      if (!RehearsalBreak.mini) return 0;
+      const hb = hudBottom();
+      const ct = charTopScreen();
+      const h = el.offsetHeight || 56;
+      const OVER = 9;                                       /* .rbm-tag · .rbm-x 가 바 위로 튀는 몫 */
+      const minTop = Math.round(hb + 8 + OVER);
+      const maxTop = Math.round(ct - 10 - h);
+      let top = (minTop <= maxTop) ? Math.round((minTop + maxTop) / 2) : Math.max(hb + 4 + OVER, maxTop);
+      if (top < 8) top = 8;
+      el.style.top = top + 'px';
+      el.style.bottom = 'auto';
+      window.__rbMiniTopInfo = { top: top, hudBottom: Math.round(hb), charTop: Math.round(ct), minTop: minTop, maxTop: maxTop, h: h };
+      return top;
+    } catch (e) { return 0; }
+  }
+  window.rbMiniPlace = place;
+  try {
+    const _min = RehearsalBreak.minimize;
+    RehearsalBreak.minimize = function () { const r = _min.apply(this, arguments); try { if (r) { window.__rbMiniPlaceT = 0; place(); } } catch (e) { } return r; };
+    const _pm = RehearsalBreak.paintMini;
+    RehearsalBreak.paintMini = function () { const r = _pm.apply(this, arguments); try { const now = performance.now(); if (this.mini && now - (window.__rbMiniPlaceT || 0) > 300) { window.__rbMiniPlaceT = now; place(); } } catch (e) { } return r; };
+    window.addEventListener('resize', () => { try { if (RehearsalBreak.mini) { window.__rbMiniPlaceT = 0; place(); } } catch (e) { } });
+  } catch (e) { }
+})();
 
 
 startApp();
@@ -50082,6 +50364,8 @@ try { if (window.__pxw) window.__pxw.abyss = window.RockAbyss; } catch (e) { }
 try { if (window.__pxw) window.__pxw.rehearsal = window.RehearsalBreak; } catch (e) { }
 /* v28.05 — __pxw.weaponUp · __pxw.abyssDiff (검수용) */
 try { if (window.__pxw) { window.__pxw.weaponUp = window.WeaponUp; window.__pxw.abyssDiff = window.AbyssDiff; } } catch (e) { }
+/* v28.06 — __pxw.v2806 (검수용: 미니 바 위치 계산 · 왼쪽 확장 그림) */
+try { if (window.__pxw) { window.__pxw.v2806 = { rbMiniPlace: window.rbMiniPlace, paintLeft: window.__v2806PaintLeft }; } } catch (e) { }
 </script>
 </body>
 </html>
