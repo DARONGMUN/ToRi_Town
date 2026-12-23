@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v28.02 — 💥 리허설 브레이크 (Rehearsal Break · 합주 · 메이플 키우기식 성장) + 🔥 락의 심연 v28.01 (닫기 ✕→[🏠] 터치 관통 3중 차단 · 강화재료 사용처 안내) · 작업실 옆 합주실 포털 · 무한 스테이지 · AUTO ON/OFF · EXP→LEVEL UP! · SP 스킬 강화 · 우리 펫 🍃 리프 줍기 · 락의 심연 스탯 연동 -->
+<!-- ToRi_Town v28.03 — 💥 리허설 브레이크 (Rehearsal Break · 합주 · 메이플 키우기식 성장) · 🐾 동행 펫 실제 장착 반영 (도트 8종 + VIP 실사 6종 · 최대 3마리 전부 · 가장 가까운 펫이 🍃 리프 분담 픽업 · 0마리면 기본 치즈 냥이 도우미) + 🔥 락의 심연 v28.01 · 무한 스테이지 · AUTO ON/OFF · EXP→LEVEL UP! · SP 스킬 강화 · 락의 심연 스탯 연동 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -3583,6 +3583,21 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
   .rb-levelup>b{font-size:25px;}
   .rb-levelup>span{font-size:10px;}
   .rb-sel-title{font-size:17px;}
+}
+
+/* ============================================================
+   v28.03 · 🐾 리허설 브레이크 — 동행 펫 실제 장착 반영
+   (💪 성장 패널 '동행 중인 펫' 줄: 실제 장착 펫 이름 최대 3마리)
+   ============================================================ */
+.rb-grow-pet .rb-gpet-h{font-size:9.7px;font-weight:800;color:#fff6e0;line-height:1.5;}
+.rb-grow-pet .rb-gpet-h>b{color:#ffd166;}
+.rb-grow-pet .rb-petn{font-style:normal;font-size:8.2px;font-weight:900;color:#2a1038;line-height:1.3;vertical-align:1px;
+  background:linear-gradient(180deg,#ffe08a,#ffb347);border-radius:999px;padding:1px 6px;margin:0 1px;white-space:nowrap;}
+.rb-grow-pet .rb-gpet-note{font-size:8.4px;font-weight:800;color:#cfc0a8;}
+@media (max-height:760px){
+  .rb-grow-pet{padding:5px 8px;line-height:1.4;}
+  .rb-grow-pet .rb-gpet-h{font-size:9.2px;}
+  .rb-grow-pet>span{font-size:8.3px;}
 }
 
 </style>
@@ -45098,6 +45113,9 @@ const RB_MAX_SKILL = 20;
 const RB_SKILL_PER = 0.12;          /* 스킬 1레벨당 그 스킬 데미지 +12% */
 const RB_RIFF_CHANCE = 0.28;        /* ~25~30% 확률로 🍃 리프 드랍 */
 const RB_SKILL_IDS = ['atk', 's1', 's2', 'ult'];
+const RB_PET_MAX = 3;               /* v28.03 — 마을 장착 펫과 똑같이 최대 3마리까지 동행 */
+const RB_VIP_UNIT = 2.6;            /* v28.03 — VIP 실사 펫 1dot 크기(sc 배율): 기타 높이 83px · HELIX 폭 48px · Quad 폭 29px */
+const RB_PET_FALLBACK = 'cat';      /* v28.03 — 장착한 펫이 0마리일 때만 기본 치즈 냥이 1마리 도우미 */
 /* 마을 작업실(3~10, 13~18) 바로 오른쪽 옆 합주실 포털 (타일) */
 const RB_PORTAL = { x: 12.8, y: 15.75, w: 3.0, h: 3.3, spawn: { tx: 14.3, ty: 20.1, dir: 'up' } };
 
@@ -45160,7 +45178,8 @@ const RehearsalBreak = {
   combo: 0, comboT: 0, maxCombo: 0, kills: 0,
   hitstop: 0, shake: 0, flash: 0, hurtFlash: 0, levelFx: 0,
   player: null, enemies: [], shots: [], eshots: [], zones: [], fx: [], popups: [], drops: [], timers: [],
-  pet: { key: 'cat', name: '치즈 냥이', own: false, x: 216, z: 112, dir: 1, state: 'follow', target: null, hop: 0, moving: 0 },
+  pet: { key: 'cat', name: '치즈 냥이', own: false, vip: false, slot: 0, x: 216, z: 112, dir: 1, state: 'follow', target: null, hop: 0, moving: 0, t: 0 },
+  pets: [],                  /* v28.03 — 실제 장착 펫 전부(최대 3마리) · pet 은 첫 번째 별칭 */
   cds: { atk: 0, s1: 0, s2: 0, ult: 0 }, holdAtk: false,
   keys: { left: false, right: false, up: false, down: false },
   stick: { x: 0, y: 0 }, autoDir: { x: 0, z: 0 },
@@ -45168,7 +45187,7 @@ const RehearsalBreak = {
   bgCache: {}, tintCache: {}, imgCache: {},
   bannerT: 0, cleared: false, clearT: -1, deadT: -1,
   exitAsk: false, growOpen: false, focusPaused: false,
-  dom: {}, domCache: {}, _closeTimer: 0, _lvT: 0, defaultPet: '',
+  dom: {}, domCache: {}, _closeTimer: 0, _lvT: 0, defaultPet: RB_PET_FALLBACK,
 
   /* ================= 초기화 ================= */
   init() {
@@ -45184,7 +45203,7 @@ const RehearsalBreak = {
       atk: g('rbAtk'), s1: g('rbS1'), s2: g('rbS2'), ult: g('rbUlt'),
       auto: g('rbAuto'), growBtn: g('rbGrowBtn'), spDot: g('rbSpDot'), riffChip: g('rbRiffChip'), tip: g('rbTip'),
     };
-    if (!this.defaultPet) this.defaultPet = (Math.random() < 0.5) ? 'cat' : 'dog';
+    if (!this.defaultPet) this.defaultPet = RB_PET_FALLBACK;   /* v28.03 — 기본은 치즈 냥이 1마리 도우미(랜덤 cat/dog 제거) */
     for (const k in RA_ART.cls) this.img(RA_ART.cls[k].strip);
     for (const k in RA_ART.mon) this.img(RA_ART.mon[k].img);
     this.wire();
@@ -45549,16 +45568,48 @@ const RehearsalBreak = {
     setTimeout(() => { try { this.fit(); } catch (e) { } }, 20);
     try { if (typeof unlockAudio === 'function') unlockAudio(); } catch (e) { }
   },
+  /* v28.03 — 🐾 마을에서 실제로 장착 중인 펫 그대로(최대 3마리 전부) 동행.
+     · 도트 펫 8종(PET_PIX/PET_COLS) · VIP 실사 펫 6종(VIP_PET_META) 모두 포함
+     · 마을과 같은 Pet.items()(Shop.petIds → vipOnly 닉네임 필터 포함)를 읽는다
+     · 장착한 펫이 0마리일 때만 기본 치즈 냥이 1마리 도우미 */
   setupPet() {
-    let key = '', own = false, name = '';
-    try { if (typeof Pet !== 'undefined' && Pet.keyOf) key = Pet.keyOf(); } catch (e) { }
-    if (key && typeof PET_PIX !== 'undefined' && PET_PIX[key] && typeof PET_COLS !== 'undefined' && PET_COLS[key]) own = true;
-    if (!own) { key = this.defaultPet || 'cat'; own = false; }
-    try {
-      if (typeof SHOP_ITEMS !== 'undefined') { for (const id in SHOP_ITEMS) { const it = SHOP_ITEMS[id]; if (it && it.pet === key && it.name) { name = it.name; break; } } }
-    } catch (e) { }
-    if (!name) name = key === 'dog' ? '크림 댕댕이' : (key === 'cat' ? '치즈 냥이' : key);
-    this.pet = { key: key, name: name, own: own, x: 40, z: 112, dir: 1, state: 'follow', target: null, hop: 0, moving: 0, t: 0 };
+    const out = [];
+    let items = [];
+    try { if (typeof Pet !== 'undefined' && Pet.items) items = Pet.items() || []; } catch (e) { }
+    for (const it of items) {
+      if (!it || !it.pet) continue;
+      const key = it.pet;
+      const dot = (typeof PET_PIX !== 'undefined' && PET_PIX[key] && typeof PET_COLS !== 'undefined' && PET_COLS[key]);
+      const vip = (typeof VIP_PET_META !== 'undefined' && !!VIP_PET_META[key]);
+      if (!dot && !vip) continue;
+      if (out.some(o => o.key === key)) continue;
+      out.push({ id: it.id || key, key: key, name: it.name || key, own: true, vip: !!vip });
+      if (out.length >= RB_PET_MAX) break;
+    }
+    if (!out.length) {
+      const key = this.defaultPet || RB_PET_FALLBACK;
+      let nm = key === 'dog' ? '크림 댕댕이' : '치즈 냥이';
+      try {
+        if (typeof SHOP_ITEMS !== 'undefined') { for (const id in SHOP_ITEMS) { const it = SHOP_ITEMS[id]; if (it && it.pet === key && it.name) { nm = it.name; break; } } }
+      } catch (e) { }
+      out.push({ id: 'default', key: key, name: nm, own: false, vip: false });
+    }
+    this.pets = out.map((p, i) => Object.assign(p, { slot: i, x: 40, z: 112, dir: 1, state: 'follow', target: null, hop: 0, moving: 0, t: i * 0.9 }));
+    this.pet = this.pets[0];
+    for (const p of this.pets) if (p.vip) { try { if (typeof vipPetImage === 'function') vipPetImage(p.key); } catch (e) { } }
+    return this.pets;
+  },
+  resetPets(p) {
+    if (!this.pets || !this.pets.length) this.setupPet();
+    const pets = this.pets || [];
+    const OFF0 = [[-60, 6], [66, 8], [-106, -8]];
+    for (let i = 0; i < pets.length; i++) {
+      const pet = pets[i], o = OFF0[i % OFF0.length]; pet.slot = i;
+      pet.x = Math.max(18, Math.min(RB_STAGE_W - 18, p.x + o[0]));
+      pet.z = Math.max(18, Math.min(RB_DEPTH - 12, p.z + o[1]));
+      pet.dir = 1; pet.state = 'follow'; pet.target = null; pet.hop = 0; pet.moving = 0; pet.t = i * 0.9;
+    }
+    this.pet = pets[0] || null;
   },
   loadStage(n) {
     n = Math.max(1, n | 0);
@@ -45570,7 +45621,7 @@ const RehearsalBreak = {
     p.x = 70; p.z = 112; p.h = 0; p.dir = 1; p.atkT = -1; p.dashT = 0; p.invuln = 1.0; p.hurtT = 0; p.kx = 0; p.dead = false;
     const st = this.stat();
     p.maxHp = st.maxHp; if (!p.hp || p.hp > p.maxHp) p.hp = p.maxHp;
-    this.pet.x = p.x - 36; this.pet.z = p.z + 8; this.pet.state = 'follow'; this.pet.target = null; this.pet.hop = 0; this.pet.moving = 0;
+    this.resetPets(p);   /* v28.03 — 동행 펫 최대 3마리 모두 스테이지 시작 자리로 */
     const plan = rbStagePlan(n);
     for (const s of plan) this.spawnEnemy(s);
     this.domCache = {};
@@ -45943,54 +45994,79 @@ const RehearsalBreak = {
     this.drops.push(d); if (this.drops.length > 12) this.drops.shift();
     return d;
   },
+  /* v28.03 — 🐾 동행 펫 최대 3마리가 떨어진 🍃 리프를 '가장 가까운 펫부터' 나눠 줍는다.
+     · 리프 하나에 펫 한 마리(ownerPet)만 달려가므로 중복 픽업 0
+     · (리프 ↔ 한가한 펫) 거리 가까운 순으로 짝지어 3마리가 각각 분담
+     · 줍는 순간 +N 🍃 리프 팝업 · state.riff 실제 증가(addRiff) · RehSave 저장 */
   stepPet(dt) {
-    const pet = this.pet, p = this.player; if (!pet || !p) return;
-    pet.t = (pet.t || 0) + dt;
-    const pick = () => {
-      let best = null, bd = 1e9;
-      for (const d of this.drops) { if (d.taken) continue; const dist = Math.hypot(d.x - pet.x, (d.z - pet.z) * 1.2); if (dist < bd) { bd = dist; best = d; } }
-      return best;
-    };
-    if (pet.state !== 'fetch') { const tgt = pick(); if (tgt) { pet.state = 'fetch'; pet.target = tgt; } }
-    if (pet.state === 'fetch') {
-      const d = pet.target;
-      if (!d || d.taken || this.drops.indexOf(d) < 0) { pet.state = 'follow'; pet.target = null; }
-      else {
-        const dx = d.x - pet.x, dz = d.z - pet.z, dist = Math.hypot(dx, dz * 1.2) || 1;
-        if (dist < 15) {
-          d.taken = true; d.takenT = 0;
-          this.save.riff = (this.save.riff | 0) + d.val;
-          try { if (typeof addRiff === 'function') addRiff(d.val, true); else { state.riff += d.val; saveRiff(); updateRiffHud(true); } } catch (e) { }
-          this.popup(pet.x, pet.z, 56, '+' + d.val + ' 🍃 리프', '#ffe066', 1.15, 1.2);
-          this.sparks(pet.x, pet.z, 28, '#ffe066', 10);
-          try { tone(988, 0.09, 'square', 0.03, 0); tone(1319, 0.1, 'square', 0.025, 0.06); } catch (e) { }
-          RehSave.save(this.save);
-          this.paintRiffChip(); this.paintRiffChip();
-          pet.state = 'follow'; pet.target = null; pet.moving = 1; pet.hop = 0;
-        } else {
-          const spd = 300;
-          pet.x += dx / dist * spd * dt; pet.z += (dz * 1.2) / dist * spd * dt * 0.9;
-          pet.dir = dx < 0 ? -1 : 1; pet.moving = 1; pet.hop += dt * 18;
-        }
+    if (!this.pets || !this.pets.length) this.setupPet();
+    const pets = this.pets, p = this.player; if (!pets || !pets.length || !p) return;
+    for (const pet of pets) pet.t = (pet.t || 0) + dt;
+    /* ① 한가한 펫 ↔ 맡지 않은 리프를 거리 가까운 순으로 짝짓기 */
+    const pairs = [];
+    for (const d of this.drops) {
+      if (d.taken) { d.ownerPet = null; continue; }
+      if (d.ownerPet && d.ownerPet.state === 'fetch' && d.ownerPet.target === d) continue;
+      d.ownerPet = null;
+      for (const pet of pets) {
+        if (pet.state === 'fetch') continue;
+        pairs.push({ d: d, pet: pet, dist: Math.hypot(d.x - pet.x, (d.z - pet.z) * 1.2) });
       }
-    } else {
-      const side = -p.dir;
-      const tx = Math.max(20, Math.min(RB_STAGE_W - 20, p.x + side * 42));
-      const tz = Math.max(18, Math.min(RB_DEPTH - 12, p.z + 6));
-      const dx = tx - pet.x, dz = tz - pet.z, dist = Math.hypot(dx, dz) || 1;
-      if (dist > 6) {
-        const spd = 172 * (dist > 60 ? 1.6 : 1);
-        pet.x += dx / dist * Math.min(dist, spd * dt);
-        pet.z += dz / dist * Math.min(dist, spd * dt);
-        pet.dir = dx < 0 ? -1 : 1; pet.moving = 1; pet.hop += dt * 14;
-      } else { pet.moving = 0; pet.hop = 0; }
     }
+    pairs.sort((a, b) => a.dist - b.dist);
+    for (const pr of pairs) {
+      if (pr.d.ownerPet || pr.pet.state === 'fetch') continue;
+      pr.pet.state = 'fetch'; pr.pet.target = pr.d; pr.d.ownerPet = pr.pet;
+    }
+    /* ② 펫별 이동 — fetch: 리프로 총총 / follow: 제자리(슬롯)로 */
+    const FOFF = [[-60, 6], [66, 8], [-106, -8]];   /* 삼각 대형 — 셋째는 옆으로 더 멀리(캐릭터·기타에 가리지 않게) */
+    for (let i = 0; i < pets.length; i++) {
+      const pet = pets[i];
+      if (pet.state === 'fetch') {
+        const d = pet.target;
+        if (!d || d.taken || this.drops.indexOf(d) < 0) { pet.state = 'follow'; pet.target = null; if (d && d.ownerPet === pet) d.ownerPet = null; }
+        else {
+          const dx = d.x - pet.x, dz = d.z - pet.z, dist = Math.hypot(dx, dz * 1.2) || 1;
+          if (dist < 15) {
+            if (d.taken) { pet.state = 'follow'; pet.target = null; }
+            else {
+              d.taken = true; d.takenT = 0; d.ownerPet = null;
+              this.save.riff = (this.save.riff | 0) + d.val;
+              try { if (typeof addRiff === 'function') addRiff(d.val, true); else { state.riff += d.val; saveRiff(); updateRiffHud(true); } } catch (e) { }
+              this.popup(pet.x, pet.z, 56, '+' + d.val + ' 🍃 리프', '#ffe066', 1.15, 1.2);
+              this.sparks(pet.x, pet.z, 28, '#ffe066', 10);
+              try { tone(988, 0.09, 'square', 0.03, 0); tone(1319, 0.1, 'square', 0.025, 0.06); } catch (e) { }
+              RehSave.save(this.save);
+              this.paintRiffChip();
+              pet.state = 'follow'; pet.target = null; pet.moving = 1; pet.hop = 0;
+            }
+          } else {
+            const spd = 300;
+            pet.x += dx / dist * spd * dt; pet.z += (dz * 1.2) / dist * spd * dt * 0.9;
+            pet.dir = dx < 0 ? -1 : 1; pet.moving = 1; pet.hop += dt * 18;
+          }
+        }
+      } else {
+        const off = FOFF[i % FOFF.length];
+        const ox = (i % 2 === 0 ? -p.dir : p.dir) * Math.abs(off[0]);
+        const tx = Math.max(20, Math.min(RB_STAGE_W - 20, p.x + ox));
+        const tz = Math.max(18, Math.min(RB_DEPTH - 12, p.z + off[1]));
+        const dx = tx - pet.x, dz = tz - pet.z, dist = Math.hypot(dx, dz) || 1;
+        if (dist > 6) {
+          const spd = 176 * (dist > 60 ? 1.6 : 1);
+          pet.x += dx / dist * Math.min(dist, spd * dt);
+          pet.z += dz / dist * Math.min(dist, spd * dt);
+          pet.dir = dx < 0 ? -1 : 1; pet.moving = 1; pet.hop += dt * 14;
+        } else { pet.moving = 0; pet.hop = 0; pet.dir = p.dir || 1; }
+      }
+      pet.x = Math.max(16, Math.min(RB_STAGE_W - 16, pet.x));
+      pet.z = Math.max(12, Math.min(RB_DEPTH - 8, pet.z));
+    }
+    if (this.pet !== pets[0]) this.pet = pets[0];
     if (this.drops.length) {
       for (const d of this.drops) if (d.taken) d.takenT += dt;
       this.drops = this.drops.filter(d => !d.taken || d.takenT < 0.35);
     }
-    pet.x = Math.max(16, Math.min(RB_STAGE_W - 16, pet.x));
-    pet.z = Math.max(12, Math.min(RB_DEPTH - 8, pet.z));
   },
   hurtPlayer(dmg, fromX) {
     const p = this.player; if (!p || p.dead || this.phase !== 'play') return;
@@ -46049,6 +46125,21 @@ const RehearsalBreak = {
     try { sfxBlip(); } catch (e) { }
   },
   closeGrow() { this.growOpen = false; if (this.dom.grow) this.dom.grow.classList.remove('show'); },
+  /* v28.03 — 🐾 성장 패널 '동행 중인 펫' — 실제 장착 중인 펫 이름(최대 3마리) 그대로 */
+  petPanelHtml() {
+    if (!this.pets || !this.pets.length) this.setupPet();
+    const pets = this.pets || [];
+    const esc = (typeof escapeHtml === 'function') ? escapeHtml : (x => String(x));
+    const names = pets.map(p => '<b>' + esc(p.name) + '</b>').join(' · ');
+    const own = !!(pets[0] && pets[0].own);
+    const riff = (this.save ? (this.save.riff | 0) : 0);
+    const head = own
+      ? '🐾 동행 중인 펫 <em class="rb-petn">' + pets.length + '/' + RB_PET_MAX + '마리</em> — 함께 리프 줍는 중: ' + names
+      : '🐾 기본 도우미 펫 <em class="rb-petn">1마리</em> — 함께 리프 줍는 중: ' + names + ' <small class="rb-gpet-note">(장착한 펫이 없어 기본 치즈 냥이가 대신 도와줘요)</small>';
+    const sub = (own && pets.length > 1 ? '떨어진 🍃 리프마다 가장 가까운 펫이 총총 뛰어가 나눠 주워요!' : '떨어진 🍃 리프를 총총 뛰어가 주워 와요!') +
+      ' 지금까지 주운 리프 <b>' + riff + '개</b>';
+    return '<div class="rb-grow-pet" id="rbGrowPet"><div class="rb-gpet-h">' + head + '</div><span>' + sub + '</span></div>';
+  },
   renderGrow() {
     const host = this.dom.grow; if (!host) return;
     const s = this.save || (this.save = RehSave.load()), g = this.stat();
@@ -46083,9 +46174,7 @@ const RehearsalBreak = {
           '<div class="rb-stat"><i>🎯 치명타</i><b>' + (g.crit * 100).toFixed(1) + '%</b></div>' +
         '</div>' +
         '<div class="rb-skillrows">' + rows + '</div>' +
-        '<div class="rb-grow-pet">' +
-          (this.pet && this.pet.own ? '🐾 동행 펫 — <b>' + this.pet.name + '</b>' : '🐾 기본 동행 펫 — <b>' + this.pet.name + '</b> (장착한 펫이 없으면 기본 냥이/댕댕이가 함께해요)') +
-          '<span>몬스터가 떨어뜨린 🍃 리프를 총총 뛰어가 주워 와요! 지금까지 주운 리프 <b>' + (s.riff | 0) + '개</b></span></div>' +
+        this.petPanelHtml() +
         '<div class="rb-grow-link">💪 여기서 키운 레벨·스탯·스킬 레벨은 <b>⚔️ 락의 심연</b> 실전 데미지·HP에도 그대로 적용돼요!</div>' +
         (sp <= 0 ? '<div class="rb-sel-link">💡 레벨업하면 <b>SP +1</b> — 몬스터를 잡고 스테이지를 클리어해 레벨업하세요!</div>' : '') +
       '</div>';
@@ -46278,17 +46367,70 @@ const RehearsalBreak = {
       c.beginPath(); c.arc(x + 14 * sc, y - 48 * sc + bob, 2.2 * sc, 0, 6.283); c.fill(); c.restore();
     }
   },
-  drawPet(c, sc, SX, SY) {
-    const pet = this.pet; if (!pet) return;
+  /* v28.03 — 🐾 동행 펫 한 마리 그리기 (도트 8종 + VIP 실사 6종)
+     · 도트: PET_PIX/PET_COLS 픽셀 그대로(음표 요정·PRS 기타는 둥실둥실 + 반짝이)
+     · VIP 실사: VIP_PET_META/VIP_IMG 사진을 naturalWidth/naturalHeight 원본 비율 그대로
+       (기타는 높이 m.dot칸 · 이펙터는 폭 m.dot칸 — 절대 찌그러지지 않음) + 둥실둥실/통통 + 반짝이 */
+  /* v28.03 — VIP 실사 펫 원본 비율 박스 (drawPet · 검수 공용): naturalWidth/naturalHeight 그대로 */
+  petBox(pet, sc) {
+    if (!pet) return null;
+    const m = (typeof VIP_PET_META !== 'undefined') ? VIP_PET_META[pet.key] : null; if (!m) return null;
+    const im = (typeof vipPetImage === 'function') ? vipPetImage(pet.key) : null;
+    if (!im || !im.complete || !im.naturalWidth || !im.naturalHeight) return null;
+    const gu = RB_VIP_UNIT * sc, ar = im.naturalWidth / im.naturalHeight;
+    let W, H;
+    if (m.kind === 'guitar') { H = m.dot * gu; W = H * ar; } else { W = m.dot * gu; H = W / ar; }
+    return { w: W, h: H, ar: ar, nw: im.naturalWidth, nh: im.naturalHeight, kind: m.kind, metaAr: m.w / m.h, dot: m.dot };
+  },
+  drawPet(c, sc, SX, SY, pet) {
+    pet = pet || this.pet; if (!pet) return;
+    const isVip = (typeof VIP_PET_META !== 'undefined' && !!VIP_PET_META[pet.key]);
+    const x = SX(pet.x), y0 = SY(pet.z, 0);
+    const hop = pet.moving ? Math.abs(Math.sin(pet.hop || 0)) * 4.5 * sc : 0;
+    if (isVip) {
+      const m = VIP_PET_META[pet.key];
+      const im = (typeof vipPetImage === 'function') ? vipPetImage(pet.key) : null;
+      const gu = RB_VIP_UNIT * sc;
+      /* 발밑 그림자 — 사진 폭에 맞춰 */
+      const sw = m.kind === 'guitar' ? Math.min(30, m.dot * 0.62 * sc) : Math.max(18, m.dot * sc * 1.05);
+      c.save(); c.globalAlpha = 0.28; c.fillStyle = '#000';
+      c.beginPath(); c.ellipse(x, y0 + 2 * sc, sw, 5.2 * sc, 0, 0, Math.PI * 2); c.fill(); c.restore();
+      if (!im || !im.complete || !im.naturalWidth || !im.naturalHeight) return;
+      /* 원본 비율 그대로 — 기타는 높이(m.dot칸), 이펙터는 폭(m.dot칸) 기준 (마을 vipPetDraw 와 같은 규칙) */
+      const box = this.petBox(pet, sc); if (!box) return;
+      const W = box.w, H = box.h;
+      /* 둥실둥실 — 기타는 살짝 느리게, 이펙터는 살짝 다르게 + 달릴 때 통통 */
+      const ph = (m.kind === 'fx' ? 1.3 : 0) + (pet.slot || 0) * 0.7;
+      const hover = (0.55 + 0.55 * Math.sin((pet.t || 0) * 2.2 + ph)) * gu * (m.kind === 'fx' ? 0.8 : 1);
+      const bob = hop + hover;
+      c.save();
+      c.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'high';
+      try { c.drawImage(im, x - W / 2, y0 + 2 * sc - H - bob, W, H); } catch (e) { }
+      c.restore();
+      /* 반짝이 2개 (vipPetDraw 와 같은 자리) */
+      const k2 = 0.5 + 0.5 * Math.sin((this.t || 0) * 4 + (pet.slot || 0) + 0.6);
+      c.save(); c.globalAlpha = 0.35 + 0.55 * k2;
+      c.fillStyle = '#fffbe0'; c.fillRect(x + W / 2 + 0.6 * sc, y0 + 2 * sc - H * 0.82 - bob, Math.max(1.4, 1.3 * sc), Math.max(1.4, 1.3 * sc));
+      c.fillStyle = '#d9f6ff'; c.fillRect(x - W / 2 - 1.4 * sc, y0 + 2 * sc - H * 0.45 - bob, Math.max(1.2, 1.05 * sc), Math.max(1.2, 1.05 * sc));
+      c.restore();
+      if (pet.state === 'fetch') {
+        c.save(); c.font = '900 ' + Math.max(9, Math.round(12 * sc)) + 'px sans-serif'; c.textAlign = 'center';
+        const ty = y0 - H - 10 * sc - Math.abs(Math.sin(this.t * 9)) * 4 * sc;
+        c.lineWidth = 3; c.strokeStyle = 'rgba(30,10,40,.85)'; c.strokeText('!', x, ty);
+        c.fillStyle = '#ffe066'; c.fillText('!', x, ty); c.restore();
+      }
+      return;
+    }
+    /* ---- 도트 펫 8종 (v28.02 그대로 + 음표 요정·PRS 기타 둥실둥실) ---- */
     const rows = (typeof PET_PIX !== 'undefined') ? PET_PIX[pet.key] : null;
     const cols = (typeof PET_COLS !== 'undefined') ? PET_COLS[pet.key] : null;
     if (!rows || !cols || !rows.length) return;
-    const x = SX(pet.x), y0 = SY(pet.z, 0);
+    const n = rows[0].length, H = 42 * sc, u = H / rows.length;
+    const floating = (typeof PETFLOAT !== 'undefined' && !!PETFLOAT[pet.key]);
+    const hover = floating ? (0.55 + 0.55 * Math.sin((pet.t || 0) * 2.2 + (pet.slot || 0) * 0.8)) * u : 0;
     c.save(); c.globalAlpha = 0.3; c.fillStyle = '#000';
     c.beginPath(); c.ellipse(x, y0 + 2 * sc, 20 * sc, 5.5 * sc, 0, 0, Math.PI * 2); c.fill(); c.restore();
-    const n = rows[0].length, H = 42 * sc, u = H / rows.length;
-    const hop = pet.moving ? Math.abs(Math.sin(pet.hop || 0)) * 4.5 * sc : 0;
-    c.save(); c.translate(x, y0 + 2 * sc - hop);
+    c.save(); c.translate(x, y0 + 2 * sc - hop - hover);
     if (pet.dir < 0) c.scale(-1, 1);
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
@@ -46299,6 +46441,14 @@ const RehearsalBreak = {
       }
     }
     c.restore();
+    /* 음표 요정·PRS 기타 반짝이 (마을 petDraw 와 같은 결) */
+    if (floating) {
+      const k2 = 0.5 + 0.5 * Math.sin((this.t || 0) * 4 + (pet.slot || 0) * 0.6);
+      c.save(); c.globalAlpha = 0.35 + 0.55 * k2;
+      c.fillStyle = '#fffbe0'; c.fillRect(x + (n / 2 + 0.3) * u, y0 + 2 * sc - hop - hover - H * 0.78, Math.max(1.2, u), Math.max(1.2, u));
+      c.fillStyle = '#d9f6ff'; c.fillRect(x - (n / 2 + 0.8) * u, y0 + 2 * sc - hop - hover - H * 0.46, Math.max(1, u * 0.8), Math.max(1, u * 0.8));
+      c.restore();
+    }
     if (pet.state === 'fetch') {
       c.save(); c.font = '900 ' + Math.max(9, Math.round(12 * sc)) + 'px sans-serif'; c.textAlign = 'center';
       const ty = y0 - 52 * sc - Math.abs(Math.sin(this.t * 9)) * 4 * sc;
@@ -46352,11 +46502,11 @@ const RehearsalBreak = {
       const list = [];
       for (const e of this.enemies) if (e.x > camX - 220 && e.x < camX + RB_VW + 220) list.push({ z: e.z, e: e });
       list.push({ z: Math.max(0, p.z - 1), p: true });
-      if (this.pet) list.push({ z: this.pet.z, pet: true });
+      for (const pet of (this.pets || [])) list.push({ z: pet.z, pet: pet });   /* v28.03 — 동행 펫 최대 3마리 모두 깊이 정렬 */
       list.sort((a, b) => a.z - b.z || (a.p ? -1 : 1));
       for (const it of list) {
         if (it.p) this.drawPlayer(c, sc, SX, SY);
-        else if (it.pet) this.drawPet(c, sc, SX, SY);
+        else if (it.pet) this.drawPet(c, sc, SX, SY, it.pet);
         else this.drawEnemy(c, it.e, sc, SX, SY);
       }
       this.drawShots(c, sc, SX, SY);
