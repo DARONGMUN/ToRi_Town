@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v27.98 — 🎨 캐릭터 창 액자·HUD 얼굴 버튼을 얼굴 클로즈업(안경·머리·볼캡·비니·헤드폰)으로 + #charPill 을 오른쪽 위 [얼굴][⚙️][?][🏠] 줄로 이동 + 🧺 누운 캐릭터를 돗자리 정중앙에(A·B × 5종 코디) + 위쪽 작은 장식 돗자리·바구니 제거 -->
+<!-- ToRi_Town v27.99 — 🛏️ 누워 있는 동안 [A 일어나기] 버튼이 캐릭터·돗자리를 가리지 않도록 돗자리 아래쪽 테두리 바깥(+12 CSS px)으로 이동 (390×844 · 390×700 겹침 0px) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -197,7 +197,8 @@ canvas#ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   pointer-events:none;z-index:6;color:var(--brown);}
 #prompt.show{opacity:1;transform:translate(-50%,0);}
 /* v27.93 — 🧺 돗자리에 누운 동안 발 아래 [일어나기] 버튼은 손으로 눌러도 일어난다 */
-#prompt.can-tap{pointer-events:auto;cursor:pointer;}
+/* v27.99 — 🛏️ 돗자리 아래로 내려온 [일어나기] 버튼이 화면 아래 채팅 안내창(z-index 8) 뒤에 숨지 않도록 누운 동안만 z-index 9 */
+#prompt.can-tap{pointer-events:auto;cursor:pointer;z-index:9;}
 /* v17: [일어나기] — shows while the player sits on a bench / hall seat */
 #sitCard{position:absolute;left:50%;bottom:210px;transform:translate(-50%,10px);opacity:0;pointer-events:none;
   transition:opacity .14s,transform .14s;display:flex;align-items:center;gap:8px;background:rgba(43,35,29,.9);
@@ -20749,7 +20750,8 @@ function shoreFishingHere() {
    안내 버튼·일어나기 카드는 화면 가운데 고정 높이(캐릭터 머리 높이)에 떠 있었다.
    이제 매 프레임 캐릭터의 발 위치(w2s)에 붙여, 발끝 바로 아래에 놓는다. */
 const FOOT_CARD_SIZE = new WeakMap();
-function placeFootCard(el, gap) {
+/* v27.99 — anchorY 를 주면 카드 윗변을 발(w2s(player.x, player.y)) 대신 그 화면 y 아래에 붙인다 (누운 [일어나기]) */
+function placeFootCard(el, gap, anchorY) {
   if (!el) return;
   const pt = w2s(player.x, player.y);
   const vw = cam.vw || window.innerWidth || 390;
@@ -20763,7 +20765,7 @@ function placeFootCard(el, gap) {
   }
   const w = sz.w, hh = sz.h;
   let x = pt.x;
-  let y = pt.y + (gap == null ? 10 : gap);
+  let y = (anchorY == null ? pt.y : anchorY) + (gap == null ? 10 : gap);
   if (y + hh > vh - 8) y = Math.max(6, vh - 8 - hh);
   x = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, x));
   el.style.left = Math.round(x) + 'px';
@@ -20771,10 +20773,28 @@ function placeFootCard(el, gap) {
   el.style.bottom = 'auto';
   el.style.transform = 'translate(-50%,0)';
 }
+/* v27.99 — 🛏️ 다롱 님 "이거 일어나기가 캐릭터 가려": 누워 있는 동안 [A 일어나기] 버튼 앵커.
+   돗자리 아래쪽 테두리 선(월드 → 화면 CSS y)을 넘고, 아주 긴 화면에서 누운 그림이 돗자리 밖으로
+   내려오면 그림 아래끝(y + meta.h * u / 2)도 함께 넘는다 (여유 +12 CSS px 는 placeFootCard 의 gap). */
+function lyingPromptAnchorY() {
+  const pt = w2s(player.x, player.y);
+  let y = pt.y;
+  try {
+    const m = (player.lieMat && typeof PICNIC !== 'undefined') ? PICNIC.mats.find(q => q.id === player.lieMat) : null;
+    if (m) y = Math.max(y, w2s(m.x + m.w / 2, m.y + m.h).y);
+    const meta = LYING_SPR[lyingKeyOf(charLook().coordi, player.liePose || 'A')];
+    if (meta) { const u = spr5Unit(); y = Math.max(y, w2s(player.x, player.y + meta.h * u / 2).y); }
+  } catch (e) { }
+  return y;
+}
 function placeFootUi() {
   if (!state.entered) return;
   const p = document.getElementById('prompt');
-  if (p && p.classList.contains('show')) placeFootCard(p, 12);
+  if (p && p.classList.contains('show')) {
+    /* v27.99 — 🛏️ 누워 있는 동안 [A 일어나기] 는 돗자리 아래 테두리 바깥 +12 CSS px (캐릭터·돗자리와 겹침 0px) */
+    if (player.lying && typeof PICNIC !== 'undefined') placeFootCard(p, 12, lyingPromptAnchorY());
+    else placeFootCard(p, 12);
+  }
   const s = document.getElementById('sitCard');
   if (s && s.classList.contains('show')) placeFootCard(s, 34);
   const e = document.getElementById('enterCard');
