@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v27.94 — 📏 눕기 크기 1:1 보정 + 🧺 빨간 체크 미니 돗자리 6장 + 📚 도감 완성 히든 칭호 5종(음유시인·피크 컬렉터·세월 낚는 강태공·불꽃의 대장장이·토리타운의 지배자) -->
+<!-- ToRi_Town v27.95 — 🐸 개구락지식 캐릭터 창 (👤 캐릭터 · 📚 도감 · 🏆 칭호 — 크림 종이·도트 테두리·캐릭터 액자·장착 슬롯 5칸·4열 점선 인벤토리) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2994,6 +2994,134 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 /* 잡화점 탈것 카드 안내 */
 .sd-ride-note{font-size:9.5px;font-weight:800;color:#8a6a34;}
 
+/* ============================================================
+   v27.95 — 🐸 개구락지식 캐릭터 창 (크림 종이 · 도트 테두리 · 탭 3개)
+   · 👤 캐릭터 / 📚 도감 / 🏆 칭호 · 왼쪽 캐릭터 액자 · 오른쪽 프로필 요약
+   · 장착 슬롯 5칸 + 카테고리(코디·탈것/트레일·펫·기타/이펙터·물고기) 4열 점선 칸
+   ============================================================ */
+#charPill{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  box-shadow:var(--shadow);border:2.5px solid var(--brown);color:var(--brown);font-family:inherit;
+  background:linear-gradient(180deg,#fff6e0,#f1d9ac);}
+#charPill:hover{background:linear-gradient(180deg,#fffbf2,#f7e3bf);}
+#charPill:active{transform:translateY(1px);}
+#charPill .ic{width:22px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:0;}
+#charPill .ic canvas{image-rendering:pixelated;display:block;border-radius:50%;}
+.cw-card{width:min(520px,100%);}
+.cw-tabs{display:flex;align-items:flex-end;gap:4px;padding:7px 8px 0;background:var(--cream2);border-bottom:3px solid var(--brown);
+  border-radius:13px 13px 0 0;flex:0 0 auto;position:relative;z-index:3;}
+.cw-tab{flex:0 0 auto;background:#efe2c2;border:2.5px solid var(--brown);border-bottom:none;border-radius:11px 11px 0 0;
+  color:var(--brown2);font:inherit;font-size:11.5px;font-weight:900;padding:7px 9px 8px;cursor:pointer;margin-bottom:-3px;
+  white-space:nowrap;touch-action:manipulation;letter-spacing:-.3px;}
+.cw-tab.sel{background:#fbf6e8;color:var(--brown);padding-top:9px;padding-bottom:10px;}
+.cw-tab:active{transform:translateY(1px);}
+.cw-close{margin:0 0 6px auto;flex:0 0 auto;}
+.cw-body{padding:10px 10px 16px;background:linear-gradient(180deg,#fbf6e8,#f4ecd6);}
+.cw-pane{display:flex;flex-direction:column;gap:8px;}
+.cw-paper{background:#fdf9ee;border:2.5px solid #6b5a3a;border-radius:12px;
+  box-shadow:inset 0 0 0 2px #fffdf6,inset 0 0 0 3.5px #d9c9a3,0 2px 0 rgba(59,51,40,.18);padding:10px;}
+.cw-profile{display:flex;gap:10px;align-items:stretch;}
+.cw-frame{position:relative;flex:0 0 auto;width:112px;padding:6px;background:#fdf9ee;border:3px dotted #a98454;border-radius:10px;}
+.cw-frame-in{display:block;background:linear-gradient(180deg,#fffdf5,#f6ecd4);border:2px solid #cdbb92;border-radius:7px;overflow:hidden;}
+#cwChar{display:block;width:100%;height:auto;aspect-ratio:240/280;}
+.cw-pick{position:absolute;right:-7px;bottom:-7px;width:26px;height:26px;filter:drop-shadow(0 1px 0 rgba(59,51,40,.35));pointer-events:none;}
+.cw-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:center;}
+.cw-nick{font-size:19px;font-weight:900;line-height:1.1;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cw-nc-txt{display:inline-block;background-size:100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+.cw-title-row{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-height:20px;}
+.cw-stats{display:flex;flex-direction:column;gap:2px;font-size:10.5px;font-weight:800;color:var(--brown2);}
+.cw-stat{display:flex;align-items:baseline;gap:4px;line-height:1.3;white-space:nowrap;}
+.cw-stat b{color:var(--brown);font-weight:900;font-variant-numeric:tabular-nums;}
+.cw-sec-h{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:var(--brown);letter-spacing:.1px;}
+.cw-sec-h small{font-size:9px;color:var(--brown3);font-weight:800;margin-left:auto;white-space:nowrap;}
+.cw-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+.cw-slot-wrap{position:relative;}
+.cw-slot{width:100%;position:relative;background:#fdfaf0;border:2px dashed #b7a27a;border-radius:10px;padding:5px 2px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:74px;font:inherit;color:var(--brown);
+  touch-action:manipulation;}
+.cw-slot.full{background:#fffdf6;border-style:solid;border-color:#8a7448;box-shadow:0 1.5px 0 rgba(59,51,40,.18);}
+.cw-slot:active{transform:translateY(1px);}
+.cw-slot-num{position:absolute;left:4px;top:3px;font-size:8px;font-weight:900;color:#8a7a5c;background:#efe5c9;border-radius:4px;padding:0 3px;line-height:1.4;}
+.cw-slot-art{position:relative;height:36px;width:100%;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;}
+.cw-slot-art canvas{max-height:36px;max-width:100%;width:auto;height:auto;image-rendering:pixelated;display:block;}
+.cw-slot-art .swatch{width:24px;height:24px;border-radius:8px;border:2px solid #6b5a3a;box-shadow:inset 0 0 0 1.5px #fff8e6;display:block;}
+.cw-slot-art .mini-chip{display:flex;max-width:100%;overflow:hidden;}
+.cw-slot-art .mini-chip .ti-chip{font-size:7.5px;padding:2px 4px;box-shadow:none;max-width:100%;}
+.cw-slot-art .cw-more{position:absolute;right:1px;bottom:-1px;font-size:8px;font-weight:900;color:#fff8e6;background:var(--olive);border-radius:999px;padding:0 3px;line-height:1.4;}
+.cw-slot-lab{font-size:8.5px;font-weight:900;color:var(--brown3);letter-spacing:-.2px;white-space:nowrap;}
+.cw-slot-name{font-size:8px;font-weight:800;color:var(--brown2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;}
+.cw-slot-x{position:absolute;right:-4px;top:-5px;width:20px;height:20px;border-radius:50%;border:1.5px solid #7d2c14;
+  background:#c94a29;color:#fff6e6;font:900 9px/1 inherit;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  box-shadow:0 1px 0 rgba(80,32,14,.4);touch-action:manipulation;z-index:2;}
+.cw-slot-x:active{transform:translateY(1px);box-shadow:none;}
+.cw-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+.cw-cat{background:#fdfaf0;border:2px solid var(--brown3);border-radius:999px;color:var(--brown2);font:inherit;font-size:10px;
+  font-weight:900;padding:6px 4px;cursor:pointer;white-space:nowrap;letter-spacing:-.3px;touch-action:manipulation;}
+.cw-cat.sel{background:var(--yellow);border-color:var(--brown);color:var(--brown);box-shadow:0 2px 0 rgba(59,51,40,.2);}
+.cw-inv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.cw-cell{position:relative;background:#fdfaf0;border:2px dashed #b7a27a;border-radius:10px;min-height:80px;padding:5px 2px 4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font:inherit;color:var(--brown);
+  cursor:pointer;touch-action:manipulation;overflow:hidden;}
+.cw-cell.static{cursor:default;}
+.cw-cell.on{border-style:solid;border-color:var(--olive);background:#fffdf2;box-shadow:0 0 0 2px rgba(92,107,63,.2);}
+.cw-cell.empty{cursor:default;opacity:.75;}
+.cw-cell-art{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;font-size:24px;line-height:1;}
+.cw-cell-art canvas{max-height:54px;max-width:100%;width:auto;height:auto;image-rendering:pixelated;display:block;}
+.cw-cell-art img{max-height:46px;max-width:100%;width:auto;height:auto;object-fit:contain;display:block;}
+.cw-cell-n{font-size:8.5px;font-weight:900;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px;}
+.cw-cell-sub{font-size:8px;font-weight:900;color:var(--coral);line-height:1;}
+.cw-cell-b{position:absolute;right:3px;top:3px;font-size:7.5px;font-weight:900;background:var(--olive);color:#fff8e6;border-radius:999px;padding:1px 5px;line-height:1.35;white-space:nowrap;}
+.cw-msg{min-height:15px;font-size:10px;font-weight:800;color:var(--olive-d);text-align:center;line-height:1.4;}
+.cw-empty-note{font-size:10px;font-weight:800;color:var(--brown3);text-align:center;padding:10px 8px;border:2px dashed #cbbd9c;border-radius:10px;background:#faf4e4;line-height:1.5;}
+/* 📚 도감 탭 */
+.cw-dex-top{display:flex;flex-direction:column;gap:6px;}
+.cw-dex-sum{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:900;color:var(--brown);}
+.cw-dex-sum b{color:var(--coral);font-size:14px;}
+.cw-dex-tot{margin-left:auto;font-size:10px;font-weight:800;color:var(--brown2);}
+.cw-dex-bar{height:9px;border-radius:5px;background:#e7dcc0;border:1.5px solid #b7a27a;overflow:hidden;}
+.cw-dex-bar i{display:block;height:100%;background:linear-gradient(90deg,#f3d57a,#c9a24a);}
+.cw-dex-bar.done i{background:linear-gradient(90deg,#9fd06f,#5c9b3f);}
+.cw-dex-list{display:flex;flex-direction:column;gap:6px;}
+.cw-dex-card{display:flex;align-items:center;gap:9px;width:100%;background:#fdfaf0;border:2px solid #d9cdae;border-radius:12px;padding:8px 10px;
+  font:inherit;color:var(--brown);cursor:pointer;text-align:left;box-shadow:0 1.5px 0 rgba(59,51,40,.15);touch-action:manipulation;}
+.cw-dex-card:active{transform:translateY(1px);box-shadow:none;}
+.cw-dex-card.done{border-color:var(--olive);background:#fbfdf2;}
+.cw-dex-card .em{font-size:22px;width:28px;text-align:center;flex:0 0 auto;}
+.cw-dex-card .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+.cw-dex-card .nm{font-size:11.5px;font-weight:900;display:flex;align-items:baseline;gap:5px;}
+.cw-dex-card .nm b{margin-left:auto;font-size:11px;color:var(--coral);font-variant-numeric:tabular-nums;}
+.cw-dex-card .bar{height:6px;border-radius:4px;background:#e7dcc0;overflow:hidden;display:block;}
+.cw-dex-card .bar i{display:block;height:100%;background:linear-gradient(90deg,#f3d57a,#c9a24a);}
+.cw-dex-card .bar.done i{background:linear-gradient(90deg,#9fd06f,#5c9b3f);}
+.cw-dex-card .go{font-size:15px;font-weight:900;color:var(--brown3);flex:0 0 auto;}
+.cw-dex-note{font-size:9.5px;font-weight:800;color:var(--brown3);text-align:center;padding:0 4px;}
+/* 🏆 칭호 탭 */
+.cw-ti-top{display:flex;flex-direction:column;gap:6px;}
+.cw-ti-cur{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:22px;}
+.cw-ti-cur .ti-chip{font-size:12px;padding:4px 10px;}
+.cw-ti-clear{background:#fdfaf0;border:2px solid var(--brown3);border-radius:999px;color:var(--brown2);font:inherit;font-size:9.5px;font-weight:900;padding:3px 9px;cursor:pointer;touch-action:manipulation;}
+.cw-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.cw-tchip{position:relative;display:inline-flex;align-items:center;gap:3px;background:#fdfaf0;border:2px solid #d9cdae;border-radius:999px;
+  padding:2px 4px 2px 2px;font:inherit;cursor:pointer;color:var(--brown);max-width:100%;touch-action:manipulation;}
+.cw-tchip .ti-chip{box-shadow:none;}
+.cw-tchip.on{border-color:var(--olive);background:#fffdf2;box-shadow:0 0 0 2px rgba(92,107,63,.22);}
+.cw-tchip.lock{cursor:default;background:#f3edde;border:2px dashed #c2b28f;flex-direction:column;align-items:flex-start;gap:3px;
+  padding:4px 6px;border-radius:10px;max-width:100%;}
+.cw-tchip .cw-on{font-size:8px;font-weight:900;color:var(--olive-d);padding-right:4px;white-space:nowrap;}
+.cw-prog{display:flex;align-items:center;gap:4px;width:100%;}
+.cw-prog i{flex:1;height:5px;border-radius:3px;background:#e4dac2;overflow:hidden;display:block;min-width:44px;}
+.cw-prog i b{display:block;height:100%;background:linear-gradient(90deg,#f3d57a,#e6a93e);}
+.cw-prog span{font-size:8px;font-weight:900;color:var(--brown3);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.cw-shop-link{background:#fdfaf0;border:2px solid var(--brown3);border-radius:999px;color:var(--brown2);font:inherit;font-size:10.5px;
+  font-weight:900;padding:9px 10px;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 0 rgba(59,51,40,.15);}
+.cw-shop-link:active{transform:translateY(2px);box-shadow:none;}
+@media (max-width:520px){
+  #charPill{width:36px;height:36px;}
+  #charPill .ic{width:22px;height:22px;}
+  .cw-frame{width:104px;}
+  .cw-nick{font-size:17.5px;}
+  .cw-stats{font-size:10px;}
+}
+
 </style>
 </head>
 <body>
@@ -3018,6 +3146,8 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
         <button id="pickPill" title="오늘 숨은 피크 · 피크 도감" aria-label="피크 도감"><span class="ic" id="pickIc"></span></button>
         <!-- v27.68 — 🐟 낚시 도감: 연못 옆 표지판 대신 리프 아래 아이콘 줄 세 번째 (#14928) -->
         <button id="fishPill" title="낚시 도감" aria-label="낚시 도감"><span class="ic" id="fishIc"></span></button>
+        <!-- v27.95 — 🐸 캐릭터 창 (리프 아래 아이콘 줄 네 번째 · 상시 배너 없음) -->
+        <button id="charPill" title="캐릭터 창 (👤 캐릭터 · 📚 도감 · 🏆 칭호)" aria-label="캐릭터 창"><span class="ic" id="charIc"></span></button>
       </div>
 
       <div id="onlinePanel">
@@ -3258,6 +3388,50 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
         <div class="wm-hint">지도 그림이나 아래 카드를 누르면 이동해요. · <b>민트·하늘 점</b>은 지금 접속 중인 다른 플레이어예요.</div>
         <div class="wm-grid" id="wmGrid"></div>
         <div style="margin-top:10px;text-align:right"><button class="cs-board-btn" id="wmClose2">광장으로 돌아가기</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v27.95 — 🐸 개구락지식 캐릭터 창 (👤 캐릭터 · 📚 도감 · 🏆 칭호) -->
+  <div class="modal" id="charModal">
+    <div class="modal-card cw-card">
+      <div class="cw-tabs" id="cwTabs">
+        <button class="cw-tab sel" id="cwTabChar" type="button">👤 캐릭터</button>
+        <button class="cw-tab" id="cwTabDex" type="button">📚 도감</button>
+        <button class="cw-tab" id="cwTabTitle" type="button">🏆 칭호</button>
+        <button class="xbtn cw-close" id="cwClose" type="button">닫기 ✕</button>
+      </div>
+      <div class="modal-body cw-body" id="cwBody">
+        <div class="cw-pane" id="cwPaneChar">
+          <div class="cw-paper cw-profile">
+            <div class="cw-frame">
+              <div class="cw-frame-in"><canvas id="cwChar" width="240" height="280"></canvas></div>
+              <svg class="cw-pick" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5c5.4 0 9.8 2.7 11.6 6.6 1.8 3.9.6 8.4-3.2 11.6-3.1 2.6-6.3 5-8.4 6.9-2.1-1.9-5.3-4.3-8.4-6.9C3.8 17.5 2.6 13 4.4 9.1 6.2 5.2 10.6 2.5 16 2.5z" fill="#d64a32" stroke="#7d2c14" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.5 8.2c1.6-1.4 3.6-2.1 5.5-2.1" fill="none" stroke="#ffb7a6" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="cw-info">
+              <div class="cw-nick" id="cwNick">닉네임</div>
+              <div class="cw-title-row" id="cwTitleChip"></div>
+              <div class="cw-stats">
+                <div class="cw-stat">🎸 <b id="cwRiff">0</b> 리프</div>
+                <div class="cw-stat">📚 도감 <b id="cwDexN">0/4</b> · 총합 <b id="cwDexTot">0/67</b></div>
+                <div class="cw-stat">🎮 총 게임·활동 <b id="cwPlays">0</b>회</div>
+              </div>
+            </div>
+          </div>
+          <div class="cw-sec-h">🎒 장착 슬롯 <small>탭해서 바꾸기 · ✕ 해제</small></div>
+          <div class="cw-slots" id="cwSlots"></div>
+          <div class="cw-cats" id="cwCats">
+            <button class="cw-cat sel" data-cat="coordi" type="button">🧥 코디</button>
+            <button class="cw-cat" data-cat="trail" type="button">🛹 탈것/트레일</button>
+            <button class="cw-cat" data-cat="pet" type="button">🐾 펫</button>
+            <button class="cw-cat" data-cat="gear" type="button">🎸 기타/이펙터</button>
+            <button class="cw-cat" data-cat="fish" type="button">🐟 물고기</button>
+          </div>
+          <div class="cw-inv" id="cwInv"></div>
+          <div class="cw-msg" id="cwMsg"></div>
+        </div>
+        <div class="cw-pane pane-off" id="cwPaneDex"></div>
+        <div class="cw-pane pane-off" id="cwPaneTitle"></div>
       </div>
     </div>
   </div>
@@ -36365,6 +36539,21 @@ function wireUi() {
   bindTap($('fishClose'), closeModal);
   if ($('fishModal') && typeof overlayCloses === 'function') overlayCloses('fishModal');
   bindTap($('sheetPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openSheetBook(); });
+  /* v27.95 — 🐸 개구락지식 캐릭터 창: HUD 버튼 · 탭 · 카테고리 · 바깥 탭 닫기 */
+  bindTap($('charPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); try { CharWin.open('char'); } catch (e) { } });
+  bindTap($('cwClose'), closeModal);
+  bindTap($('cwTabChar'), () => CharWin.setTab('char'));
+  bindTap($('cwTabDex'), () => CharWin.setTab('dex'));
+  bindTap($('cwTabTitle'), () => CharWin.setTab('title'));
+  (function () {
+    const cats = $('cwCats');
+    if (cats) cats.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('.cw-cat') : null;
+      if (!b || !cats.contains(b)) return;
+      try { CharWin.setCat(b.dataset.cat); } catch (e) { }
+    });
+  })();
+  if ($('charModal') && typeof overlayCloses === 'function') overlayCloses('charModal');
   bindTap($('cinemaBtn'), () => { if (state.scene === 'cinema') openCinema(); });
   bindTap($('concertBtn'), () => {
     if (state.scene !== 'concert') return;
@@ -42104,6 +42293,645 @@ function startApp() {
 
 startApp();
 
+/* ============================================================
+   v27.95 — 🐸 개구락지식 캐릭터 창
+   ------------------------------------------------------------
+   다롱 님이 보내 주신 '개구락지마을' 캐릭터 창(크림 종이 · 도트 테두리 ·
+   상단 탭 3개 · 왼쪽 캐릭터 액자 · 오른쪽 프로필 요약 · 아래 장착 슬롯 5칸 +
+   4열 점선 인벤토리)을 토리타운 크림·브라운 감성으로 옮긴 창.
+     · 👤 캐릭터 — 현재 코디·단색/투톤 염색·표정이 그대로 나오는 실시간 액자 ·
+       닉네임(닉네임 컬러) · 장착 칭호 칩 · 보유 리프 · 도감 달성률(N/4 · 총합) ·
+       총 게임/활동 횟수 · 장착 슬롯 5칸(코디·머리색/투톤·칭호·탈것·펫) ·
+       카테고리(코디 · 탈것/트레일 · 펫 · 기타/이펙터 · 물고기) 4열 점선 칸
+     · 📚 도감 — 악보 12 · 피크 12 · 낚시 15 · 기타 수집 15 · 이펙터 13 진행도,
+       카드를 탭하면 기존 도감 모달이 바로 열린다.
+     · 🏆 칭호 — 보유/장착 앞·뒤 조합 칭호 + 히든 15종(무료 자동 해금) 진행도/장착.
+       잡화점 📛 칭호·이름과 같은 데이터(Shop · state · HIDDEN_TITLES)를 쓴다.
+     · 진입은 HUD 리프 아래 아이콘 줄 네 번째 버튼(#charPill) 하나만 · 상시 배너 없음
+   ============================================================ */
+function cwHairInfo() {
+  const raw = state.hairColor;
+  const def = hairDef(raw);
+  if (def) {
+    const tp = twoToneParts(raw);
+    return { name: tp ? '투톤' : (def.name || '그라데이션'), swatch: def.swatch, two: !!tp, raw: raw };
+  }
+  const d = HAIR_DYES.find(x => String(x.v).toLowerCase() === String(raw || '').toLowerCase());
+  return { name: d ? d.name : '기본색', swatch: raw || '#f3d57a', two: false, raw: raw };
+}
+function cwEffectorGot() {
+  try {
+    const d = LS.get(FX_KEY, null) || {};
+    const owned = d.owned || {}, hidOwned = d.hidOwned || {};
+    let n = 0;
+    for (let i = 0; i < REPAIR_MAX; i++) if ((owned[String(i)] | 0) > 0) n++;
+    for (let i = 0; i < HID_FX.length; i++) if ((hidOwned[HID_FX[i].id] | 0) > 0) n++;
+    return n;
+  } catch (e) { return 0; }
+}
+function cwDexSummary() {
+  const sheet = (typeof Sheets !== 'undefined' && Sheets.count) ? (Sheets.count() | 0) : 0;
+  const pick = (typeof DailyPicks !== 'undefined' && DailyPicks.got) ? (DailyPicks.got() | 0) : 0;
+  const fish = (typeof Fishing !== 'undefined' && Fishing.got) ? (Fishing.got() | 0) : 0;
+  const gtr = (typeof DexHidden !== 'undefined' && DexHidden.guitarGot) ? (DexHidden.guitarGot() | 0) : 0;
+  const fx = cwEffectorGot();
+  const cur = { sheet: sheet, pick: pick, fish: fish, guitar: gtr, fx: fx };
+  const max = {
+    sheet: (typeof SHEETS !== 'undefined') ? SHEETS.length : 12,
+    pick: (typeof PICK_ITEMS !== 'undefined') ? PICK_ITEMS.length : 12,
+    fish: (typeof FISH_ITEMS !== 'undefined') ? FISH_ITEMS.length : 15,
+    guitar: (typeof DexHidden !== 'undefined' && DexHidden.guitarTotal) ? DexHidden.guitarTotal() : 15,
+    fx: (typeof REPAIR_MAX !== 'undefined' ? REPAIR_MAX : 11) + (typeof HID_FX !== 'undefined' ? HID_FX.length : 2),
+  };
+  let c = 0, m = 0;
+  for (const k in cur) { c += cur[k]; m += max[k]; }
+  const books = (typeof DexHidden !== 'undefined' && DexHidden.booksDone) ? DexHidden.booksDone() : 0;
+  return { cur: cur, max: max, total: c, maxTotal: m, books: books, booksMax: 4 };
+}
+function cwPlayTotal() {
+  try {
+    const d = PlayCounts.load();
+    let n = 0;
+    for (const g of PLAY_GAMES) n += (d.counts[g.id] | 0);
+    return n;
+  } catch (e) { return 0; }
+}
+function cwTitleInfo() { return titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial); }
+function cwTitleChipHtml(info) {
+  if (!info) return '';
+  const bg = (info.bg && info.bg.length > 1) ? ('linear-gradient(180deg,' + info.bg.join(',') + ')') : ((info.bg && info.bg[0]) || '#f3ead2');
+  const ico = (info.icon && typeof TITLE_ICONS !== 'undefined' && TITLE_ICONS[info.icon]) ? TITLE_ICONS[info.icon] : null;
+  const em = (!ico && info.kind !== 'special' && info.em) ? (info.em + ' ') : '';
+  const label = (em + (info.text || '')).trim();
+  return '<span class="ti-chip" style="background:' + bg + ';color:' + (info.fg || '#5a4a2a') + ';border:1px solid ' + (info.bd || '#b3a07a') + '">' +
+    (ico ? '<img class="ti-ico" alt="" src="' + ico.src + '">' : '') + escapeHtml(label) + '</span>';
+}
+/* 기본 옷(코디 없음) 썸네일 — 현재 머리색 그대로 */
+function cwBasicThumb(px) {
+  px = px || 60;
+  const cv = document.createElement('canvas');
+  cv.width = px; cv.height = Math.round(px * 1.34);
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const s = cv.width / 50;
+  c.setTransform(s, 0, 0, s, 0, 0);
+  const W = cv.width / s, H = cv.height / s;
+  const look = charLook(); look.coordi = null;
+  try { drawChar(c, W / 2, H * 0.95, Object.assign({ dir: 'down', frame: 0, scale: 1.62, z: 0 }, look, { emo: 'smile' })); } catch (e) { }
+  return cv;
+}
+
+/* HUD 캐릭터 버튼 얼굴 아이콘 — 머리+어깨가 동그랗게 보이는 1:1 크롭 */
+function cwFaceThumb(px, emo) {
+  try {
+    const pal = PALETTES[state.pal] || PALETTES[0];
+    const set = spr5Set({ hairColor: state.hairColor, skin: state.skin || pal.skin, shirt: state.shirt, emo: emo || 'smile' });
+    const body = set.body;
+    const cv = document.createElement('canvas'); cv.width = px; cv.height = px;
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+    const sw = Math.min(body.width, body.height, 240);
+    c.drawImage(body, 0, 0, sw, sw, 0, 0, px, px);
+    return cv;
+  } catch (e) { return null; }
+}
+
+const CharWin = {
+  tab: 'char', cat: 'coordi', _raf: 0, _msg: '',
+
+  open(tab) {
+    if (!state.entered) return;
+    this.tab = (tab === 'dex' || tab === 'title') ? tab : 'char';
+    this._msg = '';
+    this.render();
+    openModal('charModal');
+    this.paintPill();
+    try { sfxBlip(); } catch (e) { }
+    this.loop();
+  },
+
+  render() {
+    const t = this.tab;
+    const sel = (id, on) => { const el = $(id); if (el) el.classList.toggle('sel', on); };
+    sel('cwTabChar', t === 'char'); sel('cwTabDex', t === 'dex'); sel('cwTabTitle', t === 'title');
+    const off = (id, hide) => { const el = $(id); if (el) el.classList.toggle('pane-off', hide); };
+    off('cwPaneChar', t !== 'char'); off('cwPaneDex', t !== 'dex'); off('cwPaneTitle', t !== 'title');
+    if (t === 'char') this.renderChar();
+    else if (t === 'dex') this.renderDex();
+    else this.renderTitle();
+  },
+
+  setTab(t) {
+    if (t !== 'char' && t !== 'dex' && t !== 'title') return;
+    this.tab = t; this._msg = '';
+    this.render();
+    const body = $('cwBody'); if (body) body.scrollTop = 0;
+    try { sfxBlip(); } catch (e) { }
+  },
+
+  setCat(c) {
+    if (['coordi', 'trail', 'pet', 'gear', 'fish'].indexOf(c) < 0) return;
+    this.cat = c; this._msg = '';
+    this.renderChar();
+    try { sfxBlip(); } catch (e) { }
+  },
+
+  setMsg(m) { this._msg = m || ''; const el = $('cwMsg'); if (el) el.textContent = this._msg; },
+  setTMsg(m) { this._msg = m || ''; const el = $('cwTitleMsg'); if (el) el.textContent = this._msg; },
+
+  loop() {
+    if (this._raf) return;
+    const step = () => {
+      this._raf = 0;
+      if (state.modal !== 'charModal') return;
+      if (this.tab === 'char') this.drawFrame();
+      this._raf = requestAnimationFrame(step);
+    };
+    this._raf = requestAnimationFrame(step);
+  },
+
+  drawFrame() {
+    const cv = $('cwChar'); if (!cv) return;
+    const c = cv.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, cv.width, cv.height);
+    const g = c.createRadialGradient(cv.width / 2, cv.height * 0.62, 6, cv.width / 2, cv.height * 0.62, cv.width * 0.74);
+    g.addColorStop(0, 'rgba(243,213,122,.32)');
+    g.addColorStop(1, 'rgba(246,240,220,0)');
+    c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
+    const s = cv.width / 62;
+    c.setTransform(s, 0, 0, s, 0, 0);
+    const W = cv.width / s, H = cv.height / s;
+    const emo = (state.emoteId && SPR5_GRIDS[state.emoteId]) ? state.emoteId : 'neutral';
+    const br = (!window.__cwFreeze && typeof idleBreath === 'function') ? idleBreath(performance.now() / 1000) : 0;
+    try {
+      drawChar(c, W / 2, H * 0.945, Object.assign({ dir: 'down', frame: 0, scale: 1.9, z: 0, breath: br }, charLook(), { emo: emo }));
+    } catch (e) { }
+  },
+
+  paintPill() {
+    const box = document.getElementById('charIc'); if (!box) return;
+    try {
+      const cv = cwFaceThumb(26, 'smile');
+      if (!cv) return;
+      cv.style.borderRadius = '50%';
+      box.innerHTML = ''; box.appendChild(cv);
+    } catch (e) { }
+  },
+
+  /* ---------- 👤 캐릭터 탭 ---------- */
+  renderChar() {
+    const nickEl = $('cwNick');
+    if (nickEl) {
+      const nm = String(state.name || '닉네임').slice(0, 10) || '닉네임';
+      const nc = NAME_COLOR_BY_ID[state.nameColor];
+      if (nc && nc.colors && nc.colors.length) nickEl.innerHTML = '<span class="cw-nc-txt" style="background-image:' + ncGradientCss(nc) + '">' + escapeHtml(nm) + '</span>';
+      else nickEl.textContent = nm;
+    }
+    const ti = cwTitleInfo();
+    const tc = $('cwTitleChip');
+    if (tc) tc.innerHTML = ti ? cwTitleChipHtml(ti) : '<span class="ti-chip lock">칭호 없음</span>';
+    const ds = cwDexSummary();
+    const setT = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    setT('cwRiff', (state.riff | 0).toLocaleString('ko-KR'));
+    setT('cwDexN', ds.books + '/' + ds.booksMax);
+    setT('cwDexTot', ds.total + '/' + ds.maxTotal);
+    setT('cwPlays', cwPlayTotal().toLocaleString('ko-KR'));
+    this.renderSlots();
+    [...document.querySelectorAll('#cwCats .cw-cat')].forEach(b => b.classList.toggle('sel', b.dataset.cat === this.cat));
+    this.renderInv();
+    const m = $('cwMsg'); if (m) m.textContent = this._msg || '';
+    this.drawFrame();
+  },
+
+  slotsData() {
+    const worn = Shop.worn();
+    const hair = cwHairInfo();
+    const ti = cwTitleInfo();
+    const ride = (typeof Ride !== 'undefined' && Ride.item) ? Ride.item() : null;
+    const pets = Shop.petItems();
+    return [
+      { key: 'coordi', num: 1, lab: '코디', name: worn ? worn.name : '기본 옷', has: !!worn,
+        art: worn ? { thumb: outfitThumb(worn.spr, 44) } : { emoji: '👕' }, canClear: !!worn },
+      { key: 'hair', num: 2, lab: '머리색', name: hair.name, has: true,
+        art: { swatch: hair.swatch }, canClear: false },
+      { key: 'title', num: 3, lab: '칭호', name: ti ? ti.text : '없음', has: !!ti,
+        art: ti ? { chip: cwTitleChipHtml(ti) } : { emoji: '🏷️' }, canClear: !!ti },
+      { key: 'ride', num: 4, lab: '탈것', name: ride ? ride.name : '없음', has: !!ride,
+        art: ride ? { thumb: rideThumb(ride.ride, 44) } : { emoji: '🛹' }, canClear: !!ride },
+      { key: 'pet', num: 5, lab: '펫', name: pets.length ? pets.map(p => p.name).join(' · ') : '없음', has: pets.length > 0,
+        art: pets.length ? { thumb: petThumb(pets[0].pet, 40), more: pets.length > 1 ? ('+' + (pets.length - 1)) : '' } : { emoji: '🐾' }, canClear: pets.length > 0 },
+    ];
+  },
+
+  renderSlots() {
+    const box = $('cwSlots'); if (!box) return;
+    box.innerHTML = '';
+    this.slotsData().forEach(sd => {
+      const wrap = document.createElement('div');
+      wrap.className = 'cw-slot-wrap';
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'cw-slot' + (sd.has ? ' full' : '');
+      d.dataset.slot = sd.key;
+      d.title = sd.lab + ' · ' + sd.name + (sd.canClear ? ' · ✕ 해제' : '');
+      d.innerHTML = '<span class="cw-slot-num">' + sd.num + '</span>' +
+        '<span class="cw-slot-art"></span>' +
+        '<span class="cw-slot-lab">' + escapeHtml(sd.lab) + '</span>' +
+        '<span class="cw-slot-name">' + escapeHtml(sd.name) + '</span>';
+      const art = d.querySelector('.cw-slot-art');
+      if (sd.art.thumb) art.appendChild(sd.art.thumb);
+      else if (sd.art.swatch) { const w = document.createElement('span'); w.className = 'swatch'; w.style.background = sd.art.swatch; art.appendChild(w); }
+      else if (sd.art.chip) { const w = document.createElement('span'); w.className = 'mini-chip'; w.innerHTML = sd.art.chip; art.appendChild(w); }
+      else art.textContent = sd.art.emoji || '·';
+      if (sd.art.more) { const m = document.createElement('span'); m.className = 'cw-more'; m.textContent = sd.art.more; art.appendChild(m); }
+      bindTap(d, () => this.tapSlot(sd.key));
+      wrap.appendChild(d);
+      if (sd.canClear) {
+        const x = document.createElement('button');
+        x.type = 'button'; x.className = 'cw-slot-x'; x.textContent = '✕'; x.title = '해제'; x.dataset.x = sd.key;
+        bindTap(x, () => this.clearSlot(sd.key));
+        wrap.appendChild(x);
+      }
+      box.appendChild(wrap);
+    });
+  },
+
+  tapSlot(key) {
+    try { sfxBlip(); } catch (e) { }
+    if (key === 'hair') { openShop(); try { shopGo('two'); } catch (e) { } return; }
+    if (key === 'title') { this.setTab('title'); return; }
+    this.setCat(key === 'coordi' ? 'coordi' : (key === 'ride' ? 'trail' : 'pet'));
+  },
+
+  clearSlot(key) {
+    if (key === 'coordi') { Shop.unequip('coordi'); this._msg = '코디를 벗었어요 · 기본 옷'; }
+    else if (key === 'title') {
+      if (state.titleSpecial) Shop.unequip('titlespecial');
+      if (state.titlePrefix) Shop.unequip('titleprefix');
+      if (state.titleSuffix) Shop.unequip('titlesuffix');
+      this._msg = '칭호를 뗐어요';
+    }
+    else if (key === 'ride') { Shop.unequip('ride'); this._msg = '탈것을 해제했어요'; }
+    else if (key === 'pet') { Shop.unequip('pet'); this._msg = '펫을 모두 보냈어요'; }
+    else return { ok: false };
+    try { sfxBlip(); } catch (e) { }
+    if (this.tab === 'title') this.setTMsg(this._msg); else if (this.tab === 'char') this.setMsg(this._msg);
+    this.render();
+    return { ok: true, msg: this._msg };
+  },
+
+  invData() {
+    const cat = this.cat;
+    const eq = Shop.equipped();
+    const out = [];
+    if (cat === 'coordi') {
+      const worn = Shop.worn();
+      out.push({ id: 'c0', name: '기본 옷', kind: 'coordi', on: !worn, thumb: cwBasicThumb(60), title: '내 옷 그대로' });
+      Object.values(SHOP_ITEMS).filter(it => it.cat === 'coordi' && !it.hide && Shop.has(it.id)).forEach(it => {
+        out.push({ id: it.id, name: it.name, kind: 'coordi', on: !!worn && worn.id === it.id, thumb: outfitThumb(it.spr, 60), title: it.name + ' · ' + it.desc });
+      });
+      return out;
+    }
+    if (cat === 'trail') {
+      Object.values(SHOP_ITEMS).filter(it => it.cat === 'ride' && !it.hide && Shop.has(it.id)).forEach(it => {
+        out.push({ id: it.id, name: it.name, kind: 'ride', on: eq.ride === it.id, thumb: rideThumb(it.ride, 60), title: it.name + ' · ' + it.desc });
+      });
+      Object.values(SHOP_ITEMS).filter(it => it.cat === 'effect' && !it.hide && (!it.vipOnly || isVipTori()) && Shop.has(it.id)).forEach(it => {
+        out.push({ id: it.id, name: it.name, kind: 'effect', on: eq.effect === it.id, thumb: trailThumb(it.fx, 56), title: it.name + ' · ' + it.desc });
+      });
+      return out;
+    }
+    if (cat === 'pet') {
+      Object.values(SHOP_ITEMS).filter(it => it.cat === 'pet' && !it.hide && (!it.vipOnly || isVipTori()) && Shop.has(it.id)).forEach(it => {
+        const no = Shop.petIds().indexOf(it.id);
+        out.push({ id: it.id, name: it.name, kind: 'pet', on: no >= 0, no: no + 1, thumb: petThumb(it.pet, 54), title: it.name + ' · ' + it.desc });
+      });
+      return out;
+    }
+    if (cat === 'gear') {
+      try {
+        const d = LS.get(REPAIR_KEY, null) || {};
+        const owned = d.owned || {}, hid = d.hidOwned || {};
+        for (let i = 0; i < REPAIR_MAX; i++) if ((owned[String(i)] | 0) > 0) out.push({ id: 'rg' + i, name: '+' + i + ' ' + REPAIR_GUITARS[i].tag, kind: 'gear', art: { which: 'g', idx: i }, title: REPAIR_GUITARS[i].name + ' +' + i });
+        HID_GUITAR.forEach(g => { if ((hid[g.id] | 0) > 0) out.push({ id: 'rgh_' + g.id, name: g.tag, kind: 'gear', art: { hid: g, which: 'g' }, title: g.name }); });
+        const f = LS.get(FX_KEY, null) || {};
+        const fo = f.owned || {}, fh = f.hidOwned || {};
+        for (let i = 0; i < REPAIR_MAX; i++) if ((fo[String(i)] | 0) > 0) out.push({ id: 'fx' + i, name: '+' + i + ' ' + EA_ITEMS[i].tag, kind: 'gear', art: { which: 'f', idx: i }, title: EA_ITEMS[i].name + ' +' + i });
+        HID_FX.forEach(g => { if ((fh[g.id] | 0) > 0) out.push({ id: 'fxh_' + g.id, name: g.tag, kind: 'gear', art: { hid: g, which: 'f' }, title: g.name }); });
+      } catch (e) { }
+      return out;
+    }
+    if (cat === 'fish') {
+      try {
+        const cts = Fishing.load().counts || {};
+        FISH_ITEMS.filter(it => (cts[it.id] | 0) > 0).forEach(it => out.push({ id: it.id, name: it.name, kind: 'fish', n: cts[it.id] | 0, art: { fish: it.id }, title: it.name + ' ×' + (cts[it.id] | 0) }));
+      } catch (e) { }
+      return out;
+    }
+    return out;
+  },
+
+  renderInv() {
+    const box = $('cwInv'); if (!box) return;
+    box.innerHTML = '';
+    const list = this.invData();
+    const clickable = this.cat === 'coordi' || this.cat === 'trail' || this.cat === 'pet';
+    if (!list.length) {
+      const note = document.createElement('div');
+      note.className = 'cw-empty-note'; note.style.gridColumn = '1/-1';
+      note.textContent = this.cat === 'fish' ? '아직 잡은 물고기가 없어요 — 연못 낚시터에서 낚아 보세요'
+        : (this.cat === 'gear' ? '아직 모은 기타·이펙터가 없어요 — 🔧 기타 리페어점에서 강화해 보세요'
+          : '아직 보유한 아이템이 없어요 — 🛍️ 잡화점에서 만나 보세요');
+      box.appendChild(note);
+    }
+    list.forEach(it => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cw-cell' + (clickable ? '' : ' static') + (it.on ? ' on' : '');
+      b.dataset.item = it.id;
+      b.innerHTML = (it.on ? '<span class="cw-cell-b">' + (it.kind === 'pet' ? ('함께 ' + it.no) : '착용 중') + '</span>' : '') +
+        '<span class="cw-cell-art"></span>' +
+        '<span class="cw-cell-n">' + escapeHtml(it.name) + '</span>' +
+        (it.kind === 'fish' ? '<span class="cw-cell-sub">×' + it.n + '</span>' : '');
+      const art = b.querySelector('.cw-cell-art');
+      if (it.thumb) art.appendChild(it.thumb);
+      else if (it.art && it.art.fish) { const cv = fishIcon(it.art.fish, 52, 40); if (cv) art.appendChild(cv); else art.textContent = '🐟'; }
+      else if (it.art) {
+        if (it.art.hid) hidInto(art, it.art.hid, { h: 44, w: 58 });
+        else if (it.art.which === 'g') raInto(art, it.art.idx, 40);
+        else eaInto(art, it.art.idx, 44);
+      }
+      if (it.title) b.title = it.title;
+      if (clickable) bindTap(b, () => this.tapItem(it.id));
+      box.appendChild(b);
+    });
+    if (list.length) {
+      const target = Math.max(8, Math.ceil(list.length / 4) * 4);
+      for (let i = list.length; i < target; i++) {
+        const d = document.createElement('div');
+        d.className = 'cw-cell empty';
+        d.innerHTML = '<span class="cw-cell-art">·</span>';
+        box.appendChild(d);
+      }
+    }
+  },
+
+  tapItem(id) {
+    const list = this.invData();
+    const it = list.find(x => x.id === id);
+    if (!it) return { ok: false, msg: '' };
+    let msg = '';
+    if (it.kind === 'coordi') {
+      if (id === 'c0') {
+        if (!Shop.worn()) { this.setMsg('지금 기본 옷을 입고 있어요'); return { ok: true, noop: true, msg: this._msg }; }
+        Shop.unequip('coordi'); msg = '기본 옷으로 갈아입었어요';
+      } else if (it.on) { Shop.unequip('coordi'); msg = it.name + ' 벗었어요 · 기본 옷'; }
+      else { const r = Shop.equip(id); if (r && r.ok === false) { this.setMsg(r.msg); return r; } msg = it.name + ' 입었어요!'; }
+    } else if (it.kind === 'ride' || it.kind === 'effect') {
+      if (it.on) { Shop.unequip(it.kind); msg = it.name + ' 장착을 해제했어요'; }
+      else { const r = Shop.equip(id); if (r && r.ok === false) { this.setMsg(r.msg); return r; } msg = it.name + (it.kind === 'ride' ? ' 장착! 마을에서 [타기]로 타고 내려요' : ' 장착! 걸어가 보세요'); }
+    } else if (it.kind === 'pet') {
+      if (it.on) { Shop.releasePet(id); msg = it.name + ' 보내줬어요 · ' + Shop.petIds().length + '/' + PET_MAX; }
+      else { const r = Shop.equip(id); if (r && r.ok === false) { this.setMsg(r.msg); return r; } msg = it.name + ' 데리고 다녀요! (' + Shop.petIds().length + '/' + PET_MAX + ')'; }
+    }
+    try { sfxBlip(); } catch (e) { }
+    this._msg = msg;
+    this.render();
+    return { ok: true, msg: msg };
+  },
+
+  /* ---------- 📚 도감 탭 ---------- */
+  renderDex() {
+    const pane = $('cwPaneDex'); if (!pane) return;
+    const ds = cwDexSummary();
+    const pct = ds.maxTotal ? Math.round(ds.total / ds.maxTotal * 100) : 0;
+    const books = [
+      { id: 'sheet', em: '🎼', name: '악보 도감', cur: ds.cur.sheet, max: ds.max.sheet },
+      { id: 'pick', em: '🎸', name: '피크 도감', cur: ds.cur.pick, max: ds.max.pick },
+      { id: 'fish', em: '🐟', name: '낚시 도감', cur: ds.cur.fish, max: ds.max.fish },
+      { id: 'guitar', em: '🔧', name: '기타 수집 도감', cur: ds.cur.guitar, max: ds.max.guitar },
+      { id: 'fx', em: '🎛️', name: '이펙터 수집 도감', cur: ds.cur.fx, max: ds.max.fx },
+    ];
+    pane.innerHTML = '';
+    const top = document.createElement('div');
+    top.className = 'cw-paper cw-dex-top';
+    top.innerHTML = '<div class="cw-dex-sum">📚 도감 달성 <b>' + ds.books + '/' + ds.booksMax + '</b><span class="cw-dex-tot">총합 ' + ds.total + ' / ' + ds.maxTotal + ' (' + pct + '%)</span></div>' +
+      '<div class="cw-dex-bar' + (ds.total >= ds.maxTotal ? ' done' : '') + '"><i style="width:' + pct + '%"></i></div>';
+    pane.appendChild(top);
+    const wrap = document.createElement('div'); wrap.className = 'cw-dex-list';
+    books.forEach(b => {
+      const p = b.max ? Math.round(b.cur / b.max * 100) : 0;
+      const done = b.cur >= b.max;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'cw-dex-card' + (done ? ' done' : ''); btn.dataset.book = b.id;
+      btn.innerHTML = '<span class="em">' + b.em + '</span>' +
+        '<span class="mid"><span class="nm">' + b.name + '<b>' + b.cur + ' / ' + b.max + '</b></span>' +
+        '<span class="bar' + (done ? ' done' : '') + '"><i style="width:' + p + '%"></i></span></span>' +
+        '<span class="go">›</span>';
+      bindTap(btn, () => this.openBook(b.id));
+      wrap.appendChild(btn);
+    });
+    pane.appendChild(wrap);
+    const note = document.createElement('div');
+    note.className = 'cw-dex-note';
+    note.textContent = '카드를 탭하면 그 도감 창이 바로 열려요.';
+    pane.appendChild(note);
+  },
+
+  openBook(id) {
+    try { sfxBlip(); } catch (e) { }
+    if (id === 'sheet') { openSheetBook(); return; }
+    if (id === 'pick') { openPickBook(); return; }
+    if (id === 'fish') { Fishing.openBook(); return; }
+    if (id === 'guitar' || id === 'fx') {
+      const want = id === 'fx' ? 'fx' : 'guitar';
+      try { Repair.open(); if (Repair.mode !== want) Repair.setMode(want); } catch (e) { }
+    }
+  },
+
+  /* ---------- 🏆 칭호 탭 ---------- */
+  renderTitle() {
+    const pane = $('cwPaneTitle'); if (!pane) return;
+    const ti = cwTitleInfo();
+    pane.innerHTML = '';
+    const top = document.createElement('div');
+    top.className = 'cw-paper cw-ti-top';
+    top.innerHTML = '<div class="cw-sec-h" style="margin:0">🏆 지금 단 칭호</div><div class="cw-ti-cur" id="cwTiCur"></div>';
+    pane.appendChild(top);
+    const curEl = top.querySelector('#cwTiCur');
+    if (ti) {
+      curEl.innerHTML = cwTitleChipHtml(ti) + '<button class="cw-ti-clear" type="button">빼기</button>';
+      bindTap(curEl.querySelector('.cw-ti-clear'), () => this.clearSlot('title'));
+    } else curEl.innerHTML = '<span class="ti-chip lock">아직 단 칭호가 없어요</span>';
+
+    const ownedP = TITLE_PREFIXES.filter(t => Shop.has(t.id));
+    const ownedS = TITLE_SUFFIXES.filter(t => Shop.has(t.id));
+    const mkSec = (title, list, kind) => {
+      const h = document.createElement('div'); h.className = 'cw-sec-h';
+      h.innerHTML = title + '<small>보유 ' + list.length + '종</small>';
+      pane.appendChild(h);
+      if (!list.length) {
+        const e = document.createElement('div'); e.className = 'cw-empty-note';
+        e.textContent = '아직 보유한 칭호가 없어요 · 잡화점 📛 칭호·이름에서 살 수 있어요';
+        pane.appendChild(e); return;
+      }
+      const box = document.createElement('div'); box.className = 'cw-chips';
+      list.forEach(t => {
+        const on = kind === 'prefix' ? state.titlePrefix === t.id : state.titleSuffix === t.id;
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'cw-tchip' + (on ? ' on' : ''); b.dataset.tid = t.id;
+        b.innerHTML = titleChipHtml(t) + (on ? '<span class="cw-on">장착 중</span>' : '');
+        bindTap(b, () => this.toggleTitle(kind, t.id));
+        box.appendChild(b);
+      });
+      pane.appendChild(box);
+    };
+    mkSec('✨ 앞 칭호', ownedP, 'prefix');
+    mkSec('🏷️ 뒤 칭호', ownedS, 'suffix');
+
+    const hs = HIDDEN_TITLES.map(h => ({ h: h, p: hiddenTitleProg(h), has: Shop.has(h.id) }));
+    const un = hs.filter(x => x.has || x.p.unlocked).length;
+    const hh = document.createElement('div'); hh.className = 'cw-sec-h';
+    hh.innerHTML = '🔮 히든 칭호 <small>' + un + ' / ' + HIDDEN_TITLES.length + ' 해금 · 무료</small>';
+    pane.appendChild(hh);
+    const hbox = document.createElement('div'); hbox.className = 'cw-chips';
+    hs.forEach(x => {
+      const h = x.h, p = x.p;
+      const on = state.titleSpecial === h.id;
+      if (x.has || p.unlocked) {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'cw-tchip' + (on ? ' on' : ''); b.dataset.tid = h.id;
+        b.innerHTML = titleChipHtml(h) + (on ? '<span class="cw-on">장착 중</span>' : '');
+        bindTap(b, () => this.toggleTitle('special', h.id));
+        hbox.appendChild(b);
+      } else {
+        const d = document.createElement('div'); d.className = 'cw-tchip lock'; d.dataset.tid = h.id;
+        d.innerHTML = '<span class="ti-chip lock">🔒 ??? (' + p.cur + '/' + p.max + ')</span>' +
+          '<span class="cw-prog"><i><b style="width:' + Math.round(p.cur / Math.max(1, p.max) * 100) + '%"></b></i><span>' + p.cur + '/' + p.max + '</span></span>';
+        d.title = h.hintText || h.hint || '';
+        hbox.appendChild(d);
+      }
+    });
+    pane.appendChild(hbox);
+
+    const foot = document.createElement('button');
+    foot.type = 'button'; foot.className = 'cw-shop-link'; foot.id = 'cwShopTitles';
+    foot.textContent = '🛍️ 잡화점 📛 칭호·이름 열기';
+    bindTap(foot, () => { openShop(); shopGo('nametag'); });
+    pane.appendChild(foot);
+
+    const msg = document.createElement('div');
+    msg.className = 'cw-msg'; msg.id = 'cwTitleMsg'; msg.textContent = this._msg || '';
+    pane.appendChild(msg);
+  },
+
+  toggleTitle(kind, id) {
+    let msg = '';
+    if (kind === 'prefix') {
+      if (state.titlePrefix === id) { Shop.unequip('titleprefix'); msg = '앞 칭호를 뺐어요'; }
+      else { const r = Shop.equip(id); if (r && r.ok === false) { this.setTMsg(r.msg); return r; } msg = (TITLE_PREFIX_BY_ID[id] ? TITLE_PREFIX_BY_ID[id].name : '') + ' 달았어요'; }
+    } else if (kind === 'suffix') {
+      if (state.titleSuffix === id) { Shop.unequip('titlesuffix'); msg = '뒤 칭호를 뺐어요'; }
+      else { const r = Shop.equip(id); if (r && r.ok === false) { this.setTMsg(r.msg); return r; } msg = (TITLE_SUFFIX_BY_ID[id] ? TITLE_SUFFIX_BY_ID[id].name : '') + ' 달았어요'; }
+    } else if (kind === 'special') {
+      if (state.titleSpecial === id) { Shop.unequip('titlespecial'); msg = '히든 칭호를 뺐어요'; }
+      else { const r = Shop.equip(id); if (r && r.ok === false) { this.setTMsg(r.msg); return r; } msg = (TITLE_SPECIAL_BY_ID[id] ? TITLE_SPECIAL_BY_ID[id].name : '') + ' 달았어요'; }
+    }
+    try { sfxBlip(); } catch (e) { }
+    this._msg = msg;
+    this.render();
+    return { ok: true, msg: msg };
+  }
+};
+
+/* 검수용 읽기 정보 */
+CharWin.state = function () {
+  return {
+    modal: state.modal, open: state.modal === 'charModal', tab: this.tab, cat: this.cat,
+    tabsSel: [...document.querySelectorAll('.cw-tab')].filter(b => b.classList.contains('sel')).map(b => b.id),
+    panes: { char: !$('cwPaneChar').classList.contains('pane-off'), dex: !$('cwPaneDex').classList.contains('pane-off'), title: !$('cwPaneTitle').classList.contains('pane-off') },
+    msg: (($('cwMsg') || {}).textContent || ''), titleMsg: (($('cwTitleMsg') || {}).textContent || ''),
+    catsSel: [...document.querySelectorAll('#cwCats .cw-cat.sel')].map(b => b.dataset.cat),
+    scroll: (() => { const b = $('cwBody'); return b ? { top: Math.round(b.scrollTop), h: b.clientHeight, sh: b.scrollHeight } : null; })(),
+    modalBox: (() => { const c = document.querySelector('#charModal .cw-card'); if (!c) return null; const r = c.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; })(),
+    viewport: { w: window.innerWidth, h: window.innerHeight },
+  };
+};
+CharWin.profileInfo = function () {
+  const ds = cwDexSummary();
+  const ti = cwTitleInfo();
+  const nickEl = $('cwNick');
+  return {
+    nick: nickEl ? nickEl.textContent : '', nameColor: state.nameColor || '',
+    nickGradient: !!document.querySelector('#cwNick .cw-nc-txt'),
+    titleText: ti ? ti.text : '', titleChip: !!document.querySelector('#cwTitleChip .ti-chip:not(.lock)'),
+    titleChipHtml: ($('cwTitleChip') || {}).innerHTML || '',
+    riff: (state.riff | 0), riffText: ($('cwRiff') || {}).textContent || '',
+    dexN: ds.books + '/' + ds.booksMax, dexTot: ds.total + '/' + ds.maxTotal,
+    dexTw: ($('cwDexN') || {}).textContent || '', dexTotTx: ($('cwDexTot') || {}).textContent || '',
+    plays: cwPlayTotal(), playsText: ($('cwPlays') || {}).textContent || '',
+    frame: (() => { const cv = $('cwChar'); if (!cv) return null; const r = cv.getBoundingClientRect(); return { w: cv.width, h: cv.height, cssW: Math.round(r.width), cssH: Math.round(r.height) }; })(),
+    frameBorder: (() => { const f = document.querySelector('.cw-frame'); if (!f) return null; const st = getComputedStyle(f); return { style: st.borderTopStyle, width: st.borderTopWidth, pick: !!document.querySelector('.cw-pick') }; })(),
+  };
+};
+CharWin.frameInfo = function () {
+  const cv = $('cwChar'); if (!cv) return null;
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+  let n = 0, h = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) { n++; h = (h * 31 + d[i] * 7 + d[i + 1] * 13 + d[i + 2] * 17) >>> 0; } }
+  return { px: n, hash: h };
+};
+CharWin.slotsInfo = function () {
+  return [...document.querySelectorAll('#cwSlots .cw-slot-wrap')].map(w => {
+    const el = w.querySelector('.cw-slot');
+    const r = el.getBoundingClientRect();
+    return {
+      key: el.dataset.slot, lab: ((el.querySelector('.cw-slot-lab') || {}).textContent || ''),
+      name: ((el.querySelector('.cw-slot-name') || {}).textContent || ''),
+      full: el.classList.contains('full'), x: !!w.querySelector('.cw-slot-x'),
+      canvas: !!el.querySelector('canvas'), swatch: !!el.querySelector('.swatch'), chip: !!el.querySelector('.ti-chip'),
+      w: Math.round(r.width), h: Math.round(r.height), xr: !!w.querySelector('.cw-slot-x') ? (() => { const xr = w.querySelector('.cw-slot-x').getBoundingClientRect(); return { w: Math.round(xr.width), h: Math.round(xr.height) }; })() : null,
+    };
+  });
+};
+CharWin.invInfo = function () {
+  return [...document.querySelectorAll('#cwInv .cw-cell')].map(el => {
+    const r = el.getBoundingClientRect();
+    return {
+      id: el.dataset.item || '', cls: el.className,
+      name: ((el.querySelector('.cw-cell-n') || {}).textContent || ''),
+      on: el.classList.contains('on'), static: el.classList.contains('static'), empty: el.classList.contains('empty'),
+      canvas: !!el.querySelector('canvas'), img: !!el.querySelector('img'),
+      badge: ((el.querySelector('.cw-cell-b') || {}).textContent || ''),
+      sub: ((el.querySelector('.cw-cell-sub') || {}).textContent || ''),
+      w: Math.round(r.width), h: Math.round(r.height),
+    };
+  });
+};
+CharWin.dexInfo = function () {
+  return {
+    sum: ((document.querySelector('#cwPaneDex .cw-dex-sum') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
+    cards: [...document.querySelectorAll('#cwPaneDex .cw-dex-card')].map(el => ({ book: el.dataset.book, text: (el.textContent || '').replace(/\s+/g, ' ').trim(), done: el.classList.contains('done') })),
+    note: !!document.querySelector('#cwPaneDex .cw-dex-note'),
+    barW: (() => { const b = document.querySelector('#cwPaneDex .cw-dex-bar i'); return b ? b.getBoundingClientRect().width : 0; })(),
+  };
+};
+CharWin.titlesInfo = function () {
+  return {
+    cur: ((document.querySelector('#cwPaneTitle .cw-ti-cur') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
+    chips: [...document.querySelectorAll('#cwPaneTitle .cw-tchip')].map(el => ({ id: el.dataset.tid || '', on: el.classList.contains('on'), lock: el.classList.contains('lock'), text: (el.textContent || '').replace(/\s+/g, ' ').trim() })),
+    secs: [...document.querySelectorAll('#cwPaneTitle .cw-sec-h')].map(el => (el.textContent || '').replace(/\s+/g, ' ').trim()),
+    shopLink: !!document.getElementById('cwShopTitles'),
+    msg: (($('cwTitleMsg') || {}).textContent || ''),
+  };
+};
+CharWin.btnInfo = function () {
+  const b = document.getElementById('charPill'); if (!b) return null;
+  const r = b.getBoundingClientRect();
+  return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), canvas: !!b.querySelector('canvas'), ic: !!b.querySelector('.ic'), title: b.title, display: getComputedStyle(b).display };
+};
+try { CharWin.paintPill(); } catch (e) { }
+
 /* ---------- debug / test hooks ---------- */
 window.__pxw = {
   state, player, SCENES, SCENE_ORDER, DECO_ITEMS, NPCS,
@@ -42927,6 +43755,30 @@ window.__pxw = {
   ac: () => (typeof ac === 'function' ? ac() : null),
   audioState: () => { const a = (typeof ac === 'function') ? ac() : null; return a ? a.state : 'none'; },
   audioRaw: () => (typeof actx !== 'undefined' && actx ? actx.state : 'none'),
+  /* v27.95 — 🐸 개구락지식 캐릭터 창 검수용 */
+  charwin: {
+    open: (tab) => { CharWin.open(tab); return true; },
+    close: () => { try { closeModal(); } catch (e) { } return state.modal; },
+    tab: (t) => { CharWin.setTab(t); return CharWin.tab; },
+    cat: (c) => { CharWin.setCat(c); return CharWin.cat; },
+    state: () => CharWin.state(),
+    slots: () => CharWin.slotsInfo(),
+    inv: () => CharWin.invInfo(),
+    profile: () => CharWin.profileInfo(),
+    dex: () => CharWin.dexInfo(),
+    titles: () => CharWin.titlesInfo(),
+    frame: () => CharWin.frameInfo(),
+    btn: () => CharWin.btnInfo(),
+    paintPill: () => CharWin.paintPill(),
+    tapSlot: (k) => CharWin.tapSlot(k),
+    clearSlot: (k) => CharWin.clearSlot(k),
+    tapItem: (id) => CharWin.tapItem(id),
+    toggleTitle: (kind, id) => CharWin.toggleTitle(kind, id),
+    openBook: (id) => CharWin.openBook(id),
+    hair: () => cwHairInfo(),
+    dexSummary: () => cwDexSummary(),
+    plays: () => cwPlayTotal(),
+  },
   revive: () => (typeof AudioRevive !== 'undefined' ? AudioRevive.revive() : 0),
   reviveCount: () => (typeof AudioRevive !== 'undefined' ? AudioRevive.count : 0),
 };
