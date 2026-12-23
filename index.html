@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.08 — 🔥 무기 불꽃 오라 단계별 확산 강화(+10 블루 슬림 ×1.00~1.15 → +20 에픽 마젠타·퍼플 확산 ×1.60~1.84 → +30 MAX 황금빛 리얼 골드 끝판왕 대폭발 ×2.55: 2중·3중 골든 플룸·외곽 헤일로·4각 골든 스타 글린트·화이트-골드 코어 · 얼굴 보호 박스) · 🎵 미니 PiP 합주 바(#rbMini) 상단 미니맵 ↔ [얼굴] 사이 빈칸 슬림 콤팩트 이동 -->
 <!-- ToRi_Town v28.07 — 🎤🔥 #4 거너(확성기 음파포) · #5 마창사(스카프 마이크 스탠드 보컬: 샤우팅·그로울링·스탠드 돌리기·초고음 피날레) 오픈 · ⚒️ 무기 단련 리페어점식 두근두근 강화 연출(100% 성공 · 돌파 각성 버스트) · 🔥 IMG_4091식 무기 밀착 불꽃 오라(+10 블루/+20 마젠타·퍼플/+30 황금빛) · ⚔️ 락의 심연 난이도 7단계(⚫ 헬 · 🌌 어비스 · 👑 레전드) + 리허설 브레이크 ST.30+ 점진 매콤 -->
 <!-- ToRi_Town v28.06 — ✨ 스킬 Lv.50 + SP 패시브 4종(치명타 피해·쿨타임 감소·리프 행운·강화재료 보너스) · 🎵 상단 미니 PiP 합주 바 · 🔥 캠핑 지글지글/마시멜로 얼굴 가림 수정 · 🗺️ 마을 왼쪽 확장 + 락의 심연/리허설 브레이크 포털 → 공연장/작업실 왼쪽 -->
 <html lang="ko">
@@ -3603,29 +3604,30 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 /* ============================================================
    v28.04 · 🎵 미니 PiP 합주 바 + ⏰ 오프라인 합주 보상
    ============================================================ */
-/* ---- 마을 하단 미니 합주 바 (조이스틱·액션/점프·채팅창·[A 일어나기]와 겹침 0) ---- */
-#rbMini{position:fixed;left:calc(50% - 16px);top:var(--rbtop, 210px);bottom:auto;transform:translateX(-50%);
-  width:118px;height:56px;box-sizing:border-box;z-index:12;display:none;align-items:center;gap:4px;padding:3px 4px 3px 3px;
-  border-radius:14px;border:2px solid rgba(255,214,120,.92);cursor:pointer;pointer-events:auto;touch-action:manipulation;
+/* ---- v28.08 · 🎵 상단 미니 합주 바 — 미니맵(#miniPlate) 오른쪽 ↔ [얼굴](#charPill) 왼쪽 사이 맨 위 빈칸에 슬림·콤팩트 (390px 슬롯 ≈ 99px) ----
+   다롱 님 IMG_4092 노란 동그라미 · :root 변수 --rbleft/--rbtop/--rbw 는 rbMiniPlace() 가 실측해서 넣는다 ---- */
+#rbMini{position:fixed;left:var(--rbleft, 116px);top:var(--rbtop, 10px);bottom:auto;transform:none;
+  width:var(--rbw, 99px);height:46px;box-sizing:border-box;z-index:12;display:none;align-items:stretch;gap:2px;padding:2px;
+  border-radius:11px;border:2px solid rgba(255,214,120,.92);cursor:pointer;pointer-events:auto;touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
   background:linear-gradient(180deg,rgba(36,24,66,.95),rgba(12,8,26,.97));
-  box-shadow:0 4px 0 rgba(0,0,0,.36),0 0 14px rgba(255,190,90,.36),inset 0 0 12px rgba(124,245,255,.10);}
-#rbMini.show{display:flex;animation:rbMiniIn .24s ease-out;}
+  box-shadow:0 3px 0 rgba(0,0,0,.36),0 0 12px rgba(255,190,90,.36),inset 0 0 10px rgba(124,245,255,.10);}
+#rbMini.show{display:flex;animation:rbMiniIn .22s ease-out;}
 #rbMini.hide{display:none !important;}
-#rbMini:active{transform:translateX(-50%) translateY(1px);}
-@keyframes rbMiniIn{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.94);}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}}
-#rbMiniCv{width:50px;height:48px;flex:0 0 auto;display:block;border-radius:9px;background:#0a0618;border:1px solid rgba(124,245,255,.35);}
-.rbm-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;line-height:1.1;}
-.rbm-lv{font-size:10.5px;font-weight:900;color:#ffe066;text-shadow:0 0 7px rgba(255,200,60,.7);white-space:nowrap;}
-.rbm-exp{width:100%;height:5px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.12);border:1px solid rgba(120,230,255,.5);}
+#rbMini:active{transform:translateY(1px);}
+@keyframes rbMiniIn{from{opacity:0;transform:translateY(-8px) scale(.94);}to{opacity:1;transform:translateY(0) scale(1);}}
+#rbMiniCv{width:34px;height:38px;flex:0 0 auto;display:block;align-self:center;border-radius:8px;background:#0a0618;border:1px solid rgba(124,245,255,.35);}
+.rbm-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;align-items:flex-start;justify-content:center;line-height:1.05;}
+.rbm-tag{display:inline-block;font-size:6.2px;font-weight:900;letter-spacing:.1px;color:#2a1038;background:linear-gradient(180deg,#ffe08a,#ffb347);border-radius:999px;padding:0 4px;line-height:1.55;white-space:nowrap;max-width:100%;overflow:hidden;}
+.rbm-lv{font-size:9.5px;font-weight:900;color:#ffe066;text-shadow:0 0 6px rgba(255,200,60,.7);white-space:nowrap;line-height:1.1;}
+.rbm-exp{width:100%;height:4px;box-sizing:border-box;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.12);border:1px solid rgba(120,230,255,.5);}
 .rbm-exp>i{display:block;height:100%;width:0%;border-radius:2px;background:linear-gradient(90deg,#39c8ff,#7cf5ff 55%,#fff6c8);transition:width .2s linear;}
-.rbm-riff{font-size:8.2px;font-weight:900;color:#fff3c4;white-space:nowrap;font-variant-numeric:tabular-nums;max-width:54px;overflow:hidden;text-overflow:ellipsis;}
-.rbm-tag{position:absolute;left:5px;top:-7px;font-size:7.2px;font-weight:900;color:#2a1038;background:linear-gradient(180deg,#ffe08a,#ffb347);border-radius:999px;padding:0 5px;line-height:1.5;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4);}
-.rbm-x{position:absolute;right:-5px;top:-7px;width:19px;height:19px;border-radius:50%;border:1.6px solid rgba(255,255,255,.85);
-  background:linear-gradient(180deg,#ff8a8a,#c93a4a);color:#fff;font:inherit;font-size:9px;font-weight:900;line-height:1;padding:0;cursor:pointer;
+.rbm-riff{display:none;}
+.rbm-x{position:absolute;right:-4px;top:-5px;width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);
+  background:linear-gradient(180deg,#ff8a8a,#c93a4a);color:#fff;font:inherit;font-size:8px;font-weight:900;line-height:1;padding:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.4);touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 .rbm-x:active{transform:translateY(1px);}
-#rbMini.lvup{border-color:#ffe066;box-shadow:0 0 0 3px rgba(255,224,102,.55),0 0 22px rgba(255,210,90,.85),0 4px 0 rgba(0,0,0,.36);animation:rbMiniLv .5s ease-out 2 alternate;}
+#rbMini.lvup{border-color:#ffe066;box-shadow:0 0 0 3px rgba(255,224,102,.55),0 0 22px rgba(255,210,90,.85),0 3px 0 rgba(0,0,0,.36);animation:rbMiniLv .5s ease-out 2 alternate;}
 @keyframes rbMiniLv{from{filter:brightness(1);}to{filter:brightness(1.35);}}
 
 /* ---- ⏰ 오프라인 합주 보상 팝업 ---- */
@@ -5034,15 +5036,15 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
     </div>
   </div>
 
-  <!-- v28.04 · 🎵 미니 PiP 합주 바 (v28.06 — 마을 상단: 미니맵 HUD 와 캐릭터 사이 floating · 본체 탭 → 전체화면 복귀 · ✕ → 완전 종료) -->
+  <!-- v28.04 · 🎵 미니 PiP 합주 바 (v28.08 — 상단 미니맵 ↔ [얼굴] 사이 빈칸 슬림 콤팩트 · 본체 탭 → 전체화면 복귀 · ✕ → 완전 종료) -->
   <div id="rbMini" aria-hidden="true">
     <canvas id="rbMiniCv"></canvas>
     <div class="rbm-info">
+      <span class="rbm-tag" id="rbMiniTag">ST.1 AUTO</span>
       <b class="rbm-lv" id="rbMiniLv">Lv.1</b>
       <div class="rbm-exp"><i id="rbMiniExp"></i></div>
       <span class="rbm-riff" id="rbMiniRiff">🍃 0</span>
     </div>
-    <span class="rbm-tag" id="rbMiniTag">💥 ST.1 AUTO</span>
     <button class="rbm-x" id="rbMiniX" type="button" aria-label="합주 완전 종료">✕</button>
   </div>
 
@@ -47725,7 +47727,7 @@ Object.assign(RehearsalBreak, {
     this.hudText(this.dom.miniLv, 'Lv.' + (s.lv | 0));
     const rf = (typeof state !== 'undefined' && state) ? (state.riff | 0) : (s.riff | 0);
     this.hudText(this.dom.miniRiff, '🍃 ' + rf.toLocaleString('ko-KR'));
-    this.hudText(this.dom.miniTag, '💥 ST.' + this.stage + (this.auto ? ' AUTO' : ''));
+    this.hudText(this.dom.miniTag, 'ST.' + this.stage + (this.auto ? ' AUTO' : ''));   /* v28.08 — 슬림 슬롯: 💥 없이 ST.N AUTO */
   },
   renderMini() {
     const cv = this.dom.miniCv; if (!cv || !cv.getContext) return;
@@ -47978,6 +47980,7 @@ var WeaponUp = {
   skillMul() { return 1 + this.skillPct() / 100; },
   tier() { const lv = this.lv(); return lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0; },
   aura() { return WU_AURAS[this.tier()]; },
+  auraScale() { return (typeof window.wuAuraScale === 'function') ? window.wuAuraScale(this.lv()) : 1; },   /* v28.08 — 등급별 확산 배율 */
   auraName() { return this.aura().name; },
   stoneCost(lv) { lv = Math.max(0, lv | 0); return 2 + Math.floor(lv / 2); },
   nextStep() {
@@ -48537,69 +48540,49 @@ try {
 })();
 
 /* ============================================================
-   v28.06 · 🎵 미니 PiP 합주 바(#rbMini) 위치 — 하단(캠핑 '앉아 있어요' 카드 뒤) →
-   상단 '미니맵/리프/지금 N명' HUD 와 중앙 캐릭터(머리·이름표·칭호 칩) 사이의 빈 공간.
-   · 겹침 0px: 상단 HUD(.hud-tl · .hud-tr 의 보이는 항목 전부) 아래 +8px · 탐 --
-   · 캐릭터 이름표(+칭호 칩) 위 -10px 를 넘지 않게 계산 → 390×844 · 390×700 모두 안전
+   v28.08 · 🎵 상단 미니 합주 바(#rbMini) — 미니맵(#miniPlate) 오른쪽 끝 +6px ↔
+   [얼굴](#charPill) 왼쪽 끝 −6px 사이 맨 위 빈칸에 슬림·콤팩트로 (다롱 님 IMG_4092 노란 동그라미)
+   · 세로는 miniPlate / tr-row 상단 라인(top)에 맞춤 → 가운데 화면 100% 뻥 뚫림
    · 300ms 마다(그리고 최소화 직후 · 창 크기 변경 때) 다시 계산
    ============================================================ */
-(function installV2806MiniTop() {
+(function installV2808MiniSlot() {
   if (typeof RehearsalBreak === 'undefined' || !RehearsalBreak) return;
-  function hudBottom() {
-    let b = 0;
+  function rectOf(sel) {
     try {
-      const tl = document.querySelector('.hud-tl');
-      if (tl) { const r = tl.getBoundingClientRect(); if (r.width > 0 && r.height > 0) b = Math.max(b, r.bottom); }
-      const tr = document.querySelector('.hud-tr');
-      if (tr) for (const ch of tr.children) {
-        let cs; try { cs = getComputedStyle(ch); } catch (e) { continue; }
-        if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
-        const r = ch.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) b = Math.max(b, r.bottom);
-      }
-    } catch (e) { }
-    return b;
-  }
-  function charTopScreen() {
-    /* 캐릭터 머리 · 이름표 · 칭호 칩의 가장 위 (화면 px) */
-    let top = window.innerHeight * 0.55;
-    try {
-      if (typeof state === 'undefined' || state.scene !== 'plaza') return top;
-      if (typeof player === 'undefined' || !player) return top;
-      const z = cam.zoom || 1;
-      const sp = w2s(player.x, player.y);
-      const chPx = charScreenH() * z;
-      if (player.sitting && player.sit) {
-        const seatY = (typeof seatTopY === 'function') ? seatTopY(player.sit) : player.y;
-        const u = CHAR_U * (30 / 280) * (1.10 * 227 / 240) * 1.0;
-        top = Math.min(top, (seatY - cam.y) * z - 252 * u * z);
-      } else {
-        const y0 = (sp.y - chPx - 3) - 13;                  /* 이름 알약 top (drawOverlay 와 같은 식) */
-        let t = y0;
-        try {
-          const pTitle = (typeof titleInfoOf === 'function') ? titleInfoOf(state.titlePrefix, state.titleSuffix, state.titleSpecial) : null;
-          if (pTitle && typeof nameTagBox === 'function') { const box = nameTagBox(uctx, state.name, state.badge, pTitle); t = y0 - (box.ch + box.tgap); }
-        } catch (e) { }
-        top = Math.min(top, t, sp.y - chPx - 3);
-      }
-    } catch (e) { }
-    return top;
+      const e = document.querySelector(sel); if (!e) return null;
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return null;
+      const r = e.getBoundingClientRect();
+      return (r.width > 0 && r.height > 0) ? r : null;
+    } catch (e) { return null; }
   }
   function place() {
     try {
       const el = document.getElementById('rbMini'); if (!el) return 0;
       if (!RehearsalBreak.mini) return 0;
-      const hb = hudBottom();
-      const ct = charTopScreen();
-      const h = el.offsetHeight || 56;
-      const OVER = 9;                                       /* .rbm-tag · .rbm-x 가 바 위로 튀는 몫 */
-      const minTop = Math.round(hb + 8 + OVER);
-      const maxTop = Math.round(ct - 10 - h);
-      let top = (minTop <= maxTop) ? Math.round((minTop + maxTop) / 2) : Math.max(hb + 4 + OVER, maxTop);
-      if (top < 8) top = 8;
-      el.style.top = top + 'px';
-      el.style.bottom = 'auto';
-      window.__rbMiniTopInfo = { top: top, hudBottom: Math.round(hb), charTop: Math.round(ct), minTop: minTop, maxTop: maxTop, h: h };
+      const mp = rectOf('#miniPlate');
+      const tr = rectOf('.hud-tr .tr-row');
+      const cp = rectOf('#charPill') || tr;
+      const vw = window.innerWidth || 390;
+      let left = 116, right = vw - 175, top = 10;
+      if (mp) { left = mp.right + 6; top = mp.top; }
+      if (cp) right = cp.left - 6;
+      const slotW = Math.max(72, right - left);
+      const w = Math.max(80, Math.min(118, Math.floor(slotW)));
+      const x = Math.round(left + (slotW - w) / 2);
+      el.style.setProperty('--rbleft', x + 'px');
+      el.style.setProperty('--rbtop', Math.round(top) + 'px');
+      el.style.setProperty('--rbw', w + 'px');
+      const h = el.offsetHeight || 46;
+      let mr = null;
+      try { mr = el.getBoundingClientRect(); } catch (e) { }
+      const hudBottom = Math.max(mp ? mp.bottom : 0, tr ? tr.bottom : 0);
+      window.__rbMiniTopInfo = { top: Math.round(top), left: x, right: x + w, width: w, h: h,
+        slotLeft: Math.round(left), slotRight: Math.round(right),
+        miniPlateRight: mp ? Math.round(mp.right) : null, charPillLeft: cp ? Math.round(cp.left) : null,
+        trRowTop: tr ? Math.round(tr.top) : null, miniPlateTop: mp ? Math.round(mp.top) : null,
+        hudBottom: Math.round(hudBottom), hudTop: Math.round(top), charTop: window.innerHeight,
+        rect: mr ? { x: +mr.left.toFixed(1), y: +mr.top.toFixed(1), r: +mr.right.toFixed(1), b: +mr.bottom.toFixed(1) } : null };
       return top;
     } catch (e) { return 0; }
   }
@@ -48732,13 +48715,52 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
      · 뒤판: 무기 실루엣 소프트 글로우 + 날렵한 불꽃 리본
      · 앞판: 무기 테두리 네온(엣지 스트립) + 짧은 불꽃 혀 + 상승 불티
      ======================================================== */
+  /* ========================================================
+     v28.08 — 🔥 무기 불꽃 오라 단계별 확산 강화 (다롱 님 \"오라가 점점 더 퍼지게 해줘\" + \"리니지에서 맥스일 때 엄청 화려하거든\")
+     · +10~+19 🔵 블루 네온: 슬림·날렵 기준 ×1.00 → +19 ×1.15 (같은 등급 안 +15% 성장)
+     · +20~+29 🟣🩷 에픽 마젠타·퍼플: 확산 ×1.60 → +29 ×1.84 (불꽃 길이·글로우·리본 두께·불티 수/이동거리)
+     · +30 MAX 👑 황금빛 리얼 골드: 끝판왕 대폭발 ×2.55 — 2중·3중 골든 플레임 플룸 + 외곽 광택 헤일로
+       + 4각 골든 스타/크로스 글린트 2~4개 + 크기 다른 금빛 불티 + 화이트-골드 코어 하이라이트
+     · 얼굴(안경·눈)은 얼굴 보호 박스로 100% 유지 · 발밑 링 없음 · 무기 바깥 방향으로 확산
+     ======================================================== */
   var WU_AURA_PAL = [
     null,
-    { glow: '#39c6ff', mid: '#45d4ff', hot: '#c9f5ff', core: '#ffffff' },   /* +10~+19 🔵 블루 네온 플레임 */
-    { glow: '#b04dff', mid: '#ff3fb4', hot: '#ffc2f6', core: '#ffffff' },   /* +20~+29 🟣🩷 에픽 마젠타·퍼플 플레임 */
-    { glow: '#ff9d1a', mid: '#ffc93a', hot: '#fff2b0', core: '#ffffff' },   /* +30 MAX 👑 황금빛 리얼 골드 플레임 */
+    { glow: '#39c6ff', mid: '#45d4ff', hot: '#c9f5ff', core: '#ffffff', out: '#2f8cff', star: '#e6fbff' },   /* +10~+19 🔵 블루 네온 플레임 */
+    { glow: '#b04dff', mid: '#ff3fb4', hot: '#ffc2f6', core: '#ffffff', out: '#7a2cff', star: '#ffe2fb' },   /* +20~+29 🟣🩷 에픽 마젠타·퍼플 플레임 */
+    { glow: '#ff9d1a', mid: '#ffc93a', hot: '#fff2b0', core: '#ffffff', out: '#ff6a00', star: '#fff6c8' },   /* +30 MAX 👑 황금빛 리얼 골드 플레임 */
   ];
-  var WU_WA_IMG = {}, WU_WA_TINT = {};
+  /* v28.08 — 등급별 확산 강도: base × (같은 등급 안 최대 +grow) */
+  var WU_AURA_TIER = [
+    null,
+    /* +10~+19 슬림 */   { base: 1.00, grow: 0.15, ribbons: 4, ribbon2: 0, layers: 2, embers: 2, halo: 0, haloR: 0.30, glint: 0, blurK: 1.00, wick: 0, outer: 0 },
+    /* +20~+29 확산 */   { base: 1.60, grow: 0.24, ribbons: 6, ribbon2: 4, layers: 3, embers: 4, halo: 1, haloR: 0.46, glint: 0, blurK: 1.55, wick: 1, outer: 0 },
+    /* +30 MAX 대폭발 */ { base: 2.55, grow: 0.00, ribbons: 8, ribbon2: 6, layers: 4, embers: 6, halo: 2, haloR: 0.62, glint: 1, blurK: 2.20, wick: 1, outer: 1 },
+  ];
+  /* v28.08 — 얼굴(안경·눈) 보호 박스 — 프레임 정규화 [ax0, ax1, ay0, ay1] (스프라이트가 96~100% 불투명으로 덮는 영역) */
+  var WU_FACE_GUARD = {
+    swordsman: [0.22, 0.54, 0.26, 0.45],
+    bass:      [0.15, 0.49, 0.23, 0.45],
+    archer:    [0.16, 0.50, 0.24, 0.46],
+    gunner:    [0.17, 0.51, 0.25, 0.45],
+    lancer:    [0.16, 0.47, 0.24, 0.45],
+  };
+  function wuAuraTierOf(lv) { lv = lv | 0; return lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0; }
+  function wuAuraScale(lv) {
+    if (lv == null) lv = (typeof WeaponUp !== 'undefined' && WeaponUp) ? WeaponUp.lv() : 0;
+    var tr = wuAuraTierOf(lv); if (!tr) return 1;
+    var T = WU_AURA_TIER[tr];
+    var f = tr === 3 ? 0 : Math.max(0, Math.min(1, (lv - (tr === 1 ? 10 : 20)) / 9));
+    return Math.round((T.base + T.grow * f) * 1000) / 1000;
+  }
+  function wuAuraSpec(tier) {
+    var lv = (typeof WeaponUp !== 'undefined' && WeaponUp) ? WeaponUp.lv() : 0;
+    var tr0 = wuAuraTierOf(lv);
+    var tr = tier || tr0; if (!tr) return null;
+    var T = WU_AURA_TIER[tr];
+    var f = (tr === tr0 && tr !== 3) ? Math.max(0, Math.min(1, (lv - (tr === 1 ? 10 : 20)) / 9)) : 0;
+    return { tier: tr, lv: lv, f: Math.round(f * 1000) / 1000, S: Math.round((T.base + T.grow * f) * 1000) / 1000, T: T };
+  }
+  var WU_WA_IMG = {}, WU_WA_TINT = {}, WU_WA_GLOW = {};
   function wuWaImg(src) {
     var im = WU_WA_IMG[src];
     if (!im) {
@@ -48749,7 +48771,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
   }
   function wuWaTinted(clsId, tier, kind, color) {
     var D = WU_WEAPON_AURA[clsId]; if (!D) return null;
-    var key = clsId + '|' + tier + '|' + kind;
+    var key = clsId + '|' + tier + '|' + kind + '|' + color;
     var o = WU_WA_TINT[key]; if (o) return o;
     var im = wuWaImg(kind === 'edge' ? D.edge : D.mask);
     if (!im || !im.complete || !im.naturalWidth) return null;
@@ -48760,6 +48782,40 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     g.fillStyle = color; g.fillRect(0, 0, cv.width, cv.height);
     o = { canvas: cv }; WU_WA_TINT[key] = o; return o;
   }
+  function wuGlowOf(color) {
+    var key = 'g' + color; var cv = WU_WA_GLOW[key]; if (cv) return cv;
+    cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    var g = cv.getContext('2d');
+    var rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0, wuAlpha(color, 1));
+    rg.addColorStop(0.28, wuAlpha(color, 0.62));
+    rg.addColorStop(0.62, wuAlpha(color, 0.18));
+    rg.addColorStop(1, wuAlpha(color, 0));
+    g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+    WU_WA_GLOW[key] = cv; return cv;
+  }
+  function wuGuardRect(clsId, W, H) {
+    var g = WU_FACE_GUARD[clsId] || WU_FACE_GUARD.swordsman;
+    return { x0: -W / 2 + g[0] * W, x1: -W / 2 + g[1] * W, y0: -H + g[2] * H, y1: -H + g[3] * H,
+             cx: -W / 2 + (g[0] + g[1]) * W / 2, cy: -H + (g[2] + g[3]) * H / 2 };
+  }
+  function wuInRect(g, x, y) { return x > g.x0 && x < g.x1 && y > g.y0 && y < g.y1; }
+  function wuHitGuard(g, px, py, dx, dy, len) {
+    for (var s = 1; s <= 5; s++) { var f = s / 5; if (wuInRect(g, px + dx * len * f, py + dy * len * f)) return true; }
+    return false;
+  }
+  /* 얼굴 보호 — 불꽃이 얼굴 쪽으로 들어가면 ±20° 씩 돌려 가장 가까운 안전한 각도로 피한다 */
+  function wuSteerGuard(g, px, py, dx, dy, len) {
+    if (!wuHitGuard(g, px, py, dx, dy, len)) return [dx, dy];
+    for (var kk = 1; kk <= 5; kk++) {
+      for (var sg = -1; sg <= 1; sg += 2) {
+        var a = sg * kk * 20 * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+        var rx = dx * ca - dy * sa, ry = dx * sa + dy * ca;
+        if (!wuHitGuard(g, px, py, rx, ry, len)) return [rx, ry];
+      }
+    }
+    return null;
+  }
   function wuFlameTongue(c, px, py, dx, dy, len, w0, sway) {
     var bx = -dy * w0, by = dx * w0;
     var mx = px + dx * len * 0.52, my = py + dy * len * 0.52;
@@ -48769,67 +48825,323 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     c.quadraticCurveTo(mx + bx * 0.55 - dy * sway, my + by * 0.55 + dx * sway, px + bx, py + by);
     c.closePath(); c.fill();
   }
-  function wuFlameRibbons(c, anchors, W, H, k, tm, P, front) {
-    var n = anchors.length;
-    /* 1) 날렵한 네온 리본 — 굵은 앵커 상위 4곳에서 무기 축 방향으로 양쪽으로 뻗는 가는 궤적 */
-    if (!front) {
-      c.lineCap = 'round';
-      for (var r = 0; r < Math.min(4, n); r++) {
-        var ar = anchors[r]; var angr = ar[2], wtr = ar[4];
-        var rx = -W / 2 + ar[0] * W, ry = -H + ar[1] * H;
-        var rtx = Math.cos(angr), rty = Math.sin(angr);
-        var rs = (r % 2 === 0) ? -1 : 1;
-        var rnx = -rty * rs, rny = rtx * rs;
-        var ph = tm * 2.1 + r * 1.7;
-        var len = (24 + wtr * 46) * k * (0.86 + 0.16 * Math.sin(ph));
-        var amp = 5.5 * k * Math.sin(ph * 0.73 + r);
-        c.strokeStyle = P.mid; c.shadowColor = P.glow; c.shadowBlur = 8 * k;
-        c.lineWidth = Math.max(0.9, 1.9 * k); c.globalAlpha = 0.72;
-        for (var dd = -1; dd <= 1; dd += 2) {
-          var ex = rx + rtx * len * dd + rnx * amp, ey = ry + rty * len * dd + rny * amp;
-          var cx1 = rx + rtx * len * 0.5 * dd + rnx * amp * 2.2, cy1 = ry + rty * len * 0.5 * dd + rny * amp * 2.2;
-          c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(cx1, cy1, ex, ey); c.stroke();
-        }
-      }
+  /* 겹겹 플룸 — 2=[mid,core] · 3=[out,mid,hot] · 4=[out,mid,hot,core] */
+  function wuPlumeLayers(c, px, py, dx, dy, len, w0, sway, P, layers, alpha, blur) {
+    var cols, ws, fs, i, N;
+    if (layers >= 4) { cols = [P.out, P.mid, P.hot, P.core]; ws = [1.00, 0.76, 0.50, 0.27]; fs = [1.00, 0.84, 0.64, 0.44]; }
+    else if (layers === 3) { cols = [P.out, P.mid, P.hot]; ws = [1.00, 0.68, 0.38]; fs = [1.00, 0.80, 0.56]; }
+    else { cols = [P.mid, P.core]; ws = [1.00, 0.44]; fs = [1.00, 0.80]; }
+    N = cols.length;
+    if (window.__wuAuraAudit) window.__wuAuraAudit.fills += N;
+    for (i = 0; i < N; i++) {
+      c.fillStyle = cols[i];
+      c.globalAlpha = Math.max(0, Math.min(1, alpha * (i === 0 ? 1 : 0.92)));
+      c.shadowColor = P.glow; c.shadowBlur = (i === 0 && blur) ? blur : 0;
+      wuFlameTongue(c, px, py, dx, dy, len * fs[i], Math.max(0.6, w0 * ws[i]), sway * (1 - 0.1 * i));
     }
-    /* 2) 불꽃 혀 — 앵커마다 무기 바깥 방향으로 피어올랐다 사그라드는 불꽃 */
+  }
+  function wuFlamePlumes(c, anchors, W, H, k, tm, P, S, T, G, front) {
+    var n = anchors.length, sPow = Math.pow(S, 0.85);
+    var fFac = front ? 0.70 : 1.0;
+    var blur = (front ? 4 : 8) * k * T.blurK;
+    var bias = T.base >= 2.4 ? 0.80 : (T.base >= 1.5 ? 0.50 : 0.18);
     for (var j = 0; j < n; j++) {
       var a = anchors[j]; var ang = a[2], sp = a[3], wt = a[4];
       var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
       var tx = Math.cos(ang), ty = Math.sin(ang);
       var side = (j % 2 === 0) ? 1 : -1;
       var nx = -ty * side, ny = tx * side;
+      /* 무기 바깥(얼굴 반대쪽) + 위로 피어오르는 방향 편향 */
+      var ox = px - G.cx, oy = py - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1;
+      ox /= ol; oy /= ol;
+      var bxx = ox, byy = (oy > 0) ? -0.38 : oy * 0.55; var bl = Math.sqrt(bxx * bxx + byy * byy) || 1; bxx /= bl; byy /= bl;
       var phase = ((tm * (1.25 + wt * 0.9) + j * 0.37) % 1 + 1) % 1;
       var env = Math.sin(phase * Math.PI);
-      var tl = (12 * k + sp * H * 1.45 + wt * 30 * k) * (0.55 + 0.95 * env) * (front ? 0.62 : 1.0);
+      var baseLen = (12 * k + sp * H * 1.45 + wt * 30 * k);
+      var tl = baseLen * S * (0.55 + 0.95 * env) * fFac;
       if (tl < 2 * k) continue;
       var wob = Math.sin(tm * 9.5 + j * 2.3);
-      var dx = tx * 0.55 + nx * (0.62 + 0.30 * wob), dy = ty * 0.55 + ny * (0.62 + 0.30 * wob);
+      var dx = tx * 0.50 + nx * (0.55 + 0.30 * wob) + bxx * bias;
+      var dy = ty * 0.50 + ny * (0.55 + 0.30 * wob) + byy * bias - 0.16;
+      if (py > -0.24 * H) dy -= 0.42;   /* 바닥 가까운 앵커의 불꽃은 위·바깥으로 쓸어 올려 발밑에 링처럼 깔리지 않게 */
       var dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
-      var w0 = Math.max(1.3 * k, (1.7 + wt * 4.4) * k * (front ? 0.72 : 1.05));
+      var w0 = Math.max(1.3 * k, (1.7 + wt * 4.4) * k * (front ? 0.72 : 1.05)) * sPow;
       var sway = wob * tl * 0.16;
-      var al = (front ? 0.55 : 0.78) * (0.55 + 0.45 * env);
-      c.fillStyle = P.mid; c.shadowColor = P.glow; c.shadowBlur = (front ? 5 : 9) * k;
-      c.globalAlpha = al;
-      wuFlameTongue(c, px, py, dx, dy, tl, w0, sway);
-      c.fillStyle = front ? P.core : P.hot; c.globalAlpha = al * 0.88;
-      wuFlameTongue(c, px, py, dx, dy, tl * 0.76, w0 * 0.44, sway * 0.8);
+      var al = (front ? 0.58 : 0.82) * (0.55 + 0.45 * env);
+      /* 바닥 가까운 앵커의 불꽃은 수평(아래)으로 깔리지 않게 최소 위쪽 각도(-0.42)를 보장 — 발밑 링처럼 보이지 않도록 */
+      if (py > -0.24 * H && dy > -0.42) { dy = -0.42; dx = (dx < 0 ? -1 : 1) * Math.sqrt(Math.max(0.05, 1 - dy * dy)); }
+      var st = wuSteerGuard(G, px, py, dx, dy, tl);
+      if (!st) continue;
+      dx = st[0]; dy = st[1];
+      /* +30 MAX 대폭발 — 뒤판: 한 겹 더 크고 넓은 골든 아우터 플룸 */
+      if (!front && T.outer) {
+        var a2 = (j % 2 ? -1 : 1) * 0.26, c2 = Math.cos(a2), s2 = Math.sin(a2);
+        var st2 = wuSteerGuard(G, px, py, dx * c2 - dy * s2, dx * s2 + dy * c2, tl * 1.30);
+        if (st2) {
+          c.fillStyle = P.out; c.globalAlpha = Math.min(1, al * 0.55);
+          c.shadowColor = P.glow; c.shadowBlur = blur * 1.2;
+          wuFlameTongue(c, px, py, st2[0], st2[1], tl * 1.30, w0 * 1.62, sway * 1.3);
+          if (window.__wuAuraAudit) window.__wuAuraAudit.outer++;
+        }
+      }
+      wuPlumeLayers(c, px, py, dx, dy, tl, w0, sway, P, T.layers, al, blur);
+      if (window.__wuAuraAudit) window.__wuAuraAudit.plumes++;
+      /* +20 이상 — 2차 잔불(작은 불꽃 혀) */
+      if (T.wick) {
+        var a3 = (j % 2 ? 1 : -1) * 0.46, c3 = Math.cos(a3), s3 = Math.sin(a3);
+        var st3 = wuSteerGuard(G, px, py, dx * c3 - dy * s3, dx * s3 + dy * c3, tl * 0.78);
+        if (st3) {
+          c.fillStyle = P.out; c.globalAlpha = Math.min(1, al * 0.66); c.shadowBlur = 0;
+          wuFlameTongue(c, px, py, st3[0], st3[1], tl * 0.78, w0 * 0.55, sway * 0.8);
+          c.fillStyle = P.mid; c.globalAlpha = Math.min(1, al * 0.72);
+          wuFlameTongue(c, px, py, st3[0], st3[1], tl * 0.56, w0 * 0.32, sway * 0.65);
+          if (window.__wuAuraAudit) window.__wuAuraAudit.wicks++;
+        }
+      }
+      /* +30 MAX — 앞판에도 짧은 금빛 혀 한 겹 더 */
+      if (front && T.outer) {
+        var a4 = (j % 2 ? -1 : 1) * 0.34, c4 = Math.cos(a4), s4 = Math.sin(a4);
+        var st4 = wuSteerGuard(G, px, py, dx * c4 - dy * s4, dx * s4 + dy * c4, tl * 1.12);
+        if (st4) {
+          c.fillStyle = P.mid; c.globalAlpha = Math.min(1, al * 0.70);
+          c.shadowColor = P.glow; c.shadowBlur = blur * 0.8;
+          wuFlameTongue(c, px, py, st4[0], st4[1], tl * 1.12, w0 * 1.15, sway * 1.1);
+          c.fillStyle = P.core; c.globalAlpha = Math.min(1, al * 0.72); c.shadowBlur = 0;
+          wuFlameTongue(c, px, py, st4[0], st4[1], tl * 0.62, w0 * 0.34, sway * 0.8);
+          if (window.__wuAuraAudit) window.__wuAuraAudit.outerF++;
+        }
+      }
     }
   }
-  function wuEmbers(c, anchors, W, H, k, tm, P) {
+  function wuFlameRibbons(c, anchors, W, H, k, tm, P, S, T, G) {
     var n = anchors.length;
+    c.lineCap = 'round';
+    var wr = Math.max(0.9, 1.9 * k) * Math.pow(S, 0.80);
+    var lenK = Math.pow(S, 1.06);
+    var cnt = Math.min(T.ribbons, n);
+    for (var r = 0; r < cnt; r++) {
+      var ar = anchors[r]; var angr = ar[2], wtr = ar[4];
+      var rx = -W / 2 + ar[0] * W, ry = -H + ar[1] * H;
+      var rtx = Math.cos(angr), rty = Math.sin(angr);
+      var rs = (r % 2 === 0) ? -1 : 1;
+      var rnx = -rty * rs, rny = rtx * rs;
+      var ph = tm * 2.1 + r * 1.7;
+      var len = (24 + wtr * 46) * k * lenK * (0.86 + 0.16 * Math.sin(ph));
+      var amp = 5.5 * k * S * Math.sin(ph * 0.73 + r);
+      c.strokeStyle = P.mid; c.shadowColor = P.glow; c.shadowBlur = 8 * k * T.blurK;
+      c.lineWidth = wr; c.globalAlpha = 0.72;
+      for (var dd = -1; dd <= 1; dd += 2) {
+        var st = wuSteerGuard(G, rx, ry, rtx * dd, rty * dd, len);
+        if (!st) continue;
+        var sdx = st[0], sdy = st[1];
+        var ex = rx + sdx * len + rnx * amp, ey = ry + sdy * len + rny * amp;
+        var cx1 = rx + sdx * len * 0.5 + rnx * amp * 2.2, cy1 = ry + sdy * len * 0.5 + rny * amp * 2.2;
+        if (T.outer) {
+          c.save(); c.strokeStyle = P.out; c.globalAlpha = 0.30; c.lineWidth = wr * 2.6; c.shadowBlur = 0;
+          c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(cx1, cy1, ex, ey); c.stroke(); c.restore();
+        }
+        c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(cx1, cy1, ex, ey); c.stroke();
+        if (window.__wuAuraAudit) window.__wuAuraAudit.ribbons++;
+        if (T.outer) {
+          c.save(); c.strokeStyle = P.core; c.globalAlpha = 0.62; c.lineWidth = Math.max(0.6, wr * 0.36); c.shadowBlur = 0;
+          c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(cx1, cy1, ex, ey); c.stroke(); c.restore();
+        }
+      }
+    }
+    /* 2차 잔불 리본 — 더 멀리, 더 가늘게 바깥으로 */
+    if (T.ribbon2) {
+      for (var r2 = cnt; r2 < cnt + T.ribbon2; r2++) {
+        var a2 = anchors[r2 % n]; var ang2 = a2[2], wt2 = a2[4];
+        var rx2 = -W / 2 + a2[0] * W, ry2 = -H + a2[1] * H;
+        var tx2 = Math.cos(ang2), ty2 = Math.sin(ang2);
+        var sd2 = (r2 % 2 === 0) ? -1 : 1;
+        var nx2 = -ty2 * sd2, ny2 = tx2 * sd2;
+        var ph2 = tm * 2.4 + r2 * 1.3;
+        var len2 = (28 + wt2 * 52) * k * lenK * 1.30 * (0.84 + 0.18 * Math.sin(ph2));
+        var amp2 = 7 * k * S * Math.sin(ph2 * 0.67 + r2);
+        c.strokeStyle = P.out; c.shadowColor = P.glow; c.shadowBlur = 6 * k * T.blurK;
+        c.lineWidth = Math.max(0.7, wr * 0.55); c.globalAlpha = 0.58;
+        for (var dd2 = -1; dd2 <= 1; dd2 += 2) {
+          var st2 = wuSteerGuard(G, rx2, ry2, tx2 * dd2, ty2 * dd2, len2);
+          if (!st2) continue;
+          var ex2 = rx2 + st2[0] * len2 + nx2 * amp2, ey2 = ry2 + st2[1] * len2 + ny2 * amp2;
+          var cx2 = rx2 + st2[0] * len2 * 0.5 + nx2 * amp2 * 2.4, cy2 = ry2 + st2[1] * len2 * 0.5 + ny2 * amp2 * 2.4;
+          c.beginPath(); c.moveTo(rx2, ry2); c.quadraticCurveTo(cx2, cy2, ex2, ey2); c.stroke();
+          if (window.__wuAuraAudit) window.__wuAuraAudit.ribbons2++;
+        }
+      }
+    }
+  }
+  function wuEmbers(c, anchors, W, H, k, tm, P, S, T, G) {
+    var n = anchors.length, per = T.embers;
+    var rise = 32 * k * S, spread = 6 * k * S, drift = 5 * k * S;
+    var sprG = wuGlowOf(P.glow);
+    var rMul = 0.78 + 0.30 * S;
+    c.shadowBlur = 0;
     for (var j = 0; j < n; j++) {
       var a = anchors[j];
       var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
-      for (var m = 0; m < 2; m++) {
-        var ph = ((tm * 0.8 + j * 0.23 + m * 0.5) % 1 + 1) % 1;
-        var ex = px + Math.sin(tm * 2.4 + j * 1.9 + m * 2.1) * 6 * k + (m ? 1 : -1) * 5 * k * ph;
-        var ey = py - ph * 32 * k;
-        var al = Math.sin(ph * Math.PI);
-        if (al <= 0.02) continue;
-        c.globalAlpha = al * 0.95; c.fillStyle = m ? P.core : P.hot;
-        c.shadowColor = P.glow; c.shadowBlur = 4 * k;
-        c.beginPath(); c.arc(ex, ey, Math.max(0.45, (1.8 - ph) * k), 0, 6.283); c.fill();
+      for (var m = 0; m < per; m++) {
+        var ph = ((tm * 0.8 + j * 0.23 + m / per) % 1 + 1) % 1;
+        var ang2 = tm * 1.1 + j * 1.9 + m * 2.1;
+        var ex = px + Math.sin(ang2) * spread * (0.35 + ph) + (m % 2 ? 1 : -1) * drift * ph;
+        var ey = py - ph * rise;
+        if (wuInRect(G, ex, ey)) continue;
+        var al = Math.sin(ph * Math.PI); if (al <= 0.02) continue;
+        var big = (m % 3 === 0);
+        var rr = Math.max(0.45, (1.9 - ph) * k * rMul) * (big ? 1.5 : 0.9);
+        c.globalAlpha = Math.min(1, al * 0.62);
+        c.drawImage(sprG, ex - rr * 3.4, ey - rr * 3.4, rr * 6.8, rr * 6.8);
+        c.globalAlpha = Math.min(1, al * 0.95);
+        c.fillStyle = big ? P.hot : (m % 2 ? P.core : P.hot);
+        c.beginPath(); c.arc(ex, ey, rr, 0, 6.283); c.fill();
+        if (big) { c.fillStyle = P.core; c.globalAlpha = Math.min(1, al * 0.85); c.beginPath(); c.arc(ex, ey, rr * 0.5, 0, 6.283); c.fill(); }
+        if (window.__wuAuraAudit) window.__wuAuraAudit.embers++;
+      }
+    }
+  }
+  /* +30 MAX — 무기 끝단(중심에서 가장 먼 앵커) + 굵은 앵커 상위 3곳 = 글린트 4곳 */
+  function wuGlintIdx(anchors, W, H) {
+    var n = anchors.length, out = [], i, cx = 0, cy = 0;
+    if (!n) return out;
+    for (i = 0; i < n; i++) { cx += -W / 2 + anchors[i][0] * W; cy += -H + anchors[i][1] * H; }
+    cx /= n; cy /= n;
+    var far = 0, fd = -1;
+    for (i = 0; i < n; i++) { var d = Math.pow(-W / 2 + anchors[i][0] * W - cx, 2) + Math.pow(-H + anchors[i][1] * H - cy, 2); if (d > fd) { fd = d; far = i; } }
+    out.push(far);
+    for (i = 0; i < n && out.length < 4; i++) { if (out.indexOf(i) < 0) out.push(i); }
+    return out;
+  }
+  function wuStarGlint(c, x, y, L, th, ang, P, burst) {
+    var rays = [[0, 1.0, 1.0], [Math.PI / 2, 1.12, 1.0], [Math.PI / 4, 0.60, 0.60], [-Math.PI / 4, 0.60, 0.60]];
+    for (var i = 0; i < rays.length; i++) {
+      var a = ang + rays[i][0], len = L * rays[i][1], wd = Math.max(0.8, th * rays[i][2]);
+      var ca = Math.cos(a), sa = Math.sin(a), nx = -sa * wd, ny = ca * wd;
+      for (var sg = -1; sg <= 1; sg += 2) {
+        var ex = x + ca * len * sg, ey = y + sa * len * sg;
+        c.globalAlpha = Math.min(1, 0.85 * burst); c.fillStyle = (i < 2) ? P.mid : P.hot;
+        c.beginPath(); c.moveTo(ex, ey); c.lineTo(x + nx, y + ny); c.lineTo(x - ca * 0.12 * len * sg, y - sa * 0.12 * len * sg); c.lineTo(x - nx, y - ny); c.closePath(); c.fill();
+        c.globalAlpha = Math.min(1, 0.95 * burst); c.fillStyle = P.core;
+        c.beginPath(); c.moveTo(x + ca * len * 0.62 * sg, y + sa * len * 0.62 * sg); c.lineTo(x + nx * 0.42, y + ny * 0.42); c.lineTo(x, y); c.lineTo(x - nx * 0.42, y - ny * 0.42); c.closePath(); c.fill();
+      }
+    }
+  }
+  function wuStarGlints(c, anchors, W, H, k, tm, P, S, T, G) {
+    var idx = wuGlintIdx(anchors, W, H);
+    var spr = wuGlowOf(P.star), sprM = wuGlowOf(P.mid);
+    var szK = 0.55 + 0.45 * (S / 2.55);
+    c.shadowBlur = 0;
+    for (var gi = 0; gi < idx.length; gi++) {
+      var a = anchors[idx[gi]]; if (!a) continue;
+      var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
+      if (wuInRect(G, px, py)) continue;
+      var ox = px - G.cx, oy = py - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1; ox /= ol; oy /= ol;
+      var per = 1.45 + gi * 0.31;
+      var ph = ((tm / per) + gi * 0.37) % 1;
+      if (ph > 0.42) continue;
+      var burst = Math.sin((ph / 0.42) * Math.PI);
+      if (burst < 0.04) continue;
+      var L = (19 + 20 * burst) * k * szK;
+      /* 별은 무기 엣지에서 바깥으로 살짝 — 불꽃 중심부에 묻히지 않고 십자 모양이 또렷하게 */
+      var gx2 = px + ox * L * 0.30, gy2 = py + oy * L * 0.30;
+      if (wuInRect(G, gx2, gy2)) continue;
+      var th = Math.max(1.2, L * 0.11);
+      c.globalAlpha = Math.min(1, 0.34 * burst);
+      c.drawImage(spr, gx2 - L * 1.25, gy2 - L * 1.25, L * 2.5, L * 2.5);
+      c.globalAlpha = Math.min(1, 0.30 * burst);
+      c.drawImage(sprM, gx2 - L * 0.5, gy2 - L * 0.5, L * 1.0, L * 1.0);
+      wuStarGlint(c, gx2, gy2, L, th, gi * 0.35 + tm * 0.4, P, burst);
+      if (window.__wuAuraAudit) { window.__wuAuraAudit.glints++; window.__wuAuraAudit.glintBurst = Math.max(window.__wuAuraAudit.glintBurst || 0, burst); }
+    }
+  }
+  /* +30 MAX — 무기 끝단에서 바깥 위쪽으로 뻗는 5줄 황금 빛살 */
+  function wuTipRays(c, anchors, W, H, k, tm, P, S, G) {
+    var idx = wuGlintIdx(anchors, W, H), a = anchors[idx[0]]; if (!a) return;
+    var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
+    if (wuInRect(G, px, py)) return;
+    var ox = px - G.cx, oy = py - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1; ox /= ol; oy /= ol;
+    var baseAng = Math.atan2(oy * 0.6 - 0.55, ox);
+    var L = 26 * k * (0.84 + 0.16 * Math.sin(tm * 5.2));
+    c.lineCap = 'round';
+    for (var i = -2; i <= 2; i++) {
+      var ang = baseAng + i * 0.26 + Math.sin(tm * 2.1 + i) * 0.05;
+      var len = L * (1 - Math.abs(i) * 0.18);
+      var dx = Math.cos(ang), dy = Math.sin(ang);
+      var st = wuSteerGuard(G, px, py, dx, dy, len + 4 * k);
+      if (!st) continue;
+      c.strokeStyle = P.hot; c.globalAlpha = 0.45 + 0.25 * Math.sin(tm * 6.3 + i);
+      c.lineWidth = Math.max(0.9, 1.5 * k);
+      c.shadowColor = P.glow; c.shadowBlur = 5 * k;
+      c.beginPath(); c.moveTo(px + st[0] * 3 * k, py + st[1] * 3 * k); c.lineTo(px + st[0] * len, py + st[1] * len); c.stroke();
+      if (window.__wuAuraAudit) window.__wuAuraAudit.rays++;
+    }
+  }
+  function wuAuraHalo(c, anchors, W, H, k, tm, P, S, T, G) {
+    if (!T.halo) return;
+    var n = anchors.length, i, cx = 0, cy = 0;
+    for (i = 0; i < n; i++) { cx += -W / 2 + anchors[i][0] * W; cy += -H + anchors[i][1] * H; }
+    cx /= n; cy /= n;
+    var ox = cx - G.cx, oy = cy - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1; ox /= ol; oy /= ol;
+    var pulse = 0.5 + 0.5 * Math.sin(tm * 3.2);
+    var R1 = H * T.haloR * (1 + 0.05 * pulse), ry1 = R1 * 0.62;
+    var hx = cx + ox * R1 * 0.16, hy = cy + oy * R1 * 0.08 - H * 0.02;
+    /* 외곽 헤일로는 발밑(링 자리)에 닿지 않게 바닥에서 0.12H 위로 올려 잡는다 */
+    if (hy - ry1 < 0.12 * H) hy = ry1 + 0.12 * H;
+    var g1 = c.createRadialGradient(hx, hy, 1, hx, hy, R1);
+    g1.addColorStop(0, wuAlpha(P.mid, (T.halo === 2 ? 0.34 : 0.26) + 0.06 * pulse));
+    g1.addColorStop(0.42, wuAlpha(P.glow, (T.halo === 2 ? 0.22 : 0.16)));
+    g1.addColorStop(0.78, wuAlpha(P.glow, 0.06));
+    g1.addColorStop(1, wuAlpha(P.glow, 0));
+    c.fillStyle = g1;
+    c.beginPath(); c.ellipse(hx, hy, R1, ry1, 0, 0, Math.PI * 2); c.fill();
+    if (T.halo >= 2) {
+      var R2 = H * 0.82 * (1 + 0.04 * pulse), ry2 = R2 * 0.60;
+      var hx2 = hx + ox * R2 * 0.08, hy2 = Math.max(hy - R2 * 0.04, ry2 + 0.10 * H);
+      var g2 = c.createRadialGradient(hx2, hy2, 1, hx2, hy2, R2);
+      g2.addColorStop(0, wuAlpha(P.glow, 0.20));
+      g2.addColorStop(0.5, wuAlpha(P.glow, 0.10));
+      g2.addColorStop(1, wuAlpha(P.glow, 0));
+      c.fillStyle = g2;
+      c.beginPath(); c.ellipse(hx2, hy2, R2, ry2, 0, 0, Math.PI * 2); c.fill();
+    }
+  }
+  function wuAuraMaskGlow(c, clsId, tier, fr, W, H, k, tm, P, S, T, D) {
+    var mc = wuWaTinted(clsId, tier, 'mask', P.mid);
+    if (!mc) return;
+    c.save();
+    c.shadowColor = P.glow; c.shadowBlur = 15 * k * T.blurK;
+    c.globalAlpha = 0.30 + 0.12 * Math.sin(tm * 6.4);
+    c.drawImage(mc.canvas, fr * D.mw, 0, D.mw, D.mh, -W / 2 + Math.sin(tm * 7.1) * 1.2 * k, -H - 0.8 * k, W, H);
+    c.restore();
+    if (T.halo >= 1) {
+      var mc2 = wuWaTinted(clsId, tier, 'mask', P.out);
+      if (mc2) {
+        c.save();
+        c.shadowColor = P.glow; c.shadowBlur = 22 * k * T.blurK;
+        c.globalAlpha = (tier === 3 ? 0.32 : 0.22) + 0.10 * Math.sin(tm * 5.1 + 1.2);
+        c.drawImage(mc2.canvas, fr * D.mw, 0, D.mw, D.mh, -W / 2, -H, W, H);
+        c.restore();
+      }
+    }
+  }
+  function wuAuraEdge(c, clsId, tier, fr, W, H, k, tm, P, S, T, D) {
+    var ec = wuWaTinted(clsId, tier, 'edge', P.hot);
+    if (ec) {
+      c.save();
+      c.shadowColor = P.mid; c.shadowBlur = 8 * k * T.blurK;
+      c.globalAlpha = 0.66 + 0.26 * Math.sin(tm * 8.2);
+      c.drawImage(ec.canvas, fr * D.mw, 0, D.mw, D.mh, -W / 2, -H, W, H);
+      c.restore();
+    }
+    if (tier === 3) {
+      /* 화이트-골드 코어 하이라이트 — 무기 테두리 안쪽 흰금빛 맥동 */
+      var ec2 = wuWaTinted(clsId, tier, 'edge', P.core);
+      if (ec2) {
+        c.save();
+        c.shadowColor = P.hot; c.shadowBlur = 5 * k;
+        c.globalAlpha = 0.42 + 0.40 * Math.sin(tm * 11.4);
+        c.drawImage(ec2.canvas, fr * D.mw, 0, D.mw, D.mh, -W / 2, -H, W, H);
+        c.restore();
       }
     }
   }
@@ -48839,37 +49151,45 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     if (!D) return;
     var P = WU_AURA_PAL[tier]; if (!P) return;
     var k = H / 300; if (k <= 0.01) return;
+    var spec = wuAuraSpec(tier) || { S: WU_AURA_TIER[tier].base, T: WU_AURA_TIER[tier] };
+    var S = spec.S, T = spec.T;
     var tm = +t || 0, anchors = (D.anchors && D.anchors[fr]) || [];
+    if (!anchors.length) return;
+    var G = wuGuardRect(clsId, W, H);
+    if (window.__wuAuraAudit) { window.__wuAuraAudit.tier = tier; window.__wuAuraAudit.S = S; window.__wuAuraAudit.calls++; window.__wuAuraAudit.halo = T.halo; }
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.lineCap = 'round';
     try {
       if (layer === 'back') {
-        var mc = wuWaTinted(clsId, tier, 'mask', P.mid);
-        if (mc) {
-          c.save();
-          c.shadowColor = P.glow; c.shadowBlur = 15 * k;
-          c.globalAlpha = 0.30 + 0.12 * Math.sin(tm * 6.4);
-          c.drawImage(mc.canvas, fr * D.mw, 0, D.mw, D.mh, -W / 2 + Math.sin(tm * 7.1) * 1.2 * k, -H - 0.8 * k, W, H);
-          c.restore();
-        }
-        wuFlameRibbons(c, anchors, W, H, k, tm, P, false);
+        wuAuraHalo(c, anchors, W, H, k, tm, P, S, T, G);
+        wuAuraMaskGlow(c, clsId, tier, fr, W, H, k, tm, P, S, T, D);
+        wuFlameRibbons(c, anchors, W, H, k, tm, P, S, T, G);
+        wuFlamePlumes(c, anchors, W, H, k, tm, P, S, T, G, false);
       } else if (layer === 'front') {
-        var ec = wuWaTinted(clsId, tier, 'edge', P.hot);
-        if (ec) {
-          c.save();
-          c.shadowColor = P.mid; c.shadowBlur = 8 * k;
-          c.globalAlpha = 0.66 + 0.26 * Math.sin(tm * 8.2);
-          c.drawImage(ec.canvas, fr * D.mw, 0, D.mw, D.mh, -W / 2, -H, W, H);
-          c.restore();
+        /* 불꽃 혀·불티·빛살·글린트는 얼굴 보호 박스로 들어가면 각도를 돌려 피하고 (wuSteerGuard / wuInRect),
+           앞판 전체를 얼굴 보호 박스 바깥으로 클립(evenodd) — 박스 안은 스프라이트가 96~100% 불투명으로 덮어 경계가 보이지 않는다 */
+        c.save();
+        c.beginPath(); c.rect(-W * 1.7, -H * 3.4, W * 3.4, H * 4.6);
+        c.rect(G.x0, G.y0, G.x1 - G.x0, G.y1 - G.y0);
+        c.clip('evenodd');
+        wuAuraEdge(c, clsId, tier, fr, W, H, k, tm, P, S, T, D);
+        wuFlamePlumes(c, anchors, W, H, k, tm, P, S, T, G, true);
+        wuEmbers(c, anchors, W, H, k, tm, P, S, T, G);
+        if (T.glint) {
+          wuTipRays(c, anchors, W, H, k, tm, P, S, G);
+          wuStarGlints(c, anchors, W, H, k, tm, P, S, T, G);
         }
-        wuFlameRibbons(c, anchors, W, H, k, tm, P, true);
-        wuEmbers(c, anchors, W, H, k, tm, P);
+        c.restore();
       }
     } catch (e) { }
     c.restore();
   }
   window.wuDrawWeaponAura = wuDrawWeaponAura;
+  window.wuAuraScale = wuAuraScale;
+  window.wuAuraSpec = wuAuraSpec;
+  window.WU_AURA_TIER = WU_AURA_TIER;
+  window.WU_FACE_GUARD = WU_FACE_GUARD;
   /* 전 직업 마스크·엣지 미리 읽기 */
   try { for (var _k in WU_WEAPON_AURA) { wuWaImg(WU_WEAPON_AURA[_k].mask); wuWaImg(WU_WEAPON_AURA[_k].edge); } } catch (e) { }
 
@@ -49035,6 +49355,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
   try {
     window.__pxw = window.__pxw || {};
     window.__pxw.v2807 = { auraDraw: wuDrawWeaponAura, auraData: WU_WEAPON_AURA, auraPal: WU_AURA_PAL, forgeSync: v2807ForgeSync };
+    window.__pxw.v2808 = { auraDraw: wuDrawWeaponAura, auraScale: wuAuraScale, auraSpec: wuAuraSpec, auraCfg: WU_AURA_TIER, faceGuard: WU_FACE_GUARD, miniSlot: window.rbMiniPlace };
   } catch (e) { }
 })();
 
@@ -50948,6 +51269,8 @@ try { if (window.__pxw) window.__pxw.rehearsal = window.RehearsalBreak; } catch 
 try { if (window.__pxw) { window.__pxw.weaponUp = window.WeaponUp; window.__pxw.abyssDiff = window.AbyssDiff; } } catch (e) { }
 /* v28.06 — __pxw.v2806 (검수용: 미니 바 위치 계산 · 왼쪽 확장 그림) */
 try { if (window.__pxw) { window.__pxw.v2806 = { rbMiniPlace: window.rbMiniPlace, paintLeft: window.__v2806PaintLeft }; } } catch (e) { }
+/* v28.08 — __pxw.v2808 · v2807 (검수용: 오라 스케일·설정·얼굴가드·미니 슬롯) */
+try { if (window.__pxw) { window.__pxw.v2808 = { auraDraw: window.wuDrawWeaponAura, auraScale: window.wuAuraScale, auraSpec: window.wuAuraSpec, auraCfg: window.WU_AURA_TIER, faceGuard: window.WU_FACE_GUARD, miniSlot: window.rbMiniPlace }; window.__pxw.v2807 = { auraDraw: window.wuDrawWeaponAura, auraData: window.WU_WEAPON_AURA, auraPal: window.WU_AURA_PAL }; } } catch (e) { }
 </script>
 </body>
 </html>
