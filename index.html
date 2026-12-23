@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ToRi_Town v27.95 — 🐸 개구락지식 캐릭터 창 (👤 캐릭터 · 📚 도감 · 🏆 칭호 — 크림 종이·도트 테두리·캐릭터 액자·장착 슬롯 5칸·4열 점선 인벤토리) -->
+<!-- ToRi_Town v27.96 — 📚 캐릭터 창 도감 통합 (HUD 도감 아이콘 3개 제거 · #charPill 1개만 · 📚 도감 인라인 서브탭 5개 악보/피크/낚시/기타/이펙터 · 악보 카드 탭으로 바로 연주/멈추기) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2996,6 +2996,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 
 /* ============================================================
    v27.95 — 🐸 개구락지식 캐릭터 창 (크림 종이 · 도트 테두리 · 탭 3개)
+   v27.96 — 📚 도감 탭을 인라인 서브탭 5개로 통합 (악보 바로 연주 포함 · HUD 도감 아이콘 제거)
    · 👤 캐릭터 / 📚 도감 / 🏆 칭호 · 왼쪽 캐릭터 액자 · 오른쪽 프로필 요약
    · 장착 슬롯 5칸 + 카테고리(코디·탈것/트레일·펫·기타/이펙터·물고기) 4열 점선 칸
    ============================================================ */
@@ -3122,6 +3123,73 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
   .cw-stats{font-size:10px;}
 }
 
+/* ============================================================
+   v27.96 — 📚 도감 인라인 서브탭 + 🎼 악보 바로 연주
+   다롱 님: "캐릭터 창에 도감창이 있으니 다른 도감들은 다 없애고
+   캐릭터창에서 확인하고 악보같은 경우도 거기서 연주 가능하게끔 바꿔줘"
+   · HUD 도감 아이콘 3개(악보·피크·낚시) 제거 → #charPill 1개만
+   · 📚 도감 탭 안에서 서브탭 5개(악보·피크·낚시·기타·이펙터) 인라인 표시
+   · 악보 카드 탭 → 그 자리에서 Busk.start() 로 연주/정지/곡 바꾸기
+   ============================================================ */
+.cw-dsub{display:flex;flex-wrap:wrap;gap:4px;}
+.cw-dsub-btn{flex:1 1 calc(33.333% - 4px);min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:#fdfaf0;border:2px solid var(--brown3);border-radius:10px;color:var(--brown2);font:inherit;
+  padding:5px 2px 4px;cursor:pointer;touch-action:manipulation;line-height:1.15;}
+.cw-dsub-btn .nm{font-size:9.5px;font-weight:900;white-space:nowrap;letter-spacing:-.2px;}
+.cw-dsub-btn .ct{font-size:8.5px;font-weight:900;color:var(--coral);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.cw-dsub-btn.sel{background:var(--yellow);border-color:var(--brown);color:var(--brown);box-shadow:0 2px 0 rgba(59,51,40,.2);}
+.cw-dsub-btn.sel .ct{color:#8a4a10;}
+.cw-dsub-btn.done{border-color:var(--olive);}
+.cw-dsub-btn.done .ct{color:var(--olive-d);}
+.cw-dsub-btn:active{transform:translateY(1px);}
+.cw-dex-pane{display:flex;flex-direction:column;gap:7px;}
+.cw-dex-hint{background:#f3ead0;border:2px solid #ded2b4;border-radius:11px;padding:6px 9px;
+  font-size:9.5px;line-height:1.5;font-weight:800;color:var(--brown2);text-align:center;word-break:keep-all;}
+.cw-dex-hint b{color:var(--coral);}
+.cw-dex-count{font-size:10px;font-weight:900;color:var(--brown2);text-align:center;line-height:1.4;}
+.cw-dex-count b{color:var(--coral);font-size:11.5px;}
+.cw-dex-foot{font-size:8.5px;font-weight:800;color:var(--brown3);text-align:center;line-height:1.45;padding:0 3px;}
+.cw-dex-foot b{color:var(--coral);}
+/* 지금 연주 중 띠 + 멈추기 */
+.cw-nowplay{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#fff8dd,#ffeab3);
+  border:2px solid #c9a24a;border-radius:11px;padding:5px 7px;font-size:9.5px;font-weight:900;color:#6b4a14;
+  box-shadow:0 2px 0 rgba(160,120,40,.18);}
+.cw-nowplay .eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:0 0 auto;}
+.cw-nowplay .eq i{display:block;width:3px;background:#c94a29;border-radius:1px;transform-origin:bottom;animation:cwEq .8s ease-in-out infinite;}
+.cw-nowplay .eq i:nth-child(1){height:6px;animation-delay:-.2s;}
+.cw-nowplay .eq i:nth-child(2){height:12px;animation-delay:-.5s;}
+.cw-nowplay .eq i:nth-child(3){height:8px;animation-delay:-.1s;}
+@keyframes cwEq{0%,100%{transform:scaleY(.4);}50%{transform:scaleY(1);}}
+.cw-nowplay .np-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cw-nowplay .np-stop{flex:0 0 auto;background:linear-gradient(180deg,#e2683f,#c94a29);color:#fff5e2;border:2px solid #7d2c14;
+  border-radius:999px;padding:4px 10px;font:inherit;font-size:9.5px;font-weight:900;cursor:pointer;
+  box-shadow:0 2px 0 rgba(80,32,14,.4);touch-action:manipulation;width:auto;}
+.cw-nowplay .np-stop:active{transform:translateY(1px);box-shadow:none;}
+/* 악보 카드 2열 */
+.cw-sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.cw-sheet{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;
+  background:#f2ecdb;border:2px solid #d9cdae;border-radius:11px;padding:7px 5px 6px;min-height:112px;
+  font:inherit;color:var(--brown);cursor:default;touch-action:manipulation;width:100%;box-sizing:border-box;}
+.cw-sheet.got{background:#fdfaf0;border-color:var(--olive);box-shadow:0 0 0 2px rgba(92,107,63,.16);cursor:pointer;}
+.cw-sheet.got:active{transform:translateY(1px);}
+.cw-sheet.playing{background:linear-gradient(180deg,#fff8dd,#ffeebc);border-color:#c98f2a;box-shadow:0 0 0 2px rgba(233,170,60,.38);}
+.cw-sheet .sh-ic{font-size:22px;line-height:1.1;}
+.cw-sheet:not(.got) .sh-ic{filter:grayscale(1);opacity:.45;}
+.cw-sheet .sh-n{font-size:10.5px;font-weight:900;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cw-sheet .sh-m{font-size:8.5px;font-weight:800;color:var(--olive);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cw-sheet .sh-p{font-size:8px;font-weight:800;color:var(--brown2);line-height:1.3;}
+.cw-sheet .sh-go{margin-top:auto;width:100%;background:linear-gradient(180deg,#e2683f,#c94a29);color:#fff5e2;
+  border:2px solid #7d2c14;border-radius:999px;padding:3px 0;font-size:9px;font-weight:900;line-height:1.3;
+  box-shadow:0 1.5px 0 rgba(80,32,14,.4);}
+.cw-sheet.playing .sh-go{background:linear-gradient(180deg,#f0b24a,#d28a26);border-color:#7a4a10;color:#fffbe9;}
+.cw-sheet .sh-lock{font-size:8px;font-weight:800;color:var(--brown3);margin-top:2px;line-height:1.3;}
+/* 도감 안에서 쓰는 기존 바둑판 카드(피크·낚시·기타·이펙터) 여백 살짝 조정 */
+.cw-dex-pane .pick-today-bar{font-size:9.5px;padding:6px 8px;margin-bottom:0;line-height:1.4;}
+.cw-dex-pane .fish-list.grid{gap:5px;}
+.cw-dex-pane .fish-card{min-height:64px;}
+.cw-dex-pane .fish-note{font-size:8.5px;line-height:1.45;}
+.cw-dex-pane .rp-book{gap:5px;}
+.cw-dex-pane .rp-bk{font-size:8px;line-height:1.2;}
 </style>
 </head>
 <body>
@@ -3140,13 +3208,8 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
         <div class="mini-open" id="miniOpen"><span class="mkey">M</span> 지도</div>
       </div>
       <div id="riffPill"><span class="ic">🎸</span><span class="v" id="riffVal">500</span><span class="u">리프</span></div>
-      <!-- v27.66 — 🎼 악보 · 🎸 피크: 리프 바로 아래 한 줄에 아이콘 버튼 2개 (텍스트 없이 마을의 픽셀 그림 그대로) -->
+      <!-- v27.96 — 다롱 님: "캐릭터 창에 도감창이 있으니 다른 도감들은 다 없애고 캐릭터창에서 확인" → 악보·피크·낚시 아이콘 3개 제거 · #charPill 1개만 -->
       <div class="hud-sheetrow">
-        <button id="sheetPill" title="악보 도감 (Tab)" aria-label="악보 도감"><span class="ic" id="sheetIc"></span></button>
-        <button id="pickPill" title="오늘 숨은 피크 · 피크 도감" aria-label="피크 도감"><span class="ic" id="pickIc"></span></button>
-        <!-- v27.68 — 🐟 낚시 도감: 연못 옆 표지판 대신 리프 아래 아이콘 줄 세 번째 (#14928) -->
-        <button id="fishPill" title="낚시 도감" aria-label="낚시 도감"><span class="ic" id="fishIc"></span></button>
-        <!-- v27.95 — 🐸 캐릭터 창 (리프 아래 아이콘 줄 네 번째 · 상시 배너 없음) -->
         <button id="charPill" title="캐릭터 창 (👤 캐릭터 · 📚 도감 · 🏆 칭호)" aria-label="캐릭터 창"><span class="ic" id="charIc"></span></button>
       </div>
 
@@ -3317,7 +3380,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
         </div>
       </div>
       <div class="entry-help">
-        <b>PC</b> WASD 이동 / Shift 달리기 / E 상호작용 / M 지도 / Tab 악보 도감 / Enter 채팅<br>
+        <b>PC</b> WASD 이동 / Shift 달리기 / E 상호작용 / M 지도 / Tab 캐릭터 창 도감 / Enter 채팅<br>
         <b>모바일</b> 조이스틱 이동 · 화면을 직접 탭해 악보 줍기·건물 입장<br>
         첫 입장 선물 <b>500 리프</b> · 마을에 가끔 나타나는 <b>악보 12장</b>을 모아 보세요
       </div>
@@ -34996,6 +35059,8 @@ const TwoTone = {
 /* ---------- sheet book (악보 도감) ---------- */
 function openSheetBook() {
   if (!state.entered) return;
+  /* v27.96 — 별도 악보 모달 대신 캐릭터 창 📚 도감 → 🎼 악보 서브탭 */
+  if (typeof CharWin !== 'undefined' && CharWin.openDex) { CharWin.openDex('sheet'); return; }
   renderSheetBook();
   openModal('sheetModal');
 }
@@ -35027,6 +35092,8 @@ function renderSheetBook() {
 
 /* v27.58 — 🎸 피크 도감 열기 (HUD 피크 버튼 · P 키) */
 function openPickBook() {
+  /* v27.96 — 캐릭터 창 📚 도감 → 🎸 피크 서브탭 */
+  if (typeof CharWin !== 'undefined' && CharWin.openDex) { CharWin.openDex('pick'); return; }
   if (typeof DailyPicks !== 'undefined') DailyPicks.openBook();
 }
 
@@ -36111,7 +36178,8 @@ window.addEventListener('keydown', e => {
   if (k === 'Tab') {
     e.preventDefault();
     if (!state.entered) return;
-    if (state.modal === 'sheetModal') closeModal();
+    /* v27.96 — Tab 키도 캐릭터 창 📚 도감 · 악보 서브탭으로 (별도 도감 모달 없음) */
+    if (state.modal === 'charModal') closeModal();
     else if (!state.modal) openSheetBook();
     return;
   }
@@ -36120,7 +36188,7 @@ window.addEventListener('keydown', e => {
     if (!state.entered) return;
     const ae = document.activeElement;
     if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
-    if (state.modal === 'pickModal') closeModal();
+    if (state.modal === 'charModal') closeModal();
     else if (!state.modal) openPickBook();
     return;
   }
@@ -36530,15 +36598,10 @@ function wireUi() {
     if (menu) menu.addEventListener('click', e => { if (e.target === menu && typeof CAMP !== 'undefined') CAMP.closeMenu(); });
   })();
   bindTap($('sheetClose'), closeModal);
-  /* v27.58 — 🎸 피크 도감 */
   bindTap($('pickClose'), closeModal);
-  bindTap($('pickPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openPickBook(); });
-  /* v27.68 — 🐟 낚시 도감 아이콘 (연못 옆 표지판 대신) */
-  bindTap($('fishPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (typeof Fishing !== 'undefined') Fishing.openBook(); });
-  /* v27.57 — 🎣 낚시 도감 닫기 */
   bindTap($('fishClose'), closeModal);
   if ($('fishModal') && typeof overlayCloses === 'function') overlayCloses('fishModal');
-  bindTap($('sheetPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); openSheetBook(); });
+  /* v27.96 — HUD 도감 아이콘 3개(#sheetPill·#pickPill·#fishPill) 제거: 도감은 캐릭터 창 #charPill 하나로 */
   /* v27.95 — 🐸 개구락지식 캐릭터 창: HUD 버튼 · 탭 · 카테고리 · 바깥 탭 닫기 */
   bindTap($('charPill'), (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); try { CharWin.open('char'); } catch (e) { } });
   bindTap($('cwClose'), closeModal);
@@ -40167,6 +40230,8 @@ const Fishing = {
     box.innerHTML = ''; box.appendChild(cv); box.dataset.done = '1';
   },
   openBook() {
+    /* v27.96 — 낚시 도감은 캐릭터 창 📚 도감 → 🐟 낚시 서브탭에서 */
+    if (typeof CharWin !== 'undefined' && CharWin.openDex) { CharWin.openDex('fish'); return; }
     this.renderBook();
     this.paintPill();
     openModal('fishModal');
@@ -40611,6 +40676,8 @@ const DailyPicks = {
   /* ---------- 🎸 피크 도감 창 ---------- */
   openBook() {
     if (!state.entered) return;
+    /* v27.96 — 피크 도감은 캐릭터 창 📚 도감 → 🎸 피크 서브탭에서 */
+    if (typeof CharWin !== 'undefined' && CharWin.openDex) { CharWin.openDex('pick'); return; }
     this.renderBook();
     openModal('pickModal');
   },
@@ -42396,7 +42463,7 @@ function cwFaceThumb(px, emo) {
 }
 
 const CharWin = {
-  tab: 'char', cat: 'coordi', _raf: 0, _msg: '',
+  tab: 'char', cat: 'coordi', dexSub: 'sheet', _playSig: '', _raf: 0, _msg: '',
 
   open(tab) {
     if (!state.entered) return;
@@ -42444,6 +42511,13 @@ const CharWin = {
       this._raf = 0;
       if (state.modal !== 'charModal') return;
       if (this.tab === 'char') this.drawFrame();
+      else if (this.tab === 'dex' && this.dexSub === 'sheet') {
+        /* v27.96 — 곡이 끝나거나 바뀌면 악보 카드의 재생 중 표시를 바로 맞춘다 */
+        if (this.playSig() !== this._playSig) {
+          if (!this.playSig() && this._msg && this._msg.indexOf('♪') === 0) this._msg = '';
+          this.renderDex(true);
+        }
+      }
       this._raf = requestAnimationFrame(step);
     };
     this._raf = requestAnimationFrame(step);
@@ -42700,54 +42774,315 @@ const CharWin = {
     return { ok: true, msg: msg };
   },
 
-  /* ---------- 📚 도감 탭 ---------- */
-  renderDex() {
+  /* ---------- 📚 도감 탭 (v27.96 — 인라인 서브탭 5개 + 악보 바로 연주) ---------- */
+  dexSubs() {
+    return [
+      { id: 'sheet',  em: '🎼', name: '악보' },
+      { id: 'pick',   em: '🎸', name: '피크' },
+      { id: 'fish',   em: '🐟', name: '낚시' },
+      { id: 'guitar', em: '🔧', name: '기타' },
+      { id: 'fx',     em: '🎛️', name: '이펙터' },
+    ];
+  },
+
+  setSub(s) {
+    if (['sheet', 'pick', 'fish', 'guitar', 'fx'].indexOf(s) < 0) return;
+    this.dexSub = s;
+    this.tab = 'dex';
+    this._msg = '';
+    this.render();
+    const body = $('cwBody'); if (body) body.scrollTop = 0;
+    try { sfxBlip(); } catch (e) { }
+  },
+
+  playSig() {
+    try { return (typeof Busk !== 'undefined' && Busk.sheet) ? Busk.sheet.id : ''; } catch (e) { return ''; }
+  },
+
+  renderDex(keepScroll) {
     const pane = $('cwPaneDex'); if (!pane) return;
+    const body = $('cwBody');
+    const st = (keepScroll && body) ? body.scrollTop : 0;
     const ds = cwDexSummary();
     const pct = ds.maxTotal ? Math.round(ds.total / ds.maxTotal * 100) : 0;
-    const books = [
-      { id: 'sheet', em: '🎼', name: '악보 도감', cur: ds.cur.sheet, max: ds.max.sheet },
-      { id: 'pick', em: '🎸', name: '피크 도감', cur: ds.cur.pick, max: ds.max.pick },
-      { id: 'fish', em: '🐟', name: '낚시 도감', cur: ds.cur.fish, max: ds.max.fish },
-      { id: 'guitar', em: '🔧', name: '기타 수집 도감', cur: ds.cur.guitar, max: ds.max.guitar },
-      { id: 'fx', em: '🎛️', name: '이펙터 수집 도감', cur: ds.cur.fx, max: ds.max.fx },
-    ];
+    const subs = this.dexSubs();
+    if (!subs.some(x => x.id === this.dexSub)) this.dexSub = 'sheet';
+    const curOf = { sheet: ds.cur.sheet, pick: ds.cur.pick, fish: ds.cur.fish, guitar: ds.cur.guitar, fx: ds.cur.fx };
+    const maxOf = { sheet: ds.max.sheet, pick: ds.max.pick, fish: ds.max.fish, guitar: ds.max.guitar, fx: ds.max.fx };
     pane.innerHTML = '';
+
+    /* 1) 요약 바 — 📚 도감 달성 N/4 · 총합 cur/67 */
     const top = document.createElement('div');
     top.className = 'cw-paper cw-dex-top';
     top.innerHTML = '<div class="cw-dex-sum">📚 도감 달성 <b>' + ds.books + '/' + ds.booksMax + '</b><span class="cw-dex-tot">총합 ' + ds.total + ' / ' + ds.maxTotal + ' (' + pct + '%)</span></div>' +
       '<div class="cw-dex-bar' + (ds.total >= ds.maxTotal ? ' done' : '') + '"><i style="width:' + pct + '%"></i></div>';
     pane.appendChild(top);
-    const wrap = document.createElement('div'); wrap.className = 'cw-dex-list';
-    books.forEach(b => {
-      const p = b.max ? Math.round(b.cur / b.max * 100) : 0;
-      const done = b.cur >= b.max;
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'cw-dex-card' + (done ? ' done' : ''); btn.dataset.book = b.id;
-      btn.innerHTML = '<span class="em">' + b.em + '</span>' +
-        '<span class="mid"><span class="nm">' + b.name + '<b>' + b.cur + ' / ' + b.max + '</b></span>' +
-        '<span class="bar' + (done ? ' done' : '') + '"><i style="width:' + p + '%"></i></span></span>' +
-        '<span class="go">›</span>';
-      bindTap(btn, () => this.openBook(b.id));
-      wrap.appendChild(btn);
+
+    /* 2) 인라인 서브탭 5개 — 🎼 악보 · 🎸 피크 · 🐟 낚시 · 🔧 기타 · 🎛️ 이펙터 */
+    const tabs = document.createElement('div');
+    tabs.className = 'cw-dsub'; tabs.id = 'cwDsub';
+    subs.forEach(s => {
+      const c = curOf[s.id] | 0, m = maxOf[s.id] | 0;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cw-dsub-btn' + (s.id === this.dexSub ? ' sel' : '') + (m > 0 && c >= m ? ' done' : '');
+      b.dataset.sub = s.id;
+      b.innerHTML = '<span class="nm">' + s.em + ' ' + s.name + '</span><span class="ct">' + c + '/' + m + '</span>';
+      bindTap(b, () => this.setSub(s.id));
+      tabs.appendChild(b);
     });
-    pane.appendChild(wrap);
-    const note = document.createElement('div');
-    note.className = 'cw-dex-note';
-    note.textContent = '카드를 탭하면 그 도감 창이 바로 열려요.';
-    pane.appendChild(note);
+    pane.appendChild(tabs);
+
+    /* 3) 고른 서브탭 내용 — 다른 모달 없이 여기서 바로 */
+    const box = document.createElement('div');
+    box.className = 'cw-dex-pane'; box.id = 'cwDexPane'; box.dataset.sub = this.dexSub;
+    pane.appendChild(box);
+    if (this.dexSub === 'sheet') this.renderDexSheet(box);
+    else if (this.dexSub === 'pick') this.renderDexPick(box);
+    else if (this.dexSub === 'fish') this.renderDexFish(box);
+    else if (this.dexSub === 'guitar') this.renderDexRepair(box, 'guitar');
+    else this.renderDexRepair(box, 'fx');
+
+    /* 4) 안내 메시지 */
+    const msg = document.createElement('div');
+    msg.className = 'cw-msg'; msg.id = 'cwDexMsg'; msg.textContent = this._msg || '';
+    pane.appendChild(msg);
+
+    this._playSig = this.playSig();
+    if (keepScroll && body) body.scrollTop = st;
   },
 
-  openBook(id) {
-    try { sfxBlip(); } catch (e) { }
-    if (id === 'sheet') { openSheetBook(); return; }
-    if (id === 'pick') { openPickBook(); return; }
-    if (id === 'fish') { Fishing.openBook(); return; }
-    if (id === 'guitar' || id === 'fx') {
-      const want = id === 'fx' ? 'fx' : 'guitar';
-      try { Repair.open(); if (Repair.mode !== want) Repair.setMode(want); } catch (e) { }
+  /* 🎼 악보 — 찾은 악보 카드를 탭하면 그 자리에서 바로 연주 */
+  renderDexSheet(box) {
+    const playing = (typeof Busk !== 'undefined' && Busk.sheet) ? Busk.sheet : null;
+    const hint = document.createElement('div');
+    hint.className = 'cw-dex-hint';
+    hint.innerHTML = '찾은 악보를 누르면 <b>여기서 바로 연주</b>해요 · 다시 누르거나 <b>■ 멈추기</b>로 정지 · 다른 곡을 누르면 바로 바뀌어요';
+    box.appendChild(hint);
+
+    if (playing) {
+      const np = document.createElement('div');
+      np.className = 'cw-nowplay'; np.id = 'cwNowPlay';
+      np.innerHTML = '<span class="eq"><i></i><i></i><i></i></span>' +
+        '<span class="np-t">♪ ' + escapeHtml(playing.name) + ' · ' + escapeHtml(sheetSongTitle(playing)) + '</span>' +
+        '<button type="button" class="np-stop" id="cwSheetStop">■ 멈추기</button>';
+      bindTap(np.querySelector('#cwSheetStop'), () => this.stopSheet());
+      box.appendChild(np);
     }
+
+    const grid = document.createElement('div');
+    grid.className = 'cw-sheet-grid'; grid.id = 'cwSheetGrid';
+    SHEETS.forEach(s => {
+      const got = Sheets.has(s.id);
+      const on = !!(playing && playing.id === s.id);
+      if (got) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cw-sheet got' + (on ? ' playing' : '');
+        b.dataset.sheet = s.id;
+        b.title = s.name + ' · ' + sheetSongTitle(s) + (on ? ' · 재생 중 (탭해서 멈춤)' : ' · 탭해서 연주');
+        b.innerHTML = '<span class="sh-ic">' + s.ic + '</span>' +
+          '<span class="sh-n">' + escapeHtml(s.name) + '</span>' +
+          '<span class="sh-m">♪ ' + escapeHtml(sheetSongTitle(s)) + '</span>' +
+          '<span class="sh-p">📍 ' + escapeHtml(s.place) + '</span>' +
+          '<span class="sh-go">' + (on ? '■ 재생 중 · 탭해서 멈춤' : (playing ? '▶ 이 곡 연주' : '▶ 연주하기')) + '</span>';
+        bindTap(b, () => this.tapSheet(s));
+        grid.appendChild(b);
+      } else {
+        const d = document.createElement('div');
+        d.className = 'cw-sheet'; d.dataset.sheet = s.id;
+        d.innerHTML = '<span class="sh-ic">🎼</span><span class="sh-n">???</span>' +
+          '<span class="sh-m">아직 찾지 못한 악보</span>' +
+          '<span class="sh-lock">💡 마을 어딘가에 랜덤으로 등장</span>';
+        grid.appendChild(d);
+      }
+    });
+    box.appendChild(grid);
+
+    const foot = document.createElement('div');
+    foot.className = 'cw-dex-foot';
+    foot.textContent = '찾은 악보 ' + Sheets.count() + ' / ' + SHEETS.length + ' · 마을에 가끔 나타나는 악보 한 장을 다가가서 [액션]으로 주우면 그 곡이 흘러요';
+    box.appendChild(foot);
   },
+
+  tapSheet(s) {
+    if (!s) return { ok: false };
+    try { sfxBlip(); } catch (e) { }
+    if (typeof Busk !== 'undefined' && Busk.sheet && Busk.sheet.id === s.id) return this.stopSheet();
+    try {
+      if (typeof Busk !== 'undefined') Busk.start(s);
+      this._msg = '♪ ' + s.name + ' · ' + sheetSongTitle(s) + ' 연주 중';
+    } catch (e) { }
+    this.renderDex(true);
+    return { ok: true, playing: (typeof Busk !== 'undefined' && Busk.sheet) ? Busk.sheet.id : '', msg: this._msg };
+  },
+
+  stopSheet() {
+    try { if (typeof Busk !== 'undefined' && Busk.sheet) Busk.stop(); } catch (e) { }
+    this._msg = '■ 연주를 멈췄어요';
+    try { sfxBlip(); } catch (e) { }
+    this.renderDex(true);
+    return { ok: true, playing: '', msg: this._msg };
+  },
+
+  /* 🎸 피크 — 기존 피크 도감과 같은 데이터·그림·개수 그대로 */
+  renderDexPick(box) {
+    if (typeof DailyPicks === 'undefined') return;
+    const n = DailyPicks.todayCount();
+    const left = Math.max(0, PICK_DAILY - n);
+    const bar = document.createElement('div');
+    bar.className = 'pick-today-bar' + (left === 0 ? ' done' : '');
+    bar.id = 'cwPickBar';
+    bar.textContent = left === 0
+      ? '🎉 오늘 피크 ' + PICK_DAILY + ' / ' + PICK_DAILY + ' — 다 찾았어요! 내일 자정에 새 피크가 숨어요'
+      : '오늘 피크 ' + n + ' / ' + PICK_DAILY + ' · 마을에 ' + left + '개가 더 숨어 있어요';
+    box.appendChild(bar);
+    const hint = document.createElement('div');
+    hint.className = 'cw-dex-hint';
+    hint.innerHTML = '마을 곳곳에 <b>하루 3개의 반짝이는 피크</b>가 숨어 있어요 — 다가가서 <b>[액션]</b>으로 주우면 리프가 들어오고 도감에 남아요';
+    box.appendChild(hint);
+    const list = document.createElement('div');
+    list.className = 'fish-list grid'; list.id = 'cwPickList';
+    for (const it of PICK_ITEMS) {
+      const cnt = DailyPicks.count(it.id);
+      const card = document.createElement('div');
+      card.className = 'fish-card' + (cnt > 0 ? ' got' : '');
+      card.dataset.pick = it.id;
+      const ic = document.createElement('div'); ic.className = 'fc-ic';
+      const cv = pickIcon(it.id, 26, 30);
+      if (cv) { if (cnt === 0) cv.style.filter = 'grayscale(1) opacity(.55)'; ic.appendChild(cv); }
+      card.appendChild(ic);
+      const nm = document.createElement('div'); nm.className = 'fc-n';
+      nm.textContent = it.name; nm.title = it.desc;
+      card.appendChild(nm);
+      if (it.kind === 'rare') {
+        const rg = document.createElement('span'); rg.className = 'fc-rare'; rg.textContent = '희귀';
+        card.appendChild(rg);
+      }
+      const c2 = document.createElement('div'); c2.className = 'fc-c';
+      c2.textContent = cnt > 0 ? '×' + cnt : '—';
+      card.appendChild(c2);
+      const pr = document.createElement('div'); pr.className = 'fc-r';
+      pr.textContent = it.riff + ' 리프';
+      card.appendChild(pr);
+      list.appendChild(card);
+    }
+    box.appendChild(list);
+    const note = document.createElement('div'); note.className = 'fish-note';
+    note.innerHTML = '하양 <b>30</b> · 빨강·파랑·민트·노랑·주황·분홍 <b>40</b> · 보라·검정 <b>50 리프</b> · 희귀 <b>솜사탕 120</b> · <b>무지개 150</b> · <b>황금 200 리프</b>';
+    box.appendChild(note);
+  },
+
+  /* 🐟 낚시 — 기존 낚시 도감과 같은 데이터·픽셀 물고기·개수 그대로 */
+  renderDexFish(box) {
+    if (typeof Fishing === 'undefined') return;
+    const stat = document.createElement('div');
+    stat.className = 'cw-dex-count'; stat.id = 'cwFishStat';
+    stat.innerHTML = '🎣 잡은 마릿수 <b>' + Fishing.total().toLocaleString('ko-KR') + '</b>마리 · 모은 종류 <b>' + Fishing.got() + ' / ' + FISH_ITEMS.length + '</b>';
+    box.appendChild(stat);
+    const hint = document.createElement('div');
+    hint.className = 'cw-dex-hint';
+    hint.innerHTML = '🌿 마을 오른쪽 <b>연못 부두</b> 끝에서 <b>[액션]</b>을 누르면 찌를 던져요. 찌가 흔들리며 <b>!</b>가 뜨는 순간 다시 <b>[액션]</b>!';
+    box.appendChild(hint);
+    const list = document.createElement('div');
+    list.className = 'fish-list grid'; list.id = 'cwFishList';
+    for (const it of FISH_ITEMS) {
+      const n = Fishing.count(it.id);
+      const card = document.createElement('div');
+      card.className = 'fish-card' + (n > 0 ? ' got' : '');
+      card.dataset.fish = it.id;
+      const ic = document.createElement('div'); ic.className = 'fc-ic';
+      const cv = fishIcon(it.id, 32, 24);
+      if (cv) { if (n === 0) cv.style.filter = 'grayscale(1) opacity(.55)'; ic.appendChild(cv); }
+      card.appendChild(ic);
+      const nm = document.createElement('div'); nm.className = 'fc-n';
+      nm.textContent = n > 0 ? it.name : '???';
+      nm.title = n > 0 ? it.desc : '아직 잡지 못했어요';
+      card.appendChild(nm);
+      const cnt = document.createElement('div'); cnt.className = 'fc-c';
+      cnt.textContent = n > 0 ? '×' + n : '—';
+      card.appendChild(cnt);
+      const pr = document.createElement('div'); pr.className = 'fc-r';
+      pr.textContent = it.riff + ' 리프';
+      card.appendChild(pr);
+      list.appendChild(card);
+    }
+    box.appendChild(list);
+    const note = document.createElement('div'); note.className = 'fish-note';
+    note.innerHTML = '은빛 피라미·주황 금붕어·파란 송사리 <b>10</b> · 민트 열대어 <b>15</b> · 분홍 벚꽃잉어 <b>25</b> · 보라 베타 <b>30</b> · 황금 잉어 <b>80 리프</b><br>음표 4종·기타 피크 <b>50</b> · 높은/낮은음자리표 <b>65</b> · 일렉기타 <b>100 리프</b>';
+    box.appendChild(note);
+  },
+
+  /* 🔧 기타 · 🎛️ 이펙터 — 리페어점 수집 도감과 같은 칸·실사 그대로 (강화는 리페어점 문 앞에서) */
+  renderDexRepair(box, which) {
+    const fx = which === 'fx';
+    const key = fx ? FX_KEY : REPAIR_KEY;
+    let d = {};
+    try { d = LS.get(key, null) || {}; } catch (e) { d = {}; }
+    const owned = d.owned || {};
+    const hidOwned = d.hidOwned || {};
+    const items = fx ? EA_ITEMS : REPAIR_GUITARS;
+    const pool = fx ? HID_FX : HID_GUITAR;
+    let cur = 0;
+    for (let i = 0; i < REPAIR_MAX; i++) if ((owned[String(i)] | 0) > 0) cur++;
+    for (let i = 0; i < pool.length; i++) if ((hidOwned[pool[i].id] | 0) > 0) cur++;
+    const total = REPAIR_MAX + pool.length;
+    const stat = document.createElement('div');
+    stat.className = 'cw-dex-count'; stat.id = 'cwRepairStat';
+    stat.innerHTML = (fx ? '🎛️' : '🔧') + ' 모은 ' + (fx ? '이펙터' : '기타') + ' <b>' + cur + ' / ' + total + '</b>';
+    box.appendChild(stat);
+    const hint = document.createElement('div');
+    hint.className = 'cw-dex-hint';
+    hint.innerHTML = '강화는 마을 <b>🔧 기타 리페어점</b> 문 앞에서 · 여기서는 <b>도감 확인</b>까지!';
+    box.appendChild(hint);
+    const grid = document.createElement('div');
+    grid.className = 'rp-book'; grid.id = fx ? 'cwFxBook' : 'cwGuitarBook';
+    for (let i = 0; i < REPAIR_MAX; i++) {
+      const g = items[i];
+      const n = owned[String(i)] | 0;
+      const cell = document.createElement('div');
+      cell.className = 'rp-bk' + (n > 0 ? ' got' : '');
+      cell.dataset.step = String(i);
+      cell.innerHTML = '<span class="ic"></span>' + (n > 0 ? escapeHtml(g.tag) : '???') +
+        (n > 1 ? ' <b>×' + n + '</b>' : '') + '<br>+' + i;
+      const ic = cell.querySelector('.ic');
+      if (fx) eaInto(ic, i, 34); else raInto(ic, i, 30);
+      cell.title = n > 0 ? (g.name + ' · 판매 ' + g.price.toLocaleString('ko-KR') + ' 리프')
+        : ('아직 못 만든 ' + (fx ? '이펙터' : '기타'));
+      grid.appendChild(cell);
+    }
+    for (let i = 0; i < pool.length; i++) {
+      const g = pool[i];
+      const n = hidOwned[g.id] | 0;
+      const cell = document.createElement('div');
+      cell.className = 'rp-bk hid' + (n > 0 ? ' got' : '');
+      cell.dataset.hid = g.id;
+      cell.innerHTML = '<span class="ic' + (n > 0 ? '' : ' todo') + (fx ? ' fx' : '') + '"></span>' +
+        (n > 0 ? escapeHtml(g.tag) : '???') + (n > 1 ? ' <b>×' + n + '</b>' : '') + '<br>✨HIDDEN';
+      hidInto(cell.querySelector('.ic'), g, { h: fx ? 40 : 44, w: fx ? 80 : 56 });
+      cell.title = n > 0 ? (g.name + ' · 판매 ' + g.price.toLocaleString('ko-KR') + ' 리프')
+        : ('아직 못 뽑은 히든 ' + (fx ? '이펙터' : '기타') + ' · +10에서 성공하면 랜덤!');
+      grid.appendChild(cell);
+    }
+    box.appendChild(grid);
+    const foot = document.createElement('div');
+    foot.className = 'cw-dex-foot';
+    foot.innerHTML = fx
+      ? '🎲 <b>+10</b>에서 강화에 성공하면 히든 실사 이펙터 <b>' + pool.length + '종 중 하나</b>가 랜덤!'
+      : '🎲 <b>+10</b>에서 강화에 성공하면 히든 실사 기타 <b>' + pool.length + '종 중 하나</b>가 랜덤!';
+    box.appendChild(foot);
+  },
+
+  openDex(sub) {
+    const map = { sheet: 'sheet', pick: 'pick', fish: 'fish', guitar: 'guitar', fx: 'fx' };
+    this.dexSub = map[sub] || 'sheet';
+    this._msg = '';
+    this.open('dex');
+    const body = $('cwBody'); if (body) body.scrollTop = 0;
+  },
+
+  /* 기존 호출(도감 카드 자리 등)은 이제 캐릭터 창 📚 도감 서브탭으로 */
+  openBook(id) { this.openDex(id); },
 
   /* ---------- 🏆 칭호 탭 ---------- */
   renderTitle() {
@@ -42909,11 +43244,35 @@ CharWin.invInfo = function () {
   });
 };
 CharWin.dexInfo = function () {
+  const q = (sel) => [...document.querySelectorAll(sel)];
+  const txt = (el) => (el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '');
+  const pane = document.querySelector('#cwPaneDex .cw-dex-pane');
+  const sub = pane ? pane.dataset.sub : '';
+  const imgBox = (el) => { const im = el.querySelector('img'); return im ? { w: Math.round(im.getBoundingClientRect().width), h: Math.round(im.getBoundingClientRect().height), src: (im.src || '').slice(0, 22) } : null; };
+  const cellInfo = (el) => ({ txt: txt(el), hid: el.classList.contains('hid'), got: el.classList.contains('got'),
+    canvas: !!el.querySelector('canvas'), img: imgBox(el), step: el.dataset.step || '', hidId: el.dataset.hid || '' });
+  const cardInfo = (el) => { const cv = el.querySelector('canvas');
+    return { got: el.classList.contains('got'), name: txt(el.querySelector('.fc-n')), count: txt(el.querySelector('.fc-c')),
+      riff: txt(el.querySelector('.fc-r')), rare: !!el.querySelector('.fc-rare'), canvas: !!cv,
+      gray: !!cv && (cv.style.filter || '').indexOf('grayscale') >= 0 }; };
   return {
-    sum: ((document.querySelector('#cwPaneDex .cw-dex-sum') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
-    cards: [...document.querySelectorAll('#cwPaneDex .cw-dex-card')].map(el => ({ book: el.dataset.book, text: (el.textContent || '').replace(/\s+/g, ' ').trim(), done: el.classList.contains('done') })),
-    note: !!document.querySelector('#cwPaneDex .cw-dex-note'),
-    barW: (() => { const b = document.querySelector('#cwPaneDex .cw-dex-bar i'); return b ? b.getBoundingClientRect().width : 0; })(),
+    sum: txt(document.querySelector('#cwPaneDex .cw-dex-sum')),
+    barW: (() => { const b = document.querySelector('#cwPaneDex .cw-dex-bar i'); return b ? Math.round(b.getBoundingClientRect().width) : 0; })(),
+    sub: sub,
+    subs: q('#cwPaneDex .cw-dsub-btn').map(el => ({ sub: el.dataset.sub, sel: el.classList.contains('sel'), done: el.classList.contains('done'),
+      text: txt(el), nm: txt(el.querySelector('.nm')), ct: txt(el.querySelector('.ct')) })),
+    msg: txt($('cwDexMsg')),
+    playing: (() => { try { return (typeof Busk !== 'undefined' && Busk.sheet) ? { id: Busk.sheet.id, name: Busk.sheet.name, song: sheetSongTitle(Busk.sheet) } : null; } catch (e) { return null; } })(),
+    nowPlay: document.getElementById('cwNowPlay') ? { text: txt(document.querySelector('#cwNowPlay .np-t')), stop: !!document.getElementById('cwSheetStop') } : null,
+    sheet: { count: q('#cwSheetGrid .cw-sheet.got').length, total: q('#cwSheetGrid .cw-sheet').length,
+      cards: q('#cwSheetGrid .cw-sheet').map(el => ({ id: el.dataset.sheet, got: el.classList.contains('got'), playing: el.classList.contains('playing'),
+        name: txt(el.querySelector('.sh-n')), song: txt(el.querySelector('.sh-m')), btn: txt(el.querySelector('.sh-go')),
+        lock: txt(el.querySelector('.sh-lock')), tag: el.tagName })) },
+    pick: { bar: txt($('cwPickBar')), doneBar: !!(document.getElementById('cwPickBar') && document.getElementById('cwPickBar').classList.contains('done')),
+      cards: q('#cwPickList .fish-card').map(cardInfo) },
+    fish: { stat: txt($('cwFishStat')), cards: q('#cwFishList .fish-card').map(cardInfo) },
+    guitar: { stat: txt($('cwRepairStat')), list: !!document.getElementById('cwGuitarBook'), cells: q('#cwGuitarBook .rp-bk').map(cellInfo) },
+    fx: { stat: txt($('cwRepairStat')), list: !!document.getElementById('cwFxBook'), cells: q('#cwFxBook .rp-bk').map(cellInfo) },
   };
 };
 CharWin.titlesInfo = function () {
@@ -43775,6 +44134,10 @@ window.__pxw = {
     tapItem: (id) => CharWin.tapItem(id),
     toggleTitle: (kind, id) => CharWin.toggleTitle(kind, id),
     openBook: (id) => CharWin.openBook(id),
+    openDex: (sub) => { CharWin.openDex(sub); return CharWin.dexSub; },
+    sub: (s) => { CharWin.setSub(s); return CharWin.dexSub; },
+    tapSheet: (id) => CharWin.tapSheet(SHEET_BY_ID[id]),
+    stopSheet: () => CharWin.stopSheet(),
     hair: () => cwHairInfo(),
     dexSummary: () => cwDexSummary(),
     plays: () => cwPlayTotal(),
