@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.17 — 🚨🔐 계정 동기화 7키 누락 핫픽스 + 🛠️ 배토리 1회 안전 복구 — ACCT_KEYS에 v28 신규 저장 키 7종 추가(pixelmusic.rehearsal.v1 · abyssMats.v1 · abyss.v1 · weaponUp.v1 · abyssDiff.v1 · abyssDiff2.v1 · abyssStage.v1) + 1회 복구 가드(pixelmusic.v2817_baetori_restore.v1) · Account.reconcile 안전장치(서버 저장본에 v28 진행도가 빠져 있고 이 기기에 있으면 이 기기 기록을 먼저 올림 · v28 키가 새로 동기화 목록에 들어와 서버와 달라지면 열기만 해도 자동 업로드) · 시작 화면 🔐 보호 중인 닉네임 불러오기 빈 칸 안내(토스트 + 닉네임 칸 깜빡 강조 · nick-need) · 🛠️ 배토리(state.name==='배토리' · 가드 없음 · rehearsal.lv<=1 && weaponUp.lv===0 일 때만 딱 1회) v28 진행도 복구 — 리허설 Lv.264 · STAGE 117 · BEST 117 · 스킬 4종 Lv.50 · 패시브 4종 Lv.30 · SP 120 · 무기 단련 +50 MAX(레인보우 프리즘) · 잠재옵션 3칸 에픽(공격력 8% · 보스 14% · 치명타 피해 20%) · 강화재료 강화석 500 · 파편 300 · 코어 120 · 1구역 난이도 전체 해금(킹스로드 선택) · 2구역 노말 유지 · 마지막 구역 abyss · 리프 280,408 미만일 때만 280,408로 보전 · 복구 직후 토스트 + Account 자동 백업 · v28.16 잠재옵션 등급제·6칸 확장·금색 레전드리·잠금 그대로 -->
 <!-- ToRi_Town v28.16 — 🎲✨ 잠재옵션 등급제 · 6칸 확장 · 금색 레전드리 · 잠금 — 4등급(🔵 레어 #4aa3ff · 🟣 에픽 #b46bff · 🟢 유니크 #2ee58d · 🟡 레전드리 #ffd24a) · 6종 옵션 등급별 수치(공격력/치명타 피해/보스 피해/쿨타임 감소/리프 행운/강화재료 보너스) · 슬롯 3→6칸(누적 리롤 15/40/80회 오픈 · 닫힌 칸 "🔒 리롤 15회 시 오픈 (현재 X/15)") · 천장 10회 에픽/30회 유니크/60회 레전드리 확정 승급 + 대박 확률(6%/3%/1.5%) · 레전드리 도달·유지 리롤마다 금색 플래시+스파크+✨ LEGENDARY! 배너 · 옵션 칸 🔓/🔒 잠금(잠근 칸 옵션·등급·수치 유지 · 전부 잠금 시 비활성 "최소 1칸은 열어 두세요!") · 잠금 비용 배율 ×1/×2/×3.5/×5.5/×8/×12(🔮 N개 소모 실시간 표시) · 6칸 스탯 락의 심연 1·2구역·리허설 전투/리프/강화재료 실전 반영 · 기존 3줄 마이그레이션(rare 이상) · v28.15 고정 배율·보상 ×1.45·무한 마스터리·펫 각성·초월 +50 그대로 -->
 <!-- ToRi_Town v28.15 — 🎛️ 2구역 페달보드 미궁 고정 배율 전환 (성장 비례 OFF) · RA_PEDAL_MOD = { hp: 12, atk: 2.5, hpGrowK: 0, atkGrowK: 0 } — 합주 성장 비례 계수 제거(growHp·growAtk 정확히 1 고정) · 노말 오버드라이브 지네 HP 756→9,072 (×12 · 1구역 킹 디스토션 560의 ×16.2) · 접촉 8→20 · 보스 패턴 24→60 · Lv.1 · Lv.264(+50 MAX) 어느 쪽이든 몹 HP·공격력 완벽히 동일(변화 0) · 레전드 보스 HP 9,072×26=235,872 · 2구역 안내 "고정 배율 HP ×12 · 공격력 ×2.5 · 성장·맥강할수록 시원하게 돌파!" · 1구역(킹 디스토션)·보상(×1.45, 리프 0)·난이도 해금 분리·무한 마스터리·동행 펫 각성·초월 강화 +50·던전 간판 그대로 · v28.14 그대로 -->
 <!-- ToRi_Town v28.14 — ⚖️ 2구역 페달보드 미궁 살짝 완화 (공격 −35% · HP −20% — 모든 레벨에서 정확히!) · RA_PEDAL_MOD = { hp: 2.08, atk: 1.0725, hpGrowK: 50, atkGrowK: 2.65 } — 기본 배율만 2.6→2.08(×0.80) · 1.65→1.0725(×0.65), 합주 성장 비례 계수(50·2.65)는 그대로 · Lv.1 노말: 오버드라이브 지네 HP 1,966→1,572 · 접촉 13→9 · 보스 패턴 40→26 · Lv.264(공격력 +1663%): 지네 HP 1,636,362→1,309,090(−20.0%) · 접촉 595→387 · 보스 패턴 1,785→1,160(−35.0%) · 2구역 안내 문구 "HP ×2.08 · 공격력 ×1.07" · 보스 노말 HP 1,572 · 1구역(킹 디스토션)·보상(×1.45, 리프 0)·무한 마스터리·동행 펫 각성·초월 강화 +50·던전 간판 그대로 · v28.13 무한 마스터리 & 동행 펫 각성 그대로 -->
@@ -340,6 +341,9 @@ body.kb-open #emotes{opacity:0;pointer-events:none;}
 #nick{width:100%;background:#fdfaf0;border:2.5px solid var(--brown3);border-radius:10px;color:var(--brown);
   font:inherit;font-size:15px;font-weight:800;padding:9px 11px;outline:none;}
 #nick:focus{border-color:var(--olive);}
+/* v28.17 — 🔐 보호 중인 닉네임 불러오기: 닉네임이 비어 있을 때 입력칸을 잠깐 깜빡 강조 */
+#nick.nick-need{border-color:#e8564a !important;box-shadow:0 0 0 3px rgba(232,86,74,.32) !important;animation:v2817NickBlink .42s ease-in-out 3;}
+@keyframes v2817NickBlink{0%,100%{background:#fdfaf0;}50%{background:#ffe9e3;border-color:#e8564a;}}
 #nextBtn{width:100%;margin-top:14px;background:linear-gradient(180deg,#f7df9c,#f3d57a);color:#4a3a14;
   border:3px solid var(--brown);border-radius:999px;box-shadow:0 4px 0 rgba(59,51,40,.4);font:inherit;font-size:14.5px;
   font-weight:900;padding:11px;cursor:pointer;letter-spacing:.3px;}
@@ -20903,6 +20907,7 @@ function loadProfile() {
   maybeRestoreBaetoriRiff();
   maybeGiftV20Riff();
   maybeGiftVipToriRiff();
+  maybeRestoreBaetoriV2817();          /* v28.17 — 🛠️ 배토리 v28 진행도 1회 안전 복구 (초기 상태일 때만) */
 }
 
 /* v20 (사용자 요청): 「배토리」 닉네임으로 접속하면 무스탕 세트를 바로 사 볼 수
@@ -21043,6 +21048,77 @@ function maybeRestoreBaetoriRiff() {
   try { localStorage.setItem(RIFF_RESTORE_KEY, '1'); } catch (e) { }
   state.riffRestored = true;
   state.riffRestoreNotice = true;      /* the welcome notice is shown after entry */
+  return true;
+}
+/* ============================================================
+   v28.17 · 🛠️ 배토리 v28 진행도 1회 안전 복구
+   ------------------------------------------------------------
+   · 사파리 데이터 정리로 v28 진행도가 초기화된 배토리 님을 위해
+     아래 3가지를 모두 만족할 때 딱 한 번만 복구한다.
+       ① state.name === '배토리'
+       ② 복구 가드(pixelmusic.v2817_baetori_restore.v1) !== '1'
+       ③ 현재 v28 진행도가 초기 상태 — (rehearsal.lv || 1) <= 1 && (weaponUp.lv || 0) === 0
+   · 다른 닉네임 · 이미 진행도가 있는 기기 · 이미 복구한 기기는 절대 건드리지 않는다.
+   · 리프는 280,408 미만일 때만 280,408로 보전한다 (더 많으면 그대로 유지).
+   ============================================================ */
+const V2817_RESTORE_KEY = 'pixelmusic.v2817_baetori_restore.v1';
+const V2817_RIFF_MIN = 280408;
+function v2817ReadJson(k) {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+}
+function maybeRestoreBaetoriV2817() {
+  if (state.name !== '배토리') return false;
+  try { if (localStorage.getItem(V2817_RESTORE_KEY) === '1') return false; } catch (e) { }
+  const reh = v2817ReadJson('pixelmusic.rehearsal.v1') || {};
+  const wu = v2817ReadJson('pixelmusic.weaponUp.v1') || {};
+  if (((reh.lv | 0) || 1) > 1 || ((wu.lv | 0) || 0) > 0) return false;    /* 이미 진행도가 있으면 손대지 않는다 */
+  const now = Date.now();
+  try {
+    /* ① 💪 리허설 브레이크 — Lv.264 · STAGE 117 · BEST 117 · 스킬 4종 Lv.50 · 패시브 4종 Lv.30 · 여유 SP 120 */
+    localStorage.setItem('pixelmusic.rehearsal.v1', JSON.stringify({
+      lv: 264, exp: 0, sp: 120, stage: 117, best: 117, clears: 117,
+      skills: { atk: 50, s1: 50, s2: 50, ult: 50 },
+      passives: { crit: 30, cd: 30, luck: 30, mats: 30 },
+      masters: { atk: 0, boss: 0, crit: 0 },
+      awake: { speed: 0, cheer: 0 },
+      cls: 'swordsman', auto: true, riff: 0, kills: 0, lastActiveAt: now,
+    }));
+    /* ② ⚒️ 무기 단련 +50 MAX (레인보우 프리즘 오라) · 잠재옵션 3칸 에픽 · 잠금 없음(리롤 가능) */
+    localStorage.setItem('pixelmusic.weaponUp.v1', JSON.stringify({
+      lv: 50, rolls: 0, grade: 'epic',
+      locks: [false, false, false, false, false, false],
+      opts: [
+        { k: 'atk', v: 8, g: 'epic' },
+        { k: 'boss', v: 14, g: 'epic' },
+        { k: 'critdmg', v: 20, g: 'epic' },
+      ],
+    }));
+    /* ③ 🪨🔮🔥 던전 강화재료 — 강화석 500 · 파편 300 · 코어 120 */
+    localStorage.setItem('pixelmusic.abyssMats.v1', JSON.stringify({ stone: 500, shard: 300, core: 120 }));
+    /* ④ 🔥 1구역 난이도 전체 해금 (노말~레전드 · 킹스로드 선택) */
+    localStorage.setItem('pixelmusic.abyssDiff.v1', JSON.stringify({
+      unlocked: ['normal', 'hard', 'master', 'kingsroad', 'hell', 'abyss', 'legend'], sel: 'kingsroad',
+    }));
+    /* ⑤ 🎛️ 2구역은 노말부터 (기존 설계 유지) · 마지막 선택 구역은 1구역 */
+    localStorage.setItem('pixelmusic.abyssDiff2.v1', JSON.stringify({ unlocked: ['normal'], sel: 'normal' }));
+    localStorage.setItem('pixelmusic.abyssStage.v1', 'abyss');
+    /* ⑥ 🍃 리프 — 280,408 미만일 때만 보전 (더 많으면 그대로) */
+    if ((state.riff | 0) < V2817_RIFF_MIN) { state.riff = V2817_RIFF_MIN; saveRiff(); }
+    localStorage.setItem(V2817_RESTORE_KEY, '1');
+  } catch (e) { return false; }
+  /* 이미 읽어 둔 모듈 캐시를 새 저장본으로 다시 읽게 한다 */
+  try {
+    if (typeof RehearsalBreak !== 'undefined' && RehearsalBreak) {
+      RehearsalBreak.save = RehSave.load(); RehearsalBreak.sel = RehearsalBreak.save.cls;
+      try { RehearsalBreak.buildSelect(); } catch (e) { }
+      try { RehearsalBreak.paintHudLite(); } catch (e) { }
+      try { RehearsalBreak.paintGrowBtn(); } catch (e) { }
+      try { RehearsalBreak.paintRiffChip(); } catch (e) { }
+    }
+  } catch (e) { }
+  try { if (typeof WeaponUp !== 'undefined' && WeaponUp) WeaponUp._d = null; } catch (e) { }
+  try { if (typeof AbyssDiff !== 'undefined' && AbyssDiff) AbyssDiff._c = {}; } catch (e) { }
+  state.v2817RestoreNotice = true;
   return true;
 }
 function saveProfile() {
@@ -34632,6 +34708,22 @@ function enterWorld() {
       } catch (e) { }
     }, 2600);
   }
+  /* v28.17 — 🛠️ 배토리 v28 진행도 1회 안전 복구 (실행 직후 토스트 + 서버 자동 백업 트리거) */
+  if (maybeRestoreBaetoriV2817() || state.v2817RestoreNotice) {
+    state.v2817RestoreNotice = false;
+    updateRiffHud(true);
+    toast('🛠️ 배토리 님의 v28 진행도(Lv.264 · ST.117 · +50 MAX)를 복원했어요! 서버에 자동 백업됩니다', 4600);
+    try { Chat.add('안내', '🛠️ 배토리 님의 v28 진행도(Lv.264 · ST.117 · +50 MAX · 강화재료)를 복원했어요! 서버에 자동 백업됩니다', false); } catch (e) { }
+    setTimeout(() => {
+      try {
+        if (typeof Account !== 'undefined' && Account && Account.me && Account.me.nick === state.name) {
+          Account.paused = false;
+          try { Account.tick(); } catch (e) { }
+          try { Account.pushNow(); } catch (e) { }
+        }
+      } catch (e) { }
+    }, 900);
+  }
   updateRiffHud(true);
 }
 
@@ -37717,8 +37809,19 @@ function wireUi() {
   bindTap($('ptChangeOpen'), () => { const b = $('ptChange'); b.hidden = !b.hidden; sfxBlip(); });
   bindTap($('ptChangeGo'), ptChangePw);
   bindTap($('loadLink'), () => {
-    const n = ($('nick').value || '').trim().slice(0, 10);
-    if (!n) { toast('닉네임을 먼저 입력해 주세요', 1800); try { $('nick').focus(); } catch (e) { } return; }
+    const nickEl = $('nick');
+    const n = (nickEl ? nickEl.value : '').trim().slice(0, 10);
+    if (!n) {
+      /* v28.17 — 닉네임이 비어 있으면 토스트를 더 또렷하게 + 닉네임 칸을 잠깐 깜빡 강조 */
+      toast('🔐 보호 중인 닉네임을 불러오려면 먼저 위에 닉네임을 입력해 주세요!', 2400);
+      try {
+        nickEl.focus();
+        try { nickEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
+        nickEl.classList.remove('nick-need'); void nickEl.offsetWidth; nickEl.classList.add('nick-need');
+        setTimeout(() => { try { nickEl.classList.remove('nick-need'); } catch (e) { } }, 1700);
+      } catch (e) { }
+      return;
+    }
     openLock(n);
   });
   bindTap($('lockGo'), lockSubmit);
@@ -39722,7 +39825,7 @@ function v27Init() {
 
 const ACCT_KEY = 'pixelmusic.account.v1';
 const ACCT_AUTO_KEY = 'pixelmusic.account.autologin';
-/* 서버에 올릴 저장 상태 — 이 목록만 백업·복원한다 */
+/* 서버에 올릴 저장 상태 — 이 목록만 백업·복원한다 (v28.17: v28 신규 키 7종 + 배토리 복구 가드 포함) */
 const ACCT_KEYS = [
   'pixelmusic.profile.v3',    /* 닉네임 · 머리색 · 염색약 색 · 상의/하의 · 뱃지 · 닉네임 컬러·칭호(v27.89) */
   'pixelmusic.playcounts.v1', /* v27.89 — 🔮 게임별 플레이 카운터 (히든 칭호 30판 해금) */
@@ -39745,6 +39848,15 @@ const ACCT_KEYS = [
   'tori.fix.silverhouse.v1',  /* v27.33 — 은색 외관 미보유 정리를 한 번만 */
   'pixelmusic.tori_vip_leaf_v1', /* v27.82 — 🌟 진짜토리 VIP 보너스 +100,000 리프 1회 가드 (배토리는 리프 제외) */
   'pixelmusic.jojanda_vip_leaf_v1', /* v27.85 — 🌟 조잔다 VIP 보너스 +100,000 리프 1회 가드 (#16174 · 닉네임별 따로) */
+  /* v28.17 — 🚨 v28 신규 저장 키 7종 누락 핫픽스 (계정 동기화·복원 100%) */
+  'pixelmusic.rehearsal.v1',   /* 💪 리허설 브레이크 Lv·EXP·SP·스킬·패시브·무한 마스터리·동행 펫 각성·최고 스테이지 */
+  'pixelmusic.abyssMats.v1',   /* v28.05 — 🪨 심연의 강화석 · 🔮 불협화음 파편 · 🔥 디스토션 코어 */
+  'pixelmusic.abyss.v1',       /* v28.01 — 🔥 락의 심연 기록 (최고 기록 · 클리어 수) */
+  'pixelmusic.weaponUp.v1',    /* v28.05 — ⚒️ 무기 단련 +50 · 잠재옵션 6칸(등급 · 잠금 · 리롤 횟수) */
+  'pixelmusic.abyssDiff.v1',   /* v28.05 — 🔥 1구역 난이도 해금 · 선택 */
+  'pixelmusic.abyssDiff2.v1',  /* v28.11 — 🎛️ 2구역 난이도 해금 · 선택 */
+  'pixelmusic.abyssStage.v1',  /* v28.10 — 마지막 선택 구역 (abyss · pedal) */
+  'pixelmusic.v2817_baetori_restore.v1', /* v28.17 — 🛠️ 배토리 v28 진행도 1회 복구 가드 */
 ];
 
 function acctHex(bytes) {
@@ -39910,20 +40022,40 @@ const Account = {
   /* 이 기기 기록과 서버 기록 중 어느 쪽이 최신인지 한 번 확인한다 */
   async reconcile() {
     const me = this.me;
-    this.last = acctSig(acctSnapshot());
+    const localSnap = acctSnapshot();
+    this.last = acctSig(localSnap);
     let res = null;
     try { res = await acctRpc('tori_login_account', { p_nick: me.nick, p_hash: me.hash }); } catch (e) { return; }
     if (!res) return;
     if (res.ok) {
       const srv = Date.parse(res.updated_at || '') || 0;
       const mine = Date.parse(me.savedAt || '') || 0;
+      /* v28.17 — v28 진행도 키(리허설 · 무기 단련 · 강화재료)가 이 기기 / 서버 저장본에 있는지 본다 */
+      const _lk = localSnap.keys || {};
+      const _sk = (res.data && res.data.keys) || {};
+      const localV28 = !!(_lk['pixelmusic.rehearsal.v1'] || _lk['pixelmusic.weaponUp.v1'] || _lk['pixelmusic.abyssMats.v1']);
+      const srvV28 = !!(_sk['pixelmusic.rehearsal.v1'] || _sk['pixelmusic.weaponUp.v1'] || _sk['pixelmusic.abyssMats.v1']);
       if (srv > mine + 4000) {
+        /* v28.17 — 서버 저장본에 v28 진행도가 빠져 있는데 이 기기에는 있으면(예: v28.17 이전에 저장된 저장본),
+           [불러오기]로 이 기기의 진행도를 덮어쓰게 두지 않고 이 기기 기록을 서버에 먼저 올린다 */
+        if (localV28 && !srvV28) {
+          this.paused = false;
+          this.last = '';
+          toast('🛡️ 이 기기의 v28 진행도를 서버에 먼저 올려요', 3200);
+          try { this.tick(); } catch (e) { }
+          return;
+        }
         this.paused = true;
         this.remoteAt = res.updated_at || '';
         toast('🔐 다른 기기에서 더 최근에 저장된 기록이 있어요 · 설정 → 🔐 내 정보 지키기 → [불러오기]', 4200);
         try {
           Chat.add('안내', '서버에 더 최근 저장본이 있어 이 기기의 자동 저장을 잠시 멈췄어요. ⚙️ 설정 → 🔐 내 정보 지키기 → [불러오기] 를 누르면 그 기록으로 바뀝니다.', false);
         } catch (e) { }
+      } else if (localV28 && !srvV28) {
+        /* v28.17 — v28 키 7종이 동기화 목록에 새로 들어와 서버 저장본과 달라졌으면 열기만 해도 바로 올린다 */
+        this.paused = false;
+        this.last = '';
+        try { this.tick(); } catch (e) { }
       }
     } else if (res.error === 'bad_password') {
       this.me = null;
@@ -52411,6 +52543,12 @@ try { if (window.__pxw) { window.__pxw.v2816 = {
   toggleLock: (i) => WeaponUp.toggleLock(i), reroll: () => WeaponUp.reroll(), migrateOpt: wuMigrateOpt, rollOpt: wuRollOpt,
   showLegendFx: () => RockAbyss.showLegendFx(),
 }; } } catch (e) { }
+/* v28.17 — __pxw.v2817 (검수용: 계정 동기화 7키 핫픽스 · Account.reconcile 안전장치 · 배토리 1회 복구) */
+try { if (window.__pxw) { window.__pxw.v2817 = {
+  acctKeys: ACCT_KEYS.slice(), restoreKey: V2817_RESTORE_KEY, restoreRiffMin: V2817_RIFF_MIN,
+  snapshot: () => acctSnapshot(), sig: (s) => acctSig(s || acctSnapshot()), apply: (d) => acctApply(d),
+  maybeRestore: () => maybeRestoreBaetoriV2817(), reconcile: () => Account.reconcile(),
+}; } } catch (e) { }
 /* v28.12 — __pxw.v2812 (검수용: 초월 +50 MAX · 신화/레인보우 오라 · 확률표 · 확률/코어 돌파) */
 try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({}, window.__pxw.v2812 || {}, { max: 50, rateSteps: window.WU_RATE_STEPS, rateTable: window.WU_RATE_TABLE, tierOf: window.wuTierOf, stoneCost: window.wuStoneCost }); } } catch (e) { }
 
@@ -52475,7 +52613,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 2 STAGES · v28.16'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 2 STAGES · v28.17'; }
     raPaintStageUi();
   }
 
