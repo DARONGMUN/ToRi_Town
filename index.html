@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.11 — 🪧 던전 간판 입구 폭 축소 (🔥 락의 심연 86→48px · 💥 리허설 브레이크 112→48px = 입구 가로폭 3.0타일 × 16px, 간판은 충돌 아님 → 주변 이동 자유 · 글자 폭 자동 맞춤 · 리허설은 2줄) · 🎛️ 2구역 페달보드 미궁 전용 난이도 (해금 저장 분리 pixelmusic.abyssDiff2.v1 · 노말 1단계부터 새로 시작 · 1구역 abyssDiff.v1 기존 해금 100% 보존 · 탭 전환 시 즉시 반영) · 2구역 몬스터 강화 (HP ×2.6 · 공격력 ×1.65 · 보스 오버드라이브 지네 노말 HP 1,966 + 합주 성장 비례 HP ×832.5 → 1,636,362 · 공격력 성장 보정 ×45.07 → 접촉 8→595 · 보스 패턴 24→1,785@Lv.264 · 강화재료 ×1.45 그대로) -->
 <!-- ToRi_Town v28.10 — 🎛️ 페달보드 미궁 (Pedalboard Labyrinth) — 락의 심연 2구역 (🔥 1구역 킹 디스토션 100% 보존 · 🎛️ 2구역 페달보드 미궁 방 3개: 꼬마 메트로놈·퍼즈 슬라임·꼬마 음표악마 3종 → 와우 페달 게·퍼즈 슬라임·음표악마 → 보스 오버드라이브 지네 ×2.70 · HP ×1.35 · 케이블 다리 휩쓸기·진공관 화염 브레스·페달 체인 돌진 · 보랏빛·남색 페달보드 미궁 배경 · 강화재료 ×1.45 (리프 지급 0) · 5직업·7난이도·무기 단련·리허설 브레이크 연동 그대로) -->
 <!-- ToRi_Town v28.09 — 👀✨ #1 귀검사 ⬅️ 뒤 보는 시선 → ➡️ 앞(+x) 응시(f0·f1·f3 렌즈 미러) · 🎤 #5 마창사 마이크 그립 교정(f1·f2 주먹이 마이크 구 → 핸들/봉 감싸쥐기) · 🎲 ⚒️ 무기 단련 안전형 실패 확률(+0~+9 100% · +10~+14 80% · +15~+19 65% · +20~+24 50% · +25~+29 35% · 실패=재료만 소모·단계 유지 · 화면 흔들림+연기/스파크+아쉬다 실패) -->
 <!-- ToRi_Town v28.08 — 🔥 무기 불꽃 오라 단계별 확산 강화(+10 블루 슬림 ×1.00~1.15 → +20 에픽 마젠타·퍼플 확산 ×1.60~1.84 → +30 MAX 황금빛 리얼 골드 끝판왕 대폭발 ×2.55: 2중·3중 골든 플룸·외곽 헤일로·4각 골든 스타 글린트·화이트-골드 코어 · 얼굴 보호 박스) · 🎵 미니 PiP 합주 바(#rbMini) 상단 미니맵 ↔ [얼굴] 사이 빈칸 슬림 콤팩트 이동 -->
@@ -43649,9 +43650,10 @@ const RA_STAGES = [
   { id: 'abyss', ic: '🔥', name: '1구역 · 킹 디스토션', short: '킹 디스토션', tagline: '붉은 락 공연장 지하 · 방 3', rewMul: 1.0, rewLabel: '강화재료 ×1.0',
     rooms: RA_ROOMS, rew: RA_REW, themeBase: 0, bossName: '킹 디스토션', clearTitle: '🏆 락의 심연 클리어!', clearBanner: '👑 킹 디스토션 격파!',
     subline: '정통 벨트스크롤 액션 던전 — 방 3개 (잡몹 → 엘리트 → 보스) · 강화재료 ×1.0', note: '강화재료 ×1.0 · 보스 킹 디스토션 · 방 3' },
-  { id: 'pedal', ic: '🎛️', name: '2구역 · 페달보드 미궁', short: '페달보드 미궁', tagline: '보랏빛 페달보드 미궁 · 방 3', rewMul: 1.45, rewLabel: '강화재료 ×1.45',
+  { id: 'pedal', ic: '🎛️', name: '2구역 · 페달보드 미궁', short: '페달보드 미궁', tagline: '전용 난이도 · 몬스터 강화', rewMul: 1.45, rewLabel: '강화재료 ×1.45',
     rooms: RA_PEDAL_ROOMS, rew: RA_PEDAL_REW, themeBase: 3, bossName: '오버드라이브 지네', clearTitle: '🏆 페달보드 미궁 클리어!', clearBanner: '🎛️ 오버드라이브 지네 격파!',
-    subline: '보랏빛 페달보드 미궁 — 방 3개 (메트로놈·퍼즈 슬라임 → 와우 페달 게 → 오버드라이브 지네) · 강화재료 ×1.45', note: '강화재료 ×1.45 (1구역 대비 1.45배) · 보스 오버드라이브 지네 · 방 3' },
+    subline: '보랏빛 페달보드 미궁 — 2구역 전용 난이도(1단계부터 도전!) · 몬스터 강화 · 방 3 · 강화재료 ×1.45',
+    note: '2구역 전용 난이도(1단계부터 도전!) · 몬스터 강화 — HP ×2.6 · 공격력 ×1.65 (+합주 성장 비례) · 보스 오버드라이브 지네 HP 1,966(노말) · 강화재료 ×1.45 (1구역 대비 1.45배)' },
 ];
 const RA_STAGE_BY_ID = {}; RA_STAGES.forEach(s => { RA_STAGE_BY_ID[s.id] = s; });
 
@@ -45897,31 +45899,36 @@ function raPaintPortal(c) {
   px(x0 - 2, yt - 4, w + 4, 6, '#2a1a3a');
   px(x0 - 2, yt - 4, w + 4, 1, '#533466');
   for (let i = 0; i < 4; i++) px(x0 + 2 + i * 12, yt - 3, 5, 4, '#170d22');
-  /* 네온 간판 판 */
-  const signW = 86, signX = Math.round(cx - signW / 2), signY = yt - 30;
-  px(signX - 1, signY - 1, signW + 2, 24, '#0b0514');
-  px(signX, signY, signW, 22, '#170a26');
-  c.save();
-  c.strokeStyle = 'rgba(255,79,216,.9)'; c.lineWidth = 1; c.shadowColor = '#ff4fd8'; c.shadowBlur = 6;
-  c.strokeRect(signX + .5, signY + .5, signW - 1, 21);
-  c.restore();
+  /* v28.11 — 네온 간판 판: 입구 가로폭(w = PORTAL.w × T = 48px)과 정확히 같은 폭 · 글자는 폭 안에 자동 맞춤
+     · 간판과 음표 불티는 장식(충돌 아님) → GAME_PROPS_PASS(충돌 파생 패스)에서는 그리지 않는다 */
+  const signW = w, signX = x0;
+  const signL1 = '🔥 락의', signL2 = '심연';
+  let signFs = 11;
   c.save();
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = '900 12px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.shadowColor = '#ff2f8e'; c.shadowBlur = 8;
-  c.fillStyle = '#ffe6f7'; c.fillText('🔥 락의 심연', cx, signY + 9.5);
-  c.shadowBlur = 0;
-  c.font = '900 5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.fillStyle = '#ffb0e6'; c.fillText('A B Y S S   O F   R O C K', cx, signY + 18.2);
-  c.restore();
-  px(x0 + 4, yt - 6, 1, 3, '#6a4a80'); px(x0 + w - 5, yt - 6, 1, 3, '#6a4a80');
-  /* 떠오르는 음표 불티 */
-  c.save(); c.textAlign = 'center';
-  for (const [dx, dy, ch, col] of [[-14, -2, '♪', '#ff9be6'], [13, -9, '♫', '#9bdcff'], [-2, -16, '♪', '#ffd166'], [18, 4, '·', '#ff6ad8'], [-19, 8, '·', '#7cf5ff']]) {
-    c.fillStyle = col; c.font = '700 ' + (ch === '·' ? 6 : 9) + 'px sans-serif';
-    c.fillText(ch, cx + dx, yt + dy);
+  do { c.font = '900 ' + signFs + 'px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; if (c.measureText(signL1).width <= signW - 4 && c.measureText(signL2).width <= signW - 4) break; signFs -= 0.25; } while (signFs > 5);
+  const signH = Math.round(signFs * 2 + 7), signY = yt - 8 - signH;
+  if (!GAME_PROPS_PASS) {
+    px(signX, signY, signW, signH, '#170a26');
+    c.strokeStyle = 'rgba(255,79,216,.9)'; c.lineWidth = 1; c.shadowColor = '#ff4fd8'; c.shadowBlur = 5;
+    c.strokeRect(signX + .5, signY + .5, signW - 1, signH - 1);
+    c.shadowColor = '#ff2f8e'; c.shadowBlur = 6;
+    c.fillStyle = '#ffe6f7';
+    c.fillText(signL1, signX + signW / 2, signY + signFs * 0.5 + 1.5);
+    c.fillText(signL2, signX + signW / 2, signY + signH - signFs * 0.5 - 1.5);
+    c.shadowBlur = 0;
   }
   c.restore();
+  px(x0 + 4, yt - 6, 1, 3, '#6a4a80'); px(x0 + w - 5, yt - 6, 1, 3, '#6a4a80');
+  if (!GAME_PROPS_PASS) {
+    /* 떠오르는 음표 불티 — 입구 폭 안쪽으로만 (v28.11) */
+    c.save(); c.textAlign = 'center';
+    for (const [dx, dy, ch, col] of [[-13, -2, '♪', '#ff9be6'], [11, -7, '♫', '#9bdcff'], [-1, -(signH + 12), '♪', '#ffd166'], [16, 5, '·', '#ff6ad8'], [-17, 8, '·', '#7cf5ff']]) {
+      c.fillStyle = col; c.font = '700 ' + (ch === '·' ? 6 : 9) + 'px sans-serif';
+      c.fillText(ch, cx + dx, yt + dy);
+    }
+    c.restore();
+  }
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
 
@@ -47717,31 +47724,36 @@ function rbPaintPortal(c) {
   /* 상단 트러스 */
   px(x0 - 2, yt - 4, w + 4, 6, '#2a3c5c'); px(x0 - 2, yt - 4, w + 4, 1, '#4f7ab0');
   for (let i = 0; i < 4; i++) px(x0 + 2 + i * 12, yt - 3, 5, 4, '#132138');
-  /* 네온 간판 판 */
-  const signW = 112, signX = Math.round(cx - signW / 2), signY = yt - 33;
-  px(signX - 1, signY - 1, signW + 2, 27, '#070b14');
-  px(signX, signY, signW, 25, '#101a30');
-  c.save();
-  c.strokeStyle = 'rgba(124,245,255,.9)'; c.lineWidth = 1; c.shadowColor = '#7cf5ff'; c.shadowBlur = 6;
-  c.strokeRect(signX + .5, signY + .5, signW - 1, 24);
-  c.restore();
+  /* v28.11 — 네온 간판 판: 입구 가로폭(w = PORTAL.w × T = 48px)과 정확히 같은 폭 · 2줄(💥 리허설 / 브레이크) · 글자는 폭 안에 자동 맞춤
+     · 간판과 음표 불티는 장식(충돌 아님) → GAME_PROPS_PASS(충돌 파생 패스)에서는 그리지 않는다 */
+  const signW = w, signX = x0;
+  const signL1 = '💥 리허설', signL2 = '브레이크';
+  let signFs = 11;
   c.save();
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = '900 8.6px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.shadowColor = '#ffcf4f'; c.shadowBlur = 8;
-  c.fillStyle = '#fff6d8'; c.fillText('💥 리허설 브레이크', cx, signY + 9.8);
-  c.shadowBlur = 0;
-  c.font = '900 4.4px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  c.fillStyle = '#9be7ff'; c.fillText('R E H E A R S A L   B R E A K', cx, signY + 19.6);
-  c.restore();
-  px(x0 + 4, yt - 6, 1, 3, '#5c7aa0'); px(x0 + w - 5, yt - 6, 1, 3, '#5c7aa0');
-  /* 떠오르는 음표 불티 — 간판 양옆·위로 */
-  c.save(); c.textAlign = 'center';
-  for (const [dx, dy, ch, col] of [[-34, -8, '♪', '#7cf5ff'], [30, -6, '♫', '#ffd166'], [0, -44, '⚡', '#ffd166'], [33, 10, '·', '#7cf5ff'], [-34, 12, '·', '#ff9be6']]) {
-    c.fillStyle = col; c.font = '700 ' + (ch === '·' ? 6 : 9) + 'px sans-serif';
-    c.fillText(ch, cx + dx, yt + dy);
+  do { c.font = '900 ' + signFs + 'px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; if (c.measureText(signL1).width <= signW - 4 && c.measureText(signL2).width <= signW - 4) break; signFs -= 0.25; } while (signFs > 5);
+  const signH = Math.round(signFs * 2 + 7), signY = yt - 8 - signH;
+  if (!GAME_PROPS_PASS) {
+    px(signX, signY, signW, signH, '#101a30');
+    c.strokeStyle = 'rgba(124,245,255,.9)'; c.lineWidth = 1; c.shadowColor = '#7cf5ff'; c.shadowBlur = 5;
+    c.strokeRect(signX + .5, signY + .5, signW - 1, signH - 1);
+    c.shadowColor = '#ffcf4f'; c.shadowBlur = 6;
+    c.fillStyle = '#fff6d8';
+    c.fillText(signL1, signX + signW / 2, signY + signFs * 0.5 + 1.5);
+    c.fillText(signL2, signX + signW / 2, signY + signH - signFs * 0.5 - 1.5);
+    c.shadowBlur = 0;
   }
   c.restore();
+  px(x0 + 4, yt - 6, 1, 3, '#5c7aa0'); px(x0 + w - 5, yt - 6, 1, 3, '#5c7aa0');
+  if (!GAME_PROPS_PASS) {
+    /* 떠오르는 음표 불티 — 입구 폭 안쪽으로만 (v28.11) */
+    c.save(); c.textAlign = 'center';
+    for (const [dx, dy, ch, col] of [[-12, -7, '♪', '#7cf5ff'], [11, -5, '♫', '#ffd166'], [0, -(signH + 12), '⚡', '#ffd166'], [15, 7, '·', '#7cf5ff'], [-16, 10, '·', '#ff9be6']]) {
+      c.fillStyle = col; c.font = '700 ' + (ch === '·' ? 6 : 9) + 'px sans-serif';
+      c.fillText(ch, cx + dx, yt + dy);
+    }
+    c.restore();
+  }
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
 
@@ -48382,8 +48394,9 @@ function wuDrawAura(c, sc, x, gy, t, part) {
   c.restore();
 }
 
-/* ---------- ⚔️ AbyssDiff — 락의 심연 4단계 난이도 ---------- */
-var RA_DIFF_KEY = 'pixelmusic.abyssDiff.v1';
+/* ---------- ⚔️ AbyssDiff — 락의 심연 난이도 (v28.11: 1구역 · 2구역 해금 분리) ---------- */
+var RA_DIFF_KEY = 'pixelmusic.abyssDiff.v1';        /* 🔥 1구역 · 킹 디스토션 (기존 해금·선택 기록 100% 보존) */
+var RA_DIFF_KEY2 = 'pixelmusic.abyssDiff2.v1';      /* v28.11 — 🎛️ 2구역 · 페달보드 미궁 전용 (노말 1단계부터 새로 시작) */
 var RA_DIFFS = [
   { id: 'normal',    ic: '🟢', name: '노말',     cost: 0,   recLv: 1,  rew: 1.0,  hpMul: 1.0,  atkMul: 1.0,  bossHpMul: 1.0,  bossSpdMul: 1.0,  coreBonus: 0,  col: '#6ee7a0' },
   { id: 'hard',      ic: '🔵', name: '하드',     cost: 3,   recLv: 5,  rew: 1.6,  hpMul: 2.1,  atkMul: 1.45, bossHpMul: 2.1,  bossSpdMul: 1.15, coreBonus: 0,  col: '#6ab0ff' },
@@ -48397,10 +48410,13 @@ var RA_DIFFS = [
 var RA_DIFF_BY_ID = {};
 RA_DIFFS.forEach(d => { RA_DIFF_BY_ID[d.id] = d; });
 var AbyssDiff = {
-  _d: null,
-  load() {
-    if (this._d) return this._d;
-    let raw = null; try { raw = JSON.parse(localStorage.getItem(RA_DIFF_KEY) || 'null'); } catch (e) { raw = null; }
+  _c: {},                                             /* v28.11 — 키별 캐시 (1구역 · 2구역 따로) */
+  stage() { return (typeof RockAbyss !== 'undefined' && RockAbyss && RockAbyss.stage === 'pedal') ? 'pedal' : 'abyss'; },
+  keyOf(stage) { return ((stage || this.stage()) === 'pedal') ? RA_DIFF_KEY2 : RA_DIFF_KEY; },
+  load(stage) {
+    const key = this.keyOf(stage);
+    if (this._c[key]) return this._c[key];
+    let raw = null; try { raw = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { raw = null; }
     const d = { unlocked: ['normal'], sel: 'normal' };
     if (raw && typeof raw === 'object') {
       if (Array.isArray(raw.unlocked)) {
@@ -48408,23 +48424,23 @@ var AbyssDiff = {
       }
       if (raw.sel && RA_DIFF_BY_ID[raw.sel] && d.unlocked.indexOf(raw.sel) >= 0) d.sel = raw.sel;
     }
-    this._d = d; return d;
+    this._c[key] = d; return d;
   },
-  save(d) { this._d = d; try { localStorage.setItem(RA_DIFF_KEY, JSON.stringify(d)); } catch (e) { } },
-  reset() { this._d = null; try { localStorage.removeItem(RA_DIFF_KEY); } catch (e) { } },
-  isUnlocked(id) { return this.load().unlocked.indexOf(id) >= 0; },
-  sel() { return this.load().sel; },
-  selDef() { return RA_DIFF_BY_ID[this.load().sel] || RA_DIFFS[0]; },
+  save(d, stage) { const key = this.keyOf(stage); this._c[key] = d; try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { } },
+  reset(stage) { const key = this.keyOf(stage); delete this._c[key]; try { localStorage.removeItem(key); } catch (e) { } },
+  isUnlocked(id, stage) { return this.load(stage).unlocked.indexOf(id) >= 0; },
+  sel(stage) { return this.load(stage).sel; },
+  selDef(stage) { return RA_DIFF_BY_ID[this.load(stage).sel] || RA_DIFFS[0]; },
   def(id) { return RA_DIFF_BY_ID[id] || null; },
-  select(id) { const d = this.load(); if (!RA_DIFF_BY_ID[id] || d.unlocked.indexOf(id) < 0) return false; d.sel = id; this.save(d); return true; },
-  unlock(id) {
+  select(id, stage) { const d = this.load(stage); if (!RA_DIFF_BY_ID[id] || d.unlocked.indexOf(id) < 0) return false; d.sel = id; this.save(d, stage); return true; },
+  unlock(id, stage) {
     const def = RA_DIFF_BY_ID[id]; if (!def) return { ok: false };
-    const d = this.load();
-    if (d.unlocked.indexOf(id) >= 0) { d.sel = id; this.save(d); return { ok: true, already: true }; }
+    const d = this.load(stage);
+    if (d.unlocked.indexOf(id) >= 0) { d.sel = id; this.save(d, stage); return { ok: true, already: true }; }
     const m = AbyssMats.load();
     if (m.core < def.cost) return { ok: false, reason: 'core', need: def.cost, have: m.core };
     m.core -= def.cost; AbyssMats.save(m);
-    d.unlocked.push(id); d.sel = id; this.save(d);
+    d.unlocked.push(id); d.sel = id; this.save(d, stage);
     return { ok: true, unlocked: true, id: id };
   },
 };
@@ -48446,8 +48462,10 @@ function raInjectDiffUi() {
 function raPaintDiffUi() {
   const box = document.getElementById('raDiffTabs'); if (!box) return;
   const cur = (typeof AbyssDiff !== 'undefined' && AbyssDiff) ? AbyssDiff.sel() : 'normal';
+  const _ped = (typeof RockAbyss !== 'undefined' && RockAbyss && RockAbyss.stage === 'pedal');
   const note = (typeof RockAbyss !== 'undefined' && RockAbyss && RockAbyss._diffNote) ? RockAbyss._diffNote
-    : '💡 난이도를 고르면 몹 HP · 공격력 · 보스 속도 · 강화재료 보상이 달라져요!';
+    : (_ped ? '🎛️ 2구역 전용 난이도 — 노말(1단계)부터 새로 시작! 해금한 난이도는 2구역에만 열려요 (1구역과 분리).'
+            : '💡 난이도를 고르면 몹 HP · 공격력 · 보스 속도 · 강화재료 보상이 달라져요!');
   box.innerHTML = '<div class="ra-diff-row">' + RA_DIFFS.map(d => {
     const un = AbyssDiff.isUnlocked(d.id), on = cur === d.id;
     const cls = 'ra-diff' + (on ? ' sel' : '') + (un ? '' : ' lock');
@@ -48573,16 +48591,17 @@ Object.assign(RockAbyss, {
   },
   askDiff(id) {
     const def = RA_DIFF_BY_ID[id]; if (!def) return;
+    const _stgN = (this.stage === 'pedal') ? '🎛️ 2구역 · ' : '🔥 1구역 · ';
     if (AbyssDiff.isUnlocked(id)) {
       AbyssDiff.select(id);
-      this._diffNote = '✅ ' + def.ic + ' ' + def.name + ' 난이도 선택 — 권장 Lv.' + def.recLv + '+ · 강화재료 보상 ×' + def.rew.toFixed(1);
+      this._diffNote = '✅ ' + _stgN + def.ic + ' ' + def.name + ' 난이도 선택 — 권장 Lv.' + def.recLv + '+ · 강화재료 보상 ×' + def.rew.toFixed(1);
       try { sfxBlip(); } catch (e) { }
       raPaintDiffUi();
       return;
     }
     const m = AbyssMats.load();
     if (m.core < def.cost) {
-      this._diffNote = '🔒 ' + def.name + ' 해금에는 🔥 디스토션 코어 ' + def.cost + '개가 필요해요 (보유 ' + m.core + '개)';
+      this._diffNote = '🔒 ' + _stgN + def.name + ' 해금에는 🔥 디스토션 코어 ' + def.cost + '개가 필요해요 (보유 ' + m.core + '개)';
       try { noiseHit(0.06, 0.025, 0, 520); } catch (e) { }
       raPaintDiffUi();
       return;
@@ -48590,13 +48609,13 @@ Object.assign(RockAbyss, {
     this._diffAskId = id;
     if (this.dom.diffAskCard) {
       this.dom.diffAskCard.innerHTML =
-        '<div class="ra-da-top"><i>' + def.ic + '</i><div><b>' + def.name + ' 난이도 영구 해금</b><span>한 번 해금하면 계속 열려 있어요!</span></div></div>' +
+        '<div class="ra-da-top"><i>' + def.ic + '</i><div><b>' + def.name + ' 난이도 영구 해금 (' + (this.stage === 'pedal' ? '2구역 전용' : '1구역') + ')</b><span>한 번 해금하면 이 구역에서 계속 열려 있어요!</span></div></div>' +
         '<div class="ra-da-rows">' +
           '<div><span>필요</span><b>🔥 디스토션 코어 ' + def.cost + '개</b></div>' +
           '<div><span>지금 보유</span><b>' + m.core + '개</b></div>' +
           '<div><span>해금 후</span><b>' + (m.core - def.cost) + '개</b></div>' +
         '</div>' +
-        '<div class="ra-da-desc">' + def.ic + ' <b>' + def.name + '</b> — 몹 HP ×' + def.hpMul + ' · 공격력 ×' + def.atkMul + ' · 보스 HP ×' + def.bossHpMul + ' · 보스 속도 ×' + def.bossSpdMul + ' · 강화재료 보상 ×' + def.rew.toFixed(1) + (def.coreBonus ? ' (+보스 코어 +' + def.coreBonus + ')' : '') + ' · 권장 Lv.' + def.recLv + '+</div>' +
+        '<div class="ra-da-desc">' + def.ic + ' <b>' + def.name + '</b> — 몹 HP ×' + def.hpMul + ' · 공격력 ×' + def.atkMul + ' · 보스 HP ×' + def.bossHpMul + ' · 보스 속도 ×' + def.bossSpdMul + ' · 강화재료 보상 ×' + def.rew.toFixed(1) + (def.coreBonus ? ' (+보스 코어 +' + def.coreBonus + ')' : '') + ' · 권장 Lv.' + def.recLv + '+' + (this.stage === 'pedal' ? ' — 🎛️ 2구역 기본 강화(HP ×2.6 · 공격력 ×1.65 + 합주 성장 보정) 위에 추가로 곱해져요!' : '') + '</div>' +
         '<div class="ra-res-row"><button type="button" class="ra-rbtn" data-ra="diffNo">취소</button><button type="button" class="ra-rbtn pri" data-ra="diffYes" data-id="' + def.id + '">🔓 코어 ' + def.cost + '개로 해금</button></div>';
     }
     if (this.dom.diffAsk) this.dom.diffAsk.classList.add('show');
@@ -48614,7 +48633,7 @@ Object.assign(RockAbyss, {
     const r = AbyssDiff.unlock(id);
     this.closeDiffAsk();
     if (r.ok) {
-      this._diffNote = '🔓 ' + def.ic + ' ' + def.name + ' 난이도 영구 해금 완료! 지금 선택됐어요 — 보상 ×' + def.rew.toFixed(1);
+      this._diffNote = '🔓 ' + ((this.stage === 'pedal') ? '🎛️ 2구역 · ' : '🔥 1구역 · ') + def.ic + ' ' + def.name + ' 난이도 영구 해금 완료! 지금 선택됐어요 — 보상 ×' + def.rew.toFixed(1);
       try { sfxCheer(); } catch (e) { }
       this.paintMats(); raPaintDiffUi();
     } else if (r.reason === 'core') {
@@ -51667,7 +51686,7 @@ try { if (window.__pxw) { window.__pxw.v2809 = { successRate: window.wuSuccessRa
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 2 STAGES · v28.10'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 2 STAGES · v28.11'; }
     raPaintStageUi();
   }
 
@@ -51854,6 +51873,62 @@ try { if (window.__pxw) { window.__pxw.v2809 = { successRate: window.wuSuccessRa
       stages: RA_STAGES, pedalRooms: RA_PEDAL_ROOMS, pedalRew: RA_PEDAL_REW, pedalRewMul: RA_PEDAL_REW_MUL,
       stage: () => RA.stage, selectStage: (id) => RA.selectStage(id), debugBoss: (k) => RA.debugBoss(k),
       pedalSpawns: (r) => raPedalRoomSpawns(r), art: () => RA_ART.mon,
+    };
+  } catch (e) { }
+})();
+
+
+/* ============================================================
+   v28.11 · 🎛️ 2구역 페달보드 미궁 — 몬스터 강화 + 합주 성장 비례 보정
+   ------------------------------------------------------------
+   · 2구역 기본 배율 (1구역 = ×1.0 그대로):
+       HP ×2.6 · 공격력 ×1.65 (보스 포함 · 보상 ×1.45 그대로 · 리프 0)
+       → 노말 오버드라이브 지네 HP 1,966 (1구역 킹 디스토션 560의 ×3.51)
+   · 합주 성장 비례 보정 (linkAbyssToGrowth 로 커진 화력만큼 2구역 적도 단단해진다):
+       HP × (1 + (atkPct - 100) / 100 × 50) · 공격력 × (1 + (atkPct - 100) / 100 × 2.65)
+       atkPct = RehearsalBreak.stat().atkPct (레벨 · 클리어 · 무기 단련 공격력 합산)
+       → Lv.1 (atkPct 100): 보정 ×1.00 → 지네 HP 1,966
+       → Lv.264 (atkPct 1763): HP 보정 ×832.5 → 지네 HP 1,636,362 · 공격력 보정 ×45.07
+   · 1구역(abyss)은 이 블록의 영향을 받지 않는다 (stage !== 'pedal' → 그대로 통과).
+   ============================================================ */
+const RA_PEDAL_MOD = { hp: 2.6, atk: 1.65, hpGrowK: 50, atkGrowK: 2.65 };
+function raStageScale(stage) {
+  if (stage !== 'pedal') return { stage: 'abyss', hp: 1, atk: 1, growHp: 1, growAtk: 1, atkPct: 100 };
+  let atkPct = 100;
+  try { atkPct = RehearsalBreak.stat().atkPct; } catch (e) { atkPct = 100; }
+  const g = Math.max(0, atkPct - 100) / 100;
+  const growHp = 1 + g * RA_PEDAL_MOD.hpGrowK, growAtk = 1 + g * RA_PEDAL_MOD.atkGrowK;
+  return { stage: 'pedal', hp: RA_PEDAL_MOD.hp * growHp, atk: RA_PEDAL_MOD.atk * growAtk, growHp: growHp, growAtk: growAtk, atkPct: atkPct };
+}
+(function installV2811PedalBalance() {
+  if (typeof RockAbyss === 'undefined') return;
+  const RA = RockAbyss;
+  const _startRun = RA.startRun;
+  RA.startRun = function () {
+    try { this._stageScale = raStageScale(this.stage); } catch (e) { this._stageScale = null; }
+    return _startRun.apply(this, arguments);
+  };
+  const _spawnEnemy = RA.spawnEnemy;
+  RA.spawnEnemy = function (s) {
+    const sc = (this.stage === 'pedal') ? (this._stageScale || raStageScale('pedal')) : null;
+    if (!sc) return _spawnEnemy.call(this, s);
+    const ss = Object.assign({}, s, { hpMul: (s.hpMul || 1) * sc.hp });
+    const e = _spawnEnemy.call(this, ss);
+    if (e) e.stageScale = { stage: 'pedal', hp: sc.hp, atk: sc.atk, growHp: sc.growHp, growAtk: sc.growAtk, atkPct: sc.atkPct };
+    return e;
+  };
+  const _hurtPlayer = RA.hurtPlayer;
+  RA.hurtPlayer = function (dmg, fromX) {
+    const sc = (this.stage === 'pedal') ? (this._stageScale || raStageScale('pedal')) : null;
+    return _hurtPlayer.call(this, sc ? dmg * sc.atk : dmg, fromX);
+  };
+  window.raStageScale = raStageScale;
+  window.RA_PEDAL_MOD = RA_PEDAL_MOD;
+  try {
+    if (window.__pxw) window.__pxw.v2811 = {
+      pedalMod: RA_PEDAL_MOD, stageScale: (st) => raStageScale(st || RA.stage),
+      diffKey: RA_DIFF_KEY, diffKey2: RA_DIFF_KEY2,
+      diff: () => ({ abyss: AbyssDiff.load('abyss'), pedal: AbyssDiff.load('pedal') }),
     };
   } catch (e) { }
 })();
