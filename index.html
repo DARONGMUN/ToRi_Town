@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.20 — 🎯🔐 토리피크 계정 동기화 추가 (ToRi's Pick! 기록도 🔐 내 정보 지키기와 함께 서버에 저장) — ACCT_KEYS에 'angrypick.v3'(별 25칸 · 최고점 25칸 · 마지막 스테이지 · 이름 · 규칙 확인) · 'angrypick.pid.v1'(Supabase 순위표 player_id) 2키 추가(30→32키 · 캐시 'angrypick.lb.v1' 제외) · Account.reconcile 안전장치 확장(이 기기에 angrypick 키가 있고 서버 저장본에 없으면 지우지 않고 이 기기 기록을 먼저 서버에 올림 · 서버 저장본에 있으면 새 기기에서도 localStorage로 그대로 복원) · 🔐 내 정보 지키기 안내 문구에 '토리피크 기록' 추가 · v28.19 3구역·5직업·7난이도·잠재옵션 6칸·초월 +50·무한 마스터리·동행 펫 각성 그대로 -->
 <!-- ToRi_Town v28.19 — 💿 3구역 · 홀로그램 CD 보관소 (Hologram CD Archive · 커닝 스퀘어 v2 + 비인간 메카 보스 트랙 99) — 락의 심연 입장 구역 선택 카드 3개(🔥 1구역 · 🎛️ 2구역 · 💿 3구역 전체 폭 · ABYSS OF ROCK · 3 STAGES · v28.19) · 확정 스프라이트 4종 그대로 임베드(휙휙 CD 톱날이 disc ×0.65 · CD 케이스 조개 cdcase ×0.75 · CD 플레이어 거북이 turtle ×0.95 · 비인간 멀티 CD 체인저·오디오 덱 타워 메카 보스 트랙 99 track99 ×2.70) · 방 3개(ROOM 1 휙휙 CD 톱날이×3·CD 케이스 조개×2·꼬마 음표악마 3종 → ROOM 2 CD 플레이어 거북이×2·CD 케이스 조개×2·휙휙 CD 톱날이×2·꼬마 음표악마 3종 → ROOM 3 트랙 99) · 보스 고유 패턴 3종(① 회전 CD 톱날 방사/부메랑 ② CD 트레이 슬램 충격파 ③ 홀로그램 레이저 스캔 · 광폭화 HP 40% 이하 · 광폭화 시 휙휙 CD 톱날이 소환) · 고정 배율 RA_CD_MOD = { hp: 20, atk: 4.0, hpGrowK: 0, atkGrowK: 0 }(성장 비례 OFF · 노말 트랙 99 HP 20,000 = 2구역 9,072의 ×2.20 · 패턴 96~104 · 접촉 32~34 · Lv.1·Lv.264·+50 맥강 동일) · 보상 강화재료 ×2.0(RA_CD_REW · 1구역 ×1.0 · 2구역 ×1.45보다 상위 · 리프 0) · 3구역 전용 난이도 pixelmusic.abyssDiff3.v1(노말 1단계부터 · ACCT_KEYS 동기화 포함 · 1·2구역과 해금 분리) · 홀로그램 CD 보관소 배경 3종(남청·청록 · 무지갯빛 CD 원반 · CD 케이스 선반 · 스캔라인) · 5직업·7난이도·잠재옵션 6칸 등급제·초월 +50·무한 마스터리·동행 펫 각성·1·2구역·v28.17/18 동기화 30키·reconcile·#ptBaetoriRestore 그대로 -->
 <!-- ToRi_Town v28.18 — 🛠️ 배토리 원탭 복구 버튼 추가 (+ 자동 복구 완화) — ⚙️ 설정 → 🔐 내 정보 지키기(#protectModal) 안에 #ptBaetoriRestore 버튼(배토리 닉네임일 때만 표시 · 다른 닉네임은 완전 숨김 · 라벨 "🛠️ 배토리 v28 복구 (Lv.264 · ST.117 · +50 MAX)" · 이미 복구 완료면 비활성 "✓ 복구 완료됨") · 원탭 즉시 applyBaetoriRestoreV2818() 실행 — 이미 Lv.2 이상이거나 예전 v2817_baetori_restore.v1 가드가 있어도 상관없이 복구 · 현재 값이 더 높으면 Math.max 로 유지(리허설 Lv.264·SP 120·STAGE/BEST/CLEARS 117·스킬 4종 50·패시브 4종 30 · 무기 단련 +50 MAX 레인보우 프리즘 · 잠재옵션이 기본 0~3줄이면 에픽 3줄[공격력 8%·보스 피해 14%·치명타 피해 20%], 더 좋으면 유지 · 강화재료 500/300/120 · 1구역 난이도 7종 전체 해금[킹스로드 선택, 더 높은 선택 유지] · 2구역 기존 유지[없으면 노말] · 리프 280,408 미만일 때만 보전) · 복구 직후 localStorage pixelmusic.v2818_baetori_restore.v1='1' 저장 + Account.paused=false·last=''·tick()·pushNow() 로 즉시 서버 업로드 + 토스트 "🛠️ 배토리 복구 완료! (Lv.264 · ST.117 · +50 MAX · 서버 저장됨)" · 보조 안전망: maybeRestoreBaetoriV2817() 이 rehearsal.lv < 264 && v2818 가드 없음 && state.name==='배토리' 일 때 입장 시 자동 복구 · 던전 간판 v28.18 · v28.17 계정 동기화 7키 핫픽스·reconcile 안전장치·보호 닉네임 빈 칸 안내 그대로 -->
 <!-- ToRi_Town v28.17 — 🚨🔐 계정 동기화 7키 누락 핫픽스 + 🛠️ 배토리 1회 안전 복구 — ACCT_KEYS에 v28 신규 저장 키 7종 추가(pixelmusic.rehearsal.v1 · abyssMats.v1 · abyss.v1 · weaponUp.v1 · abyssDiff.v1 · abyssDiff2.v1 · abyssStage.v1) + 1회 복구 가드(pixelmusic.v2817_baetori_restore.v1) · Account.reconcile 안전장치(서버 저장본에 v28 진행도가 빠져 있고 이 기기에 있으면 이 기기 기록을 먼저 올림 · v28 키가 새로 동기화 목록에 들어와 서버와 달라지면 열기만 해도 자동 업로드) · 시작 화면 🔐 보호 중인 닉네임 불러오기 빈 칸 안내(토스트 + 닉네임 칸 깜빡 강조 · nick-need) · 🛠️ 배토리(state.name==='배토리' · 가드 없음 · rehearsal.lv<=1 && weaponUp.lv===0 일 때만 딱 1회) v28 진행도 복구 — 리허설 Lv.264 · STAGE 117 · BEST 117 · 스킬 4종 Lv.50 · 패시브 4종 Lv.30 · SP 120 · 무기 단련 +50 MAX(레인보우 프리즘) · 잠재옵션 3칸 에픽(공격력 8% · 보스 14% · 치명타 피해 20%) · 강화재료 강화석 500 · 파편 300 · 코어 120 · 1구역 난이도 전체 해금(킹스로드 선택) · 2구역 노말 유지 · 마지막 구역 abyss · 리프 280,408 미만일 때만 280,408로 보전 · 복구 직후 토스트 + Account 자동 백업 · v28.16 잠재옵션 등급제·6칸 확장·금색 레전드리·잠금 그대로 -->
@@ -4318,7 +4319,7 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
         <div class="pt-who"><span>닉네임</span><b id="ptNick">배토리</b></div>
 
         <div id="ptNew">
-          <p class="pt-note">숫자 4자리 이상 비밀번호를 정하면 지금 이 폰에 있는 <b>리프·코디·염색약·뱃지·집 외관·미니룸 가구·주크박스·말풍선·악보</b>가 서버에 그대로 저장되고, 그 뒤로는 바뀔 때마다 자동으로 저장돼요.</p>
+          <p class="pt-note">숫자 4자리 이상 비밀번호를 정하면 지금 이 폰에 있는 <b>리프·코디·염색약·뱃지·집 외관·미니룸 가구·주크박스·말풍선·악보·토리피크 기록</b>이 서버에 그대로 저장되고, 그 뒤로는 바뀔 때마다 자동으로 저장돼요.</p>
           <div class="lab">비밀번호 (숫자 4자리 이상)</div>
           <input id="ptPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="40" placeholder="숫자 4자리 이상" autocomplete="new-password" oninput="ptOnlyDigits(this)">
           <div class="lab">비밀번호 확인</div>
@@ -40007,7 +40008,19 @@ const ACCT_KEYS = [
   'pixelmusic.abyssDiff3.v1',  /* v28.19 — 💿 3구역 · 홀로그램 CD 보관소 난이도 해금 · 선택 (노말 1단계부터) */
   'pixelmusic.abyssStage.v1',  /* v28.10 — 마지막 선택 구역 (abyss · pedal) */
   'pixelmusic.v2817_baetori_restore.v1', /* v28.17 — 🛠️ 배토리 v28 진행도 1회 복구 가드 */
+  /* v28.20 — 🎯 ToRi's Pick!(토리피크) 기록도 계정과 함께 저장·복원 (같은 GitHub Pages origin · 'angrypick.lb.v1' 순위표 캐시는 제외) */
+  'angrypick.v3',             /* 🎯 토리피크 진행도 (별 · 최고점 · 마지막 스테이지 · 이름 · 규칙 확인) */
+  'angrypick.pid.v1',         /* 🎯 토리피크 순위표 player_id (브라우저·기기가 바뀌어도 같은 순위표 줄 유지) */
 ];
+/* v28.20 — 🎯 토리피크 동기화 키 (reconcile 안전장치가 이 두 키만 따로 본다) */
+const PICK_ACCT_KEYS = ['angrypick.v3', 'angrypick.pid.v1'];
+function acctPickPresent(keys) {
+  if (!keys) return false;
+  for (let i = 0; i < PICK_ACCT_KEYS.length; i++) {
+    if (Object.prototype.hasOwnProperty.call(keys, PICK_ACCT_KEYS[i])) return true;
+  }
+  return false;
+}
 
 function acctHex(bytes) {
   let s = '';
@@ -40185,13 +40198,19 @@ const Account = {
       const _sk = (res.data && res.data.keys) || {};
       const localV28 = !!(_lk['pixelmusic.rehearsal.v1'] || _lk['pixelmusic.weaponUp.v1'] || _lk['pixelmusic.abyssMats.v1']);
       const srvV28 = !!(_sk['pixelmusic.rehearsal.v1'] || _sk['pixelmusic.weaponUp.v1'] || _sk['pixelmusic.abyssMats.v1']);
+      /* v28.20 — 🎯 토리피크 기록(angrypick.v3 · angrypick.pid.v1)이 이 기기에는 있고 서버 저장본에는 없으면
+         지우지 않고 이 기기 기록(토리피크 키 포함)을 서버에 먼저 올린다. 서버 저장본에 있으면 acctApply 가 새 기기에 그대로 쓴다. */
+      const localPick = acctPickPresent(_lk);
+      const srvPick = acctPickPresent(_sk);
+      const localAheadV28 = localV28 && !srvV28;
+      const localAheadPick = localPick && !srvPick;
       if (srv > mine + 4000) {
         /* v28.17 — 서버 저장본에 v28 진행도가 빠져 있는데 이 기기에는 있으면(예: v28.17 이전에 저장된 저장본),
            [불러오기]로 이 기기의 진행도를 덮어쓰게 두지 않고 이 기기 기록을 서버에 먼저 올린다 */
-        if (localV28 && !srvV28) {
+        if (localAheadV28 || localAheadPick) {
           this.paused = false;
           this.last = '';
-          toast('🛡️ 이 기기의 v28 진행도를 서버에 먼저 올려요', 3200);
+          toast(localAheadPick && !localAheadV28 ? '🎯 이 기기의 토리피크 기록을 서버에 먼저 올려요' : '🛡️ 이 기기의 v28 진행도를 서버에 먼저 올려요', 3200);
           try { this.tick(); } catch (e) { }
           return;
         }
@@ -40201,8 +40220,9 @@ const Account = {
         try {
           Chat.add('안내', '서버에 더 최근 저장본이 있어 이 기기의 자동 저장을 잠시 멈췄어요. ⚙️ 설정 → 🔐 내 정보 지키기 → [불러오기] 를 누르면 그 기록으로 바뀝니다.', false);
         } catch (e) { }
-      } else if (localV28 && !srvV28) {
-        /* v28.17 — v28 키 7종이 동기화 목록에 새로 들어와 서버 저장본과 달라졌으면 열기만 해도 바로 올린다 */
+      } else if (localAheadV28 || localAheadPick) {
+        /* v28.17 — v28 키 7종이 동기화 목록에 새로 들어와 서버 저장본과 달라졌으면 열기만 해도 바로 올린다
+           v28.20 — 🎯 토리피크 키도 마찬가지: 서버 저장본에 아직 없으면 열기만 해도 바로 올린다 */
         this.paused = false;
         this.last = '';
         try { this.tick(); } catch (e) { }
@@ -52782,6 +52802,12 @@ try { if (window.__pxw) { window.__pxw.v2818 = {
   restoreKey: V2818_RESTORE_KEY, restoreKeyOld: V2817_RESTORE_KEY, riffMin: V2817_RIFF_MIN,
   apply: () => applyBaetoriRestoreV2818(), auto: () => maybeRestoreBaetoriV2817(), done: () => v2818BaetoriRestoreDone(),
   optScore: (o) => v2818WuOptScore(o), click: () => ptBaetoriRestoreClick(),
+}; } } catch (e) { }
+/* v28.20 — __pxw.v2820 (검수용: 🎯 토리피크 계정 동기화 · reconcile 안전장치) */
+try { if (window.__pxw) { window.__pxw.v2820 = {
+  pickKeys: PICK_ACCT_KEYS.slice(), acctKeys: ACCT_KEYS.slice(), pickPresent: (k) => acctPickPresent(k),
+  snapshot: () => acctSnapshot(), sig: (s) => acctSig(s || acctSnapshot()), apply: (d) => acctApply(d),
+  reconcile: () => Account.reconcile(), account: Account,
 }; } } catch (e) { }
 /* v28.12 — __pxw.v2812 (검수용: 초월 +50 MAX · 신화/레인보우 오라 · 확률표 · 확률/코어 돌파) */
 try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({}, window.__pxw.v2812 || {}, { max: 50, rateSteps: window.WU_RATE_STEPS, rateTable: window.WU_RATE_TABLE, tierOf: window.wuTierOf, stoneCost: window.wuStoneCost }); } } catch (e) { }
