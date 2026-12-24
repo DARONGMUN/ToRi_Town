@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.15 — 🎛️ 2구역 페달보드 미궁 고정 배율 전환 (성장 비례 OFF) · RA_PEDAL_MOD = { hp: 12, atk: 2.5, hpGrowK: 0, atkGrowK: 0 } — 합주 성장 비례 계수 제거(growHp·growAtk 정확히 1 고정) · 노말 오버드라이브 지네 HP 756→9,072 (×12 · 1구역 킹 디스토션 560의 ×16.2) · 접촉 8→20 · 보스 패턴 24→60 · Lv.1 · Lv.264(+50 MAX) 어느 쪽이든 몹 HP·공격력 완벽히 동일(변화 0) · 레전드 보스 HP 9,072×26=235,872 · 2구역 안내 "고정 배율 HP ×12 · 공격력 ×2.5 · 성장·맥강할수록 시원하게 돌파!" · 1구역(킹 디스토션)·보상(×1.45, 리프 0)·난이도 해금 분리·무한 마스터리·동행 펫 각성·초월 강화 +50·던전 간판 그대로 · v28.14 그대로 -->
 <!-- ToRi_Town v28.14 — ⚖️ 2구역 페달보드 미궁 살짝 완화 (공격 −35% · HP −20% — 모든 레벨에서 정확히!) · RA_PEDAL_MOD = { hp: 2.08, atk: 1.0725, hpGrowK: 50, atkGrowK: 2.65 } — 기본 배율만 2.6→2.08(×0.80) · 1.65→1.0725(×0.65), 합주 성장 비례 계수(50·2.65)는 그대로 · Lv.1 노말: 오버드라이브 지네 HP 1,966→1,572 · 접촉 13→9 · 보스 패턴 40→26 · Lv.264(공격력 +1663%): 지네 HP 1,636,362→1,309,090(−20.0%) · 접촉 595→387 · 보스 패턴 1,785→1,160(−35.0%) · 2구역 안내 문구 "HP ×2.08 · 공격력 ×1.07" · 보스 노말 HP 1,572 · 1구역(킹 디스토션)·보상(×1.45, 리프 0)·무한 마스터리·동행 펫 각성·초월 강화 +50·던전 간판 그대로 · v28.13 무한 마스터리 & 동행 펫 각성 그대로 -->
 <!-- ToRi_Town v28.13 — ♾️🐾 무한 마스터리 & 동행 펫 각성 (리허설 브레이크 💪 성장) · ♾️ 무한 마스터리 3종 상한 없음 ∞ (⚔️ 무한 공격력 +1%/Lv · 👹 보스 피해 +2%/Lv → 락의 심연 1·2구역 보스·리허설 엘리트 실전 · 💥 무한 치명타 피해 +3%p/Lv 기존 크리피해 합산) · 레벨당 SP 1 고정 · 🐾 동행 펫 각성 2종 최대 Lv.20 (⚡ 펫 줍기 속도 +12%/Lv — 줍는 속도·탐색 반경 · 💖 펫 응원 버프 펫 1마리당 공격 +2%·치명타 피해 +3%p / Lv — Lv.0→1 500/800리프 + 1 SP 계단식 · 구매 시 state.riff+SP 실제 차감 · 부족 시 버튼 비활성+안내 · 동행 펫 빛 링/반짝임/하트 Lv.5+ 실버·Lv.10+ 골드·Lv.20 MAX 프리즘 · 성장 패널 응원 합계 표시) · localStorage pixelmusic.rehearsal.v1 masters·awake 저장(기존 진행 100% 보존) · v28.12 초월 +50 MAX·신화/레인보우 오라·간판·2구역·5직업·7난이도·PiP·음향·오프라인 그대로 -->
 <!-- ToRi_Town v28.12 — 🔥🌈 ⚒️ 무기 단련 초월 강화 +30 MAX → +50 MAX (안전형 실패 유지) · +30~+39 초월(30% · 🪨 대량 소모 · 황금빛 MAX 오라 + 초월! 배지 · ×2.55→×3.06) · +40~+49 🔥 크림슨·화이트골드 신화 오라(20% · +39→+40 돌파 🔥 코어 5 + 🪨 +30) · +50 MAX 🌈 레인보우 프리즘 끝판왕 오라(15% · +49→+50 돌파 🔥 코어 10 + 🪨 +40 · 외곽 헤일로 · 4각 크로스 글린트 · 화이트 코어) · 얼굴 보호 박스 0px · 발밑 링 없음 · 무기 단련 패널 확률표/현재 단계/다음 오라 안내 · +40/+50 각성 버스트 · 🪧 마을 포털 간판 글씨 아담하게 (락의 심연 11→8px · 리허설 브레이크 11→7.2px · 간판 높이 29→22 / 29→20px · 가로폭 48px·충돌 해제·2줄 그대로) -->
@@ -43736,7 +43737,7 @@ const RA_STAGES = [
   { id: 'pedal', ic: '🎛️', name: '2구역 · 페달보드 미궁', short: '페달보드 미궁', tagline: '전용 난이도 · 몬스터 강화', rewMul: 1.45, rewLabel: '강화재료 ×1.45',
     rooms: RA_PEDAL_ROOMS, rew: RA_PEDAL_REW, themeBase: 3, bossName: '오버드라이브 지네', clearTitle: '🏆 페달보드 미궁 클리어!', clearBanner: '🎛️ 오버드라이브 지네 격파!',
     subline: '보랏빛 페달보드 미궁 — 2구역 전용 난이도(1단계부터 도전!) · 몬스터 강화 · 방 3 · 강화재료 ×1.45',
-    note: '2구역 전용 난이도(1단계부터 도전!) · 몬스터 강화 — HP ×2.08 · 공격력 ×1.07 (+합주 성장 비례) · 보스 오버드라이브 지네 HP 1,572(노말) · 강화재료 ×1.45 (1구역 대비 1.45배)' },
+    note: '2구역 전용 난이도(1단계부터 도전!) · 고정 배율 HP ×12 · 공격력 ×2.5 · 보스 오버드라이브 지네 HP 9,072(노말) · 성장·맥강할수록 시원하게 돌파! · 강화재료 ×1.45 (1구역 대비 1.45배)' },
 ];
 const RA_STAGE_BY_ID = {}; RA_STAGES.forEach(s => { RA_STAGE_BY_ID[s.id] = s; });
 
@@ -48998,7 +48999,7 @@ Object.assign(RockAbyss, {
           '<div><span>지금 보유</span><b>' + m.core + '개</b></div>' +
           '<div><span>해금 후</span><b>' + (m.core - def.cost) + '개</b></div>' +
         '</div>' +
-        '<div class="ra-da-desc">' + def.ic + ' <b>' + def.name + '</b> — 몹 HP ×' + def.hpMul + ' · 공격력 ×' + def.atkMul + ' · 보스 HP ×' + def.bossHpMul + ' · 보스 속도 ×' + def.bossSpdMul + ' · 강화재료 보상 ×' + def.rew.toFixed(1) + (def.coreBonus ? ' (+보스 코어 +' + def.coreBonus + ')' : '') + ' · 권장 Lv.' + def.recLv + '+' + (this.stage === 'pedal' ? ' — 🎛️ 2구역 기본 강화(HP ×2.08 · 공격력 ×1.07 + 합주 성장 보정) 위에 추가로 곱해져요!' : '') + '</div>' +
+        '<div class="ra-da-desc">' + def.ic + ' <b>' + def.name + '</b> — 몹 HP ×' + def.hpMul + ' · 공격력 ×' + def.atkMul + ' · 보스 HP ×' + def.bossHpMul + ' · 보스 속도 ×' + def.bossSpdMul + ' · 강화재료 보상 ×' + def.rew.toFixed(1) + (def.coreBonus ? ' (+보스 코어 +' + def.coreBonus + ')' : '') + ' · 권장 Lv.' + def.recLv + '+' + (this.stage === 'pedal' ? ' — 🎛️ 2구역 고정 배율(HP ×12 · 공격력 ×2.5 · 보스 오버드라이브 지네 HP 9,072(노말) · 성장·맥강할수록 시원하게 돌파!) 위에 추가로 곱해져요!' : '') + '</div>' +
         '<div class="ra-res-row"><button type="button" class="ra-rbtn" data-ra="diffNo">취소</button><button type="button" class="ra-rbtn pri" data-ra="diffYes" data-id="' + def.id + '">🔓 코어 ' + def.cost + '개로 해금</button></div>';
     }
     if (this.dom.diffAsk) this.dom.diffAsk.classList.add('show');
@@ -52227,7 +52228,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 2 STAGES · v28.14'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 2 STAGES · v28.15'; }
     raPaintStageUi();
   }
 
@@ -52420,30 +52421,30 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
 
 
 /* ============================================================
-   v28.14 · ⚖️ 2구역 페달보드 미궁 살짝 완화 (공격 −35% · HP −20% — 모든 레벨에서 정확히)
+   v28.15 · 🎛️ 2구역 페달보드 미궁 고정 배율 전환 (성장 비례 OFF)
    ------------------------------------------------------------
-   · v28.11 최초 배율: HP ×2.6 · 공격력 ×1.65 · 성장 계수 hpGrowK 50 / atkGrowK 2.65
-   · v28.14 변경 (다롱 님 확정: "살짝 완화 (공격 -35% · HP -20% — 쫄깃한 손맛 유지!)"):
-       기본 배율만 ×0.80 / ×0.65 → hp 2.6→2.08 · atk 1.65→1.0725 (표기 ×1.07)
-       합주 성장 비례 계수(hpGrowK 50 · atkGrowK 2.65)는 그대로 → 어느 레벨에서도 총 배율이 정확히 ×0.80 / ×0.65
-   · 2구역 기본 배율 (1구역 = ×1.0 그대로 · 보스 포함):
-       HP ×2.08 · 공격력 ×1.0725 (보상 ×1.45 그대로 · 리프 0)
-       → 노말 오버드라이브 지네 HP 1,572 (= 756 × 2.08, 1구역 킹 디스토션 560의 ×2.81 · 기존 1,966)
-   · 합주 성장 비례 보정 (linkAbyssToGrowth 로 커진 화력만큼 2구역 적도 단단해진다):
-       HP × (1 + (atkPct - 100) / 100 × 50) · 공격력 × (1 + (atkPct - 100) / 100 × 2.65)
-       atkPct = RehearsalBreak.stat().atkPct (레벨 · 클리어 · 무기 단련 공격력 합산)
-       → Lv.1 (atkPct 100): 보정 ×1.00 → 지네 HP 1,572 · 접촉 8→9 · 보스 패턴 24→26
-       → Lv.264 (atkPct 1763): HP 보정 ×832.5 → 총 HP 배율 ×1,731.6 → 지네 HP 1,309,090 (−20.0% · 기존 1,636,362)
-                                공격력 보정 ×45.07 → 총 공격 배율 ×48.34 → 접촉 387 · 보스 패턴 1,160 (−35.0% · 기존 1,785)
+   · 다롱 님 확정: "고정 배율로 전환! (성장 비례 OFF — +50 맥강 찍으면 시원하게 강해지는 정통 방식!)"
+   · v28.14 문제: 합주 성장 비례(hpGrowK 50 · atkGrowK 2.65) 때문에 +50 MAX 맥강·무한 마스터리·펫 각성을 올려도
+     2구역 몹이 같이 커져 맥강 보람이 사라졌다 → v28.15에서 성장 비례 계수 0으로 완전히 OFF
+   · 2구역 고정 배율 (1구역 = ×1.0 그대로 · 보스 포함 · 보상 ×1.45 그대로 · 리프 0):
+       HP ×12 · 공격력 ×2.5  (growHp = 1 · growAtk = 1 고정 — hpGrowK / atkGrowK === 0이면 정확히 1)
+       → 노말 오버드라이브 지네 HP 9,072 (= 756 × 12, 1구역 킹 디스토션 560의 ×16.2!)
+       → 일반 접촉 8 × 2.5 = 20 · 보스 패턴 24 × 2.5 = 60
+       → Lv.1(atkPct 100%) · Lv.264(+50 MAX · atkPct 1763%) 어느 쪽이든 몹 HP·공격력 완벽히 동일 (변화 0)
+   · 플레이어가 +50 MAX 맥강 · 무한 마스터리 · 동행 펫 각성을 올린 만큼 그대로 강해지는 정통 RPG 체감!
+   · 더 빡센 손맛은 2구역 난이도 해금으로: 하드 → 마스터 → 킹스로드 → 헬 → 어비스 → 레전드(×26 HP · ×7 ATK)
+       → 레전드 보스 HP 9,072 × 26 = 235,872
    · 1구역(abyss)은 이 블록의 영향을 받지 않는다 (stage !== 'pedal' → 그대로 통과).
    ============================================================ */
-const RA_PEDAL_MOD = { hp: 2.08, atk: 1.0725, hpGrowK: 50, atkGrowK: 2.65 };
+const RA_PEDAL_MOD = { hp: 12, atk: 2.5, hpGrowK: 0, atkGrowK: 0 };
 function raStageScale(stage) {
   if (stage !== 'pedal') return { stage: 'abyss', hp: 1, atk: 1, growHp: 1, growAtk: 1, atkPct: 100 };
   let atkPct = 100;
   try { atkPct = RehearsalBreak.stat().atkPct; } catch (e) { atkPct = 100; }
   const g = Math.max(0, atkPct - 100) / 100;
-  const growHp = 1 + g * RA_PEDAL_MOD.hpGrowK, growAtk = 1 + g * RA_PEDAL_MOD.atkGrowK;
+  /* v28.15 — 성장 비례 OFF: hpGrowK·atkGrowK === 0이면 growHp·growAtk 정확히 1 */
+  const growHp = RA_PEDAL_MOD.hpGrowK === 0 ? 1 : 1 + g * RA_PEDAL_MOD.hpGrowK;
+  const growAtk = RA_PEDAL_MOD.atkGrowK === 0 ? 1 : 1 + g * RA_PEDAL_MOD.atkGrowK;
   return { stage: 'pedal', hp: RA_PEDAL_MOD.hp * growHp, atk: RA_PEDAL_MOD.atk * growAtk, growHp: growHp, growAtk: growAtk, atkPct: atkPct };
 }
 (function installV2811PedalBalance() {
