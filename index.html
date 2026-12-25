@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.23 — 💐 히든 칭호 '샤이닝 플로리스트' 추가 (화분 작물 수확 100회 자동 해금) — HIDDEN_TITLES에 ht_harvest(💐 샤이닝 플로리스트 · 파스텔 피치핑크→크림→민트 플로럴 그라데이션 · 진한 로즈 텍스트 · price 0 · 무료 자동 해금 · Shop.buy 차단) → 히든 칭호 15종→16종 · PLAY_GAMES에 harvest(goal 100) 추가 · PlayCounts.bump(id, n) 수량 누적 지원(기본 1 · 9999 상한) · 수확 카운트는 기존 pixelmusic.playcounts.v1(ACCT_KEYS 그대로 32키 · 새 키 0)의 harvest 칸에 저장 · Garden.harvest 단건 +1 · Garden.harvestAll 수확한 작물 수만큼 +N (내 화분 Yard.isMine()만) · hiddenTitleProg가 칭호별 목표(hiddenTitleGoal: 30 또는 100)를 사용 → 100회 달성 순간 자동 해금 + 축하 토스트 + 마을 채팅 '🎉 닉 님이 히든 칭호 💐 샤이닝 플로리스트 을(를) 획득했습니다!' + NetPlay 'htitle' 브로드캐스트(v28.05 경로 그대로) · 칭호 상세 문구 100회 기준 표시 · __pxw.v2823 검수 훅 · v28.22 BGM AudioBuffer 루프·v28.21 이동속도(220/140)·ACCT_KEYS 32키 그대로 -->
 <!-- ToRi_Town v28.22 — 🎵 마을 BGM(VillageBgm) AudioBuffer 메모리 루프로 교체 (뚝뚝 끊김 제거 + iOS 볼륨 바 유지) — assets/audio/bgm-village.mp3?v=21 을 fetch→arrayBuffer→decodeAudioData 로 한 번만 디코딩 · AudioBufferSourceNode(loop=true) → GainNode(fade) → GainNode(볼륨 0~1.22) → destination 직결 · v28.05 의 MediaElementAudioSourceNode 경유·DynamicsCompressor·WaveShaper(oversample 2x) 전부 제거(hasComp/hasClamp=false) · duck/release·stop·toggle 시 현재 재생 위치(offset) 기억 후 이어 틀기(페이드인) · 버퍼 로딩 중·재생 중에는 백업 신스(tick) 절대 금지 · <audio> 폴백은 버퍼 로드/디코딩 실패 시에만(순정 요소 · 약 2초 여유 뒤 신스) · AudioRevive.rebuild 시 같은 ArrayBuffer 로 새 컨텍스트에서 재디코딩 · 볼륨 0%→gain 0 유지(0 falsy 버그 수정 보존) · Jukebox·ACCT_KEYS 32키·v28.21 이동속도(220/140) 그대로 · __pxw.v2822 검수 훅 -->
 <!-- ToRi_Town v28.21 — 🏃 락의 심연 플레이어 이동속도 +25% 상향 (176/112 → 220/140 · 가로·세로 정확히 ×1.25) — RockAbyss.stepPlayer 의 두 값만 변경 · 공격 중 감속(×0.34) · 대시(640) · 점프 · 리허설 브레이크(176/112) · 마을 이동속도 · ACCT_KEYS 32키 그대로 · __pxw.v2821 검수 훅 -->
 <!-- ToRi_Town v28.20 — 🎯🔐 토리피크 계정 동기화 추가 (ToRi's Pick! 기록도 🔐 내 정보 지키기와 함께 서버에 저장) — ACCT_KEYS에 'angrypick.v3'(별 25칸 · 최고점 25칸 · 마지막 스테이지 · 이름 · 규칙 확인) · 'angrypick.pid.v1'(Supabase 순위표 player_id) 2키 추가(30→32키 · 캐시 'angrypick.lb.v1' 제외) · Account.reconcile 안전장치 확장(이 기기에 angrypick 키가 있고 서버 저장본에 없으면 지우지 않고 이 기기 기록을 먼저 서버에 올림 · 서버 저장본에 있으면 새 기기에서도 localStorage로 그대로 복원) · 🔐 내 정보 지키기 안내 문구에 '토리피크 기록' 추가 · v28.19 3구역·5직업·7난이도·잠재옵션 6칸·초월 +50·무한 마스터리·동행 펫 각성 그대로 -->
@@ -13764,6 +13765,12 @@ const TITLE_ICONS = {
     ic.img = im;
   } catch (e) { }
 })();
+/* v28.23 — 히든 칭호 상세의 '채우면 열려요' 문구 (도감 / 목표 횟수별) */
+function hiddenGoalFillText(gInfo) {
+  if (gInfo && gInfo.dex) return '도감을 100% 완성하면';
+  const gl = (gInfo && gInfo.goal) ? (gInfo.goal | 0) : PLAY_GOAL;
+  return (gl === PLAY_GOAL) ? (PLAY_GOAL + '판을 채우면') : (gl + '회를 채우면');
+}
 /* 칭호에 붙은 아이콘(ts_pocket → 'imp')이 이미지 로드까지 끝났을 때만 그림 — 아니면 em(🎵) 글자로 대체 */
 function titleIconOf(id) {
   const ic = (id && typeof TITLE_ICONS !== 'undefined') ? TITLE_ICONS[id] : null;
@@ -13806,13 +13813,15 @@ const PLAY_GAMES = [
   /* v27.91 — 🍡🥩 캠핑장 모닥불 히든 칭호 2종 (마시멜로 굽기 · 소고기 굽기 30번) */
   { id: 'marshmallow', name: '마시멜로 굽기', em: '🍡', hint: '캠핑장 마시멜로 굽기 30번' },
   { id: 'beef',        name: '소고기 굽기',   em: '🥩', hint: '캠핑장 소고기 굽기 30번' },
+  /* v28.23 — 🌼🌷 화분 작물 수확 히든 칭호 (다롱 님 확정 이름 '샤이닝 플로리스트' · 수확 100회 · 다른 게임은 PLAY_GOAL 30회 그대로) */
+  { id: 'harvest', name: '작물 수확', em: '🌼', hint: '화분 작물 수확 100회', goal: 100 },
 ];
 /* ============================================================
    v27.94 — 📚 도감 완성 히든 칭호 5종 (다롱 님 확정 이름 · 이모지 포함 · 무료 자동 해금)
    · 🎼 음유시인 — 악보 도감 12/12 · 🎸 피크 컬렉터 — 피크 도감 12/12
    · 👑 세월 낚는 강태공 — 낚시 도감 15/15 · ⚡ 불꽃의 대장장이 — 기타 수집 도감 15/15(기타 11 + 히든 4)
    · 🌌 토리타운의 지배자 — 위 4개 도감 전부 100%
-   · 히든 칭호 15종(플레이·굽기 10 + 도감 5)은 모두 price 0 · Shop.buy 로는 살 수 없고 조건 달성 시 자동 해금
+   · 히든 칭호 16종(플레이·굽기 10 + 작물 수확 1 + 도감 5)은 모두 price 0 · Shop.buy 로는 살 수 없고 조건 달성 시 자동 해금 (v28.23: 🌼 수확 100회 1종 추가)
    ============================================================ */
 const DEX_ORDER = ['sheet', 'pick', 'fish', 'guitar'];
 const DEX_BOOKS = {
@@ -13858,7 +13867,14 @@ const DexHidden = {
     }
   },
 };
-/* 히든 칭호 하나의 진행도 — 플레이/굽기 30회(PLAY_GOAL) 또는 도감 100% */
+/* v28.23 — 히든 칭호 하나의 목표 횟수: 칭호 또는 PLAY_GAMES 의 goal(예: harvest 100회), 없으면 PLAY_GOAL(30회) */
+function hiddenTitleGoal(h) {
+  if (!h) return PLAY_GOAL;
+  if (h.goal) return Math.max(1, h.goal | 0);
+  const g = PLAY_GAME_BY_ID[h.game];
+  return (g && g.goal) ? Math.max(1, g.goal | 0) : PLAY_GOAL;
+}
+/* 히든 칭호 하나의 진행도 — 플레이/굽기 30회(PLAY_GOAL) · 작물 수확 100회(goal) 또는 도감 100% */
 function hiddenTitleProg(h) {
   if (!h) return { cur: 0, max: 1, unlocked: false };
   if (h.dex) {
@@ -13866,7 +13882,8 @@ function hiddenTitleProg(h) {
     return { cur: p.cur, max: p.max, unlocked: p.done };
   }
   const c = PlayCounts.count(h.game) | 0;
-  return { cur: Math.min(PLAY_GOAL, c), max: PLAY_GOAL, unlocked: c >= PLAY_GOAL };
+  const goal = hiddenTitleGoal(h);
+  return { cur: Math.min(goal, c), max: goal, unlocked: c >= goal };
 }
 const HIDDEN_TITLES = [
   { id: 'ht_rhythm',  game: 'rhythm',  name: '🎸 라이브의 신',          em: '🎸', emInName: true, bg: ['#ffdcec', '#ffb1d6'], fg: '#96225f', bd: '#d47aa8' },
@@ -13880,6 +13897,8 @@ const HIDDEN_TITLES = [
   /* v27.91 — 🍡🥩 캠핑장 모닥불 히든 칭호 2종 (따뜻한 크림·마시멜로 핑크 / 스테이크 브라운·코랄 레드) */
   { id: 'ht_marshmallow', game: 'marshmallow', name: '🍡 모닥불 낭만가', em: '🍡', emInName: true, bg: ['#fff3dc', '#ffc4cf'], fg: '#7a3b2e', bd: '#d48a90' },
   { id: 'ht_beef',        game: 'beef',        name: '🥩 불판 마스터',   em: '🥩', emInName: true, bg: ['#e9b48c', '#f27e6b'], fg: '#5e2012', bd: '#b8563f' },
+  /* v28.23 — 💐🌼 작물 수확 100회 히든 칭호 '샤이닝 플로리스트' (다롱 님 확정 이름 · 파스텔 피치핑크→크림→민트 플로럴 그라데이션 · 진한 로즈 텍스트 · 밝은 로즈 테두리 · 무료 자동 해금) */
+  { id: 'ht_harvest', game: 'harvest', name: '💐 샤이닝 플로리스트', em: '💐', emInName: true, hint: '화분 작물 수확 100회', goal: 100, bg: ['#ffe9f0', '#fff3cf', '#c9f0d8'], fg: '#7a2a52', bd: '#d68aa6' },
   /* v27.94 — 📚 도감 완성 히든 칭호 5종 (다롱 님 확정 이름 · 모두 무료 · 도감 100% 완성 시 자동 해금) */
   { id: 'ht_dex_sheet',  game: 'dex_sheet',  dex: 'sheet',  name: '🎼 음유시인',         em: '🎼', emInName: true, hint: '악보 도감 12/12 모두 수집', bg: ['#fff2bd', '#a9dcff', '#b6a4ff'], fg: '#2a3a7c', bd: '#8a94d6' },
   { id: 'ht_dex_pick',   game: 'dex_pick',   dex: 'pick',   name: '🎸 피크 컬렉터',       em: '🎸', emInName: true, hint: '피크 도감 12/12 모두 수집', bg: ['#ffe7c2', '#ffb37a', '#ff93b6'], fg: '#7a3312', bd: '#d98a5c' },
@@ -13971,16 +13990,23 @@ const PlayCounts = {
   },
   save() { try { localStorage.setItem(PLAY_COUNT_KEY, JSON.stringify(this._d)); } catch (e) { } },
   count(id) { return this.load().counts[id] | 0; },
-  unlocked(id) { return this.count(id) >= PLAY_GOAL; },
-  /* 한 판(또는 1회 강화·낚시·뽑기)마다 +1 — 30이 되는 순간 히든 칭호 자동 해금 */
-  bump(id) {
+  unlocked(id) {
+    const g = PLAY_GAME_BY_ID[id];
+    const goal = (g && g.goal) ? (g.goal | 0) : PLAY_GOAL;
+    return this.count(id) >= goal;
+  },
+  /* 한 판(또는 1회 강화·낚시·뽑기)마다 +1 — 30이 되는 순간 히든 칭호 자동 해금
+     v28.23 — bump(id, n): 수량 누적 (전체 수확처럼 한 번에 여러 개일 때 n 개) · 목표는 게임별 goal(기본 PLAY_GOAL 30 · harvest 100) */
+  bump(id, n) {
     if (!PLAY_GAME_BY_ID[id]) return 0;
+    const add = Math.max(1, (n | 0) || 1);
     const d = this.load();
     const was = d.counts[id] | 0;
-    d.counts[id] = Math.min(9999, was + 1);
+    d.counts[id] = Math.min(9999, was + add);
     d.at = Date.now();
     this.save();
-    if (was < PLAY_GOAL && d.counts[id] >= PLAY_GOAL) {
+    const goal = (PLAY_GAME_BY_ID[id].goal) ? (PLAY_GAME_BY_ID[id].goal | 0) : PLAY_GOAL;
+    if (was < goal && d.counts[id] >= goal) {
       try { HiddenTitles.grant(id); } catch (e) { }
     }
     return d.counts[id];
@@ -14036,7 +14062,7 @@ const SHOP_CATS = [
   { id: 'ride', name: '탈것', ic: '🛹', sub: '마을을 더 빠르게 쌩쌩 달려요', hint: '탈것을 누르면 타고 달리는 모습을 먼저 볼 수 있어요 · 구매 전에 확인창이 한 번 더 물어봐요.' },
   { id: 'effect', name: '이펙트', ic: '✨', sub: '걸을 때 발밑에 트레일이 남아요', hint: '이펙트를 누르면 장착했을 때의 모습을 먼저 볼 수 있어요 · 걷거나 탈것을 탈 때 나와요.' },
   /* v27.89 — 🏷️ 칭호·이름: 닉네임 컬러 · 특별 칭호 · 히든 칭호 */
-  { id: 'nametag', name: '칭호·이름', ic: '📛', sub: '머리 위 이름표를 꾸며요', hint: '닉네임 컬러와 칭호를 사서 머리 위 이름표에 달아요 · 히든 칭호는 게임을 각각 30판 플레이하면 열려요.' },
+  { id: 'nametag', name: '칭호·이름', ic: '📛', sub: '머리 위 이름표를 꾸며요', hint: '닉네임 컬러와 칭호를 사서 머리 위 이름표에 달아요 · 히든 칭호는 게임을 각각 30판 플레이하거나 작물을 100번 수확하면 열려요.' },
 ];
 /* v18: the shop key moved up — the five old sets are gone and their saved
    ownership has to go with them */
@@ -32211,6 +32237,8 @@ const Garden = {
     const bonusN = crops.filter(x => x.b).length;
     toast('🌿 다 자란 화분 ' + crops.length + '개 한 번에 수확! +' + got.toLocaleString('ko-KR') + ' 리프' +
       (bonusN ? ' · 💧 물 보너스 ' + bonusN + '칸 포함' : ''), 3200);
+    /* v28.23 — 🌼 전체 수확: 수확한 작물 수(crops.length)만큼 카운터 누적 (90 → 95처럼 한 번에 넘어도 100 도달 시 자동 해금 + 축하 알림) */
+    if (Yard.isMine()) { try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('harvest', crops.length); } catch (e) { } }
     return got;
   },
 
@@ -32309,6 +32337,8 @@ const Garden = {
       addNote(YARD_POTS[i].tx * T, YARD_POTS[i].ty * T - 22, crop.note, '#ffe08a');
     } catch (e) { }
     toast('🌾 ' + crop.name + ' 수확! +' + got.toLocaleString('ko-KR') + ' 리프' + (pot.b ? ' · 물 준 친구 덕분에 +20%' : ''), 3000);
+    /* v28.23 — 🌼 작물 수확 카운터 +1 (내 화분만 · 100회에 히든 칭호 '💐 샤이닝 플로리스트' 자동 해금 + 마을 채팅 축하 알림) */
+    if (Yard.isMine()) { try { if (typeof PlayCounts !== 'undefined') PlayCounts.bump('harvest'); } catch (e) { } }
     return true;
   },
 
@@ -36139,7 +36169,7 @@ function renderShop() {
       ? (ntSub === 'namecolor' ? '닉네임 색을 누르면 머리 위 이름표를 미리 볼 수 있어요 · 무지개 그라데이션은 일곱 빛깔!'
         : (ntSub === 'titleprefix' ? '앞 칭호(수식어)를 골라요 · 뒤 칭호와 함께 달면 “앞칭호 뒤칭호”로 합쳐져요!'
           : (ntSub === 'titlesuffix' ? '뒤 칭호(명사)를 골라요 · 앞 칭호와 함께 달면 “앞칭호 뒤칭호”로 합쳐져요!'
-            : ('🔮 히든 칭호 ' + HIDDEN_TITLES.length + '종 (플레이·굽기 10종 + 도감 완성 5종) — 게임·활동 30회 달성 또는 도감 100% 완성 시 자동으로 열려요 · 전부 무료 · 달성한 칭호는 바로 달 수 있어요.'))))
+            : ('🔮 히든 칭호 ' + HIDDEN_TITLES.length + '종 (플레이·굽기 10종 + 작물 수확 1종 + 도감 완성 5종) — 게임·활동 30회·작물 수확 100회 달성 또는 도감 100% 완성 시 자동으로 열려요 · 전부 무료 · 달성한 칭호는 바로 달 수 있어요.'))))
       : info.hint);
   grid.innerHTML = '';
   const eq = Shop.equipped();
@@ -36292,7 +36322,7 @@ function renderShopDetail() {
     ? (it.vipOnly ? '✨ VIP 전용 · 자동 보유'
       : (it.basic ? '무료 · 기본 이름'
         : (it.hidden ? ('✨ 히든 칭호 해금! (' + progHidden + '/' + progMax + ') · 무료') : '✔ 보유 중')))
-    : (it.hidden ? ('🔒 ' + progHidden + '/' + progMax + ' · ' + ((gInfo && gInfo.dex) ? (it.hint + ' 완성하면 열려요') : (PLAY_GOAL + '판 플레이하면 열려요')) + ' (무료)')
+    : (it.hidden ? ('🔒 ' + progHidden + '/' + progMax + ' · ' + ((gInfo && gInfo.dex) ? (it.hint + ' 완성하면 열려요') : ((gInfo && gInfo.goal && (gInfo.goal | 0) !== PLAY_GOAL) ? (it.hint + ' 달성하면 열려요') : (PLAY_GOAL + '판 플레이하면 열려요'))) + ' (무료)')
       : ('🎵 ' + it.price.toLocaleString('ko-KR') + ' 리프'));
   const buy = $('sdBuy'), eqb = $('sdEquip'), off = $('sdTakeOff'), note = $('sdNote');
   const poor = state.riff < it.price;
@@ -36348,7 +36378,7 @@ function renderShopDetail() {
         : ('미리보기 — 사면 ' + part + '로 달 수 있어요.');
     } else if (it.cat === 'titlespecial') {
       base = lockedHidden
-        ? ('🔒 히든 칭호 — ' + (it.hint || ('게임 ' + PLAY_GOAL + '판')) + ' (' + progHidden + '/' + progMax + ') · ' + ((gInfo && gInfo.dex) ? '도감을 100% 완성하면' : (PLAY_GOAL + '판을 채우면')) + ' 축하 토스트와 함께 자동으로 열려요! (무료 · 리프 없이 바로 달 수 있어요)')
+        ? ('🔒 히든 칭호 — ' + (it.hint || ('게임 ' + PLAY_GOAL + '판')) + ' (' + progHidden + '/' + progMax + ') · ' + hiddenGoalFillText(gInfo) + ' 축하 토스트와 함께 자동으로 열려요! (무료 · 리프 없이 바로 달 수 있어요)')
         : (owned
           ? (on ? '지금 이 히든 칭호를 달고 있어요 · 조합 칭호와 전환해서 달 수 있어요.' : '히든 칭호를 해금했어요 · 무료로 바로 달 수 있어요 · 달면 조합 칭호 대신 이 칭호가 보여요.')
           : '보유한 히든 칭호예요.');
@@ -52822,10 +52852,10 @@ window.__pxw = {
     colors: () => NAME_COLORS.map(c => ({ id: c.id, name: c.name, price: c.price, basic: !!c.basic, colors: (c.colors || []).slice(), desc: c.desc, owned: Shop.has(c.id), on: Shop.equipped().namecolor === c.id })),
     prefixes: () => TITLE_PREFIXES.map(t => ({ id: t.id, name: t.name, price: t.price, em: t.em, bg: t.bg.slice(), fg: t.fg, bd: t.bd, desc: t.desc, owned: Shop.has(t.id), on: Shop.equipped().titleprefix === t.id })),
     suffixes: () => TITLE_SUFFIXES.map(t => ({ id: t.id, name: t.name, price: t.price, em: t.em, bg: t.bg.slice(), fg: t.fg, bd: t.bd, desc: t.desc, owned: Shop.has(t.id), on: Shop.equipped().titlesuffix === t.id })),
-    hidden: () => HIDDEN_TITLES.map(h => { const p = hiddenTitleProg(h); return { id: h.id, game: h.game, dex: h.dex || '', name: h.name, em: h.em, hint: h.hintText || '', bg: h.bg.slice(), fg: h.fg, bd: h.bd, price: (SHOP_ITEMS[h.id] || {}).price, count: PlayCounts.count(h.game), goal: PLAY_GOAL, cur: p.cur, max: p.max, unlocked: p.unlocked, owned: Shop.has(h.id), on: Shop.equipped().titlespecial === h.id }; }),
-    games: () => PLAY_GAMES.map(g => ({ id: g.id, name: g.name, em: g.em, hint: g.hint, count: PlayCounts.count(g.id) })),
+    hidden: () => HIDDEN_TITLES.map(h => { const p = hiddenTitleProg(h); return { id: h.id, game: h.game, dex: h.dex || '', name: h.name, em: h.em, hint: h.hintText || '', bg: h.bg.slice(), fg: h.fg, bd: h.bd, price: (SHOP_ITEMS[h.id] || {}).price, count: PlayCounts.count(h.game), goal: p.max, cur: p.cur, max: p.max, unlocked: p.unlocked, owned: Shop.has(h.id), on: Shop.equipped().titlespecial === h.id }; }),
+    games: () => PLAY_GAMES.map(g => ({ id: g.id, name: g.name, em: g.em, hint: g.hint, count: PlayCounts.count(g.id), goal: g.goal || PLAY_GOAL })),
     counts: () => JSON.parse(JSON.stringify(PlayCounts.load())),
-    bump: (game) => PlayCounts.bump(game),
+    bump: (game, n) => PlayCounts.bump(game, n),
     setCount: (game, n) => { const d = PlayCounts.load(); d.counts[game] = Math.max(0, Math.min(9999, n | 0)); d.at = Date.now(); PlayCounts.save(); HiddenTitles.sync(); return d.counts[game]; },
     resetCounts: () => { const d = PlayCounts.load(); d.counts = {}; d.at = Date.now(); PlayCounts.save(); return true; },
     state: () => ({ nameColor: state.nameColor || '', title: state.title || '', titlePrefix: state.titlePrefix || '', titleSuffix: state.titleSuffix || '', titleSpecial: state.titleSpecial || '',
@@ -52952,6 +52982,26 @@ try { if (window.__pxw) { window.__pxw.v2820 = {
 try { if (window.__pxw) { window.__pxw.v2821 = {
   abyssSpeed: { spx: 220, spz: 140 }, rehSpeed: { spx: 176, spz: 112 }, attackSlow: 0.34, dashSpeed: 640,
   stepAbyss: (dt) => RockAbyss.stepPlayer(dt), stepReh: (dt) => RehearsalBreak.stepPlayer(dt),
+}; } } catch (e) { }
+/* v28.23 — __pxw.v2823 (검수용: 💐 히든 칭호 '샤이닝 플로리스트' · 작물 수확 100회) */
+try { if (window.__pxw) { window.__pxw.v2823 = {
+  id: 'ht_harvest', game: 'harvest', goal: 100, key: PLAY_COUNT_KEY,
+  harvestCount: () => PlayCounts.count('harvest'),
+  setHarvest: (n) => { const d = PlayCounts.load(); d.counts.harvest = Math.max(0, Math.min(9999, n | 0)); d.at = Date.now(); PlayCounts.save(); HiddenTitles.sync(); return d.counts.harvest; },
+  bump: (n) => PlayCounts.bump('harvest', n || 1),
+  hiddenCount: () => HIDDEN_TITLES.length,
+  hidden: () => HIDDEN_TITLES.map(h => { const p = hiddenTitleProg(h); return { id: h.id, game: h.game, name: h.name, em: h.em, hint: h.hintText || h.hint || '', bg: h.bg.slice(), fg: h.fg, bd: h.bd, goal: p.max, cur: p.cur, unlocked: p.unlocked, owned: Shop.has(h.id), price: (SHOP_ITEMS[h.id] || {}).price }; }),
+  prog: () => hiddenTitleProg(HIDDEN_BY_GAME.harvest),
+  goalOf: (h) => hiddenTitleGoal(h),
+  owned: () => Shop.has('ht_harvest'),
+  buy: (id) => Shop.buy(id || 'ht_harvest'),
+  equip: (id) => Shop.equip(id || 'ht_harvest'),
+  grant: (game, quiet) => HiddenTitles.grant(game || 'harvest', quiet),
+  lastAnnounce: () => HiddenTitles.lastAnnounce || null,
+  announce: (game) => HiddenTitles.announce(HIDDEN_BY_GAME[game || 'harvest']),
+  chatLines: () => (typeof Chat !== 'undefined' ? Chat.lines.slice(-12).map(l => ({ name: l.name, text: l.text, kind: l.kind || '' })) : []),
+  hiddenItems: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'titlespecial').map(it => ({ id: it.id, name: it.name, price: it.price, hidden: !!it.hidden, hint: it.hint || '' })),
+  fillText: (game) => hiddenGoalFillText(HIDDEN_BY_GAME[game || 'harvest']),
 }; } } catch (e) { }
 /* v28.22 — __pxw.v2822 (검수용: 🎵 마을 BGM AudioBuffer 메모리 루프 엔진) */
 try { if (window.__pxw) { window.__pxw.v2822 = {
