@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.24 — 🧭 누운 자세(A·B 10종) 투톤·그라데이션 염색 머리 기울기 축 정렬 — lyingCanvas 의 화면 y축 (y−hairBox.top)/span 컷을 스프라이트별 실측 머리 축(LYING_HAIR_AXIS: 안경 렌즈 두 원을 실측 → 눈선 e → 정수리→턱 축 u=(−e.y, e.x) · A −32.3~−31.9° · B −26.3~−25.9°)에 투영한 s=(x+.5)ux+(y+.5)uy 로 교체 · 투톤 경계 sBound=splitS+(splitT−0.52)·span(clamp sMin+1..sMax−1 · 위 stops[0] / 아래 stops[last] 정확 분할·보간 없음) · 그라데이션(@cotton)은 서기 hairGradBand 와 같이 경계에서 t=0.52 로 이어 붙이는 2구간 선형 t · splitS 는 p=52% 에서 서기 같은 코디의 (경계줄−눈줄) 차이를 눈 간격 비로 옮겨 10장 각각 실측(서기 c0 98.5→82.52 · c1 98→80 · c2 99→94 · c3 99.5→97 · c4 108.5→109) · 단색 염색·HAIR_SHADE_PCT·LYING_CACHE 키·md[i+3]<128 마스크 밖(얼굴·손·옷·모자·목도리 술) 불변 · lyingDraw 크기·위치·그림자·LYING_SPR uri/mask base64 그대로 · __pxw.picnic.audit 도 새 축 규칙으로 갱신 · __pxw.v2824 검수 훅(axis·sMin·sMax·splitS·eyeS·경계·픽셀 투영) · v28.23~v28.21 그대로 -->
 <!-- ToRi_Town v28.23 — 💐 히든 칭호 '샤이닝 플로리스트' 추가 (화분 작물 수확 100회 자동 해금) — HIDDEN_TITLES에 ht_harvest(💐 샤이닝 플로리스트 · 파스텔 피치핑크→크림→민트 플로럴 그라데이션 · 진한 로즈 텍스트 · price 0 · 무료 자동 해금 · Shop.buy 차단) → 히든 칭호 15종→16종 · PLAY_GAMES에 harvest(goal 100) 추가 · PlayCounts.bump(id, n) 수량 누적 지원(기본 1 · 9999 상한) · 수확 카운트는 기존 pixelmusic.playcounts.v1(ACCT_KEYS 그대로 32키 · 새 키 0)의 harvest 칸에 저장 · Garden.harvest 단건 +1 · Garden.harvestAll 수확한 작물 수만큼 +N (내 화분 Yard.isMine()만) · hiddenTitleProg가 칭호별 목표(hiddenTitleGoal: 30 또는 100)를 사용 → 100회 달성 순간 자동 해금 + 축하 토스트 + 마을 채팅 '🎉 닉 님이 히든 칭호 💐 샤이닝 플로리스트 을(를) 획득했습니다!' + NetPlay 'htitle' 브로드캐스트(v28.05 경로 그대로) · 칭호 상세 문구 100회 기준 표시 · __pxw.v2823 검수 훅 · v28.22 BGM AudioBuffer 루프·v28.21 이동속도(220/140)·ACCT_KEYS 32키 그대로 -->
 <!-- ToRi_Town v28.22 — 🎵 마을 BGM(VillageBgm) AudioBuffer 메모리 루프로 교체 (뚝뚝 끊김 제거 + iOS 볼륨 바 유지) — assets/audio/bgm-village.mp3?v=21 을 fetch→arrayBuffer→decodeAudioData 로 한 번만 디코딩 · AudioBufferSourceNode(loop=true) → GainNode(fade) → GainNode(볼륨 0~1.22) → destination 직결 · v28.05 의 MediaElementAudioSourceNode 경유·DynamicsCompressor·WaveShaper(oversample 2x) 전부 제거(hasComp/hasClamp=false) · duck/release·stop·toggle 시 현재 재생 위치(offset) 기억 후 이어 틀기(페이드인) · 버퍼 로딩 중·재생 중에는 백업 신스(tick) 절대 금지 · <audio> 폴백은 버퍼 로드/디코딩 실패 시에만(순정 요소 · 약 2초 여유 뒤 신스) · AudioRevive.rebuild 시 같은 ArrayBuffer 로 새 컨텍스트에서 재디코딩 · 볼륨 0%→gain 0 유지(0 falsy 버그 수정 보존) · Jukebox·ACCT_KEYS 32키·v28.21 이동속도(220/140) 그대로 · __pxw.v2822 검수 훅 -->
 <!-- ToRi_Town v28.21 — 🏃 락의 심연 플레이어 이동속도 +25% 상향 (176/112 → 220/140 · 가로·세로 정확히 ×1.25) — RockAbyss.stepPlayer 의 두 값만 변경 · 공격 중 감속(×0.34) · 대시(640) · 점프 · 리허설 브레이크(176/112) · 마을 이동속도 · ACCT_KEYS 32키 그대로 · __pxw.v2821 검수 훅 -->
@@ -13245,7 +13246,56 @@ function lyingReady(key) {
   return !!(a && b && a.complete && a.naturalWidth && b.complete && b.naturalWidth);
 }
 const LYING_CACHE = new Map();
-/* 누운 그림 한 장 — 원본 RGBA 에서 hairmask(흰=기본·회=음영) 칸만 지금 염색색으로 바꿔 굽는다 */
+/* ============================================================
+   v28.24 — 🧭 누운 자세(A·B 10종) 투톤·그라데이션 염색 — 머리 기울기 축 정렬
+   ------------------------------------------------------------
+   문제(v27.97~v28.23): lyingCanvas 가 화면 세로 y축만 써서 (y−hairBox.top)/span 으로 잘랐다.
+   누운 그림 A·B 는 머리가 기울어져 있어(−32°·−26°) 화면 가로줄로 자르면 투톤이 옆머리(왼쪽)로
+   쏠리고 비율이 서기와 달라졌다(다롱 님 IMG_4275).
+   해결: 10장 각각 안경 두 렌즈(링)를 원으로 실측 → 렌즈 중심 잇는 눈선 e → 눈선에 수직인
+   정수리→턱 축 u=(−e.y, e.x) (아래 방향). hairmask 픽셀 중심을 그 축에 투영한
+   s=(x+0.5)·ux+(y+0.5)·uy 로, 서기 hairGradBand 와 똑같은 규칙으로 경계를 잡는다.
+     · ang        : 눈선의 화면 각도(deg, +x 기준·위로 기움 = 음수)  — A ≈ −32°, B ≈ −26°
+     · ux, uy     : 머리 축 단위벡터(정수리 → 턱)
+     · sMin, sMax : hairmask(α≥128) 픽셀의 축 투영 최소·최대 = 이 그림의 머리 구간 span
+     · eyeS       : 두 렌즈 중심(눈선)의 축 투영 — 눈 높이 기준
+     · splitS     : p=52% 일 때의 경계 s. 서기 같은 코디의 실측 (경계줄 − 눈줄) 차이를
+                    눈 간격 비(눈 렌즈 간 거리 ÷ 서기 렌즈 간 거리)로 옮겨 맞췄다.
+                    서기 기준 실측: c0 눈 98.5 / 경계 82.52 (−15.98) · c1 98 / 80 (−18) ·
+                    c2 99 / 94 (−5) · c3 99.5 / 97 (−2.5) · c4 108.5 / 109 (+0.5)
+     · p≠52% 면 서기처럼 sBound = splitS + (splitT − 0.52)·span 만큼 옮긴 뒤 [sMin+1, sMax−1] 로 자른다.
+   ============================================================ */
+const LYING_HAIR_AXIS = {
+  A_c0: { ang: -32.30, ux: 0.53434, uy: 0.84527, sMin: 54.54, sMax: 194.09, eyeS: 151.47, splitS: 136.51 },
+  A_c1: { ang: -31.87, ux: 0.52805, uy: 0.84921, sMin: 54.49, sMax: 192.28, eyeS: 151.71, splitS: 134.68 },
+  A_c2: { ang: -31.86, ux: 0.52778, uy: 0.84938, sMin: 99.28, sMax: 188.72, eyeS: 145.06, splitS: 140.28 },
+  A_c3: { ang: -31.98, ux: 0.52956, uy: 0.84827, sMin: 82.92, sMax: 188.11, eyeS: 147.60, splitS: 145.12 },
+  A_c4: { ang: -32.03, ux: 0.53037, uy: 0.84777, sMin: 54.86, sMax: 192.22, eyeS: 151.79, splitS: 152.27 },
+  B_c0: { ang: -25.97, ux: 0.43784, uy: 0.89905, sMin: 46.79, sMax: 182.48, eyeS: 144.28, splitS: 127.61 },
+  B_c1: { ang: -25.85, ux: 0.43608, uy: 0.89991, sMin: 45.38, sMax: 181.37, eyeS: 143.29, splitS: 124.06 },
+  B_c2: { ang: -25.98, ux: 0.43808, uy: 0.89893, sMin: 103.85, sMax: 185.30, eyeS: 147.21, splitS: 141.88 },
+  B_c3: { ang: -26.26, ux: 0.44246, uy: 0.89679, sMin: 79.21, sMax: 189.31, eyeS: 150.95, splitS: 148.18 },
+  B_c4: { ang: -25.86, ux: 0.43619, uy: 0.89985, sMin: 46.28, sMax: 178.96, eyeS: 144.03, splitS: 144.56 },
+};
+/* 서기 기준 실측 — 같은 코디의 [눈줄(렌즈 중심 행), 경계 기준행(p=52%), 렌즈 중심 간 거리] */
+const LYING_STAND_REF = { c0: [98.5, 82.52, 57.0], c1: [98.0, 80.0, 56.03], c2: [99.0, 94.0, 56.04], c3: [99.5, 97.0, 54.01], c4: [108.5, 109.0, 56.0] };
+function lyingHairAxis(key) { return LYING_HAIR_AXIS[key] || LYING_HAIR_AXIS.A_c0; }
+/* 축 투영 s → 머리칸 색. 서기 hairGradBand 와 같은 규칙:
+   p=52%(splitT=0.52)에서 경계가 splitS, 그 위(정수리 쪽) t 0..splitT · 아래 t splitT..1 로 이어 붙인다.
+   투톤 stops([[0,a],[k,a],[k,b],[1,b]]) 은 경계 위 = a · 경계 아래 = b 로 정확히 둘로만 나뉜다(보간 없음). */
+function lyingHairRgb(axis, def, splitT, x, y) {
+  const span = Math.max(1, axis.sMax - axis.sMin);
+  let bnd = axis.splitS + (splitT - 0.52) * span;
+  bnd = Math.max(axis.sMin + 1, Math.min(axis.sMax - 1, bnd));
+  const s = (x + 0.5) * axis.ux + (y + 0.5) * axis.uy;
+  let t = (s <= bnd)
+    ? splitT * (s - axis.sMin) / Math.max(1e-6, bnd - axis.sMin)
+    : splitT + (1 - splitT) * (s - bnd) / Math.max(1e-6, axis.sMax - bnd);
+  t = Math.max(0, Math.min(1, t));
+  return gradMix(def.stops, t);
+}
+/* 누운 그림 한 장 — 원본 RGBA 에서 hairmask(흰=기본·회=음영) 칸만 지금 염색색으로 바꿔 굽는다
+   v28.24 — 투톤·그라데이션(def)은 머리 기울기 축 투영 s 로, 단색(!def)은 예전 그대로 한 가지 색으로. */
 function lyingCanvas(key, hairColor) {
   const meta = LYING_SPR[key];
   if (!meta || !lyingReady(key)) return null;
@@ -13267,19 +13317,29 @@ function lyingCanvas(key, hairColor) {
   const hc = hairColor || '#f3d57a';
   const def = (typeof hairDef === 'function') ? hairDef(hc) : null;
   const solid = hexRgb((typeof hairBaseHex === 'function') ? hairBaseHex(hc) : hc);
-  const top = meta.hairBox[1], bot = meta.hairBox[3], span = Math.max(1, bot - top);
-  const baseY = new Array(h), shadeY = new Array(h);
-  for (let y = 0; y < h; y++) {
-    const rgb = def ? gradMix(def.stops, Math.max(0, Math.min(1, (y - top) / span))) : solid;
-    baseY[y] = rgb;
-    shadeY[y] = [Math.max(0, rgb[0] + HAIR_SHADE_PCT), Math.max(0, rgb[1] + HAIR_SHADE_PCT), Math.max(0, rgb[2] + HAIR_SHADE_PCT)];
-  }
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4;
-      if (md[i + 3] < 128) continue;             /* 마스크 밖 — 얼굴·손·옷·모자·목도리 술(크림)은 그대로 */
-      const col = (md[i] >= 200) ? baseY[y] : shadeY[y];
-      d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+  if (def) {
+    /* v28.24 — 투톤·그라데이션: 화면 가로줄이 아니라 머리 기울기 축(눈선에 수직)을 따라 자른다 */
+    const ax = lyingHairAxis(key);
+    const splitT = (def.split !== undefined) ? def.split : 0.52;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (md[i + 3] < 128) continue;             /* 마스크 밖 — 얼굴·손·옷·모자·목도리 술(크림)은 그대로 */
+        const rgb = lyingHairRgb(ax, def, splitT, x, y);
+        const col = (md[i] >= 200) ? rgb : [Math.max(0, rgb[0] + HAIR_SHADE_PCT), Math.max(0, rgb[1] + HAIR_SHADE_PCT), Math.max(0, rgb[2] + HAIR_SHADE_PCT)];
+        d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+      }
+    }
+  } else {
+    /* 단색 염색 — v27.97 그대로 (마스크 안 머리칸 전부 같은 색 · 음영은 HAIR_SHADE_PCT) */
+    const shadeSolid = [Math.max(0, solid[0] + HAIR_SHADE_PCT), Math.max(0, solid[1] + HAIR_SHADE_PCT), Math.max(0, solid[2] + HAIR_SHADE_PCT)];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (md[i + 3] < 128) continue;
+        const col = (md[i] >= 200) ? solid : shadeSolid;
+        d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+      }
     }
   }
   cx.putImageData(img, 0, 0);
@@ -52749,21 +52809,23 @@ window.__pxw = {
       const hc = hair || '#f3d57a';
       const def = hairDef(hc);
       const solid = hexRgb(hairBaseHex(hc));
-      const top = meta.hairBox[1], bot = meta.hairBox[3], span = Math.max(1, bot - top);
+      /* v28.24 — 투톤·그라데이션 기대색도 머리 기울기 축 투영 s 규칙(lyingHairRgb)으로 계산 */
+      const ax = lyingHairAxis(key);
+      const splitT = def ? ((def.split !== undefined) ? def.split : 0.52) : 0.52;
       let masked = 0, bad = 0, basePx = 0, shadePx = 0; const rowBad = [];
       for (let y = 0; y < h; y++) {
-        const rgb = def ? gradMix(def.stops, Math.max(0, Math.min(1, (y - top) / span))) : solid;
         for (let x = 0; x < w; x++) {
           const i = (y * w + x) * 4;
           if (md[i + 3] < 128) continue;
           masked++;
           const sh = md[i] < 200;
           if (sh) shadePx++; else basePx++;
+          const rgb = def ? lyingHairRgb(ax, def, splitT, x, y) : solid;
           const e = sh ? [Math.max(0, rgb[0] + HAIR_SHADE_PCT), Math.max(0, rgb[1] + HAIR_SHADE_PCT), Math.max(0, rgb[2] + HAIR_SHADE_PCT)] : rgb;
           if (d[i] !== e[0] || d[i + 1] !== e[1] || d[i + 2] !== e[2]) { bad++; if (rowBad.length < 4) rowBad.push([x, y, d[i], d[i + 1], d[i + 2], e[0], e[1], e[2]]); }
         }
       }
-      return { key, masked, bad, basePx, shadePx, rowBad, hair: hc };
+      return { key, masked, bad, basePx, shadePx, rowBad, hair: hc, splitS: ax.splitS };
     },
     /* 마스크 밖(얼굴·손·옷·모자·목도리 술)은 원본 그대로인지 */
     untouched: (ci, hair, pose) => {
@@ -53002,6 +53064,21 @@ try { if (window.__pxw) { window.__pxw.v2823 = {
   chatLines: () => (typeof Chat !== 'undefined' ? Chat.lines.slice(-12).map(l => ({ name: l.name, text: l.text, kind: l.kind || '' })) : []),
   hiddenItems: () => Object.values(SHOP_ITEMS).filter(it => it.cat === 'titlespecial').map(it => ({ id: it.id, name: it.name, price: it.price, hidden: !!it.hidden, hint: it.hint || '' })),
   fillText: (game) => hiddenGoalFillText(HIDDEN_BY_GAME[game || 'harvest']),
+}; } } catch (e) { }
+/* v28.24 — __pxw.v2824 (검수용: 🧭 누운 자세 투톤·그라데이션 머리 기울기 축) */
+try { if (window.__pxw) { window.__pxw.v2824 = {
+  axis: (key) => { const a = LYING_HAIR_AXIS[key]; return a ? Object.assign({ key: key, span: +(a.sMax - a.sMin).toFixed(2) } , a) : null; },
+  axes: () => Object.keys(LYING_HAIR_AXIS).map(k => Object.assign({ key: k, span: +(LYING_HAIR_AXIS[k].sMax - LYING_HAIR_AXIS[k].sMin).toFixed(2) }, LYING_HAIR_AXIS[k])),
+  axisOf: (ci, pose) => { const key = lyingKeyOf((ci === 0 ? null : ['', 'm', 'b', 'n', 'h'][ci]), pose); const a = LYING_HAIR_AXIS[key]; return a ? Object.assign({ key: key }, a) : null; },
+  proj: (key, x, y) => { const a = LYING_HAIR_AXIS[key]; return a ? +(((x + 0.5) * a.ux + (y + 0.5) * a.uy)).toFixed(3) : null; },
+  boundary: (key, hair) => { const a = LYING_HAIR_AXIS[key]; if (!a) return null; const def = hairDef(hair || '#f3d57a'); if (!def) return null;
+    const splitT = (def.split !== undefined) ? def.split : 0.52; const span = Math.max(1, a.sMax - a.sMin);
+    const raw = a.splitS + (splitT - 0.52) * span; const bnd = Math.max(a.sMin + 1, Math.min(a.sMax - 1, raw));
+    return { key: key, hair: hair, two: !!def.two, splitT: splitT, raw: +raw.toFixed(3), sBound: +bnd.toFixed(3), clamped: raw !== bnd, sMin: a.sMin, sMax: a.sMax, splitS: a.splitS, span: +span.toFixed(2) }; },
+  rgbAt: (key, hair, x, y) => { const a = LYING_HAIR_AXIS[key]; if (!a) return null; const def = hairDef(hair || '#f3d57a'); if (!def) return null; const splitT = (def.split !== undefined) ? def.split : 0.52; return lyingHairRgb(a, def, splitT, x, y); },
+  standRef: () => JSON.parse(JSON.stringify(LYING_STAND_REF)),
+  audit: (ci, hair, pose) => window.__pxw.picnic.audit(ci, hair, pose),
+  untouched: (ci, hair, pose) => window.__pxw.picnic.untouched(ci, hair, pose),
 }; } } catch (e) { }
 /* v28.22 — __pxw.v2822 (검수용: 🎵 마을 BGM AudioBuffer 메모리 루프 엔진) */
 try { if (window.__pxw) { window.__pxw.v2822 = {
