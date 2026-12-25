@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.22 — 🎵 마을 BGM(VillageBgm) AudioBuffer 메모리 루프로 교체 (뚝뚝 끊김 제거 + iOS 볼륨 바 유지) — assets/audio/bgm-village.mp3?v=21 을 fetch→arrayBuffer→decodeAudioData 로 한 번만 디코딩 · AudioBufferSourceNode(loop=true) → GainNode(fade) → GainNode(볼륨 0~1.22) → destination 직결 · v28.05 의 MediaElementAudioSourceNode 경유·DynamicsCompressor·WaveShaper(oversample 2x) 전부 제거(hasComp/hasClamp=false) · duck/release·stop·toggle 시 현재 재생 위치(offset) 기억 후 이어 틀기(페이드인) · 버퍼 로딩 중·재생 중에는 백업 신스(tick) 절대 금지 · <audio> 폴백은 버퍼 로드/디코딩 실패 시에만(순정 요소 · 약 2초 여유 뒤 신스) · AudioRevive.rebuild 시 같은 ArrayBuffer 로 새 컨텍스트에서 재디코딩 · 볼륨 0%→gain 0 유지(0 falsy 버그 수정 보존) · Jukebox·ACCT_KEYS 32키·v28.21 이동속도(220/140) 그대로 · __pxw.v2822 검수 훅 -->
 <!-- ToRi_Town v28.21 — 🏃 락의 심연 플레이어 이동속도 +25% 상향 (176/112 → 220/140 · 가로·세로 정확히 ×1.25) — RockAbyss.stepPlayer 의 두 값만 변경 · 공격 중 감속(×0.34) · 대시(640) · 점프 · 리허설 브레이크(176/112) · 마을 이동속도 · ACCT_KEYS 32키 그대로 · __pxw.v2821 검수 훅 -->
 <!-- ToRi_Town v28.20 — 🎯🔐 토리피크 계정 동기화 추가 (ToRi's Pick! 기록도 🔐 내 정보 지키기와 함께 서버에 저장) — ACCT_KEYS에 'angrypick.v3'(별 25칸 · 최고점 25칸 · 마지막 스테이지 · 이름 · 규칙 확인) · 'angrypick.pid.v1'(Supabase 순위표 player_id) 2키 추가(30→32키 · 캐시 'angrypick.lb.v1' 제외) · Account.reconcile 안전장치 확장(이 기기에 angrypick 키가 있고 서버 저장본에 없으면 지우지 않고 이 기기 기록을 먼저 서버에 올림 · 서버 저장본에 있으면 새 기기에서도 localStorage로 그대로 복원) · 🔐 내 정보 지키기 안내 문구에 '토리피크 기록' 추가 · v28.19 3구역·5직업·7난이도·잠재옵션 6칸·초월 +50·무한 마스터리·동행 펫 각성 그대로 -->
 <!-- ToRi_Town v28.19 — 💿 3구역 · 홀로그램 CD 보관소 (Hologram CD Archive · 커닝 스퀘어 v2 + 비인간 메카 보스 트랙 99) — 락의 심연 입장 구역 선택 카드 3개(🔥 1구역 · 🎛️ 2구역 · 💿 3구역 전체 폭 · ABYSS OF ROCK · 3 STAGES · v28.19) · 확정 스프라이트 4종 그대로 임베드(휙휙 CD 톱날이 disc ×0.65 · CD 케이스 조개 cdcase ×0.75 · CD 플레이어 거북이 turtle ×0.95 · 비인간 멀티 CD 체인저·오디오 덱 타워 메카 보스 트랙 99 track99 ×2.70) · 방 3개(ROOM 1 휙휙 CD 톱날이×3·CD 케이스 조개×2·꼬마 음표악마 3종 → ROOM 2 CD 플레이어 거북이×2·CD 케이스 조개×2·휙휙 CD 톱날이×2·꼬마 음표악마 3종 → ROOM 3 트랙 99) · 보스 고유 패턴 3종(① 회전 CD 톱날 방사/부메랑 ② CD 트레이 슬램 충격파 ③ 홀로그램 레이저 스캔 · 광폭화 HP 40% 이하 · 광폭화 시 휙휙 CD 톱날이 소환) · 고정 배율 RA_CD_MOD = { hp: 20, atk: 4.0, hpGrowK: 0, atkGrowK: 0 }(성장 비례 OFF · 노말 트랙 99 HP 20,000 = 2구역 9,072의 ×2.20 · 패턴 96~104 · 접촉 32~34 · Lv.1·Lv.264·+50 맥강 동일) · 보상 강화재료 ×2.0(RA_CD_REW · 1구역 ×1.0 · 2구역 ×1.45보다 상위 · 리프 0) · 3구역 전용 난이도 pixelmusic.abyssDiff3.v1(노말 1단계부터 · ACCT_KEYS 동기화 포함 · 1·2구역과 해금 분리) · 홀로그램 CD 보관소 배경 3종(남청·청록 · 무지갯빛 CD 원반 · CD 케이스 선반 · 스캔라인) · 5직업·7난이도·잠재옵션 6칸 등급제·초월 +50·무한 마스터리·동행 펫 각성·1·2구역·v28.17/18 동기화 30키·reconcile·#ptBaetoriRestore 그대로 -->
@@ -16668,11 +16669,19 @@ function audioPlay(file, opts) {
    soft bass on the first beat of each bar.
    v21 — it now plays from a REAL <audio loop> element
    (assets/audio/bgm-village.mp3, the same arpeggio rendered to a file).
-   Safari keeps a tab's audio session alive — the red speaker in the tab
-   list — only while a media element is playing; a Web Audio synth alone is
-   parked as 'interrupted' and never comes back after another app. The
-   element's own volume is the BGM slider; the old Web Audio synth (with the
-   compressor + clamp) stays as the fallback when the file cannot play.
+   v28.05 — <audio> → MediaElementAudioSourceNode → compressor + clamp so
+   the iOS volume slider works.
+   v28.22 — 다롱 님: "BGM 이 뭔가 씹히는 느낌 … 뚝뚝 끊기거든".
+   The <audio> → MediaElementSource → DynamicsCompressor → WaveShaper(2x)
+   chain was too heavy beside the 60fps canvas on iOS Safari, and the 245 ms
+   watchdog let the backup synth cut in whenever readyState dipped.
+   Now the loop is decoded ONCE into an AudioBuffer in memory:
+     fetch(VILLAGE_BGM_FILE) → arrayBuffer → decodeAudioData
+     AudioBufferSourceNode(loop = true) → GainNode(fade) → GainNode(볼륨) → destination (직결)
+   Pausing / ducking remembers the playback offset, so it resumes where it
+   was with a short fade-in. Only when the file cannot be fetched or decoded
+   (file://, old browser, network) does it fall back to a plain <audio loop>
+   element (no WebAudio routing) and then to the v1 synth.
    ============================================================ */
 const VILLAGE_CHORDS = [[261.63, 329.63, 392.0], [220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66]];
 /* the card's 100 % maps to 1.22, so its default 78 % lands on ~0.95 */
@@ -16680,10 +16689,120 @@ const VILLAGE_BGM_MAX = 1.22;
 const VILLAGE_BGM_FILE = 'assets/audio/bgm-village.mp3?v=21';
 const VillageBgm = {
   on: true, step: 0, timer: null, bus: null, comp: null, clamp: null, level: 0.95, ducked: false, ducks: {},
-  el: null, elFailed: false, elWanted: false, srcNode: null, webAudio: false,   /* v28.05 — <audio> → MediaElementAudioSourceNode → 버스 GainNode */
+  /* v28.05 — <audio> 폴백용 필드 (v28.22 부터 버퍼 경로가 기본, 요소는 폴백에서만 조용히 쓴다) */
+  el: null, elFailed: false, elWanted: false, srcNode: null, webAudio: false,
+  /* v28.22 — AudioBuffer 메모리 루프 엔진 */
+  raw: null, buffer: null, bufferCtx: null, loaded: false, loading: false, loadFailed: false, loadError: '',
+  loadPromise: null, bufSrc: null, playGain: null, playing: false, startAt: 0, startOffset: 0,
+  pausedOffset: 0, bufferDuration: 0, miss: 0, engine: 'idle', made: 0,
 
-  /* the <audio> element the loop really plays from (created once, kept in
-     the document — iOS wants it in the DOM) */
+  /* ---------- AudioBuffer — fetch once, decode per AudioContext ---------- */
+  bufferReady() {
+    const a = (typeof ac === 'function') ? ac() : null;
+    return !!(this.buffer && this.bufferCtx && a && this.bufferCtx === a && this.buffer.duration > 0);
+  },
+  loadBuffer() {
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (!a || typeof a.decodeAudioData !== 'function' || typeof a.createBufferSource !== 'function') {
+      this.loadFailed = true; this.loadError = 'no audiocontext';
+      return Promise.resolve(null);
+    }
+    if (this.buffer && this.bufferCtx === a && this.buffer.duration > 0) return Promise.resolve(this.buffer);
+    if (this.loading && this.loadPromise) return this.loadPromise;
+    const self = this;
+    this.loading = true; this.loadError = '';
+    const ctx = a;
+    const p = (async () => {
+      try {
+        if (!self.raw) {
+          const res = await fetch(VILLAGE_BGM_FILE, { cache: 'default' });
+          if (!res || !res.ok) throw new Error('bgm http ' + (res ? res.status : '?'));
+          self.raw = await res.arrayBuffer();
+        }
+        /* decodeAudioData 는 넘긴 ArrayBuffer 를 비워 버린다 — 복사본을 넘기고 원본(raw)은 남겨
+           AudioContext 가 교체(AudioRevive.rebuild)되면 같은 원본으로 다시 디코딩한다 */
+        const copy = self.raw.slice(0);
+        const buf = await new Promise((ok, bad) => {
+          let settled = false;
+          const done = (b) => { if (!settled) { settled = true; ok(b); } };
+          const fail = (e) => { if (!settled) { settled = true; bad(e || new Error('decode')); } };
+          try {
+            const r = ctx.decodeAudioData(copy, done, fail);
+            if (r && r.then) r.then(done, fail);
+          } catch (e) { fail(e); }
+        });
+        if (!buf || !(buf.duration > 0)) throw new Error('bgm decode empty');
+        self.buffer = buf; self.bufferCtx = ctx;
+        self.bufferDuration = buf.duration; self.loaded = true;
+        self.loading = false; self.loadFailed = false; self.loadPromise = null; self.loadError = '';
+        return buf;
+      } catch (e) {
+        self.loading = false; self.loadFailed = true; self.loadPromise = null;
+        self.loadError = String((e && e.message) || e);
+        return null;
+      }
+    })();
+    this.loadPromise = p;
+    return p;
+  },
+
+  /* where the loop is right now (0..duration) */
+  bufferOffset() {
+    if (this.playing && this.bufSrc && this.bufferDuration > 0) {
+      try {
+        const c = this.bufSrc.context;
+        if (c && c.state !== 'closed' && typeof c.currentTime === 'number') {
+          let o = (c.currentTime - this.startAt) % this.bufferDuration;
+          if (o < 0) o += this.bufferDuration;
+          return o;
+        }
+      } catch (e) { }
+    }
+    return this.pausedOffset || 0;
+  },
+  remember() { const o = this.bufferOffset(); this.pausedOffset = o; return o; },
+  stopSource() {
+    const old = this.bufSrc; this.bufSrc = null;
+    if (old) { try { old.onended = null; } catch (e) { } try { old.stop(); } catch (e) { } try { old.disconnect(); } catch (e) { } }
+    const pg = this.playGain; this.playGain = null;
+    if (pg) { try { pg.disconnect(); } catch (e) { } }
+    this.playing = false;
+  },
+  /* the real engine: AudioBufferSourceNode(loop) → GainNode(fade) → bus GainNode → destination */
+  bufferPlay(off, fade) {
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (!a || !this.buffer || this.bufferCtx !== a) return false;
+    if (!this.wanted() || this.ducked) return false;
+    const dur = this.buffer.duration || 0;
+    if (!(dur > 0)) return false;
+    const bus = this.busNode(); if (!bus) return false;
+    this.stopSource();
+    try {
+      const src = a.createBufferSource();
+      src.buffer = this.buffer; src.loop = true;
+      const pg = a.createGain();
+      const now = a.currentTime;
+      const f = Math.max(0.01, Math.min(1.5, fade == null ? 0.06 : fade));
+      let o = (typeof off === 'number' && isFinite(off)) ? off : this.pausedOffset;
+      o = ((o % dur) + dur) % dur;
+      if (o > dur - 0.03) o = 0;
+      pg.gain.setValueAtTime(0.0001, now);
+      pg.gain.exponentialRampToValueAtTime(1, now + f + 0.01);
+      src.connect(pg); pg.connect(bus);
+      src.onended = () => { if (this.bufSrc === src) { this.bufSrc = null; this.playGain = null; this.playing = false; } };
+      src.start(now, o);
+      this.bufSrc = src; this.playGain = pg;
+      this.startAt = now - o; this.startOffset = o; this.playing = true; this.engine = 'buffer'; this.made++;
+      this.elWanted = true;
+      if (this.el) { try { this.el.pause(); } catch (e) { } }
+      return true;
+    } catch (e) {
+      this.loadError = String((e && e.message) || e);
+      return false;
+    }
+  },
+
+  /* the plain <audio loop> element — ONLY when the buffer cannot be loaded/decoded (no WebAudio routing) */
   media() {
     if (this.el) return this.el;
     if (typeof document === 'undefined') return null;
@@ -16701,43 +16820,11 @@ const VillageBgm = {
       el.src = VILLAGE_BGM_FILE;
       (document.body || document.documentElement).appendChild(el);
     }
-    el.addEventListener('error', () => { this.elFailed = true; });
+    if (!this._elBound) { this._elBound = true; el.addEventListener('error', () => { this.elFailed = true; }); }
     this.el = el;
-    /* v28.05 — iOS Safari 는 <audio>.volume 을 무시한다(배경음악 볼륨 슬라이더가 안 먹던 원인).
-       같은 출처 mp3(assets/audio/bgm-village.mp3 · CORS 문제 없음)이므로
-       MediaElementAudioSourceNode → 마을 BGM 버스(GainNode 0~1.22) 로 보내 볼륨을 GainNode 로 건다.
-       실패하면(구형·file://) 예전처럼 el.volume 폴백 */
-    try { this.wireWebAudio(); } catch (e) { }
     return el;
   },
-  /* v28.05 — <audio> → WebAudio 버스 연결 (한 번만). iOS 에서도 슬라이더가 실제 음량을 바꾼다 */
-  wireWebAudio() {
-    if (this.srcNode) return true;
-    const el = this.el; if (!el) return false;
-    const a = (typeof ac === 'function') ? ac() : null; if (!a) return false;
-    try {
-      this.srcNode = a.createMediaElementSource(el);
-      this.srcNode.connect(this.busNode());
-      this.webAudio = true;
-      try { el.volume = 1; } catch (e) { }
-      return true;
-    } catch (e) { this.srcNode = null; this.webAudio = false; return false; }
-  },
-  /* v28.05 — AudioContext 를 새로 만들면(old.close) 그 컨텍스트에 묶인 소스 노드도 못 쓰게 되고 같은 <audio> 로는
-     다시 만들 수 없다: 요소를 버리고 다음 media() 에서 새 요소를 만든다 (AudioRevive.rebuild 가 호출) */
-  resetMedia() {
-    try { if (this.el) { this.el.pause(); this.el.removeAttribute('src'); if (this.el.parentNode) this.el.parentNode.removeChild(this.el); } } catch (e) { }
-    this.el = null; this.srcNode = null; this.webAudio = false; this.elFailed = false;
-  },
-
-  /* true while the media element is really sounding */
-  mediaPlaying() {
-    const el = this.el;
-    return !!(el && !el.paused && !el.ended && el.readyState >= 2);
-  },
-
-  /* start / stop the <audio> loop, with the synth as the safety net */
-  mediaPlay() {
+  fallbackMediaPlay() {
     const el = this.media();
     if (!el || this.elFailed) return false;
     /* v27.14 — 배경음악 끔이면 절대 재생하지 않는다 (iOS 는 volume 0 으로 안 꺼진다) */
@@ -16747,7 +16834,8 @@ const VillageBgm = {
       try { el.pause(); } catch (e) { }
       return false;
     }
-    this.elWanted = true;
+    this.elWanted = true; this.engine = 'element';
+    try { el.volume = Math.max(0, Math.min(1, this.target())); } catch (e) { }
     try {
       const p = el.play();
       if (p && p.catch) p.catch((e) => {
@@ -16756,60 +16844,70 @@ const VillageBgm = {
         this.elFailed = true;
       });
       return true;
-    } catch (e) {
-      this.elFailed = true;
+    } catch (e) { this.elFailed = true; return false; }
+  },
+
+  /* v28.05 — AudioContext 를 새로 만들면(old.close) 그 컨텍스트에 묶인 소스 노드도 못 쓰게 된다:
+     요소와 버퍼 소스를 버리고, 디코딩 버퍼는 다음에 같은 ArrayBuffer(raw)로 다시 만든다 (AudioRevive.rebuild 가 호출) */
+  resetMedia() {
+    try { this.remember(); } catch (e) { }
+    try { this.stopSource(); } catch (e) { }
+    try { if (this.el) { this.el.pause(); this.el.removeAttribute('src'); if (this.el.parentNode) this.el.parentNode.removeChild(this.el); } } catch (e) { }
+    this.el = null; this.srcNode = null; this.webAudio = false; this.elFailed = false; this._elBound = false;
+    this.buffer = null; this.bufferCtx = null; this.loadPromise = null; this.loading = false;
+  },
+
+  /* true while the loop is really sounding (AudioBuffer source or the <audio> fallback) */
+  mediaPlaying() {
+    if (this.playing && this.bufSrc) return true;
+    const el = this.el;
+    return !!(el && !el.paused && !el.ended && el.readyState >= 2);
+  },
+
+  /* start / resume the loop: AudioBuffer first, <audio> fallback only when the buffer path failed */
+  mediaPlay() {
+    if (!this.wanted()) {
+      this.elWanted = false;
+      if (this.el) { try { this.el.volume = 0; } catch (e) { } try { this.el.pause(); } catch (e) { } }
       return false;
     }
+    if (this.bufferReady()) return this.bufferPlay(this.pausedOffset, 0.08);
+    if (!this.loadFailed) {
+      if (this.loading) return true;
+      const self = this;
+      this.loadBuffer().then((buf) => {
+        if (!buf) { if (self.wanted() && !self.ducked) self.fallbackMediaPlay(); return; }
+        if (!self.wanted() || self.ducked) return;
+        if (self.bufferReady()) { if (!self.playing) self.bufferPlay(self.pausedOffset, 0.12); }
+        else if (!self.loading) self.mediaPlay();      /* 컨텍스트가 바뀌었으면 새 컨텍스트로 다시 디코딩 */
+      });
+      return true;
+    }
+    return this.fallbackMediaPlay();
   },
   mediaPause(keepWanted) {
     if (!keepWanted) this.elWanted = false;
+    if (this.playing) this.remember();
+    this.stopSource();
     const el = this.el;
-    if (!el) return;
-    try { el.pause(); } catch (e) { }
+    if (el) { try { el.pause(); } catch (e) { } }
   },
 
   busNode() {
     const a = ac();
     if (!a) return null;
-    if (this.bus) return this.bus;
+    if (this.bus && this.bus.context === a) return this.bus;
     const bus = a.createGain();
     bus.gain.value = 0.0001;
-    /* a compressor keeps the louder bus musical, and a soft tanh clamp right
-       after it stops any peak that slips through from distorting */
-    if (typeof a.createDynamicsCompressor === 'function') {
-      const comp = a.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.knee.value = 18;
-      comp.ratio.value = 4;
-      comp.attack.value = 0.004;
-      comp.release.value = 0.22;
-      let tail = comp;
-      try {
-        const sh = a.createWaveShaper();
-        const n = 1024, curve = new Float32Array(n);
-        for (let i = 0; i < n; i++) {
-          const x = (i / (n - 1)) * 2 - 1;
-          curve[i] = Math.tanh(x * 1.08) * 0.98;
-        }
-        sh.curve = curve;
-        sh.oversample = '2x';
-        comp.connect(sh);
-        tail = sh;
-        this.clamp = sh;
-      } catch (e) { }
-      bus.connect(comp);
-      tail.connect(a.destination);
-      this.comp = comp;
-    } else {
-      bus.connect(a.destination);
-    }
-    this.bus = bus;
+    /* v28.22 — DynamicsCompressor·WaveShaper(2x) 제거: GainNode 하나로 destination 직결 (가볍게) */
+    bus.connect(a.destination);
+    this.bus = bus; this.comp = null; this.clamp = null;
     return bus;
   },
 
   /* v27.14 — 다롱 님(2026-12-13 22:14): "배경음 꺼진 상태인데 노래가 나오네?".
      iOS 사파리는 <audio>.volume = 0 을 무시한다(폰에서는 볼륨을 코드로 못 바꿔
-     소리를 끌 수 없다). 그래서 '배경음악 끔' 은 반드시 pause 로 끄고, 끔 상태에서는
+     소리를 끌 수 없다). 그래서 '배경음악 끔' 은 반드시 멈추고, 끔 상태에서는
      어떤 경로로도 재생을 시작하지 않는다. */
   bgmAllowed() {
     try {
@@ -16830,76 +16928,78 @@ const VillageBgm = {
     if (!this.wanted()) return false;
     if (this.ducked) return false;
     if (!this.mediaPlaying()) this.mediaPlay();
-    if (!this.timer && !this.mediaPlaying()) this.start();
+    if (!this.timer) this.start();
     this.apply(0.25);
     return true;
   },
 
   /* the bus level for the current state: 0 while ducked or muted */
   target() {
-    if (!this.wanted()) return 0.0001;
+    if (!this.wanted()) return 0;
     /* v28.05 — level 0(배경음악 0%)이 falsy 라 0.95 로 튀던 버그 수정 */
-    return this.ducked ? 0.0001 : Math.max(0, (typeof this.level === 'number' ? this.level : 0.95));
+    return this.ducked ? 0 : Math.max(0, (typeof this.level === 'number' ? this.level : 0.95));
   },
 
   apply(ramp) {
-    const v = Math.max(0.0001, this.target());
-    /* the media element's own volume is the slider (0–1) */
-    const el = this.el;
-    if (el && !this.wanted()) {
-      /* 끔: 볼륨만 내리는 게 아니라 멈춘다 */
-      try { el.volume = 0; } catch (e) { }
-      this.mediaPause(true);
-    } else if (el) {
-      const vol = Math.max(0, Math.min(1, v < 0.02 ? 0 : v));
-      /* v28.05 — WebAudio 로 라우팅됐으면 볼륨은 버스 GainNode(level 0~1.22)가 맡는다(el.volume 은 iOS 에서 무시됨) */
-      try { el.volume = this.webAudio ? 1 : vol; } catch (e) { }
-      if (vol <= 0.001) this.mediaPause(true);
-      else if (this.elWanted && el.paused && !this.elFailed) this.mediaPlay();
+    const tgt = Math.max(0, this.target());
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (a) {
+      const bus = this.busNode();
+      if (bus) {
+        const t = a.currentTime;
+        const r = Math.max(0.01, ramp == null ? 0.45 : ramp);
+        try {
+          const cur = Math.max(0, bus.gain.value);
+          bus.gain.cancelScheduledValues(t);
+          bus.gain.setValueAtTime(cur, t);
+          if (tgt <= 0.0005) bus.gain.linearRampToValueAtTime(0, t + r);
+          else {
+            if (cur < 0.0001) bus.gain.setValueAtTime(0.0001, t);
+            bus.gain.exponentialRampToValueAtTime(tgt, t + r);
+          }
+        } catch (e) { }
+      }
     }
-    const a = ac(); if (!a) return;
-    const bus = this.busNode(); if (!bus) return;
-    const t = a.currentTime;
-    try {
-      bus.gain.cancelScheduledValues(t);
-      bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), t);
-      bus.gain.exponentialRampToValueAtTime(v, t + (ramp == null ? 0.45 : ramp));
-    } catch (e) { }
+    /* <audio> 폴백(버퍼 경로가 실패했을 때만 요소가 있다): iOS 는 el.volume 을 무시하므로 끔이면 pause */
+    const el = this.el;
+    if (el) {
+      if (!this.wanted()) {
+        try { el.volume = 0; } catch (e) { }
+        if (this.elWanted) this.mediaPause(true);
+      } else {
+        const vol = Math.max(0, Math.min(1, tgt < 0.02 ? 0 : tgt));
+        try { el.volume = vol; } catch (e) { }
+        if (vol <= 0.001) { if (!el.paused) { try { el.pause(); } catch (e) { } } }
+        else if (this.elWanted && el.paused && !this.elFailed) this.fallbackMediaPlay();
+      }
+    }
   },
 
   start() {
     /* v27.14 — 끔 상태에서는 시작 자체를 하지 않는다 (예전에는 무조건 mediaPlay) */
     if (!this.wanted()) { this.stop(true); return; }
-    /* the file first: it keeps Safari's audio session alive */
-    const ok = this.mediaPlay();
-    /* v27.14 — <audio> 요소는 mediaPlay 안에서 처음 만들어지므로,
-       볼륨(apply)은 요소가 생긴 뒤에 맞춘다 (예전 순서로는 새로 켠 BGM 이
-       볼륨 0 으로 재생되는 일이 있었다) */
+    if (!this.mediaPlaying()) this.mediaPlay();
     this.apply(0.8);
-    if (ok && !this.timer) {
-      /* a slow watchdog: if the element silently stops (iOS quirk), the synth
-         picks the loop up until the file can play again */
+    if (!this.timer) {
+      /* a slow watchdog only: while the AudioBuffer loads or plays it never lets the synth in */
       const self = this;
-      this.step = 0;
+      this.step = 0; this.miss = 0;
       this.timer = setInterval(() => self.tick(), 245);
-      return;
     }
-    if (this.timer) return;
-    const self = this;
-    this.busNode();
-    this.timer = setInterval(() => self.tick(), 245);
   },
 
   stop(silent) {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     this.mediaPause(false);
-    if (silent) return;
     const a = ac(); if (!a || !this.bus) return;
     const t = a.currentTime;
     try {
+      const cur = Math.max(0, this.bus.gain.value);
       this.bus.gain.cancelScheduledValues(t);
-      this.bus.gain.setValueAtTime(Math.max(0.0001, this.bus.gain.value), t);
-      this.bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      this.bus.gain.setValueAtTime(cur, t);
+      if (cur <= 0.0005) this.bus.gain.setValueAtTime(0, t);
+      else if (silent) this.bus.gain.linearRampToValueAtTime(0, t + 0.08);
+      else this.bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
     } catch (e) { }
   },
 
@@ -16911,8 +17011,7 @@ const VillageBgm = {
     const next = Object.keys(this.ducks).length > 0;
     if (next === this.ducked) return;
     this.ducked = next;
-    /* a song is playing: the village loop is paused outright (no double
-       playback, and Safari stops showing its own audio for us) */
+    /* another song / game takes over: stop the loop but remember where it was */
     if (next) this.mediaPause(true);
     this.apply(next ? 0.35 : 0.7);
     if (!next && this.elWanted) this.mediaPlay();
@@ -16925,12 +17024,35 @@ const VillageBgm = {
     return this.on;
   },
 
-  /* one 245 ms step of the v1 loop, routed through the bus — only while the
-     <audio> file is not sounding (the file is the normal path now) */
+  /* 245 ms watchdog. While the AudioBuffer is loading or sounding the synth never
+     steps in; the <audio> fallback gets ~2 s of grace before the v1 synth takes over. */
   tick() {
-    if (!state.entered || !this.on || !state.sound || this.ducked) return;
-    if (typeof SoundSet !== 'undefined' && !SoundSet.st.bgm.on) return;
-    if (this.mediaPlaying()) { this.step = 0; return; }
+    if (!state.entered || !this.on || !state.sound || this.ducked) { this.miss = 0; return; }
+    if (typeof SoundSet !== 'undefined' && !SoundSet.st.bgm.on) { this.miss = 0; return; }
+    /* v28.22 — 버퍼 경로(로딩 포함)에서는 신스 음을 절대 겹쳐 틀지 않는다 */
+    if (this.loading) { this.miss = 0; return; }
+    if (!this.loadFailed) {
+      if (this.bufferReady()) {
+        if (!this.playing || !this.bufSrc) {
+          const a = ac();
+          if (a && a.state === 'running') this.bufferPlay(this.pausedOffset, 0.2);
+        }
+        this.miss = 0; this.step = 0;
+        return;
+      }
+      if (!this.loadPromise) this.mediaPlay();
+      this.miss = 0;
+      return;
+    }
+    /* 폴백: <audio> 요소가 실제로 울리고 있으면 신스 금지 */
+    const el = this.el;
+    if (el && !this.elFailed && this.mediaPlaying()) { this.miss = 0; this.step = 0; return; }
+    this.miss = (this.miss || 0) + 1;
+    if (this.miss < 8) return;                       /* 8 × 245 ms ≈ 1.96초 — 잠깐의 흔들림으로는 끼어들지 않는다 */
+    if (!this.elFailed && this.miss < 16) {
+      if (this.elWanted && (!el || el.paused)) { try { this.fallbackMediaPlay(); } catch (e) { } }
+      return;
+    }
     const a = ac();
     if (!a || a.state !== 'running') return;
     const ch = VILLAGE_CHORDS[Math.floor(this.step / 8) % VILLAGE_CHORDS.length];
@@ -16970,7 +17092,21 @@ const VillageBgm = {
   },
 
   state() {
-    return { on: this.on, ducked: this.ducked, running: !!this.timer, level: this.target() };
+    const a = (typeof ac === 'function') ? ac() : null;
+    return {
+      on: this.on, ducked: this.ducked, running: !!this.timer, level: this.target(),
+      engine: this.bufferReady() ? 'buffer' : (this.loading ? 'loading' : (this.loadFailed ? (this.el && this.elWanted ? 'element' : 'synth') : 'idle')),
+      usingBuffer: !!(this.playing && this.bufSrc),
+      bufferLoaded: !!(this.buffer && this.buffer.duration > 0 && this.bufferCtx === a),
+      bufferDuration: this.bufferDuration || 0,
+      loading: !!this.loading, loadFailed: !!this.loadFailed, loadError: this.loadError || '',
+      playing: !!this.playing, offset: this.bufferOffset(), pausedOffset: this.pausedOffset || 0,
+      gainValue: this.bus ? +this.bus.gain.value.toFixed(5) : 0,
+      hasComp: !!this.comp, hasClamp: !!this.clamp,
+      elFallback: !!(this.elWanted && this.el && !this.playing),
+      requestedGain: this.target(), sourcesMade: this.made || 0,
+      hasElementSource: !!this.srcNode,
+    };
   },
 };
 
@@ -17358,6 +17494,8 @@ const AudioRevive = {
     if (nowT - (this.lastRebuild || 0) < 4000) return 0;
     this.lastRebuild = nowT;
     this.rebuilds++;
+    /* v28.22 — 컨텍스트를 닫기 전에 마을 BGM 의 현재 재생 위치를 기억한다 */
+    try { if (typeof VillageBgm !== 'undefined' && VillageBgm.remember) VillageBgm.remember(); } catch (e) { }
     const old = actx;
     try { if (old && old.close) old.close(); } catch (e) { }
     actx = null;
@@ -52814,6 +52952,28 @@ try { if (window.__pxw) { window.__pxw.v2820 = {
 try { if (window.__pxw) { window.__pxw.v2821 = {
   abyssSpeed: { spx: 220, spz: 140 }, rehSpeed: { spx: 176, spz: 112 }, attackSlow: 0.34, dashSpeed: 640,
   stepAbyss: (dt) => RockAbyss.stepPlayer(dt), stepReh: (dt) => RehearsalBreak.stepPlayer(dt),
+}; } } catch (e) { }
+/* v28.22 — __pxw.v2822 (검수용: 🎵 마을 BGM AudioBuffer 메모리 루프 엔진) */
+try { if (window.__pxw) { window.__pxw.v2822 = {
+  bgm: VillageBgm, state: () => VillageBgm.state(), snap: () => VillageBgm.state(),
+  engine: () => VillageBgm.state().engine,
+  usingBuffer: () => !!(VillageBgm.playing && VillageBgm.bufSrc),
+  bufferLoaded: () => VillageBgm.state().bufferLoaded,
+  bufferDuration: () => VillageBgm.bufferDuration || 0,
+  playing: () => !!VillageBgm.playing,
+  offset: () => VillageBgm.bufferOffset(),
+  pausedOffset: () => VillageBgm.pausedOffset || 0,
+  gainValue: () => (VillageBgm.bus ? +VillageBgm.bus.gain.value : 0),
+  target: () => VillageBgm.target(),
+  ducked: () => !!VillageBgm.ducked,
+  hasComp: () => !!VillageBgm.comp,
+  hasClamp: () => !!VillageBgm.clamp,
+  elFallback: () => !!(VillageBgm.elWanted && VillageBgm.el && !VillageBgm.playing),
+  loadError: () => VillageBgm.loadError || '',
+  file: VILLAGE_BGM_FILE, max: VILLAGE_BGM_MAX,
+  persistOffset: () => VillageBgm.remember(),
+  resetMedia: () => VillageBgm.resetMedia(),
+  loadBuffer: () => VillageBgm.loadBuffer(),
 }; } } catch (e) { }
 /* v28.12 — __pxw.v2812 (검수용: 초월 +50 MAX · 신화/레인보우 오라 · 확률표 · 확률/코어 돌파) */
 try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({}, window.__pxw.v2812 || {}, { max: 50, rateSteps: window.WU_RATE_STEPS, rateTable: window.WU_RATE_TABLE, tierOf: window.wuTierOf, stoneCost: window.wuStoneCost }); } } catch (e) { }
