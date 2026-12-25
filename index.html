@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.21 — 🏃 락의 심연 플레이어 이동속도 +25% 상향 (176/112 → 220/140 · 가로·세로 정확히 ×1.25) — RockAbyss.stepPlayer 의 두 값만 변경 · 공격 중 감속(×0.34) · 대시(640) · 점프 · 리허설 브레이크(176/112) · 마을 이동속도 · ACCT_KEYS 32키 그대로 · __pxw.v2821 검수 훅 -->
 <!-- ToRi_Town v28.20 — 🎯🔐 토리피크 계정 동기화 추가 (ToRi's Pick! 기록도 🔐 내 정보 지키기와 함께 서버에 저장) — ACCT_KEYS에 'angrypick.v3'(별 25칸 · 최고점 25칸 · 마지막 스테이지 · 이름 · 규칙 확인) · 'angrypick.pid.v1'(Supabase 순위표 player_id) 2키 추가(30→32키 · 캐시 'angrypick.lb.v1' 제외) · Account.reconcile 안전장치 확장(이 기기에 angrypick 키가 있고 서버 저장본에 없으면 지우지 않고 이 기기 기록을 먼저 서버에 올림 · 서버 저장본에 있으면 새 기기에서도 localStorage로 그대로 복원) · 🔐 내 정보 지키기 안내 문구에 '토리피크 기록' 추가 · v28.19 3구역·5직업·7난이도·잠재옵션 6칸·초월 +50·무한 마스터리·동행 펫 각성 그대로 -->
 <!-- ToRi_Town v28.19 — 💿 3구역 · 홀로그램 CD 보관소 (Hologram CD Archive · 커닝 스퀘어 v2 + 비인간 메카 보스 트랙 99) — 락의 심연 입장 구역 선택 카드 3개(🔥 1구역 · 🎛️ 2구역 · 💿 3구역 전체 폭 · ABYSS OF ROCK · 3 STAGES · v28.19) · 확정 스프라이트 4종 그대로 임베드(휙휙 CD 톱날이 disc ×0.65 · CD 케이스 조개 cdcase ×0.75 · CD 플레이어 거북이 turtle ×0.95 · 비인간 멀티 CD 체인저·오디오 덱 타워 메카 보스 트랙 99 track99 ×2.70) · 방 3개(ROOM 1 휙휙 CD 톱날이×3·CD 케이스 조개×2·꼬마 음표악마 3종 → ROOM 2 CD 플레이어 거북이×2·CD 케이스 조개×2·휙휙 CD 톱날이×2·꼬마 음표악마 3종 → ROOM 3 트랙 99) · 보스 고유 패턴 3종(① 회전 CD 톱날 방사/부메랑 ② CD 트레이 슬램 충격파 ③ 홀로그램 레이저 스캔 · 광폭화 HP 40% 이하 · 광폭화 시 휙휙 CD 톱날이 소환) · 고정 배율 RA_CD_MOD = { hp: 20, atk: 4.0, hpGrowK: 0, atkGrowK: 0 }(성장 비례 OFF · 노말 트랙 99 HP 20,000 = 2구역 9,072의 ×2.20 · 패턴 96~104 · 접촉 32~34 · Lv.1·Lv.264·+50 맥강 동일) · 보상 강화재료 ×2.0(RA_CD_REW · 1구역 ×1.0 · 2구역 ×1.45보다 상위 · 리프 0) · 3구역 전용 난이도 pixelmusic.abyssDiff3.v1(노말 1단계부터 · ACCT_KEYS 동기화 포함 · 1·2구역과 해금 분리) · 홀로그램 CD 보관소 배경 3종(남청·청록 · 무지갯빛 CD 원반 · CD 케이스 선반 · 스캔라인) · 5직업·7난이도·잠재옵션 6칸 등급제·초월 +50·무한 마스터리·동행 펫 각성·1·2구역·v28.17/18 동기화 30키·reconcile·#ptBaetoriRestore 그대로 -->
 <!-- ToRi_Town v28.18 — 🛠️ 배토리 원탭 복구 버튼 추가 (+ 자동 복구 완화) — ⚙️ 설정 → 🔐 내 정보 지키기(#protectModal) 안에 #ptBaetoriRestore 버튼(배토리 닉네임일 때만 표시 · 다른 닉네임은 완전 숨김 · 라벨 "🛠️ 배토리 v28 복구 (Lv.264 · ST.117 · +50 MAX)" · 이미 복구 완료면 비활성 "✓ 복구 완료됨") · 원탭 즉시 applyBaetoriRestoreV2818() 실행 — 이미 Lv.2 이상이거나 예전 v2817_baetori_restore.v1 가드가 있어도 상관없이 복구 · 현재 값이 더 높으면 Math.max 로 유지(리허설 Lv.264·SP 120·STAGE/BEST/CLEARS 117·스킬 4종 50·패시브 4종 30 · 무기 단련 +50 MAX 레인보우 프리즘 · 잠재옵션이 기본 0~3줄이면 에픽 3줄[공격력 8%·보스 피해 14%·치명타 피해 20%], 더 좋으면 유지 · 강화재료 500/300/120 · 1구역 난이도 7종 전체 해금[킹스로드 선택, 더 높은 선택 유지] · 2구역 기존 유지[없으면 노말] · 리프 280,408 미만일 때만 보전) · 복구 직후 localStorage pixelmusic.v2818_baetori_restore.v1='1' 저장 + Account.paused=false·last=''·tick()·pushNow() 로 즉시 서버 업로드 + 토스트 "🛠️ 배토리 복구 완료! (Lv.264 · ST.117 · +50 MAX · 서버 저장됨)" · 보조 안전망: maybeRestoreBaetoriV2817() 이 rehearsal.lv < 264 && v2818 가드 없음 && state.name==='배토리' 일 때 입장 시 자동 복구 · 던전 간판 v28.18 · v28.17 계정 동기화 7키 핫픽스·reconcile 안전장치·보호 닉네임 빈 칸 안내 그대로 -->
@@ -44749,7 +44750,7 @@ const RockAbyss = {
     let iz = (this.keys.down || this.stick.y > 0.28 ? 1 : 0) - (this.keys.up || this.stick.y < -0.28 ? 1 : 0);
     if (Math.abs(this.stick.x) > 0.28) ix = this.stick.x;
     if (Math.abs(this.stick.y) > 0.28) iz = this.stick.y;
-    let spx = 176, spz = 112;
+    let spx = 220, spz = 140;   /* v28.21 — 🏃 락의 심연 플레이어 이동속도 +25% (176/112 → 220/140) */
     const attacking = p.atkT >= 0 && p.atkT < 0.26;
     if (attacking) { spx *= 0.34; spz *= 0.34; }
     if (p.dashT > 0) {
@@ -52808,6 +52809,11 @@ try { if (window.__pxw) { window.__pxw.v2820 = {
   pickKeys: PICK_ACCT_KEYS.slice(), acctKeys: ACCT_KEYS.slice(), pickPresent: (k) => acctPickPresent(k),
   snapshot: () => acctSnapshot(), sig: (s) => acctSig(s || acctSnapshot()), apply: (d) => acctApply(d),
   reconcile: () => Account.reconcile(), account: Account,
+}; } } catch (e) { }
+/* v28.21 — __pxw.v2821 (검수용: 🏃 락의 심연 플레이어 이동속도 +25% — 176/112 → 220/140) */
+try { if (window.__pxw) { window.__pxw.v2821 = {
+  abyssSpeed: { spx: 220, spz: 140 }, rehSpeed: { spx: 176, spz: 112 }, attackSlow: 0.34, dashSpeed: 640,
+  stepAbyss: (dt) => RockAbyss.stepPlayer(dt), stepReh: (dt) => RehearsalBreak.stepPlayer(dt),
 }; } } catch (e) { }
 /* v28.12 — __pxw.v2812 (검수용: 초월 +50 MAX · 신화/레인보우 오라 · 확률표 · 확률/코어 돌파) */
 try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({}, window.__pxw.v2812 || {}, { max: 50, rateSteps: window.WU_RATE_STEPS, rateTable: window.WU_RATE_TABLE, tierOf: window.wuTierOf, stoneCost: window.wuStoneCost }); } } catch (e) { }
