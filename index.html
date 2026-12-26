@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.26 — 🎲 ⚒️ 잠재옵션 잠금 배율 상향 + 칸별 독립 등급 확률(넉넉 메이플식) — WU_LOCK_MULT [1, 2, 3.5, 5.5, 8, 12] → [1, 4, 8, 15, 25, 40] (0~5칸 ×1/×4/×8/×15/×25/×40 · 리롤 파편 1/4/8/15/25/40개) · 리롤 시 열린(잠기지 않은) 칸마다 독립 등급 굴림: 무기 등급 legend 🟡15%·🟢25%·🟣35%·🔵25% / unique 🟢25%·🟣40%·🔵35% / epic 🟣40%·🔵60% / rare 🔵100% · 천장(10/30/60회)·대박 승급 순간에는 열린 칸 중 최소 1칸을 승급 등급으로 보장 · 🔒 잠근 칸 옵션·등급·수치 100% 보존 · 새로 열린 칸 중 레전드리 등장 시에만 금색 플래시·스파크·✨ LEGENDARY! 배너 · 패널에 칸별 확률·잠금 배율 표기 · 기존 저장 옵션·잠금·리롤 횟수 보존 · v28.25 이하 전부 유지 · __pxw.v2826 검수 훅 -->
 <!-- ToRi_Town v28.25 — 👑 ⚒️ 무기 단련 초월 강화 +50 → +100 MAX (안전형 실패 유지) — 확정 매운맛 확률표: +0~+9 100% · +10~+14 80% · +15~+19 65% · +20~+24 50% · +25~+29 35% · +30~+38 30% 초월 · +39~+48 20% 신화 · +49 15% 프리즘 · +50~+59 10% 코스믹 · +60~+74 7% 코스믹 · +75~+89 5% 옵시디언 · +90~+98 3% 옵시디언 · +99 1% 전설 (+100 MAX) · 강화석 +50~+74 82→178 · +75~+99 190→334 · 돌파 +75 (🔥 코어 15 + 🪨 60) / +100 (🔥 코어 30 + 🪨 100) · 공격력 +3%/단계 (+100 = +300%) · 오라: +50 🌈 레인보우 프리즘(v28.12 유지) → +51~+74 🌌 코스믹 성운·보라 번개 → +75~+99 ⚡ 옵시디언·블러드골드 번개 → +100 MAX 👑 홀로그램 락의 신 (백금·홀로그래픽 프리즘 폭발 + 미세한 골드 왕관·스타 글린트) · +75/+100/+51 각성 버스트(t6/t7/t8) · +100 최초 달성 시 마을 채팅 전체 골드 축하 알림 + NetPlay 'wu100' · 얼굴 보호 박스 0px · 발밑 링 없음 · 무기 단련 패널 확률표 13행/상한 +100/로드맵 9칸 · __pxw.v2825 훅 · v28.24~v28.21 그대로 -->
 <!-- ToRi_Town v28.24 — 🧭 누운 자세(A·B 10종) 투톤·그라데이션 염색 머리 기울기 축 정렬 — lyingCanvas 의 화면 y축 (y−hairBox.top)/span 컷을 스프라이트별 실측 머리 축(LYING_HAIR_AXIS: 안경 렌즈 두 원을 실측 → 눈선 e → 정수리→턱 축 u=(−e.y, e.x) · A −32.3~−31.9° · B −26.3~−25.9°)에 투영한 s=(x+.5)ux+(y+.5)uy 로 교체 · 투톤 경계 sBound=splitS+(splitT−0.52)·span(clamp sMin+1..sMax−1 · 위 stops[0] / 아래 stops[last] 정확 분할·보간 없음) · 그라데이션(@cotton)은 서기 hairGradBand 와 같이 경계에서 t=0.52 로 이어 붙이는 2구간 선형 t · splitS 는 p=52% 에서 서기 같은 코디의 (경계줄−눈줄) 차이를 눈 간격 비로 옮겨 10장 각각 실측(서기 c0 98.5→82.52 · c1 98→80 · c2 99→94 · c3 99.5→97 · c4 108.5→109) · 단색 염색·HAIR_SHADE_PCT·LYING_CACHE 키·md[i+3]<128 마스크 밖(얼굴·손·옷·모자·목도리 술) 불변 · lyingDraw 크기·위치·그림자·LYING_SPR uri/mask base64 그대로 · __pxw.picnic.audit 도 새 축 규칙으로 갱신 · __pxw.v2824 검수 훅(axis·sMin·sMax·splitS·eyeS·경계·픽셀 투영) · v28.23~v28.21 그대로 -->
 <!-- ToRi_Town v28.23 — 💐 히든 칭호 '샤이닝 플로리스트' 추가 (화분 작물 수확 100회 자동 해금) — HIDDEN_TITLES에 ht_harvest(💐 샤이닝 플로리스트 · 파스텔 피치핑크→크림→민트 플로럴 그라데이션 · 진한 로즈 텍스트 · price 0 · 무료 자동 해금 · Shop.buy 차단) → 히든 칭호 15종→16종 · PLAY_GAMES에 harvest(goal 100) 추가 · PlayCounts.bump(id, n) 수량 누적 지원(기본 1 · 9999 상한) · 수확 카운트는 기존 pixelmusic.playcounts.v1(ACCT_KEYS 그대로 32키 · 새 키 0)의 harvest 칸에 저장 · Garden.harvest 단건 +1 · Garden.harvestAll 수확한 작물 수만큼 +N (내 화분 Yard.isMine()만) · hiddenTitleProg가 칭호별 목표(hiddenTitleGoal: 30 또는 100)를 사용 → 100회 달성 순간 자동 해금 + 축하 토스트 + 마을 채팅 '🎉 닉 님이 히든 칭호 💐 샤이닝 플로리스트 을(를) 획득했습니다!' + NetPlay 'htitle' 브로드캐스트(v28.05 경로 그대로) · 칭호 상세 문구 100회 기준 표시 · __pxw.v2823 검수 훅 · v28.22 BGM AudioBuffer 루프·v28.21 이동속도(220/140)·ACCT_KEYS 32키 그대로 -->
@@ -4126,6 +4127,10 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 .ra-fo-prog{display:block;height:4px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;}
 .ra-fo-prog>em{display:block;height:100%;background:linear-gradient(90deg,#8a6bff,#ffd166);border-radius:999px;}
 .ra-fo-lockinfo{font-size:7.8px;font-weight:800;color:#c9b8ee;line-height:1.35;text-align:center;}
+.ra-fo-odds{display:flex;flex-direction:column;gap:1px;padding:3px 6px;border-radius:7px;background:rgba(120,90,200,.16);border:1px solid rgba(190,150,255,.32);font-size:7.4px;font-weight:800;color:#e4d8ff;line-height:1.35;letter-spacing:-.01em;}
+.ra-fo-odds>b{font-size:7.8px;color:#ffe08a;font-weight:900;}
+.ra-fo-odds>small{font-size:7px;font-weight:800;color:#c9b8ee;}
+.ra-fo-locktbl{font-size:7.2px;font-weight:800;color:#b9a6e0;line-height:1.3;text-align:center;letter-spacing:-.02em;}   /* v28.26 — 잠금 배율 ×1/×4/×8/×15/×25/×40 안내 */
 .ra-forge-rr.closed{background:linear-gradient(180deg,rgba(120,110,140,.35),rgba(60,50,80,.35));border-color:rgba(170,160,190,.6);color:#ddd3f0;}
 .ra-forge-card.legend-flash{animation:raLegCard .5s ease-out 3;border-color:#ffd24a;box-shadow:0 0 46px rgba(255,210,74,.95),0 0 100px rgba(255,180,40,.6),0 12px 30px rgba(0,0,0,.55);}
 @keyframes raLegCard{0%{box-shadow:0 0 20px rgba(255,210,74,.5);}50%{box-shadow:0 0 60px rgba(255,225,120,1),0 0 120px rgba(255,180,40,.8);}100%{box-shadow:0 0 26px rgba(255,210,74,.6);}}
@@ -49349,10 +49354,24 @@ function wuJackpotChance(grade) { return WU_JACKPOT[grade] || 0; }
 function wuNextCeil(rolls) { rolls = Math.max(0, rolls | 0); for (const s of WU_CEIL_STEPS) if (rolls < s[0]) return { rolls: s[0], grade: s[1], left: s[0] - rolls }; return null; }
 function wuGradeRank(g) { return WU_GRADE_RANK[g] == null ? 0 : WU_GRADE_RANK[g]; }
 function wuNextGrade(g) { const r = wuGradeRank(g); return WU_GRADES[Math.min(WU_GRADES.length - 1, r + 1)]; }
-/* v28.16 — 🔒 잠금 개수별 비용 배율: 0칸 ×1 · 1칸 ×2 · 2칸 ×3.5 · 3칸 ×5.5 · 4칸 ×8 · 5칸 ×12 */
-const WU_LOCK_MULT = [1, 2, 3.5, 5.5, 8, 12];
+/* v28.16 — 🔒 잠금 개수별 비용 배율 · v28.26 — 상향: 0칸 ×1 · 1칸 ×4 · 2칸 ×8 · 3칸 ×15 · 4칸 ×25 · 5칸 ×40 */
+const WU_LOCK_MULT = [1, 4, 8, 15, 25, 40];
 function wuLockMult(n) { n = Math.max(0, Math.min(5, n | 0)); return WU_LOCK_MULT[n]; }
 function wuRerollCost(n) { return Math.max(1, Math.round(WU_REROLL_COST * wuLockMult(n))); }
+/* v28.26 — 🎲 칸별 독립 등급 확률 (넉넉 메이플식) — 무기 등급별 '열린 칸 1칸'의 등급 확률. 등급이 높을수록 높은 등급이 더 잘 나오지만 전부 레전드리는 아님 */
+const WU_SLOT_ODDS = {
+  rare:   [['rare', 1]],
+  epic:   [['epic', 0.40], ['rare', 0.60]],
+  unique: [['unique', 0.25], ['epic', 0.40], ['rare', 0.35]],
+  legend: [['legend', 0.15], ['unique', 0.25], ['epic', 0.35], ['rare', 0.25]],
+};
+function wuSlotOdds(grade) { return WU_SLOT_ODDS[grade] || WU_SLOT_ODDS.rare; }
+function wuRollSlotGrade(grade) {
+  const odds = wuSlotOdds(grade); const r = Math.random(); let acc = 0;
+  for (let i = 0; i < odds.length; i++) { acc += odds[i][1]; if (r < acc) return odds[i][0]; }
+  return odds[odds.length - 1][0];
+}
+function wuSlotOddsText(grade) { const o = wuSlotOdds(grade); return o.map(x => WU_GRADE_DEFS[x[0]].ic + (Math.round(x[1] * 1000) / 10) + '%').join(' · '); }
 function wuRollValue(k, g) {
   const def = WU_OPT_DEFS[k] || WU_OPT_DEFS.atk;
   const rg = def.ranges[g] || def.ranges.rare;
@@ -49432,9 +49451,9 @@ var WeaponUp = {
       d.locks = [false, false, false, false, false, false];
       if (Array.isArray(raw.locks)) for (let i = 0; i < WU_SLOT_MAX; i++) d.locks[i] = !!raw.locks[i];
     }
-    /* v28.16 — 열린 칸(3~6)보다 옵션이 적으면(슬롯 확장·구버전 저장) 현재 등급으로 새로 굴려 채운다 */
+    /* v28.16 — 열린 칸(3~6)보다 옵션이 적으면(슬롯 확장·구버전 저장) 현재 등급으로 새로 굴려 채운다 · v28.26 칸별 독립 등급 확률 */
     const slots = wuSlotCount(d.rolls);
-    while (d.opts.length < slots) d.opts.push(wuRollOpt(d.grade));
+    while (d.opts.length < slots) d.opts.push(wuRollOpt(wuRollSlotGrade(d.grade)));
     if (d.opts.length > slots) d.opts = d.opts.slice(0, slots);
     this._d = d; return d;
   },
@@ -49524,15 +49543,30 @@ var WeaponUp = {
     const newSlot = slotsNow > slots ? slotsNow : 0;         /* 새로 열린 칸 번호 (1-based) */
     while (d.opts.length < slotsNow) d.opts.push(null);
     if (!Array.isArray(d.locks)) d.locks = [false, false, false, false, false, false];
-    for (let i = 0; i < slotsNow; i++) {
-      const freshlyOpened = i >= slots;
-      if (!freshlyOpened && d.locks[i]) continue;              /* 🔒 잠근 칸은 옵션·등급·수치 그대로 유지 */
-      d.opts[i] = wuRollOpt(grade);
+    /* v28.26 — 🎲 열린(잠기지 않은) 칸마다 독립적으로 등급을 굴린다 (넉넉 메이플식)
+       · 천장 승급(promoted === 'ceil')·대박 승급('jackpot') 순간에는 승급 기쁨이 느껴지도록 열린 칸 중 최소 1칸을 승급 등급(grade)으로 보장
+       · 🔒 잠근 칸은 옵션·등급·수치 100% 그대로 유지 */
+    const openIdx = [];
+    for (let i = 0; i < slotsNow; i++) { const freshlyOpened = i >= slots; if (!freshlyOpened && d.locks[i]) continue; openIdx.push(i); }
+    const openGrades = [];
+    let needGuarantee = !!promoted;
+    for (let oi = 0; oi < openIdx.length; oi++) {
+      const i = openIdx[oi];
+      let g;
+      if (needGuarantee) { g = grade; needGuarantee = false; }
+      else g = wuRollSlotGrade(grade);
+      openGrades.push(g);
+      d.opts[i] = wuRollOpt(g);
     }
     d.opts = d.opts.slice(0, slotsNow);
     this.save(d);
+    const legendCount = openGrades.filter(g => g === 'legend').length;
+    const newLegend = legendCount > 0;
+    let bestOpenGrade = 'rare';
+    for (const g of openGrades) if (wuGradeRank(g) > wuGradeRank(bestOpenGrade)) bestOpenGrade = g;
     return { ok: true, opts: d.opts.map(o => Object.assign({}, o)), rolls: d.rolls, grade: grade, prevGrade: prevGrade, promoted: promoted,
-      legend: grade === 'legend', newSlot: newSlot, slots: slotsNow, lockedCount: lockedN, openCount: slotsNow - lockedN, cost: cost, mult: mult, spent: cost };
+      legend: newLegend, newLegend: newLegend, legendCount: legendCount, openGrades: openGrades, bestOpenGrade: bestOpenGrade,
+      newSlot: newSlot, slots: slotsNow, lockedCount: lockedN, openCount: slotsNow - lockedN, cost: cost, mult: mult, spent: cost };
   },
 };
 
@@ -49777,7 +49811,9 @@ Object.assign(RockAbyss, {
     const pNc = wuNextCeil(wu.rolls | 0);
     const pCeilTxt = pNc
       ? ('⏫ 다음 확정 승급: ' + WU_GRADE_DEFS[pNc.grade].ic + ' ' + WU_GRADE_DEFS[pNc.grade].name + '까지 <b>' + pNc.left + '회</b> · 대박 승급 확률 ' + (Math.round(wuJackpotChance(wu.grade) * 1000) / 10) + '%')
-      : '👑 최고 등급 🟡 레전드리 달성! 리롤할 때마다 금빛이 터져요!';
+      : '👑 최고 등급 🟡 레전드리 달성! 리롤마다 열린 칸별 확률로 다시 굴려요 — ' + wuSlotOddsText('legend');
+    const pOddsTxt = wuSlotOddsText(pGd.id), pLegendOddsTxt = wuSlotOddsText('legend');
+    const pLockTblTxt = WU_LOCK_MULT.map((x, i) => i + '칸 ×' + x).join(' · ');
     const road = WU_AURAS.map(a => '<span class="ra-fr fr-' + a.id + (a.id === A.id ? ' on' : '') + '"><i>' + a.ic + '</i>' + a.short + '<small>+' + a.min + (a.max > a.min ? '~' + a.max : (a.id === 'holo' ? ' MAX' : '')) + '</small></span>').join('');
     /* v28.12 — 🎲 성공 확률표 (현재 단계 구간 강조) · 실패 시 재료만 소모 · 단계 유지 (안전형) */
     const rateTbl = '<div class="ra-forge-rate-tbl" id="raRateTable"><div class="ra-rt-head"><b>🎲 성공 확률표</b><small>현재 단계 기준 · 안전형(실패 시 단계 유지)</small></div><div class="ra-rt-grid">' +
@@ -49831,8 +49867,10 @@ Object.assign(RockAbyss, {
       '<div class="ra-forge-opts" id="raForgeOpts" data-grade="' + pGd.id + '">' +
         '<div class="ra-fo-head"><b>🔮 잠재옵션</b><span class="ra-fo-grade g-' + pGd.id + '" id="raFoGrade">' + pGd.ic + ' ' + pGd.name + '</span><small>' + wu.opts.length + '/' + pSlots + '칸 · 리롤 ' + (wu.rolls | 0) + '회</small></div>' +
         '<div class="ra-fo-ceil" id="raFoCeil">' + pCeilTxt + '</div>' +
+        '<div class="ra-fo-odds" id="raFoOdds"><b>🎲 칸별 등급 확률</b><span id="raFoOddsCur">' + pGd.ic + ' ' + pGd.name + ' 무기: ' + pOddsTxt + '</span><small id="raFoLegendOdds">레전드리 달성 후 칸별 확률: ' + pLegendOddsTxt + '</small></div>' +
         optRows.join('') +
         '<div class="ra-fo-lockinfo" id="raFoLocks">🔒 잠금 ' + pLockedN + '칸 · 비용 ×' + pMult + (pLockedN ? ' — 잠글수록 파편 소모가 커져요!' : ' — 칸을 🔒 잠그면 원하는 옵션을 지킬 수 있어요') + '</div>' +
+        '<div class="ra-fo-locktbl" id="raFoLocksTable">🔒 잠금 배율: ' + pLockTblTxt + '</div>' +
         '<button type="button" class="ra-forge-rr' + ((pOpenN > 0 && m.shard >= pCost) ? '' : ' off') + (pOpenN <= 0 ? ' closed' : '') + '" data-ra="forgeReroll" id="raForgeRr"' + (pOpenN <= 0 ? ' disabled' : '') + '>' +
           (pOpenN <= 0
             ? '🔒 최소 1칸은 열어 두세요!'
@@ -49868,12 +49906,14 @@ Object.assign(RockAbyss, {
       try { noiseHit(0.06, 0.025, 0, 520); } catch (e) { }
     } else {
       const gd = WU_GRADE_DEFS[r.grade] || WU_GRADE_DEFS.rare;
-      this._forgeMsg = '🔮 잠재옵션 리롤! 파편 ' + r.cost + '개 소모 · ' + gd.ic + ' ' + gd.name + ' 등급' +
+      const bestGd = WU_GRADE_DEFS[r.bestOpenGrade] || WU_GRADE_DEFS.rare;
+      this._forgeMsg = '🔮 잠재옵션 리롤! 파편 ' + r.cost + '개 소모 · ' + gd.ic + ' ' + gd.name + ' 무기' +
         (r.promoted === 'ceil' ? ' (천장 승급!)' : r.promoted === 'jackpot' ? ' (대박 승급!!)' : '') +
         (r.newSlot ? (' · 🎉 ' + r.newSlot + '번 칸 오픈!') : '') +
-        (r.grade === 'legend' ? ' ✨ LEGENDARY!' : '');
+        ' · 이번 최고 ' + bestGd.ic + ' ' + bestGd.name +
+        (r.newLegend ? ' ✨ LEGENDARY!' : '');
       try { tone(740, 0.09, 'triangle', 0.04, 0, 1100); tone(988, 0.1, 'triangle', 0.035, 0.06, 1320); } catch (e) { }
-      if (r.legend) { try { this.showLegendFx(); } catch (e) { } }
+      if (r.newLegend) { try { this.showLegendFx(); } catch (e) { } }
       this.paintMats();
     }
     this.paintForge();
@@ -49890,7 +49930,7 @@ Object.assign(RockAbyss, {
     }
     this.paintForge();
   },
-  /* v28.16 — ✨ LEGENDARY! 금색 플래시 + 황금빛 스파크/테두리 + 배너 (레전드리 도달·유지 리롤마다) */
+  /* v28.16 · v28.26 — ✨ LEGENDARY! 금색 플래시 + 황금빛 스파크/테두리 + 배너 (새로 열린 칸 중 레전드리가 1칸 이상 떴을 때만) */
   showLegendFx() {
     let el = document.getElementById('raPotLegend');
     if (!el) { el = document.createElement('div'); el.id = 'raPotLegend'; el.className = 'ra-pot-legend'; document.body.appendChild(el); }
@@ -53423,6 +53463,16 @@ try { if (window.__pxw) { const _v12 = window.__pxw.v2812 || window.__V2812 || {
   };
   window.__V2825 = window.__pxw.v2825;
 } } catch (e) { }
+/* v28.26 — __pxw.v2826 (검수용: 🎲 잠재옵션 잠금 배율 상향 · 칸별 독립 등급 확률) */
+try { if (window.__pxw) {
+  window.__pxw.v2826 = {
+    lockMult: WU_LOCK_MULT.slice(), wuLockMult: wuLockMult, wuRerollCost: wuRerollCost,
+    slotOdds: WU_SLOT_ODDS, wuSlotOdds: wuSlotOdds, wuSlotOddsText: wuSlotOddsText, rollSlotGrade: wuRollSlotGrade,
+    reroll: () => WeaponUp.reroll(), toggleLock: (i) => WeaponUp.toggleLock(i), load: () => WeaponUp.load(), reset: () => WeaponUp.reset(),
+    abs: AbyssMats, weaponUp: window.WeaponUp, rockAbyss: window.RockAbyss, forgeReroll: () => RockAbyss.forgeReroll(),
+  };
+  window.__V2826 = window.__pxw.v2826;
+} } catch (e) { }
 /* v28.22 — __pxw.v2822 (검수용: 🎵 마을 BGM AudioBuffer 메모리 루프 엔진) */
 try { if (window.__pxw) { window.__pxw.v2822 = {
   bgm: VillageBgm, state: () => VillageBgm.state(), snap: () => VillageBgm.state(),
@@ -53509,7 +53559,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 3 STAGES · v28.25'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 3 STAGES · v28.26'; }
     raPaintStageUi();
   }
 
