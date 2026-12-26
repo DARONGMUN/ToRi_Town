@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.25 — 👑 ⚒️ 무기 단련 초월 강화 +50 → +100 MAX (안전형 실패 유지) — 확정 매운맛 확률표: +0~+9 100% · +10~+14 80% · +15~+19 65% · +20~+24 50% · +25~+29 35% · +30~+38 30% 초월 · +39~+48 20% 신화 · +49 15% 프리즘 · +50~+59 10% 코스믹 · +60~+74 7% 코스믹 · +75~+89 5% 옵시디언 · +90~+98 3% 옵시디언 · +99 1% 전설 (+100 MAX) · 강화석 +50~+74 82→178 · +75~+99 190→334 · 돌파 +75 (🔥 코어 15 + 🪨 60) / +100 (🔥 코어 30 + 🪨 100) · 공격력 +3%/단계 (+100 = +300%) · 오라: +50 🌈 레인보우 프리즘(v28.12 유지) → +51~+74 🌌 코스믹 성운·보라 번개 → +75~+99 ⚡ 옵시디언·블러드골드 번개 → +100 MAX 👑 홀로그램 락의 신 (백금·홀로그래픽 프리즘 폭발 + 미세한 골드 왕관·스타 글린트) · +75/+100/+51 각성 버스트(t6/t7/t8) · +100 최초 달성 시 마을 채팅 전체 골드 축하 알림 + NetPlay 'wu100' · 얼굴 보호 박스 0px · 발밑 링 없음 · 무기 단련 패널 확률표 13행/상한 +100/로드맵 9칸 · __pxw.v2825 훅 · v28.24~v28.21 그대로 -->
 <!-- ToRi_Town v28.24 — 🧭 누운 자세(A·B 10종) 투톤·그라데이션 염색 머리 기울기 축 정렬 — lyingCanvas 의 화면 y축 (y−hairBox.top)/span 컷을 스프라이트별 실측 머리 축(LYING_HAIR_AXIS: 안경 렌즈 두 원을 실측 → 눈선 e → 정수리→턱 축 u=(−e.y, e.x) · A −32.3~−31.9° · B −26.3~−25.9°)에 투영한 s=(x+.5)ux+(y+.5)uy 로 교체 · 투톤 경계 sBound=splitS+(splitT−0.52)·span(clamp sMin+1..sMax−1 · 위 stops[0] / 아래 stops[last] 정확 분할·보간 없음) · 그라데이션(@cotton)은 서기 hairGradBand 와 같이 경계에서 t=0.52 로 이어 붙이는 2구간 선형 t · splitS 는 p=52% 에서 서기 같은 코디의 (경계줄−눈줄) 차이를 눈 간격 비로 옮겨 10장 각각 실측(서기 c0 98.5→82.52 · c1 98→80 · c2 99→94 · c3 99.5→97 · c4 108.5→109) · 단색 염색·HAIR_SHADE_PCT·LYING_CACHE 키·md[i+3]<128 마스크 밖(얼굴·손·옷·모자·목도리 술) 불변 · lyingDraw 크기·위치·그림자·LYING_SPR uri/mask base64 그대로 · __pxw.picnic.audit 도 새 축 규칙으로 갱신 · __pxw.v2824 검수 훅(axis·sMin·sMax·splitS·eyeS·경계·픽셀 투영) · v28.23~v28.21 그대로 -->
 <!-- ToRi_Town v28.23 — 💐 히든 칭호 '샤이닝 플로리스트' 추가 (화분 작물 수확 100회 자동 해금) — HIDDEN_TITLES에 ht_harvest(💐 샤이닝 플로리스트 · 파스텔 피치핑크→크림→민트 플로럴 그라데이션 · 진한 로즈 텍스트 · price 0 · 무료 자동 해금 · Shop.buy 차단) → 히든 칭호 15종→16종 · PLAY_GAMES에 harvest(goal 100) 추가 · PlayCounts.bump(id, n) 수량 누적 지원(기본 1 · 9999 상한) · 수확 카운트는 기존 pixelmusic.playcounts.v1(ACCT_KEYS 그대로 32키 · 새 키 0)의 harvest 칸에 저장 · Garden.harvest 단건 +1 · Garden.harvestAll 수확한 작물 수만큼 +N (내 화분 Yard.isMine()만) · hiddenTitleProg가 칭호별 목표(hiddenTitleGoal: 30 또는 100)를 사용 → 100회 달성 순간 자동 해금 + 축하 토스트 + 마을 채팅 '🎉 닉 님이 히든 칭호 💐 샤이닝 플로리스트 을(를) 획득했습니다!' + NetPlay 'htitle' 브로드캐스트(v28.05 경로 그대로) · 칭호 상세 문구 100회 기준 표시 · __pxw.v2823 검수 훅 · v28.22 BGM AudioBuffer 루프·v28.21 이동속도(220/140)·ACCT_KEYS 32키 그대로 -->
 <!-- ToRi_Town v28.22 — 🎵 마을 BGM(VillageBgm) AudioBuffer 메모리 루프로 교체 (뚝뚝 끊김 제거 + iOS 볼륨 바 유지) — assets/audio/bgm-village.mp3?v=21 을 fetch→arrayBuffer→decodeAudioData 로 한 번만 디코딩 · AudioBufferSourceNode(loop=true) → GainNode(fade) → GainNode(볼륨 0~1.22) → destination 직결 · v28.05 의 MediaElementAudioSourceNode 경유·DynamicsCompressor·WaveShaper(oversample 2x) 전부 제거(hasComp/hasClamp=false) · duck/release·stop·toggle 시 현재 재생 위치(offset) 기억 후 이어 틀기(페이드인) · 버퍼 로딩 중·재생 중에는 백업 신스(tick) 절대 금지 · <audio> 폴백은 버퍼 로드/디코딩 실패 시에만(순정 요소 · 약 2초 여유 뒤 신스) · AudioRevive.rebuild 시 같은 ArrayBuffer 로 새 컨텍스트에서 재디코딩 · 볼륨 0%→gain 0 유지(0 falsy 버그 수정 보존) · Jukebox·ACCT_KEYS 32키·v28.21 이동속도(220/140) 그대로 · __pxw.v2822 검수 훅 -->
@@ -3982,6 +3983,56 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 .fc-box.burst.t5 .fc-aura{border-color:#fff;background:linear-gradient(90deg,rgba(255,80,120,.55),rgba(255,200,80,.5),rgba(90,230,150,.5),rgba(90,170,255,.5),rgba(190,110,255,.55));color:#fff;text-shadow:0 0 10px #1a0a2a;}
 .fc-awaken{position:relative;font-size:10.5px;font-weight:900;letter-spacing:.05em;color:#fff;text-shadow:0 0 10px #fff,0 0 22px #ff9ad8;}
 .fc-bigsp{position:relative;font-size:17px;letter-spacing:6px;color:#fff;animation:fcTw .5s ease-in-out infinite alternate;}
+/* ---- v28.25 · 👑 무기 단련 초월 +100 MAX · 코스믹/옵시디언/홀로그램 락의 신 오라 · 매운맛 확률표 ---- */
+.ra-forge-card{gap:5px;}
+.ra-rt-grid{gap:2px;grid-template-columns:repeat(5,1fr);}
+.ra-rt{padding:1px 0 2px;}
+.ra-rt span{font-size:6.3px;letter-spacing:-.2px;}
+.ra-rt b{font-size:8.8px;}
+.ra-rt.cs b{color:#c9b0ff;}
+.ra-rt.ob b{color:#ffd45a;}
+.ra-rt.hl b{color:#fff;}
+.ra-rt.on.cs{border-color:#b98cff;background:linear-gradient(180deg,rgba(130,80,255,.30),rgba(60,200,255,.10));box-shadow:0 0 8px rgba(150,110,255,.55);}
+.ra-rt.on.ob{border-color:#ffd45a;background:linear-gradient(180deg,rgba(255,170,60,.28),rgba(200,30,60,.26));box-shadow:0 0 8px rgba(255,120,80,.5);}
+.ra-rt.on.hl{border-color:#fff;background:linear-gradient(90deg,rgba(255,225,140,.42),rgba(255,120,220,.36),rgba(140,210,255,.4));}
+.ra-fr.fr-cosmic{border-color:rgba(160,110,255,.5);}
+.ra-fr.fr-cosmic.on{color:#fff;border-color:#9ad8ff;background:linear-gradient(180deg,rgba(110,60,220,.42),rgba(60,200,255,.16));box-shadow:0 0 12px rgba(140,110,255,.6);}
+.ra-fr.fr-cosmic.on>small{color:#bff3ff;}
+.ra-fr.fr-obsidian{border-color:rgba(255,180,90,.45);}
+.ra-fr.fr-obsidian.on{color:#fff3dc;border-color:#ffd45a;background:linear-gradient(180deg,rgba(200,30,60,.42),rgba(40,16,60,.5));box-shadow:0 0 12px rgba(255,90,90,.55);}
+.ra-fr.fr-obsidian.on>small{color:#ffe08a;}
+.ra-fr.fr-holo{border-color:rgba(255,235,160,.55);}
+.ra-fr.fr-holo.on{color:#fff;border-color:#fff;background:linear-gradient(90deg,rgba(255,225,150,.45),rgba(255,140,220,.42),rgba(150,220,255,.45),rgba(200,160,255,.45));box-shadow:0 0 14px rgba(255,220,140,.7);}
+.ra-fr.fr-holo.on>small{color:#fff6d6;}
+.ra-fr{padding:2px 1px;}
+.ra-fr>i{font-size:9.5px;line-height:1.05;}
+.ra-fr>small{font-size:6.5px;}
+.ra-fh-badge.cosmic{background:linear-gradient(180deg,#c9a8ff,#4f7dff);color:#0c0620;box-shadow:0 0 8px rgba(130,110,255,.7);}
+.ra-fh-badge.obsidian{background:linear-gradient(180deg,#ffe6a0,#ff3a56);color:#1e0610;box-shadow:0 0 8px rgba(255,90,90,.7);}
+.ra-fh-badge.holo{background:linear-gradient(90deg,#fff3b0,#ffb0e6,#b8e6ff,#e0c8ff,#fff3b0);color:#1a1030;box-shadow:0 0 10px rgba(255,225,150,.85);}
+.ra-fb-badge.cosmic{background:linear-gradient(180deg,#c9a8ff,#4f7dff);color:#0c0620;}
+.ra-fb-badge.obsidian{background:linear-gradient(180deg,#ffe6a0,#ff3a56);color:#1e0610;}
+.ra-fb-badge.holo{background:linear-gradient(90deg,#fff3b0,#ffb0e6,#b8e6ff,#e0c8ff);color:#1a1030;}
+.ra-fb-badge.rainbow{background:linear-gradient(90deg,#ff6a8a,#ffd166,#7cf5a8,#7cb0ff,#c98bff);color:#1a0a2a;}
+.ra-fn-aura.cosmic{color:#dcd0ff;}
+.ra-fn-aura.cosmic>b{color:#bfe9ff;}
+.ra-fn-aura.obsidian{color:#ffe2c8;}
+.ra-fn-aura.obsidian>b{color:#ffe08a;}
+.ra-fn-aura.holo{color:#fff;}
+.ra-fn-aura.holo>b{background:linear-gradient(90deg,#fff3b0,#ffb0e6,#b8e6ff,#e0c8ff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.fc-box.burst.t6{--fc:#c9a8ff;--fcg:#5a2cff;border-color:#b9a0ff;background:linear-gradient(170deg,rgba(44,20,96,.97),rgba(8,10,30,.98));box-shadow:0 0 46px #7a4dff,0 0 96px rgba(90,220,255,.5),0 10px 30px rgba(0,0,0,.6);}
+.fc-box.burst.t6 .fc-rays{background:conic-gradient(from 0deg,transparent 0 7deg,#8a4dff 9deg 14deg,transparent 16deg 27deg,#7df9ff 29deg 34deg,transparent 36deg 62deg,#8a4dff 64deg 69deg,transparent 71deg 90deg,#7df9ff 92deg 97deg,transparent 99deg 130deg);opacity:.5;}
+.fc-box.burst.t6 .fc-big{color:#fff;text-shadow:0 0 16px #7a4dff,0 0 34px #7df9ff,0 3px 0 #1a0a3a;}
+.fc-box.burst.t7{--fc:#ffd45a;--fcg:#ff2a4e;border-color:#ffd45a;background:linear-gradient(170deg,rgba(46,12,30,.97),rgba(10,4,14,.98));box-shadow:0 0 46px #ff2a4e,0 0 96px rgba(255,200,90,.5),0 10px 30px rgba(0,0,0,.6);}
+.fc-box.burst.t7 .fc-rays{background:conic-gradient(from 0deg,transparent 0 8deg,#ff2a4e 10deg 15deg,transparent 17deg 28deg,#ffd45a 30deg 36deg,transparent 38deg 58deg,#ff2a4e 60deg 65deg,transparent 67deg 92deg,#ffd45a 94deg 100deg,transparent 102deg 130deg);opacity:.5;}
+.fc-box.burst.t7 .fc-big{color:#fff7e0;text-shadow:0 0 16px #ff2a4e,0 0 36px #ffd45a,0 3px 0 #2a0a18;}
+.fc-box.burst.t8{--fc:#ffffff;--fcg:#c9b8ff;border-color:#fff;background:linear-gradient(170deg,rgba(40,30,80,.97),rgba(16,10,26,.98));animation:fcPop .5s cubic-bezier(.2,1.4,.3,1),fcHue 2.8s linear infinite;box-shadow:0 0 50px #fff3b0,0 0 100px #ff9ae8,0 0 140px #8fd3ff;}
+.fc-box.burst.t8 .fc-rays{background:conic-gradient(from 0deg,transparent 0 6deg,#fff3b0 8deg 13deg,transparent 15deg 24deg,#ff9ae8 26deg 31deg,transparent 33deg 42deg,#8fd3ff 44deg 49deg,transparent 51deg 60deg,#d0b0ff 62deg 67deg,transparent 69deg 78deg,#fff 80deg 85deg,transparent 87deg 96deg);opacity:.6;}
+.fc-box.burst.t8 .fc-big{color:#fff;text-shadow:0 0 16px #fff,0 0 34px #ffd45a,0 0 56px #ff9ae8,0 3px 0 #2a1a4a;}
+.fc-box.burst.t6 .fc-aura,.fc-box.burst.t7 .fc-aura,.fc-box.burst.t8 .fc-aura{font-size:13.2px;padding:6px 14px;animation:fcAuraPop .7s cubic-bezier(.2,1.5,.3,1);}
+.fc-box.burst.t6 .fc-aura{border-color:#b9a0ff;background:linear-gradient(180deg,rgba(90,50,220,.55),rgba(80,210,255,.22));color:#fff;}
+.fc-box.burst.t7 .fc-aura{border-color:#ffd45a;background:linear-gradient(180deg,rgba(200,30,60,.55),rgba(255,210,90,.26));color:#fff3d8;}
+.fc-box.burst.t8 .fc-aura{border-color:#fff;background:linear-gradient(90deg,rgba(255,235,150,.55),rgba(255,150,220,.5),rgba(140,210,255,.5),rgba(210,170,255,.55));color:#fff;text-shadow:0 0 10px #2a1a4a;}
 
 /* ============================================================
    v28.13 · ♾️ 무한 마스터리 & 🐾 동행 펫 각성 (성장 패널)
@@ -24339,6 +24390,10 @@ const NetPlay = {
       else if (ev === 'htitle') {
         try { window.dispatchEvent(new CustomEvent('net', { detail: Object.assign({ type: 'htitle' }, d) })); } catch (e) { }
       }
+      /* v28.25 — 👑 무기 단련 +100 MAX 최초 달성 소식 (이웃 채팅창에도 골드 축하 알림) */
+      else if (ev === 'wu100') {
+        try { window.dispatchEvent(new CustomEvent('net', { detail: Object.assign({ type: 'wu100' }, d) })); } catch (e) { }
+      }
       /* v27.85 — 🔥 모닥불에 굽는 이웃 (마시멜로·소고기) */
       else if (ev === 'camp') {
         try { window.dispatchEvent(new CustomEvent('net', { detail: Object.assign({ type: 'camp' }, d) })); } catch (e) { }
@@ -44281,14 +44336,14 @@ const RA_MAT_DEFS = [
    아직 무기 단련·리프 큐브·오라 돌파는 열리지 않았으므로 '곧 오픈' 을 분명히 적는다. */
 const RA_MAT_INFO = {
   /* v28.05 — 드디어 '사용 중!' — 🪨 무기 단련 · 🔮 잠재옵션 리롤 · 🔥 오라 돌파/난이도 해금 */
-  stone: { tag: '무기 단련 재료', effect: '+0 → +50 공격력 강화 (+10 블루 → +20 퍼플 → +30 황금빛 → +40 크림슨·화이트골드 신화 → +50 레인보우 프리즘)', soon: '사용 중! ⚒️ 무기 단련',
-    use: '무기를 단계별로 강화해서 공격력을 올려요. +0부터 +50 MAX까지 초월 강화할 수 있어요. (+30~+39 초월 · +40~+49 신화 · +50 MAX 레인보우 프리즘)',
+  stone: { tag: '무기 단련 재료', effect: '+0 → +100 공격력 강화 (+10 블루 → +20 퍼플 → +30 황금빛 → +40 크림슨·화이트골드 신화 → +50 레인보우 프리즘 → +51~+74 코스믹 성운 → +75~+99 옵시디언·블러드골드 → +100 홀로그램 락의 신)', soon: '사용 중! ⚒️ 무기 단련',
+    use: '무기를 단계별로 강화해서 공격력을 올려요. +0부터 +100 MAX까지 초월 강화할 수 있어요. (+30~+39 초월 · +40~+49 신화 · +50 레인보우 프리즘 · +51~+74 코스믹 · +75~+99 옵시디언·블러드골드 · +100 홀로그램 락의 신 — 단계당 공격력 +3%)',
     how: '방 1·2·3 클리어 (랭크 S/A/B/C 보상 · 난이도 보상 배율 ×1.0~×3.5)', howShort: '방 1·2·3 클리어' },
   shard: { tag: '잠재옵션 리프 큐브 재료', effect: '보스뎀 · 치명타 · 스킬뎀 · 공격력 3줄 재설정', soon: '사용 중! 🔮 잠재옵션 리롤',
     use: '리프 큐브로 무기의 잠재옵션 3줄을 새로 돌려요. 보스 추가 데미지 · 치명타 · 스킬 데미지 · 공격력을 새로 뽑아요.',
     how: '꼬마 음표악마 · 엘리트 음표악마 처치', howShort: '꼬마·엘리트 음표악마 처치' },
-  core: { tag: '고강 오라 돌파 · 난이도 해금 재료', effect: '+10 블루 → +20 퍼플 → +30 황금빛 → +40 크림슨·화이트골드 신화 → +50 레인보우 프리즘 · 하드/마스터/킹스로드 해금', soon: '사용 중! 🔥 오라 돌파 · 난이도 해금',
-    use: '고강화 구간의 오라 단계를 돌파해요. +10 블루 → +20 퍼플 → +30 황금빛 → +40 크림슨·화이트골드 신화 → +50 레인보우 프리즘 끝판왕으로 빛나요. 락의 심연 하드(3) · 마스터(8) · 킹스로드(15) 난이도도 영구 해금해요!',
+  core: { tag: '고강 오라 돌파 · 난이도 해금 재료', effect: '+10 블루 → +20 퍼플 → +30 황금빛 → +40 크림슨·화이트골드 신화 → +50 레인보우 프리즘 → +75 옵시디언·블러드골드 → +100 홀로그램 락의 신 · 하드/마스터/킹스로드 해금', soon: '사용 중! 🔥 오라 돌파 · 난이도 해금',
+    use: '고강화 구간의 오라 단계를 돌파해요. +10 블루 → +20 퍼플 → +30 황금빛 → +40 크림슨·화이트골드 신화 → +50 레인보우 프리즘 → +75 옵시디언·블러드골드 → +100 홀로그램 락의 신으로 빛나요. 락의 심연 하드(3) · 마스터(8) · 킹스로드(15) 난이도도 영구 해금해요!',
     how: '보스 확정 드랍 (킹 디스토션 · 오버드라이브 지네 · 트랙 99) · 난이도 보상 배율 ×1.0~×3.5 (+킹스로드 코어 +3)', howShort: '보스 확정 드랍' },
 };
 const RA_REW = [
@@ -47217,7 +47272,7 @@ const RehearsalBreak = {
       '<br>✨ <b>패시브</b> — ' + this.passSummary() +   /* v28.06 — 패시브 4종 요약도 함께 */
       '<br>♾️ <b>무한 마스터리</b> — ⚔️ +' + this.masterAtkPct() + '% · 👹 보스 +' + this.masterBossPct() + '% · 💥 치피 +' + this.masterCritPct() + '%' +   /* v28.13 */
       ((this.awakeLv('cheer') > 0 || this.awakeLv('speed') > 0) ? (' · 🐾 펫 각성 Lv.' + this.awakeTop() + (this.cheerAtkPct() > 0 ? (' (응원 공격 +' + this.cheerAtkPct() + '% · 치피 +' + this.cheerCritPct() + '%)') : '')) : '') +
-      ((typeof WeaponUp !== 'undefined' && WeaponUp) ? ('<br>⚒️ <b>무기 단련 +' + WeaponUp.lv() + (WeaponUp.lv() >= 50 ? ' MAX' : WeaponUp.lv() >= 30 ? ' 초월' : '') + '</b> · 공격력 +' + WeaponUp.totalAtkPct() + '%' + (WeaponUp.tier() > 0 ? (' · ' + WeaponUp.aura().ic + ' ' + WeaponUp.aura().name) : '')) : '');
+      ((typeof WeaponUp !== 'undefined' && WeaponUp) ? ('<br>⚒️ <b>무기 단련 +' + WeaponUp.lv() + (WeaponUp.lv() >= 100 ? ' MAX' : WeaponUp.lv() >= 75 ? ' 옵시디언' : WeaponUp.lv() >= 51 ? ' 코스믹' : WeaponUp.lv() >= 50 ? ' 프리즘' : WeaponUp.lv() >= 40 ? ' 신화' : WeaponUp.lv() >= 30 ? ' 초월' : '') + '</b> · 공격력 +' + WeaponUp.totalAtkPct() + '%' + (WeaponUp.tier() > 0 ? (' · ' + WeaponUp.aura().ic + ' ' + WeaponUp.aura().name) : '')) : '');
   },
 
   /* ================= 선택 화면 ================= */
@@ -49223,35 +49278,44 @@ window.rbPaintPortal = rbPaintPortal;
 
 /* ---------- ⚒️ WeaponUp ---------- */
 var WU_KEY = 'pixelmusic.weaponUp.v1';
-const WU_MAX = 50;                                      /* v28.12 — +30 MAX → +50 MAX 초월 강화 */
-const WU_ATK_PER = 3;                                   /* 단계당 공격력 +3% (+50 = +150%) */
+const WU_MAX = 100;                                     /* v28.25 — 무기 단련 상한 +50 → +100 MAX 초월 강화 (안전형 실패 유지) */
+const WU_ATK_PER = 3;                                   /* 단계당 공격력 +3% (+50 = +150% · +100 = +300%) */
 const WU_REROLL_COST = 1;                               /* 🔮 불협화음 파편 1개 */
 /* +10 / +20 / +30 / +40 / +50 돌파 — 🔥 디스토션 코어 소모 + 오라 진화 (+ 추가 강화석)
    v28.12 — +39→+40 (코어 5 · 강화석 +30) 🔥 크림슨·화이트골드 신화 오라 각성 / +49→+50 (코어 10 · 강화석 +40) 🌈 레인보우 프리즘 끝판왕 오라 각성 */
-const WU_BREAK = { 10: { core: 1, stones: 10 }, 20: { core: 3, stones: 15 }, 30: { core: 6, stones: 20 }, 40: { core: 5, stones: 30 }, 50: { core: 10, stones: 40 } };
+const WU_BREAK = { 10: { core: 1, stones: 10 }, 20: { core: 3, stones: 15 }, 30: { core: 6, stones: 20 }, 40: { core: 5, stones: 30 }, 50: { core: 10, stones: 40 }, 75: { core: 15, stones: 60 }, 100: { core: 30, stones: 100 } };   /* v28.25 — +75 (코어 15 + 강화석 60) · +100 (코어 30 + 강화석 100) 돌파 추가 */
 /* v28.12 — 🪨 강화석 비용: +0~+29 기존 그대로(2+⌊lv/2⌋: +29 16개) · 초월 +30~+39 대량 소모(24→42개) · 신화 +40~+49 (48→75개) */
 function wuStoneCost(lv) {
   lv = Math.max(0, lv | 0);
   if (lv <= 29) return 2 + Math.floor(lv / 2);           /* 기존 그대로: +0 2 … +29 16 */
   if (lv <= 39) return 24 + (lv - 30) * 2;               /* 초월 구간: +30 24 … +39 42 (기존 +29 16개 대비 계단식 대량 소모) */
-  return 48 + (lv - 40) * 3;                              /* 신화 구간: +40 48 … +49 75 */
+  if (lv <= 49) return 48 + (lv - 40) * 3;               /* 신화 구간: +40 48 … +49 75 (v28.12 그대로) */
+  if (lv <= 74) return 82 + (lv - 50) * 4;               /* v28.25 코스믹 구간: +50 82 … +74 178 (기존 +49 75 위에서 매끄럽게 이어짐) */
+  if (lv <= 99) return 190 + (lv - 75) * 6;              /* v28.25 옵시디언·블러드골드 구간: +75 190 … +99 334 */
+  return 334;                                            /* +100 MAX (이상 단계 없음) */
 }
 /* v28.09 — ⚒️ 안전형 강화 성공 확률 (현재 lv → lv+1): +0~+9 100% · +10~+14 80% · +15~+19 65% · +20~+24 50% · +25~+29 35%
    v28.12 — 초월·신화·끝판왕: +30~+38 30% · +39~+48 20% (+39→+40 돌파 포함 = 도달 +40~+49 20%) · +49 15% (+49→+50 돌파 = +50 MAX 15%)
    실패해도 단계 하락·파괴 없음 — 재료(🪨 강화석·🔥 코어)만 소모되고 단계(lv)는 그대로 유지! */
-const WU_RATE_STEPS = [[0, 9, 100], [10, 14, 80], [15, 19, 65], [20, 24, 50], [25, 29, 35], [30, 38, 30], [39, 48, 20], [49, 49, 15]];
+/* v28.25 — 확정 매운맛 확률표: +50~+59 10% · +60~+74 7% · +75~+89 5% · +90~+98 3% · +99 1% (현재 단계 기준 · 안전형 실패 유지) */
+const WU_RATE_STEPS = [[0, 9, 100], [10, 14, 80], [15, 19, 65], [20, 24, 50], [25, 29, 35], [30, 38, 30], [39, 48, 20], [49, 49, 15], [50, 59, 10], [60, 74, 7], [75, 89, 5], [90, 98, 3], [99, 99, 1]];
 const WU_RATE_TABLE = [
-  { from: 0,  to: 9,  rate: 100, cls: '',         tag: '' },
-  { from: 10, to: 14, rate: 80,  cls: 'risk',     tag: '' },
-  { from: 15, to: 19, rate: 65,  cls: 'risk',     tag: '' },
-  { from: 20, to: 24, rate: 50,  cls: 'risk',     tag: '' },
-  { from: 25, to: 29, rate: 35,  cls: 'risk',     tag: '' },
-  { from: 30, to: 38, rate: 30,  cls: 'risk tx',  tag: '초월' },
-  { from: 39, to: 48, rate: 20,  cls: 'risk tx',  tag: '신화' },
-  { from: 49, to: 49, rate: 15,  cls: 'risk mx',  tag: 'MAX' },
+  { from: 0,  to: 9,  rate: 100, cls: '',            tag: '' },
+  { from: 10, to: 14, rate: 80,  cls: 'risk',        tag: '' },
+  { from: 15, to: 19, rate: 65,  cls: 'risk',        tag: '' },
+  { from: 20, to: 24, rate: 50,  cls: 'risk',        tag: '' },
+  { from: 25, to: 29, rate: 35,  cls: 'risk',        tag: '' },
+  { from: 30, to: 38, rate: 30,  cls: 'risk tx',     tag: '초월' },
+  { from: 39, to: 48, rate: 20,  cls: 'risk tx',     tag: '신화' },
+  { from: 49, to: 49, rate: 15,  cls: 'risk mx',     tag: '프리즘' },
+  { from: 50, to: 59, rate: 10,  cls: 'risk cs',     tag: '코스믹' },
+  { from: 60, to: 74, rate: 7,   cls: 'risk cs',     tag: '코스믹' },
+  { from: 75, to: 89, rate: 5,   cls: 'risk ob',     tag: '옵시디언' },
+  { from: 90, to: 98, rate: 3,   cls: 'risk ob',     tag: '옵시디언' },
+  { from: 99, to: 99, rate: 1,   cls: 'risk hl',     tag: '전설' },
 ];
 function wuSuccessRate(lv) { lv = Math.max(0, lv | 0); for (var i = 0; i < WU_RATE_STEPS.length; i++) { var s = WU_RATE_STEPS[i]; if (lv >= s[0] && lv <= s[1]) return s[2]; } return 100; }
-function wuTierOf(lv) { lv = lv | 0; return lv >= 50 ? 5 : lv >= 40 ? 4 : lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0; }
+function wuTierOf(lv) { lv = lv | 0; return lv >= 100 ? 8 : lv >= 75 ? 7 : lv >= 51 ? 6 : lv >= 50 ? 5 : lv >= 40 ? 4 : lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0; }   /* v28.25 — 5 🌈 프리즘(+50) · 6 🌌 코스믹(+51~74) · 7 ⚡ 옵시디언·블러드골드(+75~99) · 8 👑 홀로그램 락의 신(+100 MAX) */
 /* v28.16 — 🎲 잠재옵션 등급제 (4단계) — 🔵 레어 #4aa3ff → 🟣 에픽 #b46bff → 🟢 유니크 #2ee58d → 🟡 레전드리 #ffd24a */
 const WU_GRADES = ['rare', 'epic', 'unique', 'legend'];
 const WU_GRADE_DEFS = {
@@ -49326,14 +49390,18 @@ function wuMigrateOpt(o) {
   }
   return null;
 }
-/* 오라 진화 구간 — +0~+9 기본 / +10~+19 블루 네온 / +20~+29 에픽 퍼플 / +30~+39 황금빛 MAX(초월!) / +40~+49 🔥 크림슨·화이트골드 신화 / +50 MAX 🌈 레인보우 프리즘 끝판왕 */
+/* 오라 진화 구간 — +0~+9 기본 / +10~+19 블루 네온 / +20~+29 에픽 퍼플 / +30~+39 황금빛 MAX(초월!) / +40~+49 🔥 크림슨·화이트골드 신화 / +50 🌈 레인보우 프리즘(v28.12 그대로)
+   v28.25 — +51~+74 🌌 코스믹 성운·보라 번개 / +75~+99 ⚡ 옵시디언·블러드골드 번개 / +100 MAX 👑 홀로그램 락의 신 */
 const WU_AURAS = [
-  { id: 'none',    min: 0,  max: 9,  ic: '⚪', short: '기본',             name: '기본 (오라 없음)',            glow: null,      ring: null,      add: null },
-  { id: 'blue',    min: 10, max: 19, ic: '🔵', short: '블루 네온',        name: '블루 네온 오라',              glow: '#5ad1ff', ring: '#2ea8ff', add: '#bfeeff' },
-  { id: 'purple',  min: 20, max: 29, ic: '🟣', short: '에픽 퍼플',        name: '에픽 퍼플 오라',              glow: '#c06bff', ring: '#a045ff', add: '#e7c2ff' },
-  { id: 'gold',    min: 30, max: 39, ic: '👑', short: '황금빛 MAX',       name: '황금빛 MAX 오라',             glow: '#ffd24a', ring: '#ffb300', add: '#fff4b8', badge: '초월!' },
-  { id: 'mythic',  min: 40, max: 49, ic: '🔥', short: '크림슨·화이트골드', name: '크림슨·화이트골드 신화 오라', glow: '#ff6a7a', ring: '#ff2a4a', add: '#ffe7ad', badge: '신화' },
-  { id: 'rainbow', min: 50, max: 50, ic: '🌈', short: '레인보우 프리즘',  name: '레인보우 프리즘 끝판왕 오라', glow: '#c58bff', ring: '#ffffff', add: '#fff7c9', badge: 'MAX' },
+  { id: 'none',     min: 0,   max: 9,   ic: '⚪', short: '기본',              name: '기본 (오라 없음)',                  glow: null,      ring: null,      add: null },
+  { id: 'blue',     min: 10,  max: 19,  ic: '🔵', short: '블루 네온',         name: '블루 네온 오라',                    glow: '#5ad1ff', ring: '#2ea8ff', add: '#bfeeff' },
+  { id: 'purple',   min: 20,  max: 29,  ic: '🟣', short: '에픽 퍼플',         name: '에픽 퍼플 오라',                    glow: '#c06bff', ring: '#a045ff', add: '#e7c2ff' },
+  { id: 'gold',     min: 30,  max: 39,  ic: '👑', short: '황금빛 MAX',        name: '황금빛 MAX 오라',                   glow: '#ffd24a', ring: '#ffb300', add: '#fff4b8', badge: '초월!' },
+  { id: 'mythic',   min: 40,  max: 49,  ic: '🔥', short: '크림슨·화이트골드', name: '크림슨·화이트골드 신화 오라',       glow: '#ff6a7a', ring: '#ff2a4a', add: '#ffe7ad', badge: '신화' },
+  { id: 'rainbow',  min: 50,  max: 50,  ic: '🌈', short: '레인보우 프리즘',   name: '레인보우 프리즘 오라',              glow: '#c58bff', ring: '#ffffff', add: '#fff7c9', badge: '프리즘' },
+  { id: 'cosmic',   min: 51,  max: 74,  ic: '🌌', short: '코스믹 성운',       name: '코스믹 성운·보라 번개 오라',        glow: '#8a4dff', ring: '#7df9ff', add: '#c9fbff', badge: '코스믹' },
+  { id: 'obsidian', min: 75,  max: 99,  ic: '⚡', short: '옵시디언·블러드골드', name: '옵시디언·블러드골드 번개 오라', glow: '#ff3a56', ring: '#ffd45a', add: '#ffe08a', badge: '옵시디언' },
+  { id: 'holo',     min: 100, max: 100, ic: '👑', short: '홀로그램 락의 신',  name: '홀로그램 락의 신 오라',             glow: '#c9b8ff', ring: '#ffffff', add: '#fff3c4', badge: 'MAX' },
 ];
 function wuDefault() {
   /* v28.16 — 기본 3칸 모두 레어 등급 */
@@ -49348,6 +49416,7 @@ var WeaponUp = {
     const d = wuDefault();
     if (raw && typeof raw === 'object') {
       d.lv = Math.max(0, Math.min(WU_MAX, raw.lv | 0));
+      if (raw.god100) d.god100 = true;   /* v28.25 — +100 최초 달성 알림 1회 기록 (계정 동기화 · 기기 바뀌어도 유지) */
       d.rolls = Math.max(0, raw.rolls | 0);
       /* v28.16 — 🎲 잠재옵션 등급제: 기존 저장 3줄(등급 없음)은 rare 이상으로 안전 마이그레이션 */
       if (Array.isArray(raw.opts) && raw.opts.length) {
@@ -49407,11 +49476,11 @@ var WeaponUp = {
   successRate(lv) { return wuSuccessRate(lv == null ? this.lv() : lv); },   /* v28.09 — 다음 강화 성공 확률(%) */
   stoneCost(lv) { return wuStoneCost(lv == null ? this.lv() : lv); },       /* v28.12 — +0~+29 그대로 · +30~ 초월 대량 소모 */
   rateTable() { return WU_RATE_TABLE; },
-  nextAura() { const t = this.tier(); return t < 5 ? WU_AURAS[t + 1] : null; },   /* v28.12 — 다음 오라 안내 */
+  nextAura() { const t = this.tier(); return t < WU_AURAS.length - 1 ? WU_AURAS[t + 1] : null; },   /* v28.12 — 다음 오라 안내 (v28.25: 상한 +100 · 오라 9단계) */
   nextStep() {
     const lv = this.lv(); if (lv >= WU_MAX) return null;
-    const to = lv + 1, br = WU_BREAK[to] || null;
-    return { from: lv, to: to, stone: this.stoneCost(lv) + (br ? br.stones : 0), core: br ? br.core : 0, breakthrough: !!br, auraTo: br ? WU_AURAS[wuTierOf(to)] : null };
+    const to = lv + 1, br = WU_BREAK[to] || null, auraChange = wuTierOf(to) !== wuTierOf(lv);   /* v28.25 — +51(코스믹)·+75·+100 돌파·각성 */
+    return { from: lv, to: to, stone: this.stoneCost(lv) + (br ? br.stones : 0), core: br ? br.core : 0, breakthrough: !!br, auraChange: auraChange, auraTo: (br || auraChange) ? WU_AURAS[wuTierOf(to)] : null };
   },
   upgrade() {
     const d = this.load();
@@ -49425,10 +49494,14 @@ var WeaponUp = {
     const success = (rate >= 100) || (Math.random() * 100 < rate);
     if (!success) {
       this.save(d);
-      return { ok: true, success: false, failed: true, lv: d.lv, from: st.from, to: st.to, rate: rate, auraChanged: false, aura: this.aura(), breakthrough: st.breakthrough, spentStone: st.stone, spentCore: st.core || 0 };
+      return { ok: true, success: false, failed: true, lv: d.lv, from: st.from, to: st.to, rate: rate, auraChanged: false, aura: this.aura(), breakthrough: st.breakthrough, auraChange: st.auraChange, spentStone: st.stone, spentCore: st.core || 0 };
     }
-    d.lv = st.to; this.save(d);
-    return { ok: true, success: true, failed: false, lv: d.lv, from: st.from, to: st.to, rate: rate, auraChanged: this.tier() !== prevTier, aura: this.aura(), breakthrough: st.breakthrough, spentStone: st.stone, spentCore: st.core || 0 };
+    d.lv = st.to;
+    let firstGod = false;
+    if (st.to >= 100 && !d.god100) { d.god100 = true; firstGod = true; }   /* v28.25 — +100 최초 달성 (마을 전체 골드 축하 알림 1회) */
+    this.save(d);
+    if (firstGod) { try { wuAnnounceGod100(); } catch (e) { } }
+    return { ok: true, success: true, failed: false, lv: d.lv, from: st.from, to: st.to, rate: rate, auraChanged: this.tier() !== prevTier, aura: this.aura(), breakthrough: st.breakthrough, auraChange: st.auraChange, firstGod: firstGod, spentStone: st.stone, spentCore: st.core || 0 };
   },
   reroll() {
     const d = this.load();
@@ -49462,6 +49535,25 @@ var WeaponUp = {
       legend: grade === 'legend', newSlot: newSlot, slots: slotsNow, lockedCount: lockedN, openCount: slotsNow - lockedN, cost: cost, mult: mult, spent: cost };
   },
 };
+
+/* v28.25 — 👑 +100 MAX 최초 달성 — 마을 채팅 골드 축하 알림 + 접속 중인 이웃 브로드캐스트 (v28.05 히든 칭호 알림 시스템 재사용 · NetPlay 'wu100') */
+function wuGod100Text(nick) { return '👑 ' + nick + ' 님이 무기 단련 +100 MAX — 홀로그램 락의 신 오라를 각성했습니다!'; }
+function wuAnnounceGod100() {
+  const nick = (typeof state !== 'undefined' && state && state.name) ? String(state.name).slice(0, 12) : '나';
+  const scene = (typeof state !== 'undefined' && state) ? state.scene : 'plaza';
+  const text = wuGod100Text(nick);
+  try { if (typeof Chat !== 'undefined') Chat.add('안내', text, false, null, 'hidden-celebrate'); } catch (e) { }
+  try { if (typeof toast === 'function') toast('👑 ' + nick + ' 님이 무기 단련 +100 MAX — 홀로그램 락의 신 오라를 각성했어요!', 4200); } catch (e) { }
+  try { if (typeof sfxCheer === 'function') sfxCheer(); } catch (e) { }
+  try { [523, 659, 784, 1046, 1318, 1568, 2093].forEach(function (f, i) { tone(f, 0.16, 'square', 0.045, 0.3 + i * 0.07); }); } catch (e) { }
+  try {
+    if (typeof NetPlay !== 'undefined' && NetPlay && NetPlay.joined) {
+      NetPlay.send(NetPlay.ROOM, 'broadcast', { type: 'broadcast', event: 'wu100', payload: { id: NetPlay.id, nick: nick, scene: scene, lv: 100 } }, null);
+    }
+  } catch (e) { }
+  window.__wuGod100Announce = { nick: nick, scene: scene, text: text, at: Date.now() };
+  return text;
+}
 
 /* ---------- 오라 드로잉 — 락의 심연 · 리허설 브레이크 · 미니 합주 바 공용 (RockAbyss.drawPlayer) ---------- */
 function wuAlpha(hex, a) {
@@ -49633,8 +49725,8 @@ function raPaintForgeRow() {
   const lv = WeaponUp.lv(), A = WeaponUp.aura();
   row.innerHTML = '<button type="button" class="ra-forge-btn" data-ra="forge" id="raForgeBtn">' +
     '<span class="ra-fb-ic">⚒️</span><b>무기 단련</b>' +
-    '<em class="ra-fb-lv">+' + lv + (lv >= 50 ? ' MAX' : '') + '</em>' +
-    (A.badge ? '<em class="ra-fb-badge' + (A.id === 'mythic' ? ' mythic' : A.id === 'rainbow' ? ' rainbow' : '') + '">' + A.badge + '</em>' : '') +
+    '<em class="ra-fb-lv">+' + lv + (lv >= WU_MAX ? ' MAX' : '') + '</em>' +
+    (A.badge ? '<em class="ra-fb-badge ' + A.id + '">' + A.badge + '</em>' : '') +
     '<em class="ra-fb-aura' + (A.id === 'none' ? ' none' : '') + '">' + (A.id === 'none' ? ('⚔️ +' + WeaponUp.totalAtkPct() + '%') : (A.ic + ' ' + A.short)) + '</em>' +
     '<span class="ra-fb-go">열기 ›</span></button>';
 }
@@ -49686,22 +49778,22 @@ Object.assign(RockAbyss, {
     const pCeilTxt = pNc
       ? ('⏫ 다음 확정 승급: ' + WU_GRADE_DEFS[pNc.grade].ic + ' ' + WU_GRADE_DEFS[pNc.grade].name + '까지 <b>' + pNc.left + '회</b> · 대박 승급 확률 ' + (Math.round(wuJackpotChance(wu.grade) * 1000) / 10) + '%')
       : '👑 최고 등급 🟡 레전드리 달성! 리롤할 때마다 금빛이 터져요!';
-    const road = WU_AURAS.map(a => '<span class="ra-fr fr-' + a.id + (a.id === A.id ? ' on' : '') + '"><i>' + a.ic + '</i>' + a.short + '<small>+' + a.min + (a.max > a.min ? '~' + a.max : ' MAX') + '</small></span>').join('');
+    const road = WU_AURAS.map(a => '<span class="ra-fr fr-' + a.id + (a.id === A.id ? ' on' : '') + '"><i>' + a.ic + '</i>' + a.short + '<small>+' + a.min + (a.max > a.min ? '~' + a.max : (a.id === 'holo' ? ' MAX' : '')) + '</small></span>').join('');
     /* v28.12 — 🎲 성공 확률표 (현재 단계 구간 강조) · 실패 시 재료만 소모 · 단계 유지 (안전형) */
-    const rateTbl = '<div class="ra-forge-rate-tbl" id="raRateTable"><div class="ra-rt-head"><b>🎲 성공 확률표</b><small>현재 단계 기준 · 실패 시 재료만 소모 · 단계 유지 (안전형)</small></div><div class="ra-rt-grid">' +
+    const rateTbl = '<div class="ra-forge-rate-tbl" id="raRateTable"><div class="ra-rt-head"><b>🎲 성공 확률표</b><small>현재 단계 기준 · 안전형(실패 시 단계 유지)</small></div><div class="ra-rt-grid">' +
       WU_RATE_TABLE.map(r => '<div class="ra-rt ' + r.cls + (lv >= r.from && lv <= r.to ? ' on' : '') + '" data-from="' + r.from + '" data-to="' + r.to + '" data-rate="' + r.rate + '"><span>+' + r.from + (r.to > r.from ? '~+' + r.to : '') + (r.tag ? ' ' + r.tag : '') + '</span><b>' + r.rate + '%</b></div>').join('') +
       '</div></div>';
     /* v28.12 — 🔮 다음 오라 안내 */
     const na = WeaponUp.nextAura();
     const nextAuraHtml = na
-      ? '<div class="ra-fn-aura' + (na.id === 'mythic' ? ' mythic' : na.id === 'rainbow' ? ' rainbow' : '') + '" id="raNextAura">🔮 다음 오라 <b>' + na.ic + ' ' + na.name + '</b> <small>+' + na.min + (na.id === 'rainbow' ? ' MAX 돌파 각성!' : ' 돌파 각성') + '</small></div>'
-      : '<div class="ra-fn-aura rainbow" id="raNextAura">🔮 다음 오라 <b>🌈 레인보우 프리즘 끝판왕 — 최종 오라 달성!</b></div>';
+      ? '<div class="ra-fn-aura ' + na.id + '" id="raNextAura">🔮 다음 오라 <b>' + na.ic + ' ' + na.name + '</b> <small>+' + na.min + (na.id === 'holo' ? ' MAX · 👑 전설의 1% 각성!' : ' 오라 각성!') + '</small></div>'
+      : '<div class="ra-fn-aura holo" id="raNextAura">🔮 다음 오라 <b>👑 홀로그램 락의 신 — 최종 오라 달성!</b></div>';
     let nextHtml = '';
     if (st) {
       const okStone = m.stone >= st.stone, okCore = !st.core || m.core >= st.core, can = okStone && okCore;
       const rate = wuSuccessRate(st.from);                 /* v28.09 — 성공 확률 표시 */
       nextHtml = '<div class="ra-forge-next">' +
-        '<div class="ra-fn-row"><span>다음 강화</span><b>+' + st.from + ' → +' + st.to + (st.breakthrough ? ' 🔥 오라 돌파!' : '') + '</b>' +
+        '<div class="ra-fn-row"><span>다음 강화</span><b>+' + st.from + ' → +' + st.to + (st.breakthrough ? ' 🔥 오라 돌파!' : (st.auraChange ? ' ✨ 오라 각성!' : '')) + '</b>' +
         '<em>공격력 +' + WU_ATK_PER + '%</em></div>' +
         '<div class="ra-fn-cost">' +
           '<span class="' + (okStone ? 'ok' : 'no') + '">🪨 강화석 <b>' + m.stone.toLocaleString('ko-KR') + '</b> / ' + st.stone + '</span>' +
@@ -49709,20 +49801,20 @@ Object.assign(RockAbyss, {
         '</div>' +
         '<div class="ra-fn-rate' + (rate < 100 ? ' risk' : '') + '" id="raForgeRate">🎲 성공 확률 <b>' + rate + '%</b>' + (rate < 100 ? ' <small>· 실패 시 단계 유지 (재료만 소모)</small>' : ' <small>· 안전 구간!</small>') + '</div>' +
         nextAuraHtml +
-        (st.breakthrough ? '<div class="ra-fn-note">🔥 +' + st.to + ' 돌파 — ' + st.auraTo.ic + ' ' + st.auraTo.name + ' 로 진화! (🔥 코어 ' + st.core + '개 + 🪨 강화석 ' + st.stone + '개)</div>' : '') +
-        '<button type="button" class="ra-forge-up' + (can ? '' : ' off') + '" data-ra="forgeUp" id="raForgeUp">🪨 ⚒️ +' + st.to + ' 강화' + (st.breakthrough ? ' (돌파)' : '') + ' <em>' + rate + '%</em></button>' +
+        (st.breakthrough ? ('<div class="ra-fn-note">' + (st.to >= 100 ? '👑 +' + st.to + ' 돌파 — ' + st.auraTo.ic + ' ' + st.auraTo.name + ' 강림!! (🔥 코어 ' + st.core + '개 + 🪨 강화석 ' + st.stone + '개)' : '🔥 +' + st.to + ' 돌파 — ' + st.auraTo.ic + ' ' + st.auraTo.name + ' 로 진화! (🔥 코어 ' + st.core + '개 + 🪨 강화석 ' + st.stone + '개)') + '</div>') : (st.auraTo ? '<div class="ra-fn-note">✨ +' + st.to + ' 오라 각성 — ' + st.auraTo.ic + ' ' + st.auraTo.name + ' 로 진화!</div>' : '')) +
+        '<button type="button" class="ra-forge-up' + (can ? '' : ' off') + '" data-ra="forgeUp" id="raForgeUp">🪨 ⚒️ +' + st.to + ' 강화' + (st.breakthrough ? ' (돌파)' : (st.auraChange ? ' (각성)' : '')) + ' <em>' + rate + '%</em></button>' +
         '</div>';
     } else {
-      nextHtml = '<div class="ra-forge-next max"><div class="ra-fn-row"><span>무기 단련</span><b>🌈 +50 MAX 초월 달성!</b><em>레인보우 프리즘</em></div>' + nextAuraHtml + '<div class="ra-fn-note">🌈 레인보우 프리즘 끝판왕 오라 — 최고 단계까지 초월했어요!</div></div>';
+      nextHtml = '<div class="ra-forge-next max"><div class="ra-fn-row"><span>무기 단련</span><b>👑 +' + WU_MAX + ' MAX 홀로그램 락의 신 달성!</b><em>최종 오라</em></div>' + nextAuraHtml + '<div class="ra-fn-note">👑 홀로그램 락의 신 — 무기 단련 최고 단계 +' + WU_MAX + ' MAX 까지 초월했어요!</div></div>';
     }
-    const badgeTxt = lv >= 30 ? (lv >= 50 ? 'MAX' : lv >= 40 ? '신화' : '초월!') : '';
-    const badgeCls = lv >= 50 ? ' rainbow' : lv >= 40 ? ' mythic' : '';
+    const badgeTxt = (lv >= WU_MAX) ? 'MAX' : (lv >= 75 ? '옵시디언' : lv >= 51 ? '코스믹' : lv >= 50 ? '프리즘' : lv >= 40 ? '신화' : lv >= 30 ? '초월!' : '');
+    const badgeCls = badgeTxt ? (' ' + A.id) : '';   /* v28.25 — aura id 로 배지 색상 (gold·mythic·rainbow·cosmic·obsidian·holo) */
     host.innerHTML =
       '<div class="ra-forge-top"><i class="ra-forge-ic">⚒️</i>' +
-        '<div class="ra-forge-tt"><b>무기 단련</b><span>WEAPON FORGE · +0 → +50 MAX</span></div>' +
+        '<div class="ra-forge-tt"><b>무기 단련</b><span>WEAPON FORGE · +0 → +' + WU_MAX + ' MAX</span></div>' +
         '<button type="button" class="ra-info-x" data-ra="forgeClose">닫기 ✕</button></div>' +
       '<div class="ra-forge-hero">' +
-        '<div class="ra-fh-lv"><small>현재 단계</small><b>+' + lv + '<em>/50</em></b>' + (badgeTxt ? '<span class="ra-fh-badge' + badgeCls + '" id="raFhBadge">' + badgeTxt + '</span>' : '') + '</div>' +
+        '<div class="ra-fh-lv"><small>현재 단계</small><b>+' + lv + '<em>/' + WU_MAX + '</em></b>' + (badgeTxt ? '<span class="ra-fh-badge' + badgeCls + '" id="raFhBadge">' + badgeTxt + '</span>' : '') + '</div>' +
         '<div class="ra-fh-aura' + (A.id === 'none' ? ' none' : '') + '"><i>' + A.ic + '</i><div><small>오라</small><b>' + A.name + '</b></div></div>' +
       '</div>' +
       '<div class="ra-forge-stat" id="raForgeStat">' +
@@ -49753,7 +49845,7 @@ Object.assign(RockAbyss, {
   forgeUp() {
     const r = WeaponUp.upgrade();
     if (!r.ok) {
-      if (r.reason === 'max') this._forgeMsg = '🌈 이미 +50 MAX — 최고 단계예요!';
+      if (r.reason === 'max') this._forgeMsg = '👑 이미 +' + WU_MAX + ' MAX — 최고 단계예요!';
       else if (r.reason === 'stone') this._forgeMsg = '🪨 강화석이 부족해요 · 보유 ' + r.have + ' / 필요 ' + r.need;
       else if (r.reason === 'core') this._forgeMsg = '🔥 디스토션 코어가 부족해요 · 보유 ' + r.have + ' / 필요 ' + r.need;
       try { noiseHit(0.06, 0.025, 0, 520); } catch (e) { }
@@ -50001,6 +50093,19 @@ try {
     const nick = String(d.nick || '누군가').slice(0, 12);
     try { if (typeof Chat !== 'undefined') Chat.add('안내', '🎉 ' + nick + ' 님이 히든 칭호 ' + h.name + ' 을(를) 획득했습니다!', false, d.scene || 'plaza', 'hidden-celebrate'); } catch (err) { }
     try { if (typeof toast === 'function') toast('🎉 ' + nick + ' 님이 히든 칭호 ‘' + h.name + '’ 을(를) 획득했어요!', 3000); } catch (err) { }
+    try { if (typeof sfxCheer === 'function') sfxCheer(); } catch (err) { }
+  });
+} catch (e) { }
+
+/* ---------- 👑 v28.25 — 무기 단련 +100 MAX 최초 달성 — 이웃에게도 마을 채팅 골드 축하 알림 ---------- */
+try {
+  window.addEventListener('net', (e) => {
+    const d = e.detail || {};
+    if (d.type !== 'wu100') return;
+    const nick = String(d.nick || '누군가').slice(0, 12);
+    const text = (typeof wuGod100Text === 'function') ? wuGod100Text(nick) : ('👑 ' + nick + ' 님이 무기 단련 +100 MAX 를 달성했습니다!');
+    try { if (typeof Chat !== 'undefined') Chat.add('안내', text, false, d.scene || 'plaza', 'hidden-celebrate'); } catch (err) { }
+    try { if (typeof toast === 'function') toast('👑 ' + nick + ' 님이 무기 단련 +100 MAX — 홀로그램 락의 신 오라를 각성했어요!', 3600); } catch (err) { }
     try { if (typeof sfxCheer === 'function') sfxCheer(); } catch (err) { }
   });
 } catch (e) { }
@@ -50272,6 +50377,9 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     { glow: '#ff9d1a', mid: '#ffc93a', hot: '#fff2b0', core: '#ffffff', out: '#ff6a00', star: '#fff6c8' },   /* +30~+39 👑 황금빛 리얼 골드 플레임 (초월!) */
     { glow: '#ff2244', mid: '#e8122e', hot: '#ffd98a', core: '#fff4dc', out: '#7a0620', star: '#ffe4a4' },   /* v28.12 +40~+49 🔥 크림슨·화이트골드 신화 플레임 (루비·크림슨 레드 + 화이트골드) */
     { glow: '#9d6bff', mid: '#ff5ad8', hot: '#fff7c9', core: '#ffffff', out: '#4a7dff', star: '#ffffff' },   /* v28.12 +50 MAX 🌈 레인보우 프리즘 끝판왕 (플레임 색은 wuPrismPal 이 무지개로 순환 · 화이트 코어) */
+    { glow: '#8a4dff', mid: '#b06bff', hot: '#7df9ff', core: '#ffffff', out: '#3d1a9e', star: '#b8fbff' },   /* v28.25 +51~+74 🌌 코스믹 성운·보라 번개 (딥 퍼플 + 네온 시안) */
+    { glow: '#ff2a4e', mid: '#e8203c', hot: '#ffc61a', core: '#fff3c4', out: '#2e1140', star: '#ffe08a' },   /* v28.25 +75~+99 ⚡ 옵시디언·블러드골드 번개 (다크 옵시디언 + 크림슨 + 리얼 골드) */
+    { glow: '#c9b8ff', mid: '#ff9ae8', hot: '#ffffff', core: '#ffffff', out: '#8fd3ff', star: '#fff3c4' },   /* v28.25 +100 MAX 👑 홀로그램 락의 신 (백금·홀로그래픽 프리즘 + 골드) */
   ];
   /* v28.08 — 등급별 확산 강도: base × (같은 등급 안 최대 +grow) */
   var WU_AURA_TIER = [
@@ -50281,6 +50389,9 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     /* +30~+39 대폭발 (초월!) — +30 은 v28.08 과 동일 ×2.55, +39 까지 ×3.06 로 스펙·수치 상승 */ { base: 2.55, grow: 0.20, ribbons: 8, ribbon2: 6, layers: 4, embers: 6, halo: 2, haloR: 0.62, glint: 1, blurK: 2.20, wick: 1, outer: 1 },
     /* v28.12 +40~+49 🔥 크림슨·화이트골드 신화 */ { base: 2.92, grow: 0.18, ribbons: 9, ribbon2: 6, layers: 4, embers: 7, halo: 2, haloR: 0.68, glint: 1, blurK: 2.35, wick: 1, outer: 1, red: 1 },
     /* v28.12 +50 MAX 🌈 레인보우 프리즘 끝판왕 */ { base: 3.28, grow: 0.00, ribbons: 10, ribbon2: 8, layers: 4, embers: 9, halo: 2, haloR: 0.78, glint: 2, blurK: 2.65, wick: 1, outer: 1, prism: 1 },
+    /* v28.25 +51~+74 🌌 코스믹 성운·보라 번개 */ { base: 3.44, grow: 0.48, ribbons: 11, ribbon2: 8, layers: 4, embers: 10, halo: 2, haloR: 0.82, glint: 2, blurK: 2.80, wick: 1, outer: 1, cosmic: 1 },
+    /* v28.25 +75~+99 ⚡ 옵시디언·블러드골드 번개 */ { base: 3.96, grow: 0.50, ribbons: 12, ribbon2: 9, layers: 4, embers: 11, halo: 2, haloR: 0.86, glint: 2, blurK: 2.95, wick: 1, outer: 1, obsidian: 1 },
+    /* v28.25 +100 MAX 👑 홀로그램 락의 신 */ { base: 4.62, grow: 0.00, ribbons: 13, ribbon2: 9, layers: 4, embers: 11, halo: 2, haloR: 0.90, glint: 2, blurK: 2.90, wick: 1, outer: 1, prism: 1, holo: 1 },
   ];
   /* v28.08 — 얼굴(안경·눈) 보호 박스 — 프레임 정규화 [ax0, ax1, ay0, ay1] (스프라이트가 96~100% 불투명으로 덮는 영역) */
   var WU_FACE_GUARD = {
@@ -50290,10 +50401,12 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     gunner:    [0.17, 0.51, 0.25, 0.45],
     lancer:    [0.16, 0.47, 0.24, 0.45],
   };
-  /* v28.12 — 등급 구간: 1 블루(+10~19) · 2 퍼플(+20~29) · 3 골드 초월(+30~39) · 4 크림슨·화이트골드 신화(+40~49) · 5 레인보우 프리즘(+50 MAX) */
-  function wuAuraTierOf(lv) { lv = lv | 0; return lv >= 50 ? 5 : lv >= 40 ? 4 : lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0; }
-  function wuAuraLo(tr) { return tr === 1 ? 10 : tr === 2 ? 20 : tr === 3 ? 30 : tr === 4 ? 40 : 50; }
-  function wuAuraFrac(tr, lv) { if (tr === 5) return 0; return Math.max(0, Math.min(1, (lv - wuAuraLo(tr)) / 9)); }
+  /* v28.12 — 등급 구간: 1 블루(+10~19) · 2 퍼플(+20~29) · 3 골드 초월(+30~39) · 4 크림슨·화이트골드 신화(+40~49) · 5 레인보우 프리즘(+50)
+     v28.25 — 6 코스믹 성운(+51~74) · 7 옵시디언·블러드골드(+75~99) · 8 홀로그램 락의 신(+100 MAX) */
+  function wuAuraTierOf(lv) { lv = lv | 0; return lv >= 100 ? 8 : lv >= 75 ? 7 : lv >= 51 ? 6 : lv >= 50 ? 5 : lv >= 40 ? 4 : lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0; }
+  function wuAuraLo(tr) { return tr === 1 ? 10 : tr === 2 ? 20 : tr === 3 ? 30 : tr === 4 ? 40 : tr === 5 ? 50 : tr === 6 ? 51 : tr === 7 ? 75 : 100; }
+  function wuAuraSpan(tr) { return tr === 6 ? 23 : tr === 7 ? 24 : 9; }   /* v28.25 — 6: 51~74 · 7: 75~99 · 그외 9단계 성장 */
+  function wuAuraFrac(tr, lv) { if (tr === 5 || tr === 8) return 0; return Math.max(0, Math.min(1, (lv - wuAuraLo(tr)) / wuAuraSpan(tr))); }
   function wuAuraScale(lv) {
     if (lv == null) lv = (typeof WeaponUp !== 'undefined' && WeaponUp) ? WeaponUp.lv() : 0;
     var tr = wuAuraTierOf(lv); if (!tr) return 1;
@@ -50322,6 +50435,17 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     var st = step || 30;
     var base = Math.round((tm * 90 + i * 47 + (i % 3) * 29) / st) * st;
     return { out: wuHslHex(base, 100, 46), mid: wuHslHex(base + 30, 100, 60), hot: wuHslHex(base + 60, 100, 80), core: '#ffffff', glow: wuHslHex(base + 30, 100, 62), star: '#ffffff', hue: ((base % 360) + 360) % 360 };
+  }
+  /* v28.25 — 👑 홀로그램 락의 신: 백금처럼 밝고 반투명한 홀로그래픽 파스텔 프리즘 (wuPrismPal 보다 명도 높은 12색 순환) */
+  function wuHoloPal(tm, i, step) {
+    var st = step || 30;
+    var base = Math.round((tm * 80 + i * 47 + (i % 3) * 29) / st) * st;
+    return { out: wuHslHex(base, 90, 58), mid: wuHslHex(base + 30, 100, 70), hot: wuHslHex(base + 60, 100, 84), core: '#ffffff', glow: wuHslHex(base + 30, 86, 66), star: '#fff6d6', hue: ((base % 360) + 360) % 360 };
+  }
+  /* v28.25 — 등급별 동적 팔레트: 프리즘(rainbow) / 홀로그램(holo)은 색이 순환, 나머지는 고정 팔레트 */
+  function wuAuraDynPal(T, P, tm, i, step) {
+    if (!T.prism) return P;
+    return T.holo ? wuHoloPal(tm, i, step) : wuPrismPal(tm, i, step);
   }
   var WU_WA_IMG = {}, WU_WA_TINT = {}, WU_WA_GLOW = {};
   function wuWaImg(src) {
@@ -50410,7 +50534,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     var bias = T.base >= 2.4 ? 0.80 : (T.base >= 1.5 ? 0.50 : 0.18);
     for (var j = 0; j < n; j++) {
       var a = anchors[j]; var ang = a[2], sp = a[3], wt = a[4];
-      var Q = P; if (T.prism) { Q = wuPrismPal(tm, j); if (window.__wuAuraAudit) { window.__wuAuraAudit.prismHues = window.__wuAuraAudit.prismHues || {}; window.__wuAuraAudit.prismHues[Q.hue] = 1; } }   /* v28.12 — 🌈 앵커마다 무지개 색 */
+      var Q = P; if (T.prism) { Q = wuAuraDynPal(T, P, tm, j); if (window.__wuAuraAudit) { window.__wuAuraAudit.prismHues = window.__wuAuraAudit.prismHues || {}; window.__wuAuraAudit.prismHues[Q.hue] = 1; } }   /* v28.12 — 🌈 앵커마다 무지개 색 (v28.25 홀로그램은 백금 파스텔) */
       var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
       var tx = Math.cos(ang), ty = Math.sin(ang);
       var side = (j % 2 === 0) ? 1 : -1;
@@ -50492,7 +50616,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       var ph = tm * 2.1 + r * 1.7;
       var len = (24 + wtr * 46) * k * lenK * (0.86 + 0.16 * Math.sin(ph));
       var amp = 5.5 * k * S * Math.sin(ph * 0.73 + r);
-      var RP = T.prism ? wuPrismPal(tm, r * 2 + 1) : P;   /* v28.12 — 🌈 프리즘 리본 색 순환 */
+      var RP = wuAuraDynPal(T, P, tm, r * 2 + 1);   /* v28.12 — 🌈 프리즘 리본 색 순환 (v28.25 홀로그램 포함) */
       c.strokeStyle = RP.mid; c.shadowColor = RP.glow; c.shadowBlur = 8 * k * T.blurK;
       c.lineWidth = wr; c.globalAlpha = 0.72;
       for (var dd = -1; dd <= 1; dd += 2) {
@@ -50524,7 +50648,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
         var ph2 = tm * 2.4 + r2 * 1.3;
         var len2 = (28 + wt2 * 52) * k * lenK * 1.30 * (0.84 + 0.18 * Math.sin(ph2));
         var amp2 = 7 * k * S * Math.sin(ph2 * 0.67 + r2);
-        var RP2 = T.prism ? wuPrismPal(tm, r2 * 2 + 2) : P;   /* v28.12 — 🌈 2차 프리즘 리본 */
+        var RP2 = wuAuraDynPal(T, P, tm, r2 * 2 + 2);   /* v28.12 — 🌈 2차 프리즘 리본 (v28.25 홀로그램 포함) */
         c.strokeStyle = RP2.out; c.shadowColor = RP2.glow; c.shadowBlur = 6 * k * T.blurK;
         c.lineWidth = Math.max(0.7, wr * 0.55); c.globalAlpha = 0.58;
         for (var dd2 = -1; dd2 <= 1; dd2 += 2) {
@@ -50555,7 +50679,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
         if (wuInRect(G, ex, ey)) continue;
         var al = Math.sin(ph * Math.PI); if (al <= 0.02) continue;
         var big = (m % 3 === 0);
-        var EP = T.prism ? wuPrismPal(tm, j * 3 + m, 60) : P;   /* v28.12 — 🌈 프리즘 불티 색 순환 */
+        var EP = wuAuraDynPal(T, P, tm, j * 3 + m, 60);   /* v28.12 — 🌈 프리즘 불티 색 순환 (v28.25 홀로그램 포함) */
         var rr = Math.max(0.45, (1.9 - ph) * k * rMul) * (big ? 1.5 : 0.9);
         c.globalAlpha = Math.min(1, al * 0.62);
         c.drawImage(T.prism ? wuGlowOf(EP.glow) : sprG, ex - rr * 3.4, ey - rr * 3.4, rr * 6.8, rr * 6.8);
@@ -50671,8 +50795,8 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       c.fillStyle = g2;
       c.beginPath(); c.ellipse(hx2, hy2, R2, ry2, 0, 0, Math.PI * 2); c.fill();
     }
-    if (T.red) {
-      /* v28.12 — 🔥 크림슨·화이트골드 신화: 화이트골드 헤일로 링 (바닥에서 0.12H 이상 위 유지 · 발밑 링 아님) */
+    if (T.red || T.obsidian) {
+      /* v28.12 — 🔥 크림슨·화이트골드 신화: 화이트골드 헤일로 링 (바닥에서 0.12H 이상 위 유지 · 발밑 링 아님) · v28.25 ⚡ 옵시디언·블러드골드: 리얼 골드 링 + 크림슨 글로우 */
       var ringRy = Math.min(ry1 * 1.08, Math.max(4, hy - 0.14 * H));
       var ringRx = R1 * 1.08;
       var ringRy2 = Math.min(ringRy * 1.16, Math.max(4, hy - 0.12 * H));
@@ -50691,7 +50815,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       /* v28.12 — 🌈 레인보우 프리즘: 외곽 헤일로에 무지개 5색을 겹쳐 다채롭게 (additive) */
       c.save(); c.globalCompositeOperation = 'lighter';
       for (var hi = 0; hi < 5; hi++) {
-        var HP = wuPrismPal(tm * 0.55 + hi * 0.7, hi * 2, 60);
+        var HP = wuAuraDynPal(T, P, tm * 0.55 + hi * 0.7, hi * 2, 60);
         var hx3 = hx + Math.cos(hi * 1.2566 + tm * 0.6) * R1 * 0.10, hy3 = hy + Math.sin(hi * 1.2566 + tm * 0.6) * R1 * 0.045;
         var gH = c.createRadialGradient(hx3, hy3, 1, hx3, hy3, R1 * 0.96);
         gH.addColorStop(0, wuAlpha(HP.mid, 0.19 + 0.05 * pulse));
@@ -50703,12 +50827,27 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       c.restore();
       if (window.__wuAuraAudit) window.__wuAuraAudit.prismHalo = (window.__wuAuraAudit.prismHalo || 0) + 5;
     }
+    if (T.holo) {
+      /* v28.25 — 👑 홀로그램 락의 신: 백금 헤일로 링 + 골드 아크 (바닥에서 0.14H 이상 위 유지 · 발밑 링 아님) */
+      var hRx = R1 * 0.62, hRy = R1 * 0.32;
+      var hOcx = cx, hOcy = Math.min(cy - 0.04 * H, -hRy - 0.06 * H);   /* v28.25 — 무기 무게중심(위쪽) 둘레의 백금 헤일로 링 · 바닥(발밑)에 닿지 않음 */
+      c.save();
+      c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(1.2, 1.9 * k);
+      c.shadowColor = P.glow; c.shadowBlur = 14 * k * T.blurK;
+      c.globalAlpha = 0.42 + 0.22 * pulse;
+      c.beginPath(); c.ellipse(hOcx, hOcy, hRx, hRy, 0, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#ffd76a'; c.lineWidth = Math.max(0.8, 1.2 * k); c.globalAlpha = 0.34 + 0.20 * pulse;
+      c.beginPath(); c.ellipse(hOcx, hOcy, hRx * 1.14, hRy * 1.16, 0, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+      c.beginPath(); c.ellipse(hOcx, hOcy, hRx * 1.14, hRy * 1.16, 0, Math.PI * 0.05, Math.PI * 0.95); c.stroke();
+      c.restore();
+      if (window.__wuAuraAudit) window.__wuAuraAudit.holoRing = 1;
+    }
   }
   function wuAuraMaskGlow(c, clsId, tier, fr, W, H, k, tm, P, S, T, D) {
     if (T.prism) {
       /* v28.12 — 🌈 레인보우 프리즘: 무기 실루엣 글로우를 무지개 3색(60° 간격)으로 겹쳐 프리즘 광택 + 화이트 코어 */
       for (var hp = 0; hp < 3; hp++) {
-        var PP = wuPrismPal(tm * 0.8 + hp * 0.9, hp, 60);
+        var PP = wuAuraDynPal(T, P, tm * 0.8 + hp * 0.9, hp, 60);
         var mcP = wuWaTinted(clsId, tier, 'mask', PP.mid);
         if (!mcP) continue;
         c.save();
@@ -50807,7 +50946,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       var gx = px + ox * 14 * k, gy = py + oy * 14 * k - 3 * k;
       if (wuInRect(G, gx, gy)) continue;
       var burst = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(tm * 4.4 + gi * 1.7));
-      var CP = wuPrismPal(tm * 0.8, gi * 3);
+      var CP = wuAuraDynPal(T, P, tm * 0.8, gi * 3);
       var L = (20 + 10 * burst) * k * (S / 3.28);
       var spr = wuGlowOf(CP.mid);
       c.globalAlpha = Math.min(1, 0.40 * burst);
@@ -50818,6 +50957,174 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       c.globalAlpha = Math.min(1, 0.9 * burst); c.fillStyle = '#ffffff';
       c.beginPath(); c.arc(gx, gy, Math.max(0.9, 1.8 * k), 0, 6.283); c.fill();
       if (window.__wuAuraAudit) { window.__wuAuraAudit.crossGlints = (window.__wuAuraAudit.crossGlints || 0) + 1; window.__wuAuraAudit.prismHues = window.__wuAuraAudit.prismHues || {}; window.__wuAuraAudit.prismHues[CP.hue] = 1; }
+    }
+  }
+  /* ============================================================
+     v28.25 — 새 오라 3종 드로잉 (얼굴 보호 박스 0px · 발밑 링 없음 · 무기 앵커 밖으로 확산)
+       · 🌌 코스믹 성운·보라 번개: 뒤판 성운(딥 퍼플·네온 시안) + 앞판 번개 아크(보라 글로우·네온 시안 코어)
+       · ⚡ 옵시디언·블러드골드 번개: 뒤판 흑요석 결정 쐐기(어두운 결정 + 골드 테두리) + 앞판 크림슨·리얼 골드 번개 아크
+       · 👑 홀로그램 락의 신: 백금 홀로그래픽 프리즘(기존 프리즘 기계 + wuHoloPal) + 미세한 골드 왕관·골드 스타 글린트
+     ============================================================ */
+  /* v28.25 — 🌌 코스믹 성운: 딥 퍼플·네온 시안 성운 덩어리 (뒤판) */
+  function wuAuraNebula(c, anchors, W, H, k, tm, P, S, T, G) {
+    var n = anchors.length; if (!n) return;
+    var cx = 0, cy = 0, i;
+    for (i = 0; i < n; i++) { cx += -W / 2 + anchors[i][0] * W; cy += -H + anchors[i][1] * H; }
+    cx /= n; cy /= n;
+    var ox = cx - G.cx, oy = cy - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1; ox /= ol; oy /= ol;
+    var baseR = 44 * k * Math.pow(S, 0.72);
+    var cols = [P.glow, P.hot, P.out, P.glow, P.hot, P.mid];
+    var cnt = 6;
+    for (i = 0; i < cnt; i++) {
+      var ang = tm * (0.34 + i * 0.05) + i * 1.0472;
+      var orb = baseR * (0.55 + 0.30 * (i % 2));
+      var px = cx + ox * baseR * 0.55 + Math.cos(ang) * orb * 0.8;
+      var py = cy + oy * baseR * 0.3 - baseR * 0.25 + Math.sin(ang * 1.3) * orb * 0.55;
+      var R = baseR * (0.72 + 0.22 * Math.sin(tm * 1.7 + i));
+      if (wuInRect(G, px, py)) { px += ox * R * 0.95; py -= R * 0.25; if (wuInRect(G, px, py)) continue; }
+      var g = c.createRadialGradient(px, py, 1, px, py, R);
+      g.addColorStop(0, wuAlpha(cols[i % cols.length], 0.20 + 0.06 * Math.sin(tm * 2.1 + i)));
+      g.addColorStop(0.5, wuAlpha(P.out, 0.09));
+      g.addColorStop(1, wuAlpha(P.out, 0));
+      c.fillStyle = g;
+      c.beginPath(); c.ellipse(px, py, R, R * 0.78, ang * 0.5, 0, Math.PI * 2); c.fill();
+      if (window.__wuAuraAudit) window.__wuAuraAudit.nebula = (window.__wuAuraAudit.nebula || 0) + 1;
+    }
+  }
+  /* v28.25 — 번개 아크 해시 (결정적 flicker) */
+  function wuBoltHash(a, b) { var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
+  /* v28.25 — 번개 아크 (앞판 · 얼굴 보호 박스 바깥으로 클립됨) — 코스믹(보라·네온 시안) / 옵시디언(크림슨·리얼 골드) */
+  function wuBoltArcs(c, anchors, W, H, k, tm, P, S, T, G, mode) {
+    var n = anchors.length; if (!n) return;
+    var obs = (mode === 'obsidian');
+    var cnt = obs ? 7 : 5;
+    var tick = Math.floor(tm * 11);          /* ~0.09초마다 모양이 바뀌며 번쩍임 */
+    var lenK = Math.pow(S, 0.9);
+    for (var j = 0; j < cnt; j++) {
+      var a = anchors[(j * 3 + tick) % n];
+      var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
+      if (wuInRect(G, px, py)) continue;
+      var ox = px - G.cx, oy = py - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1; ox /= ol; oy /= ol;
+      var ang = Math.atan2(oy * 0.55 - 0.72, ox) + (wuBoltHash(j + 3, tick) - 0.5) * 0.7;
+      if (py > -0.30 * H && Math.sin(ang) > -0.38) ang = -0.46 - (wuBoltHash(j + 5, tick) * 0.4);
+      var dx = Math.cos(ang), dy = Math.sin(ang);
+      var len = (obs ? 46 : 38) * k * lenK * (0.78 + 0.45 * wuBoltHash(j + 11, tick));
+      var segs = obs ? 6 : 5;
+      var pts = [[px, py]];
+      var nx = -dy, ny = dx, x = px, y = py, ok = true;
+      for (var s2 = 0; s2 < segs; s2++) {
+        var f = (s2 + 1) / segs;
+        var jit = (wuBoltHash(j * 7 + s2 * 13, tick) - 0.5) * 2 * len * 0.26 * (1 - f * 0.35);
+        x = px + dx * len * f + nx * jit; y = py + dy * len * f + ny * jit;
+        if (wuInRect(G, x, y) || y > -0.04 * H) { ok = false; break; }   /* 얼굴 보호 박스 · 바닥(발밑 링 자리) 금지 */
+        pts.push([x, y]);
+      }
+      if (!ok || pts.length < 3) continue;
+      c.lineJoin = 'round'; c.lineCap = 'round';
+      /* 외곽 글로우 — 코스믹 보라 / 옵시디언 크림슨 */
+      c.strokeStyle = P.glow; c.shadowColor = obs ? '#ff2a4e' : P.glow; c.shadowBlur = (obs ? 14 : 12) * k * T.blurK;
+      c.globalAlpha = 0.55; c.lineWidth = Math.max(1.6, (obs ? 3.0 : 2.6) * k);
+      c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var q = 1; q < pts.length; q++) c.lineTo(pts[q][0], pts[q][1]); c.stroke();
+      /* 핵심 아크 — 코스믹 네온 시안 / 옵시디언 리얼 골드 (P.hot) */
+      c.strokeStyle = P.hot; c.shadowColor = P.hot; c.shadowBlur = (obs ? 8 : 7) * k;
+      c.globalAlpha = 0.95; c.lineWidth = Math.max(0.9, (obs ? 1.5 : 1.3) * k);
+      c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var q2 = 1; q2 < pts.length; q2++) c.lineTo(pts[q2][0], pts[q2][1]); c.stroke();
+      /* 화이트 코어 가는 선 */
+      c.strokeStyle = P.core; c.shadowBlur = 0; c.globalAlpha = 0.85; c.lineWidth = Math.max(0.5, 0.6 * k);
+      c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var q3 = 1; q3 < pts.length; q3++) c.lineTo(pts[q3][0], pts[q3][1]); c.stroke();
+      /* 포크 (중간 갈래) */
+      var mpt = pts[Math.floor(pts.length * 0.55)];
+      var fa = ang + (wuBoltHash(j + 17, tick) > 0.5 ? 0.7 : -0.7);
+      var fl = len * 0.34, fx = mpt[0] + Math.cos(fa) * fl, fy = mpt[1] + Math.sin(fa) * fl;
+      if (!wuInRect(G, fx, fy) && fy < -0.12 * H && fy > -H * 2.4) {
+        c.strokeStyle = P.hot; c.shadowColor = P.glow; c.shadowBlur = 6 * k; c.globalAlpha = 0.8; c.lineWidth = Math.max(0.7, 1.0 * k);
+        c.beginPath(); c.moveTo(mpt[0], mpt[1]); c.lineTo(mpt[0] + Math.cos(fa + 0.2) * fl * 0.5 + nx * fl * 0.12, mpt[1] + Math.sin(fa + 0.2) * fl * 0.5); c.lineTo(fx, fy); c.stroke();
+      }
+      if (window.__wuAuraAudit) { window.__wuAuraAudit.bolts = (window.__wuAuraAudit.bolts || 0) + 1; window.__wuAuraAudit.boltSegs = (window.__wuAuraAudit.boltSegs || 0) + (pts.length - 1); }
+    }
+  }
+  /* v28.25 — ⚡ 옵시디언·블러드골드: 흑요석 결정 쐐기 (뒤판 · 어두운 결정 source-over + 골드 테두리) */
+  function wuObsidianShards(c, anchors, W, H, k, tm, P, S, T, G) {
+    var n = anchors.length; if (!n) return;
+    var cnt = Math.min(6, n);
+    c.save();
+    c.globalCompositeOperation = 'source-over';
+    for (var j = 0; j < cnt; j++) {
+      var a = anchors[(j * 2) % n];
+      var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
+      if (wuInRect(G, px, py)) continue;
+      var ox = px - G.cx, oy = py - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1; ox /= ol; oy /= ol;
+      var ang = Math.atan2(oy * 0.6 - 0.65, ox) + (j % 2 ? 0.24 : -0.24);
+      var dx = Math.cos(ang), dy = Math.sin(ang);
+      if (py > -0.28 * H && dy > -0.4) { dy = -0.5; dx = (dx < 0 ? -1 : 1) * Math.sqrt(Math.max(0.06, 1 - dy * dy)); }
+      var len = (34 + 11 * Math.sin(tm * 2.0 + j * 1.4)) * k * Math.pow(S, 0.75);
+      var w0 = Math.max(2.6 * k, 5.4 * k * Math.pow(S, 0.5));
+      var bx = -dy, by = dx;
+      var tipx = px + dx * len, tipy = py + dy * len;
+      if (tipy > -0.08 * H || wuInRect(G, tipx, tipy) || wuInRect(G, px + dx * len * 0.5, py + dy * len * 0.5)) continue;
+      c.beginPath();
+      c.moveTo(px, py);
+      c.lineTo(px + dx * len * 0.42 + bx * w0, py + dy * len * 0.42 + by * w0);
+      c.lineTo(tipx, tipy);
+      c.lineTo(px + dx * len * 0.42 - bx * w0, py + dy * len * 0.42 - by * w0);
+      c.closePath();
+      c.fillStyle = 'rgba(16,6,28,0.90)'; c.globalAlpha = 0.88; c.fill();
+      c.save(); c.shadowColor = P.hot; c.shadowBlur = 9 * k; c.strokeStyle = P.hot; c.globalAlpha = 0.95; c.lineWidth = Math.max(0.9, 1.7 * k); c.stroke(); c.restore();
+      c.globalAlpha = 0.72; c.strokeStyle = P.mid; c.lineWidth = Math.max(0.6, 0.9 * k);
+      c.beginPath(); c.moveTo(px + dx * len * 0.16, py + dy * len * 0.16); c.lineTo(px + dx * len * 0.92, py + dy * len * 0.92); c.stroke();
+      if (window.__wuAuraAudit) window.__wuAuraAudit.shards = (window.__wuAuraAudit.shards || 0) + 1;
+    }
+    c.restore();
+  }
+  /* v28.25 — 👑 홀로그램 락의 신: 미세한 골드 왕관 + 골드·화이트 스타 글린트 (앞판 · 얼굴 보호 박스 바깥 클립) */
+  function wuHoloRoyalFx(c, anchors, W, H, k, tm, P, S, T, G) {
+    var gold = '#ffd76a', goldHot = '#fff3c4', goldGlow = '#ffb347';
+    var pulse = 0.5 + 0.5 * Math.sin(tm * 3.4);
+    /* ① 미세한 골드 왕관 — 머리 위 (스프라이트 중심 x=0 · 얼굴 보호 박스보다 위) */
+    var cw = 13 * k, ch = 10.5 * k;
+    var cx0 = 0, cy0 = -H * 1.035 - 2.5 * k * (0.6 + 0.4 * pulse);
+    if (!wuInRect(G, cx0, cy0)) {
+      var cg = c.createLinearGradient(0, cy0 - ch, 0, cy0 + 2 * k);
+      cg.addColorStop(0, goldHot); cg.addColorStop(0.55, gold); cg.addColorStop(1, goldGlow);
+      c.save();
+      c.shadowColor = goldGlow; c.shadowBlur = 10 * k;
+      c.fillStyle = cg; c.globalAlpha = 0.92;
+      c.beginPath();
+      c.moveTo(cx0 - cw, cy0 + 1.5 * k);
+      c.lineTo(cx0 - cw * 1.08, cy0 - ch * 0.55);
+      c.lineTo(cx0 - cw * 0.5, cy0 - ch * 0.05);
+      c.lineTo(cx0 - cw * 0.32, cy0 - ch * 1.05);
+      c.lineTo(cx0, cy0 - ch * 0.3);
+      c.lineTo(cx0 + cw * 0.32, cy0 - ch * 1.05);
+      c.lineTo(cx0 + cw * 0.5, cy0 - ch * 0.05);
+      c.lineTo(cx0 + cw * 1.08, cy0 - ch * 0.55);
+      c.lineTo(cx0 + cw, cy0 + 1.5 * k);
+      c.closePath(); c.fill();
+      c.globalAlpha = 1; c.strokeStyle = goldHot; c.lineWidth = Math.max(0.6, 0.85 * k); c.stroke();
+      c.fillStyle = '#ffffff';
+      for (var i = -1; i <= 1; i++) { c.beginPath(); c.arc(cx0 + i * cw * 0.32, cy0 - ch * (i === 0 ? 0.42 : 1.08) - 0.4 * k, Math.max(0.7, 1.05 * k), 0, 6.283); c.fill(); }
+      c.restore();
+      if (window.__wuAuraAudit) window.__wuAuraAudit.crown = (window.__wuAuraAudit.crown || 0) + 1;
+    }
+    /* ② 골드·화이트 스타 글린트 8개 — 무기 앵커 주변에 반짝 */
+    var n = anchors.length; if (!n) return;
+    var QP = { mid: gold, hot: goldHot, core: '#ffffff', glow: goldGlow, star: '#fff6d6' };
+    c.shadowBlur = 0;
+    for (var g2 = 0; g2 < 8; g2++) {
+      var a = anchors[(g2 * 2 + 1) % n];
+      var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
+      if (wuInRect(G, px, py)) continue;
+      var ox = px - G.cx, oy = py - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1; ox /= ol; oy /= ol;
+      var ph = ((tm * (0.9 + g2 * 0.12) + g2 * 0.37) % 1 + 1) % 1;
+      var burst = Math.sin(ph * Math.PI); if (burst < 0.08) continue;
+      var L = (7 + 7 * burst) * k * (S / 4.62);
+      var gx = px + ox * (16 + 14 * burst) * k, gy = py + oy * (16 + 14 * burst) * k - 5 * k * burst;
+      if (wuInRect(G, gx, gy) || gy > -0.06 * H) continue;
+      var spr = wuGlowOf(goldHot);
+      c.globalAlpha = Math.min(1, 0.42 * burst);
+      c.drawImage(spr, gx - L * 1.6, gy - L * 1.6, L * 3.2, L * 3.2);
+      wuStarGlint(c, gx, gy, L, Math.max(0.9, L * 0.14), g2 * 0.5 + tm * 0.5, QP, burst);
+      if (window.__wuAuraAudit) window.__wuAuraAudit.goldStars = (window.__wuAuraAudit.goldStars || 0) + 1;
     }
   }
   function wuDrawWeaponAura(c, clsId, fr, W, H, t, tier, layer) {
@@ -50831,13 +51138,14 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     var tm = +t || 0, anchors = (D.anchors && D.anchors[fr]) || [];
     if (!anchors.length) return;
     var G = wuGuardRect(clsId, W, H);
-    if (window.__wuAuraAudit) { window.__wuAuraAudit.tier = tier; window.__wuAuraAudit.S = S; window.__wuAuraAudit.calls++; window.__wuAuraAudit.halo = T.halo; window.__wuAuraAudit.red = T.red ? 1 : 0; window.__wuAuraAudit.prism = T.prism ? 1 : 0; }
+    if (window.__wuAuraAudit) { window.__wuAuraAudit.tier = tier; window.__wuAuraAudit.S = S; window.__wuAuraAudit.calls++; window.__wuAuraAudit.halo = T.halo; window.__wuAuraAudit.red = T.red ? 1 : 0; window.__wuAuraAudit.prism = T.prism ? 1 : 0; window.__wuAuraAudit.cosmic = T.cosmic ? 1 : 0; window.__wuAuraAudit.obsidian = T.obsidian ? 1 : 0; window.__wuAuraAudit.holo = T.holo ? 1 : 0; }
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.lineCap = 'round';
     try {
       if (layer === 'back') {
         wuAuraHalo(c, anchors, W, H, k, tm, P, S, T, G);
+        if (T.cosmic) wuAuraNebula(c, anchors, W, H, k, tm, P, S, T, G);          /* v28.25 🌌 코스믹 성운 */
         wuAuraMaskGlow(c, clsId, tier, fr, W, H, k, tm, P, S, T, D);
         wuFlameRibbons(c, anchors, W, H, k, tm, P, S, T, G);
         wuFlamePlumes(c, anchors, W, H, k, tm, P, S, T, G, false);
@@ -50855,8 +51163,12 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
           wuTipRays(c, anchors, W, H, k, tm, P, S, G);
           wuStarGlints(c, anchors, W, H, k, tm, P, S, T, G);
         }
-        if (T.red) wuMythicSparks(c, anchors, W, H, k, tm, P, S, T, G);          /* v28.12 — 🔥 화이트골드 스파크 */
+        if (T.red || T.obsidian) wuMythicSparks(c, anchors, W, H, k, tm, P, S, T, G);          /* v28.12 — 🔥 화이트골드 스파크 (v28.25 ⚡ 옵시디언은 리얼 골드 스파크) */
         if (T.prism) wuPrismCrossGlints(c, anchors, W, H, k, tm, P, S, T, G);    /* v28.12 — 🌈 4각 크로스 글린트 */
+        if (T.cosmic) wuBoltArcs(c, anchors, W, H, k, tm, P, S, T, G, 'cosmic');       /* v28.25 🌌 보라·네온 시안 번개 아크 */
+        if (T.obsidian) wuBoltArcs(c, anchors, W, H, k, tm, P, S, T, G, 'obsidian');   /* v28.25 ⚡ 크림슨·리얼 골드 번개 아크 */
+        if (T.obsidian) wuObsidianShards(c, anchors, W, H, k, tm, P, S, T, G);          /* v28.25 ⚡ 옵시디언 결정 쐐기 (앞판 · 번개 뒤 다크 흑요석 + 골드 테두리) */
+        if (T.holo) wuHoloRoyalFx(c, anchors, W, H, k, tm, P, S, T, G);                /* v28.25 👑 골드 왕관·스타 글린트 */
         c.restore();
       }
     } catch (e) { }
@@ -50867,6 +51179,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
   window.wuAuraSpec = wuAuraSpec;
   window.WU_AURA_TIER = WU_AURA_TIER;
   window.WU_FACE_GUARD = WU_FACE_GUARD;
+  window.wuHoloPal = wuHoloPal; window.WU_AURA_PAL = WU_AURA_PAL; window.wuAuraTierOf = wuAuraTierOf; window.wuAuraDynPal = wuAuraDynPal;   /* v28.25 — 검수 · 홀로그램 팔레트 */
   /* 전 직업 마스크·엣지 미리 읽기 */
   try { for (var _k in WU_WEAPON_AURA) { wuWaImg(WU_WEAPON_AURA[_k].mask); wuWaImg(WU_WEAPON_AURA[_k].edge); } } catch (e) { }
 
@@ -50890,16 +51203,22 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     if (auraId === 'gold') return 't3';
     if (auraId === 'mythic') return 't4';
     if (auraId === 'rainbow') return 't5';
+    if (auraId === 'cosmic') return 't6';     /* v28.25 🌌 코스믹 성운·보라 번개 */
+    if (auraId === 'obsidian') return 't7';   /* v28.25 ⚡ 옵시디언·블러드골드 번개 */
+    if (auraId === 'holo') return 't8';       /* v28.25 👑 홀로그램 락의 신 */
     return 'ok';
   }
   function fcChargeHtml(ch) {
+    /* v28.25 — 코스믹(+51) · 옵시디언(+75) · 홀로그램 락의 신(+100) 각성 문구 */
+    var awTxt = ch.to >= 100 ? ' · 👑 홀로그램 락의 신 각성!!' : ch.to >= 75 ? ' · ⚡ 옵시디언·블러드골드 각성!' : ch.to === 51 ? ' · 🌌 코스믹 오라 각성!' : ch.to >= 50 ? (ch.brk ? ' · 🌈 레인보우 프리즘 각성!' : '') : ch.to >= 40 ? ' · 🔥 신화 각성!' : (ch.brk ? ' · 🔥 오라 돌파!' : '');
+    var sub2 = ch.to >= 100 ? '무기에 👑 홀로그램 프리즘과 골드 왕관이 피어오르고 있어…!' : ch.to >= 75 ? '무기에 ⚡ 옵시디언·블러드골드 번개가 타오르고 있어…!' : ch.to === 51 ? '무기에 🌌 코스믹 성운과 보라 번개가 피어오르고 있어…!' : (ch.brk ? (ch.to >= 50 ? '무기에 🌈 레인보우 프리즘이 피어오르고 있어…!' : ch.to >= 40 ? '무기에 🔥 크림슨·화이트골드 불꽃이 타오르고 있어…!' : '무기에 🔥 디스토션 코어가 반짝이고 있어…!') : '🪨 강화석이 반짝이고 있어…!');
     return '<div class="fc-box charging ' + (ch.brk ? 'brk' : '') + '">' +
       '<div class="fc-emblem"><span>⚒️</span><i>🪨</i></div>' +
       '<div class="fc-title">두근두근… 강화 중!</div>' +
-      '<div class="fc-sub">+' + ch.from + ' → +' + ch.to + (ch.brk ? (ch.to >= 50 ? ' · 🌈 끝판왕 각성!' : ch.to >= 40 ? ' · 🔥 신화 각성!' : ' · 🔥 오라 돌파!') : '') + '</div>' +
+      '<div class="fc-sub">+' + ch.from + ' → +' + ch.to + awTxt + '</div>' +
       '<div class="fc-bar"><i style="animation-duration:' + ch.dur + 'ms"></i></div>' +
       '<div class="fc-sparks">' + '<b>✦</b><b>✧</b><b>✦</b><b>✧</b><b>✦</b><b>✧</b>' + '</div>' +
-      '<div class="fc-sub2">' + (ch.brk ? (ch.to >= 50 ? '무기에 🌈 레인보우 프리즘이 피어오르고 있어…!' : ch.to >= 40 ? '무기에 🔥 크림슨·화이트골드 불꽃이 타오르고 있어…!' : '무기에 🔥 디스토션 코어가 반짝이고 있어…!') : '🪨 강화석이 반짝이고 있어…!') + (ch.rate != null ? (' · 🎲 성공 확률 ' + ch.rate + '%') : '') + '</div>' +
+      '<div class="fc-sub2">' + sub2 + (ch.rate != null ? (' · 🎲 성공 확률 ' + ch.rate + '%') : '') + '</div>' +
       '</div>';
   }
   function fcBurstHtml(b) {
@@ -50915,20 +51234,28 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
         '</div>';
     }
     var A = b.aura || { ic: '', name: '' };
+    var _awake = !!(b.breakthrough || b.auraChanged);   /* v28.25 — 돌파(+75/+100 등) 또는 오라 각성(+51 코스믹) */
     var cls = fcTierClass(b.auraChanged ? (A.id || '') : 'ok');
-    if (b.breakthrough) cls = fcTierClass(A.id);
+    if (_awake) cls = fcTierClass(A.id);
+    var aid = _awake ? (A.id || '') : '';
+    var awLine = '';
+    if (aid === 'holo') awLine = '<div class="fc-awaken">👑 홀로그램 락의 신 강림!! 👑</div><div class="fc-bigsp">✦ ✧ 👑 ✧ ✦</div>';
+    else if (aid === 'obsidian') awLine = '<div class="fc-awaken">⚡ 옵시디언·블러드골드 번개 각성!! ⚡</div><div class="fc-bigsp">⚡ ✦ ⚡ ✦ ⚡</div>';
+    else if (aid === 'cosmic') awLine = '<div class="fc-awaken">🌌 코스믹 성운·보라 번개 각성!! 🌌</div><div class="fc-bigsp">✦ ✧ ✦ ✧ ✦</div>';
+    else if (aid === 'rainbow') awLine = '<div class="fc-awaken">🌈 레인보우 프리즘 각성!! 🌈</div><div class="fc-bigsp">✦ ✧ ✦ ✧ ✦</div>';
+    else if (aid === 'mythic') awLine = '<div class="fc-awaken">✦ 화이트골드 신화 각성!! ✦</div><div class="fc-bigsp">✦ ✧ ✦ ✧ ✦</div>';
     return '<div class="fc-box burst ' + cls + '">' +
       '<div class="fc-rays"></div>' +
       '<div class="fc-big">짠!! 성공!</div>' +
-      '<div class="fc-plus">+' + b.from + ' → <b>+' + b.to + '</b>' + (b.breakthrough ? ' 🎉 돌파!' : '') + '</div>' +
-      (b.breakthrough ? '<div class="fc-aura">' + A.ic + ' ' + A.name + ' 각성!!</div>' : '<div class="fc-sparkrow">✦ ✧ ✦</div>') +
-      ((b.breakthrough && b.aura && (b.aura.id === 'mythic' || b.aura.id === 'rainbow')) ? '<div class="fc-awaken">' + (b.aura.id === 'rainbow' ? '🌈 레인보우 프리즘 끝판왕 각성!! 🌈' : '✦ 화이트골드 신화 각성!! ✦') + '</div><div class="fc-bigsp">✦ ✧ ✦ ✧ ✦</div>' : '') +
-      '<div class="fc-sub">' + (b.breakthrough ? '오라가 진화했어요 — 바로 전투에서 확인!' : '공격력 +3% · 다음 단계에 도전!') + '</div>' +
+      '<div class="fc-plus">+' + b.from + ' → <b>+' + b.to + '</b>' + (b.breakthrough ? ' 🎉 돌파!' : (b.auraChanged ? ' ✨ 각성!' : '')) + '</div>' +
+      (_awake ? '<div class="fc-aura">' + A.ic + ' ' + A.name + ' 각성!!</div>' : '<div class="fc-sparkrow">✦ ✧ ✦</div>') +
+      awLine +
+      '<div class="fc-sub">' + (b.auraChanged ? '오라가 진화했어요 — 바로 전투에서 확인!' : '공격력 +3% · 다음 단계에 도전!') + '</div>' +
       '</div>';
   }
   /* 단계별 버스트 색 */
   function fcApplyTierColor(el, cls) {
-    var map = { ok: ['#a8f5c8', '#3fbf90'], t1: ['#4fd8ff', '#2ea8ff'], t2: ['#ff7ad9', '#b04dff'], t3: ['#ffd24a', '#ff9d1a'], t4: ['#ff8090', '#ff2a4a'], t5: ['#ffffff', '#b06bff'], fail: ['#ff9a7a', '#c0402a'] };
+    var map = { ok: ['#a8f5c8', '#3fbf90'], t1: ['#4fd8ff', '#2ea8ff'], t2: ['#ff7ad9', '#b04dff'], t3: ['#ffd24a', '#ff9d1a'], t4: ['#ff8090', '#ff2a4a'], t5: ['#ffffff', '#b06bff'], t6: ['#c79bff', '#6a2cff'], t7: ['#ffd45a', '#ff2a4e'], t8: ['#ffffff', '#c9b8ff'], fail: ['#ff9a7a', '#c0402a'] };
     var c = map[cls] || map.ok;
     var box = el.querySelector('.fc-box') || el;
     box.style.setProperty('--fc', c[0]); box.style.setProperty('--fcg', c[1]);
@@ -50951,12 +51278,13 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
         noiseHit(0.3, 0.035, 0.02, 680);
         return;
       }
-      if (b.breakthrough) {
+      if (b.breakthrough || b.auraChanged) {   /* v28.25 — +51 코스믹 각성도 팡파레 */
         [523, 659, 784, 1046, 1318, 1568, 2093].forEach(function (f, i) { tone(f, 0.17, 'square', 0.04, i * 0.06); });
         noiseHit(0.42, 0.055, 0, 1500);
         if (typeof sfxCheer === 'function') sfxCheer();
-        if (b.aura && (b.aura.id === 'mythic' || b.aura.id === 'rainbow')) {   /* v28.12 — 신화·끝판왕 각성 팡파레 */
-          var xseq = b.aura.id === 'rainbow' ? [1046, 1174, 1318, 1396, 1568, 1760, 1975, 2093, 2637] : [392, 523, 659, 784, 932, 1174, 1568, 2093];
+        var _aid = (b.aura && b.aura.id) || '';
+        if (_aid === 'mythic' || _aid === 'rainbow' || _aid === 'cosmic' || _aid === 'obsidian' || _aid === 'holo') {   /* v28.12 신화·프리즘 → v28.25 코스믹·옵시디언·홀로그램 락의 신 팡파레 */
+          var xseq = _aid === 'holo' ? [523, 659, 784, 1046, 1318, 1568, 1975, 2349, 2637, 3136] : _aid === 'obsidian' ? [262, 330, 392, 523, 659, 784, 1046, 1318, 1568] : _aid === 'cosmic' ? [988, 1175, 1319, 1568, 1760, 2093, 2637, 3140] : _aid === 'rainbow' ? [1046, 1174, 1318, 1396, 1568, 1760, 1975, 2093, 2637] : [392, 523, 659, 784, 932, 1174, 1568, 2093];
           xseq.forEach(function (f, i) { tone(f, 0.2, 'triangle', 0.05, 0.42 + i * 0.075, f * 1.01); });
           noiseHit(0.5, 0.04, 0.42, 2400);
         }
@@ -50976,14 +51304,14 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       var ch = RA._forgeCharge;
       el.innerHTML = fcChargeHtml(ch);
       el.className = 'ra-forge-cine show';
-      fcApplyTierColor(el, ch.brk ? 't3' : 'ok');
+      fcApplyTierColor(el, ch.to >= 100 ? 't8' : ch.to >= 75 ? 't7' : ch.to === 51 ? 't6' : (ch.brk ? 't3' : 'ok'));
       return;
     }
     if (RA._forgeBurst && now - RA._forgeBurst.t0 < RA._forgeBurst.life) {
       var b = RA._forgeBurst;
       el.innerHTML = fcBurstHtml(b);
       el.className = 'ra-forge-cine show';
-      fcApplyTierColor(el, b.kind === 'fail' ? 'fail' : (b.breakthrough ? fcTierClass(b.aura && b.aura.id) : 'ok'));
+      fcApplyTierColor(el, b.kind === 'fail' ? 'fail' : ((b.breakthrough || b.auraChanged) ? fcTierClass(b.aura && b.aura.id) : 'ok'));
       return;
     }
     el.className = 'ra-forge-cine';
@@ -51001,15 +51329,15 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
   RA.forgeUp = function () {
     if (this._forgeBusy) return;
     var st = (typeof WeaponUp !== 'undefined' && WeaponUp) ? WeaponUp.nextStep() : null;
-    if (!st) { this._forgeMsg = '🌈 이미 +50 MAX — 최고 단계예요!'; this._forgeBurst = null; this.paintForge(); return; }
+    if (!st) { this._forgeMsg = '👑 이미 +' + WU_MAX + ' MAX — 최고 단계예요!'; this._forgeBurst = null; this.paintForge(); return; }
     var m = AbyssMats.load();
     if (m.stone < st.stone) { this._forgeMsg = '🪨 강화석이 부족해요 · 보유 ' + m.stone + ' / 필요 ' + st.stone; try { noiseHit(0.06, 0.025, 0, 520); } catch (e) { } this.paintForge(); return; }
     if (st.core > 0 && m.core < st.core) { this._forgeMsg = '🔥 디스토션 코어가 부족해요 · 보유 ' + m.core + ' / 필요 ' + st.core; try { noiseHit(0.06, 0.025, 0, 520); } catch (e) { } this.paintForge(); return; }
     this._forgeBurst = null;
     this._forgeMsg = '';
-    var dur = st.to >= 50 ? 1500 : st.to >= 40 ? 1250 : st.breakthrough ? 1000 : 820;   /* v28.12 — 신화·끝판왕은 더 길게 두근두근 */
+    var dur = st.to >= 100 ? 2000 : st.to >= 75 ? 1550 : st.to === 51 ? 1250 : st.to >= 50 ? 1500 : st.to >= 40 ? 1250 : st.breakthrough ? 1000 : 820;   /* v28.25 — +51 코스믹 · +75 옵시디언 · +100 홀로그램 락의 신은 더 길게 두근두근 */
     this._forgeBusy = true;
-    this._forgeCharge = { from: st.from, to: st.to, dur: dur, brk: !!st.breakthrough, rate: wuSuccessRate(st.from), t0: performance.now() };
+    this._forgeCharge = { from: st.from, to: st.to, dur: dur, brk: !!(st.breakthrough || st.auraChange), rate: wuSuccessRate(st.from), t0: performance.now() };
     this.paintForge();
     try { sfxBlip(); } catch (e) { }
     fcDrumroll(dur);
@@ -51022,7 +51350,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     self._forgeBusy = false; self._forgeCharge = null;
     var r = (typeof WeaponUp !== 'undefined' && WeaponUp) ? WeaponUp.upgrade() : { ok: false };
     if (!r.ok) {
-      self._forgeMsg = r.reason === 'max' ? '🌈 이미 +50 MAX — 최고 단계예요!' :
+      self._forgeMsg = r.reason === 'max' ? '👑 이미 +100 MAX — 최고 단계예요!' :
         (r.reason === 'stone' ? '🪨 강화석이 부족해요 · 보유 ' + r.have + ' / 필요 ' + r.need : '🔥 디스토션 코어가 부족해요 · 보유 ' + r.have + ' / 필요 ' + r.need);
       self.paintMats(); self.paintForge();
       return;
@@ -51047,7 +51375,8 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       return;
     }
     self._forgeMsg = '⚒️ +' + r.from + ' → +' + r.to + ' 강화 성공! ' + (r.auraChanged ? ('🎉 오라 진화 — ' + r.aura.ic + ' ' + r.aura.name + '!') : ('공격력 +3%'));
-    var life = r.breakthrough ? ((r.aura && r.aura.id === 'rainbow') ? 3000 : (r.aura && r.aura.id === 'mythic') ? 2300 : 1500) : 1050;   /* v28.12 — 각성 버스트 2.3초 / 3초 */
+    var _aw = r.auraChanged ? ((r.aura && r.aura.id) || '') : '';
+    var life = _aw === 'holo' ? 3800 : _aw === 'obsidian' ? 3200 : _aw === 'cosmic' ? 2800 : r.breakthrough ? ((_aw === 'rainbow') ? 3000 : (_aw === 'mythic') ? 2300 : 1500) : 1050;   /* v28.25 — 코스믹 2.8초 · 옵시디언 3.2초 · 홀로그램 락의 신 3.8초 */
     self._forgeBurst = { kind: r.breakthrough ? 'breakthrough' : 'success', from: r.from, to: r.to, breakthrough: !!r.breakthrough, auraChanged: !!r.auraChanged, aura: r.aura, t0: performance.now(), life: life };
     try { fcBurstSfx(self._forgeBurst); } catch (e) { }
     try { self.paintMats(); } catch (e) { }
@@ -51081,6 +51410,8 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     window.wuStoneCost = wuStoneCost;
     window.__pxw.v2812 = { max: WU_MAX, tierOf: wuTierOf, stoneCost: wuStoneCost, rateTable: WU_RATE_TABLE, auras: WU_AURAS, breakTable: WU_BREAK, auraDraw: wuDrawWeaponAura, auraSpec: wuAuraSpec, auraScale: wuAuraScale, auraPal: WU_AURA_PAL, auraCfg: WU_AURA_TIER, faceGuard: WU_FACE_GUARD, failHtml: fcBurstHtml, failSfx: fcBurstSfx, resolve: v2807ForgeResolve, forgeSync: v2807ForgeSync, prismPal: wuPrismPal };
     window.__V2812 = window.__pxw.v2812;
+    /* v28.25 — 후반 __pxw 재정의 뒤 v2825 훅이 참조할 수 있게 확장 헬퍼를 v2812 객체에 함께 실어 둔다 */
+    try { Object.assign(window.__pxw.v2812, { auraTierOf: wuAuraTierOf, auraSpan: wuAuraSpan, auraFrac: wuAuraFrac, chargeHtml: fcChargeHtml, tierClass: fcTierClass, holoPal: wuHoloPal, god100Text: wuGod100Text, announceGod100: wuAnnounceGod100 }); } catch (e) { }
   } catch (e) { }
 })();
 
@@ -53080,6 +53411,18 @@ try { if (window.__pxw) { window.__pxw.v2824 = {
   audit: (ci, hair, pose) => window.__pxw.picnic.audit(ci, hair, pose),
   untouched: (ci, hair, pose) => window.__pxw.picnic.untouched(ci, hair, pose),
 }; } } catch (e) { }
+/* v28.25 — __pxw.v2825 (검수용: 👑 무기 단련 초월 +100 MAX · 매운맛 확률표 · 코스믹/옵시디언·블러드골드/홀로그램 락의 신 오라 · +100 알림) */
+try { if (window.__pxw) { const _v12 = window.__pxw.v2812 || window.__V2812 || {};
+  window.__pxw.v2825 = {
+    max: WU_MAX, tierOf: wuTierOf, rateSteps: WU_RATE_STEPS, rateTable: WU_RATE_TABLE, stoneCost: wuStoneCost, breakTable: WU_BREAK, auras: WU_AURAS,
+    auraTierOf: window.wuAuraTierOf, auraSpan: _v12.auraSpan, auraFrac: _v12.auraFrac, auraSpec: window.wuAuraSpec, auraScale: window.wuAuraScale,
+    auraDraw: window.wuDrawWeaponAura, auraPal: window.WU_AURA_PAL, auraCfg: window.WU_AURA_TIER, faceGuard: window.WU_FACE_GUARD,
+    prismPal: _v12.prismPal, holoPal: window.wuHoloPal, burstHtml: _v12.failHtml, chargeHtml: _v12.chargeHtml, tierClass: _v12.tierClass,
+    resolve: _v12.resolve, forgeSync: _v12.forgeSync, god100Text: wuGod100Text, announceGod100: wuAnnounceGod100,
+    lastGodAnnounce: () => window.__wuGod100Announce || null, weaponUp: window.WeaponUp,
+  };
+  window.__V2825 = window.__pxw.v2825;
+} } catch (e) { }
 /* v28.22 — __pxw.v2822 (검수용: 🎵 마을 BGM AudioBuffer 메모리 루프 엔진) */
 try { if (window.__pxw) { window.__pxw.v2822 = {
   bgm: VillageBgm, state: () => VillageBgm.state(), snap: () => VillageBgm.state(),
@@ -53166,7 +53509,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 3 STAGES · v28.19'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 3 STAGES · v28.25'; }
     raPaintStageUi();
   }
 
