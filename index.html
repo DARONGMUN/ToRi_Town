@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.36 — 🧹 락의 심연 첫 선택 화면 가독성 개편 — 다롱 님: "창 가독성이 뭔가 떨어지네 밑에 합주연동 설명을 없애고 입장을 위쪽으로 옮기자" · 💪 합주 성장 연동 박스(#raSelGrow) 완전 제거(내부 스탯 연동·계산 로직 100% 그대로) · 새 순서: 구역 카드(1~4구역 2×2 + 5구역 풀폭) → 구역 설명 1줄 → 난이도 바둑판(노말~레전드)+전용 난이도 안내 1줄 → [🌃 N구역 · OO 입장!] 메인 CTA(첫 화면 상단 · 선택 직업·난이도 서브라벨 실시간 갱신) → [무기 단련][던전 장비][스킨 뽑기] 3열 바둑판 → 직업 그리드 #1~#8(+#9~#10 준비 중) → 선택 직업 스킬 설명 박스 · 390×844 첫 화면에 구역·난이도·입장!·기능 3종·직업 10칸 전부 · 320×700 구역→난이도→입장! 스크롤 0 · 가로 넘침 0 · 문구 잘림 0 · 🛡️ 던전 장비 장착 5칸 모드 분리 — 다롱 님: "아 그리고 락의 심연하고 리허설 브레이크 장비 다르게 착용할 수 있게 해줘!" · equipped(🔥 락의 심연) / equippedRehearsal(💪 리허설 브레이크) · 보유 인벤토리(inv) 공용 · 기존 저장본에 equippedRehearsal 이 없으면 equipped 복사값 자동 마이그레이션 · 어느 한 모드에서라도 장착 중인 장비는 합성 재료에서 보호 · #dgnEquip 장착 탭 상단 [🔥 락의 심연 장착]/[💪 리허설 브레이크 장착] 토글(열 때 DungeonEquip.from 에 맞춰 자동 선택) · 보유 장비 카드에 심연 장착중/리허설 장착중 배지 · 락의 심연 전투 = equipped 기준 · 리허설 브레이크 전투 = equippedRehearsal 기준 실시간 적용 · ACCT_KEYS 36키 그대로 · 새 저장 키 0 · v28.35 5구역 옥상 네온 사인 스테이지 · v28.34 72종 무기 아트 · v28.33 던전 장비 · v28.32 스킨 뽑기 · v28.31 마창사 스탠드 1080° · v28.30 모션 32종 · v28.29 2×2 · v28.28 8직업 · v28.27 4구역 · v28.25 +100 · v28.24 누운 자세 투톤 · v28.23 히든 칭호 16 · v28.22 BGM · 배토리 복구 버튼 전부 보존 · __pxw.v2836 검수 훅 -->
 <!-- ToRi_Town v28.35 — 🌃 5구역 · 옥상 네온 사인 스테이지 (Rooftop Neon Sign Stage · 보스 네온 로드 NEON LORD · 체급 c0 ×1.75=263) — 락의 심연 입장 구역 선택 카드 5개(1~4구역 2×2 + 5구역 하단 전체 폭 NEW 강조 배너 · ABYSS OF ROCK · 5 STAGES · v28.35) · 확정 스프라이트 5종 그대로 임베드(네온 사인 슬라임 neonslime ×0.68=102 · 루프탑 까마귀 crow ×0.80=120 · 고장 난 가로등 봇 lampbot ×0.95=142 · 우산 케이블 고스트 umbrellaghost ×0.86=129 · 네온 로드 neonlord ×1.75=263 · rad 73 · bodyW 62 · bodyH 32) · 방 3개(ROOM 1 네온 사인 슬라임×3·루프탑 까마귀×2·꼬마 음표악마 3종 → ROOM 2 고장 난 가로등 봇×2·우산 케이블 고스트×2·네온 사인 슬라임×2·꼬마 음표악마 3종 → ROOM 3 네온 로드) · 보스 고유 패턴 3종(① 깨진 네온 크라운 번개 낙하+스파크 장판 ② 부러진 네온 기타 스윕 ③ 정전 스파크 폭주 — 광폭화 HP 40% 이하 · ⚡ 5F BLACKOUT 간판 깜빡임 · 슬라임/까마귀 소환 · 패턴 가속) · 고정 배율 RA_NEON_MOD = { hp: 78, atk: 9.0, hpGrowK: 0, atkGrowK: 0 }(성장 비례 OFF · 노말 네온 로드 HP 78,000 = 1,000 × 78 = 4구역 50,000의 ×1.56 · 패턴 216~243 · 접촉 72~81) · 보상 강화재료 ×3.8(RA_NEON_REW · 1구역 ×1.0 · 2구역 ×1.45 · 3구역 ×2.0 · 4구역 ×2.8보다 상위 · 리프 0) · 5구역 전용 난이도 pixelmusic.abyssDiff5.v1(노말 1단계부터 · ACCT_KEYS 동기화 포함 → 36키 · 1~4구역과 해금 분리) · 옥상 네온 배경 3종(딥 네이비 밤하늘 #040a20 · 도시 스카이라인 · 물탱크·실외기·난간·사다리 옥상 구조물 · 젖은 콘크리트 네온 반사 웅덩이 · 깜빡이고 금 간 네온 간판 OP[E]N·N[E]ON·LI[V]E·ROOF·5F · 잔잔한 비/지직 스파크 오버레이) · 🐛 수정: 배토리 접속 시 거대 아메리카노 자동 발동(Cafe.giantFix) 제거 — tori.fix.giant.v1 이 ACCT_KEYS 밖이라 데이터 초기화·불러오기마다 30분 거대 버프가 다시 걸리던 버그 · 일반 카페 주문/버프 저장(pixelmusic.cafeBuff.v1)은 그대로 · v28.34 72종 무기 아트 · v28.33 던전 장비 · v28.32 스킨 뽑기(리프 환급) · v28.31 마창사 스탠드 1080° · v28.30 8직업 모션 32종 · v28.29 2×2 바둑판·에코 ×1.75 · v28.28 8직업 · v28.25 +100 · v28.24 누운 자세 투톤 · v28.23 히든 칭호 16 · v28.22 BGM · 배토리 복구 버튼 전부 그대로 -->
 <!-- ToRi_Town v28.34 — ⚔️ 72종 무기 픽셀 아트 게임 반영 — 다롱 님 최종 확정(기본 4속성 32종 + 👑 희귀(×2) 32종 + 👑 만능 레이드 8종 = 72종 · j01~j08 = #1 귀검사 일렉기타 · #2 총검사 베이스 · #3 아처 플라잉 V · #4 거너 메가폰 · #5 마창사 마이크 스탠드 · #6 격투가 쌍드럼스틱 · #7 마법사 음표 스태프 · #8 도적 Jazz III 쌍피크)을 다시 그리지 않고 144×144 투명 WebP(q84 · premultiplied LANCZOS · 여백 6px 중앙 정렬)로 임베드 — 🛡️ 던전 장비 #dgnEquip: 장착 탭(현재 직업 바 + 무기 슬롯 + 보유 무기 카드) · 상점 탭(4속성 선택 시 현재 직업 무기 크게 미리보기 + 👑 희귀 무기 4종 미리보기) · 합성 탭(희귀 도감 4종 · 합성 슬롯 · 예상 결과 · 성공/👑 희귀 팡파레 카드) · 직업 전환 시 즉시 그 직업 전용 무기 실루엣으로 자동 변경 · common/rare/unique/epic → j0X_{attr} · mythic(👑 희귀) → j0X_{attr}_rare + 금색·무지개 글로우 테두리 · isRaidWildcard(attr all) → j0X_raid + 레인보우 프리즘 테두리 · 방어구(상의·하의·신발·악세)는 별도 그림 없음(기존 아이콘 유지) · ACCT_KEYS 35키 그대로(pixelmusic.dungeonEquip.v1 호환 100%) · 새 저장 키 0 · v28.33 장비 상점/합성/희귀×2/레이드/4속성 · v28.32 스킨 뽑기 · v28.31 마창사 스탠드 1080° · v28.30 모션 32종·난이도 · v28.29 2×2·에코 마스터 ×1.75 · v28.28 8직업 · v28.27 4구역 · v28.25 +100 · v28.24 누운 자세 투톤 · v28.23 히든 칭호 16 · v28.22 BGM · 배토리 복구 버튼 전부 보존 · __pxw.v2834 검수 훅 -->
 <!-- ToRi_Town v28.33 — 🛡️ 던전 장비 (DUNGEON GEAR) — 다롱 님 확정: "새로운 재화는 필요가 없어 — 리프 소모" · "장비 상점 가장 낮은 등급만 구매 가능 내가 원하는 장비 옵션 선택 가능 · 세트 효과(무기 상의 하의 신발 악세) 2,3,5세트 단위로 장비 옵션 강화되게 · 장비 합성 오픈 다음 단계로 성공 · 등급이 올라갈수록 합성에 필요한 장비 갯수 늘리기(마지막 단계에서 장비 합성 시 희귀 장비 확률 획득) · 각 속성당 희귀 장비 생성, 각 효과보다 2배 강하게 · 희귀 장비가 있다는 사실 미리 고지" · "레이드 전용 무기: 피흡 상의+피흡 하의+이속 신발+이속 악세+레이드 무기 = 피흡 3세트 + 이속 3세트 · 한마디로 모든 속성" · "별도 전용 무기 슬롯 없이 5칸" · "속성은 올-공격형 4종 먼저" · 🛡️ 4속성(기존 스탯 겹침 0): 🩸 흡혈(공격 피해의 일정 % HP 회복 · 5세트 초과 회복분만큼 추가 피해 폭발!) · 🔥 화상(타격 시 도트 중첩 · 5세트 최대 중첩 시 화상 대폭발!) · ⚡ 연쇄 번개(확률로 주변 적에게 튀는 번개 추가타 · 5세트 연쇄·피해 대폭↑ + 보라/노랑 번개!) · 🚀 광폭 질주(적 처치 시 이속·공속 폭증 스택 중첩 · 5세트 상시 가속 버프 + 초고속 쾌감!) · 🛡️ 5부위(무기·상의·하의·신발·악세) · 등급 ⚪ 일반(상점에서 🍃 리프 구매 가능한 유일한 등급 · 1부위 10,000리프) → 🔵 레어 → 🟢 유니크 → 🟣 에픽 → 👑 희귀(각 속성당 존재 · 에픽 마지막 합성 25% 확률 · 동일 속성 기본 효과 ×2.0!) · 등급 효과 배율 ×1.0/×1.1/×1.2/×1.3/×2.0 · 🛡️ 세트 2/3/5세트(1세트 기본 · 2세트 ×1.5 · 3세트 ×2.0 · 5세트 ×3.0 + 특수 발동) · 만능 레이드 무기 로직 완비(isRaidWildcard/attr:'all' → 다른 4부위가 가진 모든 속성에 각각 +1 · 피흡2+이속2+레이드무기 = 피흡 3세트 + 이속 3세트 동시 발동!) · 🛡️ 장비 상점(일반만 · 부위5 × 속성4 직접 선택 · 10,000🍃 · 구매 확인창 · 👑 희귀 사전 고지 배너) · 장비 합성(일반→레어 2개+5,000🍃+🪨5 / 레어→유니크 3개+15,000🍃+🪨15+🔮5 / 유니크→에픽 4개+40,000🍃+🔮15+🔥3 / 에픽→희귀 5개+100,000🍃+🪨30+🔮25+🔥10 → 25% 성공 · 실패 시 기준 에픽 1개 보존 · 합성 연출 카드 공개 · 희귀 당첨 시 금색·무지개 팡파레) · 👑 희귀 장비 도감 미리보기 · 🛡️ 던전 전용 캐릭터 창 #dgnEquip(최상위 z-index 165) 탭 👤 장비 장착(5칸 · 활성 2/3/5세트 배지 · 실시간 4속성 합계 · 보유 장비 원탭 장착/해제) / 🛒 장비 상점 / 🔨 장비 합성 · 진입: 락의 심연 선택 [🛡️ 던전 장비] 행 + 전투 하단 [🛡️ 장비] · 리허설 브레이크 선택 행 + 전투 하단 [🛡️ 장비] + 💪 성장 패널 카드 · 🛡️ 전투 적용(락의 심연 · 리허설 브레이크 공용 · 마을 영향 0): hitEnemy → DungeonEquip.onHit(흡혈 초록 회복 숫자·화상 도트·연쇄 번개) · killEnemy → onKill(광폭 질주 스택) · step → tick(화상 도트 틱 · 질주 스택 타이머) · stepPlayer 이속/공속 배율 · render 오버레이(튀는 번개 선 · 불꽃 중첩 · 속도 잔상·스택 배지) · 저장 pixelmusic.dungeonEquip.v1 → ACCT_KEYS 35키(34→35) · 새 재화 0개 · v28.32 스킨 뽑기(리프 환급·10연 에픽↑ 보장)·v28.31 마창사 스탠드 1080°·v28.30 모션 32종·난이도 배율·v28.29 2×2·에코 마스터 ×1.75·v28.28 8직업·v28.27 4구역·v28.26 잠재옵션·v28.25 +100 초월·v28.24 누운 자세 투톤·v28.23 히든 칭호 16종·v28.22 BGM·배토리 복구 버튼 그대로 · __pxw.v2833 검수 훅 -->
@@ -4846,6 +4847,59 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
   .ra-cls-info>b{font-size:10.6px;}
   .ra-cls-info>span{font-size:7.8px;}
 }
+
+/* ============================================================
+   v28.36 · 🧹 락의 심연 첫 선택 화면 가독성 개편 + 🛡️ 던전 장비 모드별 장착 5칸
+   ------------------------------------------------------------
+   · 다롱 님: "창 가독성이 뭔가 떨어지네 밑에 합주연동 설명을 없애고 입장을 위쪽으로 옮기자"
+   · #raSelect 순서: 구역 카드 → 설명 1줄 → 난이도 → [입장!] CTA → 기능 3종 3열 → 직업 → 스킬 설명
+   · #raSelGrow(💪 합주 성장 연동 박스)는 선택 화면에서 숨김/제거 — 스탯 연동 로직은 그대로
+   ============================================================ */
+#raSelect #raSelGrow{display:none !important;}
+#raSelect .ra-sel-inner{gap:6px;padding:8px 8px 10px;}
+#raSelect .ra-sel-top,#raSelect #raStageTabs,#raSelect .ra-sel-sub,#raSelect #raDiffTabs,
+#raSelect #raSelGo,#raSelect #raActGrid,#raSelect #raSelGrid,#raSelect #raSelPick{flex:0 0 auto;}
+#raSelect #raStageTabs{gap:3px;}
+#raSelect #raStageTabs .ra-stages{gap:5px;}
+/* v28.36 — 구역 노트는 선택 화면에서 숨김 (구역 설명 1줄 + 난이도 안내 1줄로 정리 · 전체 문구는 선택된 구역 카드 title 에 보존) */
+#raSelect #raStageNote{display:none !important;}
+#raSelect .ra-stage-card.sel{}#raSelect .ra-sel-sub{font-size:9px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+#raSelect #raDiffTabs{gap:3px;}
+#raSelect #raDiffTabs .ra-diff-row{gap:4px;}
+#raSelect .ra-diff-note{line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+#raSelect #raSelGo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 12px;min-height:42px;line-height:1.15;}
+#raSelect #raSelGo .ra-go-main{display:block;max-width:100%;font-size:14px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#raSelect #raSelGo .ra-go-sub{display:block;max-width:100%;font-size:8.4px;font-weight:900;color:#ffe7c9;opacity:.95;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#raSelect #raSelGrid{gap:5px;}
+#raSelect .ra-cls-card{min-height:50px;padding:3px 6px;}
+#raSelect .ra-cls-thumb{width:50px;height:42px;}
+#raSelect #raSelPick{padding:6px 9px;line-height:1.45;}
+@media (max-height:760px){
+  #raSelect .ra-sel-inner{gap:5px;padding:7px 8px 8px;}
+  #raSelect .ra-cls-card{min-height:46px;}
+  #raSelect .ra-cls-thumb{width:46px;height:38px;}
+  #raSelect #raSelGo{padding:6px 10px;min-height:38px;}
+  #raSelect #raSelGo .ra-go-main{font-size:13px;}
+  #raSelect .ra-diff-note{font-size:8px;line-height:1.3;}
+}
+@media (max-width:360px){
+  #raSelect #raSelGo .ra-go-main{font-size:12.5px;}
+  #raSelect #raSelGo .ra-go-sub{font-size:7.8px;}
+}
+
+/* ---------- v28.36 · 🛡️ 던전 장비 — 모드별 장착 5칸 토글 · 배지 ---------- */
+.dgn-modes{display:flex;gap:5px;flex:0 0 auto;}
+.dgn-mode{flex:1;min-width:0;font:inherit;font-size:9.6px;font-weight:900;padding:7px 4px;border-radius:11px;cursor:pointer;color:#ecdfff;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1.5px solid rgba(190,150,255,.34);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.dgn-mode.sel{border-color:#ffd166;color:#fff7da;background:linear-gradient(180deg,rgba(255,200,90,.28),rgba(120,60,150,.24));box-shadow:0 0 12px rgba(255,200,90,.38),inset 0 0 10px rgba(255,220,140,.14);}
+.dgn-mode[data-emode="rehearsal"].sel{border-color:#7cf5ff;color:#eaffff;background:linear-gradient(180deg,rgba(80,200,255,.26),rgba(70,90,230,.24));box-shadow:0 0 12px rgba(90,210,255,.4),inset 0 0 10px rgba(150,230,255,.16);}
+.dgn-modehint{font-size:8.2px;font-weight:800;color:#d4c4ea;line-height:1.35;text-align:center;}
+.dgn-modehint b{color:#ffe08a;}
+.dgn-it-inf>b>.dgn-eqtag.abyss{background:linear-gradient(180deg,#ffe08a,#ffb347);color:#3a1c00;}
+.dgn-it-inf>b>.dgn-eqtag.reh{background:linear-gradient(180deg,#8fe8ff,#5aa8ff);color:#06213a;}
+.dgn-item.eq-abyss{border-color:rgba(255,214,120,.75);}
+.dgn-item.eq-reh{border-color:rgba(140,220,255,.75);}
 </style>
 </head>
 <body>
@@ -54654,7 +54708,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 5 STAGES · v28.35'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 5 STAGES · v28.36'; }
     raPaintStageUi();
   }
 
@@ -57871,8 +57925,10 @@ try {
   function addMats(g) { if (typeof AbyssMats !== 'undefined' && AbyssMats) return AbyssMats.add(g); return null; }
 
   /* ---------- 저장 상태 ---------- */
-  var st = null, _calc = null;
-  function freshState() { return { v: 1, seq: 0, inv: [], equipped: { weapon: null, top: null, bottom: null, shoes: null, acc: null }, crafts: 0, mythics: 0, at: 0 }; }
+  var st = null, _calc = { abyss: null, rehearsal: null };
+  function freshEquipMap() { return { weapon: null, top: null, bottom: null, shoes: null, acc: null }; }
+  /* v28.36 — 장착 5칸 모드 분리: s.equipped = 🔥 락의 심연 / s.equippedRehearsal = 💪 리허설 브레이크 (보유 inv 는 공용 · 새 저장 키 0) */
+  function freshState() { return { v: 1, seq: 0, inv: [], equipped: freshEquipMap(), equippedRehearsal: freshEquipMap(), crafts: 0, mythics: 0, at: 0 }; }
   function normState(raw) {
     var s = freshState();
     if (raw && typeof raw === 'object') {
@@ -57894,6 +57950,15 @@ try {
           if (id && s.inv.some(function (x) { return x.id === id && x.slot === sl.id; })) s.equipped[sl.id] = id;
         });
       }
+      /* v28.36 — 기존 저장본 마이그레이션: equippedRehearsal 이 없으면 기존 equipped 복사값으로 초기화 (리허설에서 갑자기 맨몸이 되지 않게) */
+      if (raw.equippedRehearsal && typeof raw.equippedRehearsal === 'object') {
+        SLOTS.forEach(function (sl) {
+          var id2 = raw.equippedRehearsal[sl.id];
+          if (id2 && s.inv.some(function (x) { return x.id === id2 && x.slot === sl.id; })) s.equippedRehearsal[sl.id] = id2;
+        });
+      } else {
+        SLOTS.forEach(function (sl) { s.equippedRehearsal[sl.id] = s.equipped[sl.id]; });
+      }
       s.seq = Math.max(s.seq | 0, raw.seq | 0);
       s.crafts = Math.max(0, raw.crafts | 0); s.mythics = Math.max(0, raw.mythics | 0); s.at = +raw.at || 0;
     }
@@ -57906,7 +57971,7 @@ try {
     st = normState(raw);
     return st;
   }
-  function save() { try { st.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } _calc = null; }
+  function save() { try { st.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } _calc = { abyss: null, rehearsal: null }; }
   function itemById(id) { if (!id) return null; var s = load(); for (var i = 0; i < s.inv.length; i++) if (s.inv[i].id === id) return s.inv[i]; return null; }
   function mkItem(s, slot, attr, grade, raid) {
     s.seq = (s.seq | 0) + 1;
@@ -57920,30 +57985,43 @@ try {
     s.inv.push(it); save();
     return it;
   }
+  /* v28.36 — 모드별 장착 5칸: equipped(락의 심연) / equippedRehearsal(리허설 브레이크) · 보유 inv 는 두 모드 공용 */
+  var MODES = { abyss: { id: 'abyss', ic: '🔥', name: '락의 심연' }, rehearsal: { id: 'rehearsal', ic: '💪', name: '리허설 브레이크' } };
+  function normMode(m) { return m === 'rehearsal' ? 'rehearsal' : 'abyss'; }
+  function equipMap(s, mode) { return (normMode(mode) === 'rehearsal') ? s.equippedRehearsal : s.equipped; }
+  function modeOfGame(g) { return (g && RB && g === RB) ? 'rehearsal' : 'abyss'; }
   function removeFrom(s, id) {
     s.inv = s.inv.filter(function (x) { return x.id !== id; });
-    SLOTS.forEach(function (sl) { if (s.equipped[sl.id] === id) s.equipped[sl.id] = null; });
+    SLOTS.forEach(function (sl) { if (s.equipped[sl.id] === id) s.equipped[sl.id] = null; if (s.equippedRehearsal[sl.id] === id) s.equippedRehearsal[sl.id] = null; });
   }
   function removeItem(id) { var s = load(); removeFrom(s, id); save(); }
-  function isEquipped(id) { var s = load(); return SLOTS.some(function (sl) { return s.equipped[sl.id] === id; }); }
-  function equipItem(id) {
+  function isEquippedIn(id, mode) { var s = load(); var eq = equipMap(s, mode); return SLOTS.some(function (sl) { return eq[sl.id] === id; }); }
+  /* isEquipped(id) = 어느 한 모드에서라도 장착 중 → 합성 재료에서 보호(실수로 갈려 나가지 않게) */
+  function isEquipped(id) { return isEquippedIn(id, 'abyss') || isEquippedIn(id, 'rehearsal'); }
+  function equipItem(id, mode) {
+    mode = normMode(mode || ui.equipMode);
     var s = load(); var it = itemById(id); if (!it) return { ok: false, msg: '없는 장비예요' };
-    s.equipped[it.slot] = it.id; save();
-    return { ok: true, item: it };
+    equipMap(s, mode)[it.slot] = it.id; save();
+    return { ok: true, item: it, mode: mode };
   }
-  function unequipSlot(slot) { var s = load(); if (!s.equipped[slot]) return { ok: false }; s.equipped[slot] = null; save(); return { ok: true }; }
+  function unequipSlot(slot, mode) {
+    mode = normMode(mode || ui.equipMode);
+    var s = load(); var eq = equipMap(s, mode); if (!eq[slot]) return { ok: false }; eq[slot] = null; save(); return { ok: true, mode: mode };
+  }
 
   /* ---------- 세트 · 속성 계산 ---------- */
   function tierOf(n) { return n >= 5 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1; }
-  function calc() {
-    if (_calc) return _calc;
-    var s = load();
+  function calc(mode) {
+    mode = normMode(mode);
+    if (!_calc) _calc = { abyss: null, rehearsal: null };
+    if (_calc[mode]) return _calc[mode];
+    var s = load(); var eq = equipMap(s, mode);
     var counts = { lifesteal: 0, burn: 0, chain: 0, haste: 0 };
     var pc = { lifesteal: 0, burn: 0, chain: 0, haste: 0 };
     var gsum = { lifesteal: 0, burn: 0, chain: 0, haste: 0 };
     var wild = false, gear = [];
     SLOTS.forEach(function (sl) {
-      var it = itemById(s.equipped[sl.id]); if (!it) return;
+      var it = itemById(eq[sl.id]); if (!it) return;
       gear.push(it);
       if (it.raid) { wild = true; return; }
       if (counts[it.attr] != null) { counts[it.attr]++; pc[it.attr]++; gsum[it.attr] += GRADES[it.grade].mul; }
@@ -57967,7 +58045,7 @@ try {
         out.attrs.haste = { stackMovePct: Math.round([6, 9, 12, 15][t] * avg * 10) / 10, stackAtkPct: Math.round([5, 8, 11, 14][t] * avg * 10) / 10, maxStacks: [3, 4, 6, 8][t], dur: [4, 4, 4.5, 5][t], permMovePct: t === 3 ? Math.round(20 * avg * 10) / 10 : 0, permAtkPct: t === 3 ? Math.round(15 * avg * 10) / 10 : 0, five: t === 3 };
       }
     });
-    _calc = out;
+    _calc[mode] = out;
     return out;
   }
 
@@ -57980,7 +58058,7 @@ try {
     opt = opt || {};
     if (!g || !g.player || g.phase !== 'play') return;
     if (window.__dgnNoProc) return;
-    var c = calc();
+    var c = calc(modeOfGame(g));
     var p = g.player;
     /* 🩸 흡혈 — 공격 피해의 일정 %를 HP로 즉시 회복 (5세트: 초과 회복분만큼 추가 피해 폭발!) */
     if (c.counts.lifesteal >= 1 && !opt.noLifesteal && p && !p.dead && d > 0) {
@@ -58084,7 +58162,7 @@ try {
 
   function onKill(g, e) {
     if (!g || g.phase !== 'play' || !g.player) return;
-    var c = calc(); if (c.counts.haste < 1) return;
+    var c = calc(modeOfGame(g)); if (c.counts.haste < 1) return;
     var H = c.attrs.haste, rt = rtOf(g);
     rt.haste.stacks = Math.min(H.maxStacks, rt.haste.stacks + 1);
     rt.haste.t = H.dur;
@@ -58093,13 +58171,13 @@ try {
   }
 
   function moveMul(g) {
-    var c = calc(); if (c.counts.haste < 1 || !c.attrs.haste) return 1;
+    var c = calc(modeOfGame(g)); if (c.counts.haste < 1 || !c.attrs.haste) return 1;
     var rt = g ? rtOf(g) : null, H = c.attrs.haste;
     var stk = (rt && rt.haste.t > 0) ? rt.haste.stacks : 0;
     return Math.max(1, Math.min(3, 1 + (H.permMovePct + stk * H.stackMovePct) / 100));
   }
   function atkMul(g) {
-    var c = calc(); if (c.counts.haste < 1 || !c.attrs.haste) return 1;
+    var c = calc(modeOfGame(g)); if (c.counts.haste < 1 || !c.attrs.haste) return 1;
     var rt = g ? rtOf(g) : null, H = c.attrs.haste;
     var stk = (rt && rt.haste.t > 0) ? rt.haste.stacks : 0;
     return Math.max(1, Math.min(3, 1 + (H.permAtkPct + stk * H.stackAtkPct) / 100));
@@ -58113,7 +58191,7 @@ try {
     if (g.phase !== 'play' || g.exitAsk || !g.player) return;
     if (DE._open) return;
     try { if (window.SkinGacha && window.SkinGacha.isOpen && window.SkinGacha.isOpen()) return; } catch (e) { }
-    var c = calc(); if (c.counts.burn < 1) return;
+    var c = calc(modeOfGame(g)); if (c.counts.burn < 1) return;
     var arr = g.enemies || [];
     for (var k = 0; k < arr.length; k++) {
       var e = arr[k]; if (!e || e.dead || !e.burn || !e.burn.stacks || !e.burn.stacks.length) continue;
@@ -58193,7 +58271,7 @@ try {
       c.restore();
     }
     /* ③ 🚀 광폭 질주 — 속도 잔상 + 스택 배지 */
-    var cH = calc();
+    var cH = calc(modeOfGame(g));
     if (cH.counts.haste >= 1 && cH.attrs.haste && g.player) {
       var H = cH.attrs.haste, p = g.player;
       var stk = rt.haste.t > 0 ? rt.haste.stacks : 0;
@@ -58232,9 +58310,19 @@ try {
   }
 
   /* ================= UI 렌더 ================= */
-  var ui = { tab: 'equip', shopSlot: 'weapon', shopAttr: 'lifesteal', shopAsk: false, fuseStage: 0, fuseSel: [], fuseAsk: false, fuseResult: null, msg: '', msgOk: false };
+  var ui = { tab: 'equip', equipMode: 'abyss', shopSlot: 'weapon', shopAttr: 'lifesteal', shopAsk: false, fuseStage: 0, fuseSel: [], fuseAsk: false, fuseResult: null, msg: '', msgOk: false };
 
   function setTab(tab) { ui.tab = (tab === 'shop' || tab === 'fuse') ? tab : 'equip'; ui.msg = ''; ui.msgOk = false; ui.shopAsk = false; ui.fuseAsk = false; renderAll(); }
+  /* v28.36 — 장착 탭 모드 전환: [🔥 락의 심연 장착] / [💪 리허설 브레이크 장착] */
+  function setEquipMode(m) { ui.equipMode = normMode(m); ui.shopAsk = false; ui.fuseAsk = false; ui.msg = ''; ui.msgOk = false; renderAll(); return ui.equipMode; }
+  function modeTabsHtml() {
+    var m = normMode(ui.equipMode);
+    return '<div class="dgn-modes" id="dgnModeTabs" data-mode="' + m + '">' +
+      '<button type="button" class="dgn-mode' + (m === 'abyss' ? ' sel' : '') + '" data-dgn="emode" data-emode="abyss" id="dgnModeAbyss">🔥 락의 심연 장착</button>' +
+      '<button type="button" class="dgn-mode' + (m === 'rehearsal' ? ' sel' : '') + '" data-dgn="emode" data-emode="rehearsal" id="dgnModeRehearsal">💪 리허설 브레이크 장착</button>' +
+      '</div>' +
+      '<div class="dgn-modehint" id="dgnModeHint">지금 <b>' + MODES[m].ic + ' ' + MODES[m].name + '</b> 5칸 편집 중 — 보유 장비는 두 모드 공용, 장착 5칸만 모드별로 따로 저장돼요!</div>';
+  }
 
   function renderWallet() {
     var m = mats();
@@ -58272,7 +58360,8 @@ try {
     return g.ic + ' ' + g.name + ' ' + A.ic + ' ' + A.name + ' ' + sl.ic + ' ' + sl.name;
   }
   function itemRowHtml(it) {
-    var eq = isEquipped(it.id);
+    var eqA = isEquippedIn(it.id, 'abyss'), eqR = isEquippedIn(it.id, 'rehearsal');
+    var eq = (normMode(ui.equipMode) === 'rehearsal') ? eqR : eqA;   /* 현재 편집 중인 모드에서 장착 중? */
     var g = GRADES[it.grade], isRaid = !!it.raid;
     var sl = SLOT_BY_ID[it.slot];
     var A = isRaid ? null : ATTRS[it.attr];
@@ -58283,18 +58372,19 @@ try {
     var icon = wkey
       ? artBox(wkey, 'dgn-it-artbox g-' + it.grade + (isRaid ? ' g-raid' : ''), 38)
       : '<span class="dgn-it-g">' + (isRaid ? '👑' : g.ic) + '</span>';
-    return '<div class="dgn-item g-' + it.grade + (eq ? ' eq' : '') + (isRaid ? ' mythic g-raid' : '') + '" data-item="' + it.id + '" data-slot="' + it.slot + '" data-art="' + (wkey || '') + '">' +
+    return '<div class="dgn-item g-' + it.grade + (eq ? ' eq' : '') + (eqA ? ' eq-abyss' : '') + (eqR ? ' eq-reh' : '') + (isRaid ? ' mythic g-raid' : '') + '" data-item="' + it.id + '" data-slot="' + it.slot + '" data-eq-abyss="' + (eqA ? '1' : '0') + '" data-eq-reh="' + (eqR ? '1' : '0') + '" data-art="' + (wkey || '') + '">' +
       icon +
-      '<div class="dgn-it-inf"><b><i class="dgcol g-' + it.grade + '">' + esc(nm) + '</i>' + (eq ? ' <em class="dgn-eqtag">장착 중</em>' : '') + '</b><span>' + esc(sub) + '</span></div>' +
+      '<div class="dgn-it-inf"><b><i class="dgcol g-' + it.grade + '">' + esc(nm) + '</i>' + (eqA ? ' <em class="dgn-eqtag abyss">심연 장착중</em>' : '') + (eqR ? ' <em class="dgn-eqtag reh">리허설 장착중</em>' : '') + '</b><span>' + esc(sub) + '</span></div>' +
       '<button type="button" class="skg-act' + (eq ? ' on' : '') + '" data-dgn="item" data-id="' + it.id + '">' + (eq ? '해제' : '장착') + '</button></div>';
   }
 
   function renderEquip() {
     var el = document.getElementById('dgnPaneEquip'); if (!el) return;
-    var s = load(), c = calc();
+    var _m = normMode(ui.equipMode);
+    var s = load(), c = calc(_m), _eqNow = equipMap(s, _m);
     var slots = '';
     for (var i = 0; i < SLOTS.length; i++) {
-      var sl = SLOTS[i], it = itemById(s.equipped[sl.id]);
+      var sl = SLOTS[i], it = itemById(_eqNow[sl.id]);
       if (it) {
         var isRaid = !!it.raid;
         var wkey = wpnKey(it);
@@ -58332,8 +58422,9 @@ try {
     });
     var invHtml = inv.length ? inv.map(itemRowHtml).join('') : '<div class="dgn-fempty">아직 보유한 장비가 없어요 — 🛒 <b>장비 상점</b>에서 ⚪ 일반 장비를 10,000🍃에 사거나 🔨 <b>장비 합성</b>으로 등급을 올려 보세요!</div>';
     el.innerHTML =
+      modeTabsHtml() +
       jobBarHtml() +
-      '<div class="dgn-hint">같은 속성 <b>2 / 3 / 5세트</b>를 모으면 세트 효과가 강화돼요! 장착된 칸을 탭하면 해제 · 보유 장비를 탭하면 바로 장착!</div>' +
+      '<div class="dgn-hint">' + MODES[_m].ic + ' <b>' + MODES[_m].name + '</b> 장착 5칸 — 같은 속성 <b>2 / 3 / 5세트</b>를 모으면 세트 효과가 강화돼요! 장착된 칸을 탭하면 해제 · 보유 장비를 탭하면 바로 장착!</div>' +
       '<div class="dgn-slots" id="dgnSlots">' + slots + '</div>' +
       '<div class="dgn-stats" id="dgnStats">' + statRows + '</div>' +
       '<div class="dgn-shop-h">🎒 보유 장비 <em>(' + s.inv.length + '개)</em></div>' +
@@ -58546,13 +58637,13 @@ try {
 
   function renderFoot() {
     var el = document.getElementById('dgnFoot'); if (!el) return;
-    var c = calc(), parts = [];
+    var _fm = normMode(ui.equipMode), c = calc(_fm), parts = [];
     if (c.counts.lifesteal) parts.push('🩸' + fmt1(c.attrs.lifesteal.pct) + '%');
     if (c.counts.burn) parts.push('🔥' + fmt1(c.attrs.burn.dpsPct) + '%');
     if (c.counts.chain) parts.push('⚡' + fmt1(c.attrs.chain.chancePct) + '%');
     if (c.counts.haste) parts.push('🚀+' + fmt1(c.attrs.haste.stackMovePct) + '%');
-    el.innerHTML = (parts.length ? '지금 장착 효과: <b>' + parts.join(' · ') + '</b><br>' : '') +
-      '새 재화 0개 — <b>🍃 리프</b>와 <b>🪨🔮🔥 강화재료 3종</b>만 사용 · 🏘 마을에는 영향 없음 (락의 심연 · 리허설 브레이크 전용)';
+    el.innerHTML = (parts.length ? '지금 ' + MODES[_fm].ic + ' ' + MODES[_fm].name + ' 장착 효과: <b>' + parts.join(' · ') + '</b><br>' : '') +
+      '장착 5칸은 🔥 심연 / 💪 리허설 따로 · 보유 장비 공용 · 새 재화 0개 — <b>🍃 리프</b>와 <b>🪨🔮🔥 강화재료 3종</b>만 사용 · 🏘 마을에는 영향 없음';
   }
 
   function renderAll() {
@@ -58562,15 +58653,17 @@ try {
   /* ================= 동작 ================= */
   function toggleItem(id) {
     var it = itemById(id); if (!it) return;
-    if (isEquipped(id)) { unequipSlot(it.slot); ui.msg = '해제: ' + itemLabel(it); ui.msgOk = true; }
-    else { equipItem(id); ui.msg = '장착: ' + itemLabel(it); ui.msgOk = true; }
+    var mode = normMode(ui.equipMode);
+    if (isEquippedIn(id, mode)) { unequipSlot(it.slot, mode); ui.msg = '해제 (' + MODES[mode].name + '): ' + itemLabel(it); ui.msgOk = true; }
+    else { equipItem(id, mode); ui.msg = '장착 (' + MODES[mode].name + '): ' + itemLabel(it); ui.msgOk = true; }
     try { if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
     renderAll(); paintEntries();
   }
   function toggleSlot(slot) {
-    var s = load(); if (!s.equipped[slot]) return;
-    var it = itemById(s.equipped[slot]);
-    unequipSlot(slot); ui.msg = '해제: ' + itemLabel(it); ui.msgOk = true;
+    var mode = normMode(ui.equipMode), s = load(), eq = equipMap(s, mode);
+    if (!eq[slot]) return;
+    var it = itemById(eq[slot]);
+    unequipSlot(slot, mode); ui.msg = '해제 (' + MODES[mode].name + '): ' + itemLabel(it); ui.msgOk = true;
     try { if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
     renderAll(); paintEntries();
   }
@@ -58632,6 +58725,8 @@ try {
     if (miss.length) { ui.msg = '❌ ' + miss.join(' · '); ui.msgOk = false; ui.fuseAsk = false; renderAll(); return { ok: false, reason: 'lack', miss: miss }; }
     var items = ids.map(itemById).filter(Boolean);
     if (items.length !== Fx.need) { ui.msg = '장비를 찾을 수 없어요'; ui.msgOk = false; renderAll(); return { ok: false }; }
+    /* v28.36 — 어느 한 모드에서라도 장착 중인 장비는 합성 재료에서 보호 (실수로 갈려 나가지 않게) */
+    if (ids.some(function (id) { return isEquipped(id); })) { ui.msg = '장착 중인 장비는 합성 재료로 쓸 수 없어요 — 먼저 해제해 주세요!'; ui.msgOk = false; ui.fuseAsk = false; renderAll(); return { ok: false, reason: 'equipped' }; }
     var res = fuseResolve(items);
     spendRiff(Fx.riff);
     var mg = {}; ['stone', 'shard', 'core'].forEach(function (k) { if (Fx.mats[k]) mg[k] = -(Fx.mats[k] | 0); });
@@ -58665,6 +58760,7 @@ try {
     if (act === 'tab') { setTab(t.getAttribute('data-tab')); return; }
     if (act === 'item') { toggleItem(t.getAttribute('data-id')); return; }
     if (act === 'slot') { toggleSlot(t.getAttribute('data-slot')); return; }
+    if (act === 'emode') { setEquipMode(t.getAttribute('data-emode') || t.getAttribute('data-mode')); return; }
     if (act === 'shopSlot') { ui.shopSlot = t.getAttribute('data-slot'); ui.shopAsk = false; ui.msg = ''; renderAll(); return; }
     if (act === 'shopAttr') { ui.shopAttr = t.getAttribute('data-attr'); ui.shopAsk = false; ui.msg = ''; renderAll(); return; }
     if (act === 'shopAsk') { ui.shopAsk = true; ui.msg = ''; renderAll(); return; }
@@ -58689,7 +58785,7 @@ try {
     isOpen: function () { return !!this._open; },
     open: function (from) {
       if (this._open) return;
-      this._open = true; this.from = from || '';
+      this._open = true; this.from = from || ''; ui.equipMode = (this.from === 'rehearsal') ? 'rehearsal' : 'abyss';
       ui.shopAsk = false; ui.fuseAsk = false; ui.fuseResult = null; ui.msg = ''; ui.msgOk = false;
       var m = document.getElementById('dgnEquip');
       if (m) { m.classList.add('show'); m.setAttribute('aria-hidden', 'false'); }
@@ -58709,6 +58805,9 @@ try {
       try { if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
     },
     calc: calc, moveMul: moveMul, atkMul: atkMul, onHit: onHit, onKill: onKill, tick: tick,
+    modes: MODES, modeOfGame: modeOfGame, mode: function () { return ui.equipMode; }, setMode: setEquipMode,
+    equipMap: function (mode) { return JSON.parse(JSON.stringify(equipMap(load(), mode || ui.equipMode))); },
+    isEquippedIn: isEquippedIn, isEquipped: isEquipped,
     /* v28.34 — ⚔️ 72종 무기 픽셀 아트 (현재 직업 자동 매칭 · renderAll 재렌더) */
     refresh: renderAll, artKey: wpnKey, artSrc: artSrc, curJob: curJob, ART: DGN_WPN_ART
   };
@@ -58729,7 +58828,7 @@ try {
       else if (forge && forge.parentNode === inner) inner.insertBefore(row, forge.nextSibling);
       else { var matsEl = inner.querySelector('#raSelMats'); if (matsEl && matsEl.parentNode === inner) inner.insertBefore(row, matsEl.nextSibling); else inner.appendChild(row); }
     }
-    var c = calc();
+    var c = calc('abyss');
     row.innerHTML = '<button type="button" class="ra-eq-btn" data-ra="equip" id="raEquipBtn">' +
       '<span class="ra-fb-ic">🛡️</span><b>던전 장비</b>' +
       '<em class="ra-fb-lv">5칸 · 2/3/5세트</em>' +
@@ -58746,7 +58845,7 @@ try {
       else if (g && g.parentNode === inner) inner.insertBefore(row, g.nextSibling);
       else inner.insertBefore(row, inner.firstChild);
     }
-    var c = calc();
+    var c = calc('rehearsal');
     row.innerHTML = '<button type="button" class="rb-eq-btn" data-rb="equip" id="rbEquipBtn">' +
       '<span class="ra-fb-ic">🛡️</span><b>던전 장비</b>' +
       '<em>5칸 · 2/3/5세트</em>' +
@@ -58756,7 +58855,7 @@ try {
     var host = RB && RB.dom && RB.dom.grow; if (!host) return;
     var inner = host.querySelector('.rb-grow-inner'); if (!inner) return;
     if (document.getElementById('rbEquipCard')) return;
-    var c = calc();
+    var c = calc('rehearsal');
     var html = '<div class="rb-eq-card" id="rbEquipCard">' +
       '<span class="ra-fb-ic">🛡️</span>' +
       '<div class="rb-sk-info"><b>🛡️ 던전 장비 · 5칸 세트</b><span>' + attrChips(c) + ' — 🛒 상점 · 🔨 합성 · 👑 희귀 ×2!</span></div>' +
@@ -58808,7 +58907,7 @@ try {
     if (!DE.isOpen()) return;
     if (e.key === 'Escape') { if (e.cancelable) e.preventDefault(); e.stopPropagation(); DE.close(); }
   }, true);
-  window.addEventListener('storage', function (e) { if (e && e.key === KEY) { st = null; _calc = null; try { paintEntries(); if (DE.isOpen()) renderAll(); } catch (er) { } } });
+  window.addEventListener('storage', function (e) { if (e && e.key === KEY) { st = null; _calc = { abyss: null, rehearsal: null }; try { paintEntries(); if (DE.isOpen()) renderAll(); } catch (er) { } } });
 
   /* ================= 전투 래퍼 (RockAbyss · RehearsalBreak 공용) ================= */
   function wrapGame(g) {
@@ -58910,11 +59009,14 @@ try {
       window.__pxw.v2833 = {
         key: KEY, price: SHOP_PRICE, slots: SLOTS, attrs: ATTRS, grades: GRADES, fusions: FUSIONS, tierMul: TIER_MUL,
         state: function () { return JSON.parse(JSON.stringify(load())); },
-        reset: function () { try { localStorage.removeItem(KEY); } catch (e) { } st = null; _calc = null; try { paintEntries(); if (DE.isOpen()) renderAll(); } catch (e) { } return JSON.parse(JSON.stringify(load())); },
-        calc: function () { return JSON.parse(JSON.stringify(calc())); },
-        grant: function (o) { o = o || {}; var it = addItem(o.slot || 'weapon', o.attr || 'lifesteal', o.grade || 'common', !!o.raid); _calc = null; paintEntries(); if (DE.isOpen()) renderAll(); return JSON.parse(JSON.stringify(it)); },
-        equip: function (id) { var r = equipItem(id); _calc = null; paintEntries(); if (DE.isOpen()) renderAll(); return r; },
-        unequip: function (slot) { var r = unequipSlot(slot); _calc = null; paintEntries(); if (DE.isOpen()) renderAll(); return r; },
+        reset: function () { try { localStorage.removeItem(KEY); } catch (e) { } st = null; _calc = { abyss: null, rehearsal: null }; try { paintEntries(); if (DE.isOpen()) renderAll(); } catch (e) { } return JSON.parse(JSON.stringify(load())); },
+        calc: function (mode) { return JSON.parse(JSON.stringify(calc(mode || 'abyss'))); },
+        mode: function () { return normMode(ui.equipMode); }, setMode: setEquipMode,
+        equipMap: function (mode) { return JSON.parse(JSON.stringify(equipMap(load(), mode || ui.equipMode))); },
+        isEquippedIn: isEquippedIn, isEquipped: isEquipped,
+        grant: function (o) { o = o || {}; var it = addItem(o.slot || 'weapon', o.attr || 'lifesteal', o.grade || 'common', !!o.raid); _calc = { abyss: null, rehearsal: null }; paintEntries(); if (DE.isOpen()) renderAll(); return JSON.parse(JSON.stringify(it)); },
+        equip: function (id, mode) { var r = equipItem(id, mode); _calc = { abyss: null, rehearsal: null }; paintEntries(); if (DE.isOpen()) renderAll(); return r; },
+        unequip: function (slot, mode) { var r = unequipSlot(slot, mode); _calc = { abyss: null, rehearsal: null }; paintEntries(); if (DE.isOpen()) renderAll(); return r; },
         buy: doBuy, fuse: doFuse, canFuse: fuseNeed, riff: curRiff,
         setRiff: function (v) { if (typeof state !== 'undefined' && state) { state.riff = Math.max(0, v | 0); try { saveRiff(); updateRiffHud(); } catch (e) { } } renderAll(); return curRiff(); },
         mats: function () { return JSON.parse(JSON.stringify(mats())); },
@@ -59544,6 +59646,176 @@ try {
     tidy: () => raV2835TidySelect(),
   };
 } catch (e) { }
+
+/* ============================================================
+   v28.36 · 🧹 락의 심연 선택 화면 가독성 개편
+   ------------------------------------------------------------
+   · 다롱 님: "창 가독성이 뭔가 떨어지네 밑에 합주연동 설명을 없애고 입장을 위쪽으로 옮기자"
+   · #raSelect 새 순서 (390×844 첫 화면 · 320×700):
+       .ra-sel-top → #raStageTabs(구역 카드 1~4 2×2 + 5구역 풀폭 + 구역 안내 1줄)
+       → .ra-sel-sub(구역 설명 1줄) → #raDiffTabs(난이도 바둑판 + 전용 난이도 안내 1줄)
+       → #raSelGo [🌃 N구역 · OO 입장! / #직업 · 난이도] → #raActGrid [무기 단련][던전 장비][스킨 뽑기]
+       → #raSelGrid(직업 #1~#8 + #9~#10 준비 중) → #raSelPick(선택 직업 스킬 설명)
+   · 💪 합주 성장 연동 박스(#raSelGrow)는 DOM 에서 제거 — RehearsalBreak.abyssLinkHtml / 내부 스탯 연동·계산 로직은 1바이트도 손대지 않음
+   · #raSelGo 이벤트(data-ra="go")·클릭 동작·텍스트 갱신 100% 유지 — 구역/난이도/직업이 바뀔 때마다 즉시 갱신
+   ============================================================ */
+(function installV2836RaSelectClean() {
+  'use strict';
+  if (window.__v2836Installed) return;
+  window.__v2836Installed = true;
+
+  var RA = window.RockAbyss;
+  if (!RA) return;
+
+  function q(id) { return document.getElementById(id); }
+  function raSelInner() { var sel = q('raSelect'); return sel ? sel.querySelector('.ra-sel-inner') : null; }
+  function stageDef() { try { return RA.stageDef ? RA.stageDef() : null; } catch (e) { return null; } }
+  function diffDef() { try { return (typeof AbyssDiff !== 'undefined' && AbyssDiff && AbyssDiff.selDef) ? AbyssDiff.selDef() : null; } catch (e) { return null; } }
+  function clsDef() { try { return (RA.sel && typeof RA_CLS_BY_ID !== 'undefined' && RA_CLS_BY_ID[RA.sel]) || null; } catch (e) { return null; } }
+
+  /* #raSelGo — 첫 줄 '구역 · 입장!' · 둘째 줄 '선택 직업 · 난이도' 실시간 갱신 */
+  function raV2836SyncGo() {
+    var go = q('raSelGo'); if (!go) return null;
+    var st = stageDef(), df = diffDef(), cl = clsDef();
+    if (!st) return null;
+    var mainTxt = st.ic + ' ' + st.name + ' 입장!';
+    var subTxt = (cl ? ('#' + cl.num + ' ' + cl.name) : '직업 선택') + ' · ' + (df ? (df.ic + ' ' + df.name) : '🟢 노말') + ' 난이도';
+    var main = go.querySelector('.ra-go-main'), sub = go.querySelector('.ra-go-sub');
+    if (!main || !sub) {
+      go.innerHTML = '<span class="ra-go-main"></span><span class="ra-go-sub"></span>';
+      main = go.querySelector('.ra-go-main'); sub = go.querySelector('.ra-go-sub');
+    }
+    if (main.textContent !== mainTxt) main.textContent = mainTxt;
+    if (sub.textContent !== subTxt) sub.textContent = subTxt;
+    go.setAttribute('data-stage', st.id);
+    go.setAttribute('data-diff', df ? df.id : 'normal');
+    go.setAttribute('data-cls', cl ? ('#' + cl.num + ' ' + cl.name) : '');
+    go.setAttribute('aria-label', mainTxt + ' (' + subTxt + ')');
+    return { main: mainTxt, sub: subTxt };
+  }
+  window.raV2836SyncGo = raV2836SyncGo;
+
+  /* 레이아웃 재정렬 — buildSelect / 난이도 변경 / 열기 직후마다 마지막에 호출 */
+  function raV2836Layout() {
+    var inner = raSelInner(); if (!inner) return false;
+    /* ① 💪 합주 성장 연동 박스(#raSelGrow) 완전 제거 (스탯 연동 로직은 그대로) */
+    var grow = q('raSelGrow'); if (grow && grow.parentNode) grow.parentNode.removeChild(grow);
+    /* ② 기능 3종 3열 바둑판 — 무기 단련 → 던전 장비 → 스킨 뽑기 */
+    var grid = q('raActGrid');
+    if (grid) {
+      ['raForgeRow', 'raEquipRow', 'raSkinRow'].forEach(function (id) {
+        var r = q(id);
+        if (r && r.parentNode !== grid) grid.appendChild(r);
+      });
+      grid.setAttribute('data-order', 'forge,equip,skin');
+    }
+    /* ③ 순서: 구역 카드 → 설명 1줄 → 난이도 → 입장 CTA → 기능 3종 → 직업 → 스킬 설명 */
+    var order = ['.ra-sel-top', '#raStageTabs', '.ra-sel-sub', '#raDiffTabs', '#raSelGo', '#raActGrid', '#raSelGrid', '#raSelPick'];
+    order.forEach(function (sel) {
+      var el = inner.querySelector(sel);
+      if (el && el.parentNode === inner) inner.appendChild(el);
+    });
+    /* ④ 재화 칩·안내줄 숨김 유지 · 1줄 클램프 문구는 title 에 전체 내용 */
+    ['raSelMats', 'raSelHint'].forEach(function (id) { var e = q(id); if (e) e.setAttribute('data-v2836-hidden', '1'); });
+    ['.ra-sel-sub', '#raStageNote', '#raDiffNote'].forEach(function (sel) {
+      var e = inner.querySelector(sel);
+      if (e) e.title = (e.textContent || '').replace(/\s+/g, ' ').trim();
+    });
+    /* 숨긴 구역 노트(배율·보스 HP 등)는 선택된 구역 카드 title 로 보존 */
+    try {
+      var sn = q('raStageNote'); if (sn) {
+        var sc = inner.querySelector('#raStageTabs .ra-stage-card.sel');
+        if (sc) sc.title = (sn.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+    } catch (e) { }
+    raV2836SyncGo();
+    return true;
+  }
+  window.raV2836Layout = raV2836Layout;
+
+  function raV2836Title() {
+    var t = document.querySelector('#raSelect .ra-sel-title span');
+    if (t && t.textContent !== 'ABYSS OF ROCK · 5 STAGES · v28.36') t.textContent = 'ABYSS OF ROCK · 5 STAGES · v28.36';
+  }
+
+  /* ⑤ buildSelect 마지막 래퍼 — 다른 모든 래퍼(구역·난이도·스킨·장비·3열 묶기) 뒤에 실행 */
+  var _build = RA.buildSelect;
+  RA.buildSelect = function () {
+    var r = _build.apply(this, arguments);
+    try { raV2836Layout(); raV2836Title(); } catch (e) { }
+    return r;
+  };
+  /* ⑥ 난이도 선택/해금 → raPaintDiffUi 가 다시 그린 뒤 CTA·안내 갱신 */
+  try {
+    var _paintDiff = window.raPaintDiffUi;
+    if (typeof _paintDiff === 'function') window.raPaintDiffUi = function () {
+      var r = _paintDiff.apply(this, arguments);
+      try { raV2836Layout(); raV2836Title(); } catch (e) { }
+      return r;
+    };
+  } catch (e) { }
+  /* ⑦ 구역 카드 다시 그리기 → CTA 갱신 */
+  try {
+    var _paintStage = window.raPaintStageUi;
+    if (typeof _paintStage === 'function') window.raPaintStageUi = function () {
+      var r = _paintStage.apply(this, arguments);
+      try { raV2836SyncGo(); } catch (e) { }
+      return r;
+    };
+  } catch (e) { }
+  /* ⑧ 직업 선택 → CTA 둘째 줄(선택 직업) 즉시 갱신 */
+  try {
+    var _selCls = RA.selectClass;
+    if (typeof _selCls === 'function') RA.selectClass = function () {
+      var r = _selCls.apply(this, arguments);
+      try { raV2836SyncGo(); } catch (e) { }
+      return r;
+    };
+  } catch (e) { }
+  /* ⑨ 선택 화면 열기 → 정리 + 타이틀 버전 */
+  try {
+    var _openPortal = RA.openPortal;
+    if (typeof _openPortal === 'function') RA.openPortal = function () {
+      var r = _openPortal.apply(this, arguments);
+      try { raV2836Layout(); raV2836Title(); } catch (e) { }
+      return r;
+    };
+  } catch (e) { }
+  /* ⑩ 안전망 — 선택 화면 안에서 난이도/구역/직업을 탭하면 30ms 뒤 한 번 더 동기화 (래퍼가 못 잡는 경로 대비) */
+  document.addEventListener('click', function (ev) {
+    try {
+      var t = ev.target && ev.target.closest ? ev.target.closest('#raSelect [data-ra="diff"], #raSelect [data-ra="stage"], #raSelect .ra-cls-card') : null;
+      if (!t) return;
+      setTimeout(function () { try { raV2836Layout(); raV2836Title(); } catch (e) { } }, 30);
+    } catch (e) { }
+  }, true);
+
+  try { raV2836Layout(); raV2836Title(); } catch (e) { }
+
+  /* ⑪ 검수 훅 */
+  try {
+    if (window.__pxw) window.__pxw.v2836 = {
+      layout: raV2836Layout, syncGo: raV2836SyncGo,
+      go: function () {
+        var go = q('raSelGo'); if (!go) return null; var r = go.getBoundingClientRect();
+        return { text: (go.textContent || '').replace(/\s+/g, ' ').trim(), main: (go.querySelector('.ra-go-main') || {}).textContent || '', sub: (go.querySelector('.ra-go-sub') || {}).textContent || '',
+          x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom),
+          stage: go.getAttribute('data-stage'), diff: go.getAttribute('data-diff'), cls: go.getAttribute('data-cls') };
+      },
+      order: function () { var inner = raSelInner(); return inner ? [...inner.children].map(function (c) { return c.id || (c.className || '').split(' ')[0]; }) : null; },
+      grow: function () { var g = q('raSelGrow'); if (!g) return { inDom: false, visible: false }; var r = g.getBoundingClientRect(); return { inDom: true, visible: !!(g.offsetWidth || g.offsetHeight || g.getClientRects().length), h: Math.round(r.height), text: g.textContent }; },
+      boxes: function () {
+        var inner = raSelInner(); if (!inner) return null;
+        var pick = function (sel) { var e = inner.querySelector(sel); if (!e) return null; var r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom), text: (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 90) }; };
+        var ir = inner.getBoundingClientRect();
+        return { vh: window.innerHeight, vw: window.innerWidth, innerTop: Math.round(ir.top), innerBottom: Math.round(ir.bottom), scrollTop: Math.round(inner.scrollTop), scrollH: inner.scrollHeight, clientH: inner.clientHeight, scrollW: inner.scrollWidth, clientW: inner.clientWidth,
+          top: pick('.ra-sel-top'), stageTabs: pick('#raStageTabs'), sub: pick('.ra-sel-sub'), diffTabs: pick('#raDiffTabs'), go: pick('#raSelGo'), actGrid: pick('#raActGrid'), selGrid: pick('#raSelGrid'), pick: pick('#raSelPick') };
+      },
+      jobs: function () { return [...document.querySelectorAll('#raSelGrid .ra-cls-card')].map(function (c) { var r = c.getBoundingClientRect(); return { id: c.getAttribute('data-id'), cls: c.className, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom), sel: c.classList.contains('sel') }; }); },
+      dgnModes: function () { return [...document.querySelectorAll('#dgnModeTabs .dgn-mode')].map(function (b) { return { id: b.id, mode: b.getAttribute('data-emode'), sel: b.classList.contains('sel'), text: b.textContent }; }); },
+    };
+  } catch (e) { }
+})();
 </script>
 </body>
 </html>
