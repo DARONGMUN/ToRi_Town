@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.33 — 🛡️ 던전 장비 (DUNGEON GEAR) — 다롱 님 확정: "새로운 재화는 필요가 없어 — 리프 소모" · "장비 상점 가장 낮은 등급만 구매 가능 내가 원하는 장비 옵션 선택 가능 · 세트 효과(무기 상의 하의 신발 악세) 2,3,5세트 단위로 장비 옵션 강화되게 · 장비 합성 오픈 다음 단계로 성공 · 등급이 올라갈수록 합성에 필요한 장비 갯수 늘리기(마지막 단계에서 장비 합성 시 희귀 장비 확률 획득) · 각 속성당 희귀 장비 생성, 각 효과보다 2배 강하게 · 희귀 장비가 있다는 사실 미리 고지" · "레이드 전용 무기: 피흡 상의+피흡 하의+이속 신발+이속 악세+레이드 무기 = 피흡 3세트 + 이속 3세트 · 한마디로 모든 속성" · "별도 전용 무기 슬롯 없이 5칸" · "속성은 올-공격형 4종 먼저" · 🛡️ 4속성(기존 스탯 겹침 0): 🩸 흡혈(공격 피해의 일정 % HP 회복 · 5세트 초과 회복분만큼 추가 피해 폭발!) · 🔥 화상(타격 시 도트 중첩 · 5세트 최대 중첩 시 화상 대폭발!) · ⚡ 연쇄 번개(확률로 주변 적에게 튀는 번개 추가타 · 5세트 연쇄·피해 대폭↑ + 보라/노랑 번개!) · 🚀 광폭 질주(적 처치 시 이속·공속 폭증 스택 중첩 · 5세트 상시 가속 버프 + 초고속 쾌감!) · 🛡️ 5부위(무기·상의·하의·신발·악세) · 등급 ⚪ 일반(상점에서 🍃 리프 구매 가능한 유일한 등급 · 1부위 10,000리프) → 🔵 레어 → 🟢 유니크 → 🟣 에픽 → 👑 희귀(각 속성당 존재 · 에픽 마지막 합성 25% 확률 · 동일 속성 기본 효과 ×2.0!) · 등급 효과 배율 ×1.0/×1.1/×1.2/×1.3/×2.0 · 🛡️ 세트 2/3/5세트(1세트 기본 · 2세트 ×1.5 · 3세트 ×2.0 · 5세트 ×3.0 + 특수 발동) · 만능 레이드 무기 로직 완비(isRaidWildcard/attr:'all' → 다른 4부위가 가진 모든 속성에 각각 +1 · 피흡2+이속2+레이드무기 = 피흡 3세트 + 이속 3세트 동시 발동!) · 🛡️ 장비 상점(일반만 · 부위5 × 속성4 직접 선택 · 10,000🍃 · 구매 확인창 · 👑 희귀 사전 고지 배너) · 장비 합성(일반→레어 2개+5,000🍃+🪨5 / 레어→유니크 3개+15,000🍃+🪨15+🔮5 / 유니크→에픽 4개+40,000🍃+🔮15+🔥3 / 에픽→희귀 5개+100,000🍃+🪨30+🔮25+🔥10 → 25% 성공 · 실패 시 기준 에픽 1개 보존 · 합성 연출 카드 공개 · 희귀 당첨 시 금색·무지개 팡파레) · 👑 희귀 장비 도감 미리보기 · 🛡️ 던전 전용 캐릭터 창 #dgnEquip(최상위 z-index 165) 탭 👤 장비 장착(5칸 · 활성 2/3/5세트 배지 · 실시간 4속성 합계 · 보유 장비 원탭 장착/해제) / 🛒 장비 상점 / 🔨 장비 합성 · 진입: 락의 심연 선택 [🛡️ 던전 장비] 행 + 전투 하단 [🛡️ 장비] · 리허설 브레이크 선택 행 + 전투 하단 [🛡️ 장비] + 💪 성장 패널 카드 · 🛡️ 전투 적용(락의 심연 · 리허설 브레이크 공용 · 마을 영향 0): hitEnemy → DungeonEquip.onHit(흡혈 초록 회복 숫자·화상 도트·연쇄 번개) · killEnemy → onKill(광폭 질주 스택) · step → tick(화상 도트 틱 · 질주 스택 타이머) · stepPlayer 이속/공속 배율 · render 오버레이(튀는 번개 선 · 불꽃 중첩 · 속도 잔상·스택 배지) · 저장 pixelmusic.dungeonEquip.v1 → ACCT_KEYS 35키(34→35) · 새 재화 0개 · v28.32 스킨 뽑기(리프 환급·10연 에픽↑ 보장)·v28.31 마창사 스탠드 1080°·v28.30 모션 32종·난이도 배율·v28.29 2×2·에코 마스터 ×1.75·v28.28 8직업·v28.27 4구역·v28.26 잠재옵션·v28.25 +100 초월·v28.24 누운 자세 투톤·v28.23 히든 칭호 16종·v28.22 BGM·배토리 복구 버튼 그대로 · __pxw.v2833 검수 훅 -->
 <!-- ToRi_Town v28.32 — ✨ 스킬·데미지 폰트 스킨 뽑기 (SKIN GACHA) — 다롱 님 확정: "✨ 스킬·데미지 폰트 스킨 뽑기 (네온·체리·홀로그램 등 가챠 · 1회 5,000 / 10연 45,000리프)" · 💥 데미지 폰트 스킨 10종(기본 🎸클래식 락 / 레어 💗버블검 핑크·💙아이스 블루·💚에메랄드 민트 / 에픽 🌸체리블라썸·🔥마그마 플레임·⚡일렉트릭 네온 / 레전드리 🌌코스믹 갤럭시·👑골든 로얄 / 미스틱 🌈홀로그램 프리즘 = 움직이는 무지개 그라데이션+별 반짝임) · 🎯 스킬 이펙트 테마 스킨 9종(기본 🎸오리지널 / 레어 💗네온 핑크·💙쿨 시안·💚라임 펑크 / 에픽 🌸사쿠라 벚꽃·🔥크림슨 버닝 / 레전드리 🌌갤럭시 퍼플·👑골드 엠페러 / 미스틱 🌈레인보우 홀로그램 = 회전 프리즘 오라+무지개 반짝이 파티클) · 확률 레어 55% · 에픽 30% · 레전드리 12% · 미스틱 3% (스킨 17종 · 같은 등급 동일 확률) · 10연차 에픽 이상 1개 확정 · 중복 보호 = 새 재화 없이 🍃 리프 즉시 환급(레어 +1,500 · 에픽 +4,000 · 레전드리 +12,000 · 미스틱 +30,000 · 결과 카드·환급 배너에 선명하게 표시 — 다롱 님 "새로운 재화는 필요가 없어" · "스킨 뽑기 - 리프 환급") · 1회 5,000리프 / 10연차 45,000리프 (모든 뽑기 전 확인 안내 · 잔액 부족 체크 · 실시간 미리보기 샘플 데미지+이펙트 칩 · 카드 뒤집기+빛 기둥[레전드리 금색·미스틱 무지개] · 보유 스킨 원탭 장착/해제(스킨 조각·교환소 없음) · 진입: 락의 심연 선택 화면 [✨ 스킨 뽑기] 행 + 리허설 브레이크 선택/성장 패널 [✨ 스킨 뽑기] 버튼 → 최상위 모달 #skGacha(z-index 160) · 적용: RockAbyss.drawPopups kind 'dmg' 팝업 → 스킨 전용 렌더러(락의 심연·리허설 브레이크 hitEnemy 둘 다 kind:'dmg'·crit) · RockAbyss/RehearsalBreak.drawPlayer 공용 = 테마 허광·회전 아크·반짝이(얼굴 보호 박스 안에는 그리지 않음 · 스프라이트 픽셀 불변) + drawFx 파티클·drawShots 탄·drawZones friendly 장판·v28.30 잔상 고스트 색조 치환(그리기 전용 · 좌표·데미지·쿨다운 불변 · 마을 렌더 개입 0) · 저장 pixelmusic.skins.v1 → ACCT_KEYS 34키(서버 백업·복구) · v28.31 마창사 스탠드 1080°·v28.30 모션 32종·v28.29 2×2·에코 마스터 ×1.75·v28.28 8직업·v28.27 4구역·v28.26 잠재옵션·v28.25 +100 초월·v28.24 누운 자세 투톤·v28.23 히든 칭호 16종·v28.22 BGM·배토리 복구 버튼 그대로 · __pxw.v2832 검수 훅 -->
 <!-- ToRi_Town v28.31 — 🎤 #5 마창사 「스탠드 돌리기」 마이크 스탠드만 360°×3바퀴(1080°) 회전 — 다롱 님 "스탠드 돌리기 마이크 스탠드만!!" · 본체(rot 0° 고정 · 발을 딱 딛고 리듬 바운스 tilt ±5.4° · lift 0~5.4px · 약한 스쿼시) = 확정 클래스 원화(downloads/_class_outfits/outfit_08_lancer.png · 스탠드 없는 선 자세) 흰 배경 제거 → LANCZOS 축소 WebP(370×300 프레임) 그대로 · 다시 그리지 않음 · 스탠드 = 확정 무기 원본(downloads/weapon_08_lancer.png · 스카프 마이크 스탠드) 컷아웃 · 세로 정렬 · LANCZOS 축소 WebP(178×320) → 주먹(손) 피벗 (170,201) 기준 등속 360°×3바퀴 = 1080° · 핑크/실버 원호 트레일(가산 합성 · 뒤로 갈수록 투명) + 핑크·실버 실루엣 고스트 4장 + 반짝이 스파클 · 스탠드 핑크 림 글로우 · 락의 심연 1~4구역 + 리허설 브레이크 공용(RockAbyss.drawPlayer) · 히트박스/데미지/쿨다운/좌표 100% 불변 · v28.30 8직업 모션 31스펙 그대로 · 난이도 ×1.5/1.2 · ×16/3.2 · ×28/5.0 · ×50/7.0 · 2×2 바둑판 · 에코 마스터 ×1.75 · ACCT_KEYS 33키 · 히든 칭호 16종 · BGM · 배토리 복구 버튼 그대로 · __pxw.v2831 검수 훅 -->
 <!-- ToRi_Town v28.30 — 🎬 전 8직업 × 스킬 맞춤 프로시저럴 캐릭터 모션 + 🌶️ 락의 심연 1~4구역 난이도 상향 — 추가 이미지 0 · 기존 확정 스프라이트 그대로(다시 그리지 않음) · RockAbyss.drawPlayer 그리기 단계 전용: 회전(ctx.rotate · 몸통 중심) · 기울임(tilt · 발 중심) · 부양(lift + 발밑 그림자 연동) · 약한 스쿼시&스트레치(scaleX/scaleY 0.90~1.12) · 색 잔상 고스트(globalAlpha) — 1.91등신 비율 보존 · p.motion / p.motionKind / p.motionT / p.motionDur · 락의 심연 1~4구역 + 리허설 브레이크 공용(drawPlayer 공유) — #1 귀검사(⚡ 파워 코드 예비 뒤로→18° 파워 슬래시 스냅 · 💠 일렉 대시 23° 전방 돌진+잔상3 · 🌀 락스피릿 스톰 360°×2바퀴 스핀+부양) · #2 총검사(🎵 슬랩 뷸러 3연 반동 킥백 · 🔊 디스토션 캐논 큰 킥백 · 🎸 베이스 드롭 도약 360°×2바퀴 스핀+착지 반동) · #3 아처(🏹 트리플 샷 당김→킥백 · ✨ 사운드 피어서 풀백→큰 킥백 · 🎼 플라잉 V 레인 -360° 백플립 도약 사격) · #4 거너(📢 3연속 메가폰 버스트 반동 킥백+상체 흔들림 · 💥 하울링 충격파 · 🔊 풀 볼륨 피드백 빔 점프 하향 연사 부양 반동) · #5 마창사(🗣️ 그로울링 25° 고속 런지+잔상4 · 🎤 스탠드 돌리기 진짜 360°×2.5바퀴 연속 스핀+살짝 도약+잔상4 · 🎶 초고음 피날레 높이 도약→1바퀴 스핀 낙하 찍기 SLAM 스쿼시) · #6 격투가(🥁 드럼롤 연타 좌우 교차 바운스+앞뒤 흔들림 · ✨ 스타라이트 어퍼 웅크림→수직 도약+360° 상향 회전 스냅→착지 스쿼시 · 🌟 슈퍼노바 심벌 대점프 체공→수직 쿵 SLAM+착지 미세 흔들림) · #7 마법사(🎵 아르페지오 미사일 부양 호버+좌우 스웨이 · 🌀 라벤더 마법진 360° 완만 회전+부양 · 🎼 심포니 메테오 높은 부양+잔상 떨림→착지) · #8 도적(⚡ 섀도우 스텝 22.9° 돌진+보라 잔상4 · 💜 피크 수리검 백스텝 도약+360° 공중 텀블링 · 🌙 미드나잇 세션 5연속 순간이동 플리커 잔상5+360° 암살 스핀) · 히트박스/데미지/쿨다운/오라/얼굴 보호 박스/+x 방향/점프 p.h 100% 그대로 · 🌶️ 난이도 상향(고정 배율 유지 · hpGrowK/atkGrowK 0 그대로): 1구역 HP ×1.0→×1.5 · ATK ×1.0→×1.2 (킹 디스토션 HP 840 · 새 RA_ABYSS_MOD) / 2구역 HP ×12→×16 · ATK ×2.5→×3.2 (오버드라이브 지네 HP 12,096) / 3구역 HP ×20→×28 · ATK ×4.0→×5.0 (트랙 99 HP 28,000) / 4구역 HP ×34→×50 · ATK ×5.5→×7.0 (에코 마스터 HP 50,000) · 보상 배율 1.0/1.45/2.0/2.8 · 리허설 브레이크 · ACCT_KEYS 33키 그대로 · v28.29 1~4구역 2×2 바둑판 · 에코 마스터 체급 ×1.75(263) 그대로 · __pxw.v2830 검수 훅 -->
@@ -4433,6 +4434,252 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
 @keyframes skgRefundPop{0%{transform:scale(.86);opacity:0;}60%{transform:scale(1.05);opacity:1;}100%{transform:scale(1);opacity:1;}}
 .skg-lock{flex:0 0 auto;font-size:8.2px;font-weight:900;color:#a998cc;white-space:nowrap;}
 @media (max-width:360px){ .skg-lock{font-size:7.4px;} }
+
+/* ============================================================
+   v28.33 · 🛡️ 던전 장비 (DUNGEON GEAR) — 장비 상점 · 합성 · 희귀(×2) · 던전 전용 캐릭터 창(5칸)
+   ------------------------------------------------------------
+   · 진입: 락의 심연 선택 화면 [🛡️ 던전 장비] 행 · 전투 중 하단 [🛡️ 장비]
+           리허설 브레이크 선택 화면 [🛡️ 던전 장비] 행 · 전투 하단 [🛡️ 장비] · 💪 성장 패널 카드
+   · #dgnEquip = 최상위 오버레이(z-index 165) — 락의 심연(#raModal 105) · 리허설 브레이크(#rbModal 105) 위
+   ============================================================ */
+.ra-eq-row{display:flex;margin-top:4px;}
+.ra-eq-btn{width:100%;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  display:flex;align-items:center;gap:5px;min-width:0;padding:6px 9px;border-radius:12px;color:#fff6dc;
+  background:linear-gradient(180deg,rgba(255,196,84,.24),rgba(110,74,220,.24));border:1.5px solid rgba(255,214,120,.72);
+  box-shadow:0 0 12px rgba(255,190,80,.30);}
+.ra-eq-btn:active{transform:translateY(1px);}
+.ra-eq-btn>b{font-size:11px;font-weight:900;white-space:nowrap;}
+.ra-eq-btn>.ra-fb-lv{color:#ffe08a;font-size:8.6px;white-space:nowrap;font-weight:900;}
+.ra-eq-btn>.ra-fb-aura{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#ffe6c8;font-size:8.6px;font-weight:900;white-space:nowrap;}
+.ra-eq-btn>.ra-fb-go{margin-left:2px;font-size:8.8px;font-weight:900;}
+
+.rb-eq-skinrow{display:flex;flex:0 0 auto;}
+.rb-eq-btn{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;width:100%;min-width:0;
+  display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:12px;color:#fff6dc;
+  background:linear-gradient(180deg,rgba(255,196,84,.22),rgba(70,90,230,.22));border:1.5px solid rgba(255,214,120,.7);
+  box-shadow:0 0 10px rgba(255,190,80,.25);}
+.rb-eq-btn>b{font-size:10.5px;font-weight:900;white-space:nowrap;}
+.rb-eq-btn>em{font-style:normal;font-size:8.2px;font-weight:900;color:#ffe08a;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rb-eq-btn>span{margin-left:auto;font-size:8.5px;font-weight:900;color:#ffeec8;white-space:nowrap;}
+.rb-eq-card{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:12px;padding:6px 8px;
+  background:linear-gradient(180deg,rgba(255,196,84,.16),rgba(255,255,255,.03));border:1.5px solid rgba(255,214,120,.55);}
+.rb-eq-card>.rb-sk-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.rb-eq-card>.rb-sk-info>b{font-size:10.5px;font-weight:900;color:#fff;}
+.rb-eq-card>.rb-sk-info>span{font-size:8.4px;font-weight:800;color:#ffe6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rb-eq-card>button{flex:0 0 auto;font:inherit;font-size:10px;font-weight:900;cursor:pointer;padding:6px 10px;border-radius:999px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,196,84,.46),rgba(150,90,30,.34));border:1.5px solid rgba(255,226,150,.85);
+  box-shadow:0 0 10px rgba(255,190,80,.35);touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+
+/* 전투 하단 HUD [🛡️ 장비] 버튼 */
+.dgn-hud-btn{flex:0 0 auto;font:inherit;font-size:9.6px;font-weight:900;cursor:pointer;padding:4px 8px;border-radius:999px;color:#fff6dc;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,196,84,.32),rgba(110,70,200,.28));border:1.4px solid rgba(255,214,120,.75);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.dgn-hud-btn:active{transform:translateY(1px);}
+
+/* ---------- 최상위 오버레이 (z-index 165) ---------- */
+.skg.dgn{z-index:165;background:radial-gradient(120% 85% at 50% 18%,rgba(50,24,60,.90),rgba(8,4,10,.95) 78%);}
+.dgn-card{border-color:rgba(255,214,120,.62)!important;
+  background:linear-gradient(165deg,rgba(66,40,74,.985),rgba(16,8,20,.99))!important;
+  box-shadow:0 0 30px rgba(255,190,90,.26),0 16px 40px rgba(0,0,0,.62),inset 0 0 44px rgba(140,80,40,.16)!important;}
+.dgn-wallet{display:flex;gap:4px;flex:0 0 auto;}
+.dgn-wallet>span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 3px;border-radius:10px;
+  font-size:9px;font-weight:900;color:#ffe9c8;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  border:1px solid rgba(255,210,130,.40);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.dgn-wallet b{font-size:10.6px;color:#fff;overflow:hidden;text-overflow:ellipsis;}
+.dgn-wallet .dgn-w1{flex:1.35;border-color:rgba(255,214,120,.62);color:#ffe28a;}
+.dgn-tabs .skg-tab{font-size:10px;padding:7px 2px;}
+.dgn-body{gap:6px;}
+.dgn-pane{gap:6px;}
+.dgn-foot{flex:0 0 auto;font-size:8.2px;font-weight:800;color:#d9c6a8;line-height:1.4;text-align:center;}
+.dgn-foot b{color:#ffe08a;}
+
+/* ---------- 공용 안내 · 배너 ---------- */
+.dgn-banner{border-radius:13px;padding:7px 9px;display:flex;flex-direction:column;gap:2px;flex:0 0 auto;
+  background:linear-gradient(120deg,rgba(255,206,84,.30),rgba(255,120,200,.20),rgba(120,160,255,.24));
+  background-size:220% 220%;animation:dgnHolo 3.2s linear infinite;
+  border:1.8px solid rgba(255,220,120,.9);box-shadow:0 0 16px rgba(255,200,90,.42),inset 0 0 14px rgba(255,220,140,.16);}
+.dgn-banner>b{font-size:10.6px;font-weight:900;color:#fff7da;line-height:1.3;text-shadow:0 0 8px rgba(255,190,60,.85);}
+.dgn-banner>span{font-size:8.4px;font-weight:800;color:#ffeccb;line-height:1.35;}
+@keyframes dgnHolo{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.dgn-note{font-size:8.6px;font-weight:800;color:#d8c8ee;line-height:1.4;text-align:center;}
+.dgn-note b{color:#ffe08a;}
+.dgn-shop-h{font-size:10px;font-weight:900;color:#ffe08a;display:flex;align-items:center;gap:4px;}
+.dgn-shop-h>em{font-style:normal;font-size:8.4px;color:#c9b6ea;font-weight:800;}
+
+/* ---------- 장착 탭 ---------- */
+.dgn-hint{font-size:8.5px;font-weight:800;color:#d4c4ea;line-height:1.4;text-align:center;}
+.dgn-hint b{color:#ffe08a;}
+.dgn-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}
+.dgn-slot{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 1px 4px;border-radius:11px;color:#e9dcff;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1.4px solid rgba(190,150,255,.32);}
+.dgn-slot>em{font-style:normal;font-size:15px;line-height:1.1;}
+.dgn-slot>b{font-size:8.4px;font-weight:900;color:#fff;}
+.dgn-slot>.dgn-slot-empty{font-size:7.2px;font-weight:800;color:#9f90bb;}
+.dgn-slot>.dgn-slot-it{font-size:7.6px;font-weight:900;color:#ffe9b8;line-height:1.15;text-align:center;word-break:keep-all;}
+.dgn-slot>.dgn-slot-x{font-style:normal;font-size:6.6px;font-weight:800;color:#b9a6dc;}
+.dgn-slot.on{border-color:#ffd166;box-shadow:0 0 10px rgba(255,200,90,.36);background:linear-gradient(180deg,rgba(255,210,110,.18),rgba(255,255,255,.03));}
+.dgn-slot.g-rare.on{border-color:#69c6ff;box-shadow:0 0 10px rgba(90,190,255,.4);}
+.dgn-slot.g-unique.on{border-color:#5fe38a;box-shadow:0 0 10px rgba(90,230,140,.4);}
+.dgn-slot.g-epic.on{border-color:#c47bff;box-shadow:0 0 10px rgba(190,110,255,.45);}
+.dgn-slot.g-mythic.on{border-color:#ffd24a;box-shadow:0 0 14px rgba(255,200,60,.7),0 0 22px rgba(255,120,220,.35);
+  background:linear-gradient(160deg,rgba(255,90,200,.28),rgba(255,220,80,.22),rgba(110,230,255,.22));}
+.dgn-slot:active{transform:translateY(1px);}
+
+.dgn-stats{display:flex;flex-direction:column;gap:4px;}
+.dgn-attr{border-radius:12px;padding:5px 7px;display:flex;flex-direction:column;gap:2px;min-width:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1.4px solid rgba(190,150,255,.28);}
+.dgn-attr.off{opacity:.62;}
+.dgn-attr.on{border-color:rgba(255,214,120,.62);box-shadow:0 0 10px rgba(255,190,80,.18);}
+.dgn-attr-h{display:flex;align-items:center;gap:4px;}
+.dgn-attr-h>i{font-style:normal;font-size:14px;line-height:1;}
+.dgn-attr-h>b{font-size:10.4px;font-weight:900;color:#fff;}
+.dgn-attr-cnt{margin-left:auto;font-size:8.8px;font-weight:900;padding:1px 6px;border-radius:999px;color:#e8d8ff;background:rgba(255,255,255,.10);border:1px solid rgba(190,150,255,.35);}
+.dgn-attr.on .dgn-attr-cnt{color:#3a1c00;background:linear-gradient(180deg,#ffe08a,#ffb347);border-color:#ffe08a;}
+.dgn-attr-now{font-size:8.6px;font-weight:800;color:#f2e6ff;line-height:1.38;}
+.dgn-attr-now b{color:#ffe28a;font-weight:900;}
+.dgn-attr-now em{font-style:normal;color:#ffb9d0;font-weight:900;}
+.dgn-attr-set{display:flex;align-items:center;gap:3px;flex-wrap:wrap;}
+.dgn-attr-set>span{font-size:7.6px;font-weight:800;color:#b9a6dc;line-height:1.3;}
+.dgn-setb{font-style:normal;font-size:7.6px;font-weight:900;padding:1px 5px;border-radius:999px;color:#9c8fb8;background:rgba(255,255,255,.05);border:1px solid rgba(190,150,255,.25);}
+.dgn-setb.on{color:#2b1600;background:linear-gradient(180deg,#ffe08a,#ffb347);border-color:#ffe08a;box-shadow:0 0 6px rgba(255,190,80,.5);}
+
+.dgn-items{display:flex;flex-direction:column;gap:4px;}
+.dgn-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:12px;min-width:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1.4px solid rgba(190,150,255,.3);}
+.dgn-item.eq{border-color:#ffd166;box-shadow:0 0 10px rgba(255,200,90,.3);background:linear-gradient(180deg,rgba(255,210,110,.16),rgba(255,255,255,.03));}
+.dgn-item.g-mythic{border-color:#ffd24a;box-shadow:0 0 14px rgba(255,200,60,.6);background:linear-gradient(160deg,rgba(255,90,200,.25),rgba(255,220,80,.2),rgba(110,230,255,.2));}
+.dgn-item>.dgn-it-g{flex:0 0 auto;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:13px;
+  background:rgba(0,0,0,.28);border:1px solid rgba(190,150,255,.35);}
+.dgn-it-inf{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.dgn-it-inf>b{font-size:9.8px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dgn-it-inf>b>i{font-style:normal;}
+.dgn-it-inf>b>.dgn-eqtag{font-style:normal;font-size:7.4px;font-weight:900;padding:1px 5px;border-radius:999px;color:#3a1c00;background:linear-gradient(180deg,#ffe08a,#ffb347);margin-left:3px;}
+.dgn-it-inf>span{font-size:7.8px;font-weight:800;color:#c9b6ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dgcol.g-common{color:#e3e8f2;}.dgcol.g-rare{color:#8fd8ff;}.dgcol.g-unique{color:#8ff0ae;}.dgcol.g-epic{color:#d3a2ff;}.dgcol.g-mythic{color:#ffe066;text-shadow:0 0 6px rgba(255,180,60,.8);}
+
+/* ---------- 상점 탭 ---------- */
+.dgn-chips{display:flex;gap:4px;flex-wrap:wrap;}
+.dgn-chip{flex:1;min-width:0;font:inherit;font-size:9.4px;font-weight:900;padding:6px 3px;border-radius:10px;cursor:pointer;color:#e3d4ff;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1.4px solid rgba(190,150,255,.35);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.dgn-chip.sel{color:#2b1600;background:linear-gradient(180deg,#ffe08a,#ffb347);border-color:#ffe08a;box-shadow:0 0 10px rgba(255,190,80,.5);}
+.dgn-attr-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.dgn-attr-card{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:0;text-align:left;
+  display:flex;flex-direction:column;gap:1px;padding:6px 7px;border-radius:12px;color:#f2e6ff;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1.4px solid rgba(190,150,255,.32);}
+.dgn-attr-card>i{font-style:normal;font-size:16px;line-height:1.1;}
+.dgn-attr-card>b{font-size:10.2px;font-weight:900;color:#fff;}
+.dgn-attr-card>span{font-size:7.6px;font-weight:800;color:#c9b6ea;line-height:1.3;}
+.dgn-attr-card>em{font-style:normal;font-size:7.8px;font-weight:900;color:#ffe08a;}
+.dgn-attr-card.sel{border-color:#ffd166;box-shadow:0 0 12px rgba(255,200,90,.42);background:linear-gradient(180deg,rgba(255,210,110,.22),rgba(255,255,255,.03));}
+.dgn-pickbox{display:flex;align-items:center;gap:6px;border-radius:12px;padding:6px 8px;
+  background:linear-gradient(180deg,rgba(255,214,110,.16),rgba(255,255,255,.03));border:1.5px solid rgba(255,214,120,.62);}
+.dgn-pickbox>span{font-size:17px;}
+.dgn-pickbox>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.dgn-pickbox b{font-size:10px;font-weight:900;color:#fff7d6;}
+.dgn-pickbox div>span{font-size:7.8px;font-weight:800;color:#e8d8ff;line-height:1.3;}
+.dgn-pickbox>strong{font-size:11px;font-weight:900;color:#ffe066;white-space:nowrap;}
+.dgn-buy{font:inherit;font-size:12px;font-weight:900;cursor:pointer;padding:9px 8px;border-radius:14px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,196,80,.48),rgba(170,70,50,.38));border:2px solid rgba(255,220,130,.9);
+  box-shadow:0 0 16px rgba(255,190,80,.4);touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.dgn-buy:active{transform:translateY(1px);}
+.dgn-buy.off{opacity:.55;filter:grayscale(.35);}
+
+/* ---------- 합성 탭 ---------- */
+.dgn-mythgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.dgn-myth{border-radius:11px;padding:5px 6px;display:flex;flex-direction:column;gap:1px;min-width:0;
+  background:linear-gradient(140deg,rgba(255,90,200,.20),rgba(255,220,80,.18),rgba(110,230,255,.18));
+  border:1.4px solid rgba(255,214,120,.75);box-shadow:0 0 8px rgba(255,190,80,.25);}
+.dgn-myth>b{font-size:8.8px;font-weight:900;color:#fff7d6;}
+.dgn-myth>span{font-size:7.4px;font-weight:800;color:#ffeccb;line-height:1.32;}
+.dgn-fstages{display:flex;flex-direction:column;gap:4px;}
+.dgn-fstage{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:left;min-width:0;
+  display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:11px;color:#e9dcff;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1.4px solid rgba(190,150,255,.32);}
+.dgn-fstage>.dgn-fs-n{flex:0 0 auto;font-size:8.4px;font-weight:900;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;color:#1c0f00;background:#ffe08a;}
+.dgn-fstage>.dgn-fs-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:0;}
+.dgn-fstage .dgn-fs-t>b{font-size:9.8px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dgn-fstage .dgn-fs-t>span{font-size:7.6px;font-weight:800;color:#c9b6ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dgn-fstage>.dgn-fs-r{flex:0 0 auto;font-size:9px;font-weight:900;color:#8ff0ae;white-space:nowrap;}
+.dgn-fstage>.dgn-fs-r.myth{color:#ffe066;text-shadow:0 0 6px rgba(255,180,60,.8);}
+.dgn-fstage.sel{border-color:#ffd166;box-shadow:0 0 10px rgba(255,200,90,.4);background:linear-gradient(180deg,rgba(255,210,110,.2),rgba(255,255,255,.03));}
+.dgn-freq{font-size:8.8px;font-weight:800;color:#f0e4ff;line-height:1.4;text-align:center;}
+.dgn-freq b{color:#ffe08a;}
+.dgn-freq .bad{color:#ff9aa8;}
+.dgn-fpicks{display:flex;flex-wrap:wrap;gap:4px;}
+.dgn-fpick{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;
+  font-size:8.8px;font-weight:900;padding:5px 7px 5px 6px;border-radius:10px;color:#f2e6ff;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1.4px solid rgba(190,150,255,.36);}
+.dgn-fpick.sel{color:#2b1600;background:linear-gradient(180deg,#ffe08a,#ffb347);border-color:#ffe08a;box-shadow:0 0 8px rgba(255,190,80,.5);}
+.dgn-fpick>.dgn-fbase{font-style:normal;font-size:6.6px;font-weight:900;margin-left:3px;padding:0 3px;border-radius:5px;background:#3a1c00;color:#ffe08a;}
+.dgn-fpick.sel>.dgn-fbase{background:#3a1c00;color:#ffe08a;}
+.dgn-fempty{font-size:8.8px;font-weight:800;color:#ffb0b8;text-align:center;line-height:1.4;}
+.dgn-mini-btn{font:inherit;font-size:8.6px;font-weight:900;cursor:pointer;padding:3px 8px;border-radius:999px;color:#2b1600;white-space:nowrap;
+  background:linear-gradient(180deg,#ffe08a,#ffb347);border:1.2px solid #ffe08a;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.dgn-mini-btn:active{transform:translateY(1px);}
+.dgn-prev{border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;
+  background:linear-gradient(180deg,rgba(140,190,255,.12),rgba(255,255,255,.02));border:1.4px solid rgba(160,200,255,.45);}
+.dgn-prev>b{font-size:9.6px;font-weight:900;color:#fff7da;}
+.dgn-prev>span{font-size:8.2px;font-weight:800;color:#dfe8ff;line-height:1.38;}
+.dgn-prev em{font-style:normal;color:#ffe08a;font-weight:900;}
+.dgn-fuse-btn{font:inherit;font-size:12px;font-weight:900;cursor:pointer;padding:9px 8px;border-radius:14px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,196,80,.5),rgba(200,70,180,.36));border:2px solid rgba(255,220,130,.92);
+  box-shadow:0 0 16px rgba(255,190,80,.42);touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.dgn-fuse-btn:active{transform:translateY(1px);}
+.dgn-fuse-btn.off{opacity:.55;filter:grayscale(.35);}
+
+/* ---------- 합성 결과 공개 (카드 플립 · 금색/무지개 팡파레) ---------- */
+.dgn-reveal{position:relative;border-radius:15px;padding:10px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;overflow:hidden;
+  animation:dgnFlip .55s cubic-bezier(.2,.85,.3,1) both;border:2px solid #69c6ff;
+  background:linear-gradient(165deg,rgba(40,70,130,.9),rgba(14,10,28,.96));box-shadow:0 0 16px rgba(90,190,255,.45);}
+.dgn-reveal.ok.g-unique{border-color:#5fe38a;box-shadow:0 0 16px rgba(90,230,140,.5);background:linear-gradient(165deg,rgba(30,100,70,.9),rgba(10,20,18,.96));}
+.dgn-reveal.ok.g-epic{border-color:#c47bff;box-shadow:0 0 18px rgba(190,110,255,.6);background:linear-gradient(165deg,rgba(82,38,130,.92),rgba(18,10,30,.96));}
+.dgn-reveal.mythic{border-color:#fff;padding:12px 9px 11px;
+  background:linear-gradient(140deg,rgba(255,90,200,.55),rgba(255,220,80,.5),rgba(110,230,255,.5),rgba(190,110,255,.55));
+  background-size:240% 240%;animation:dgnFlip .55s cubic-bezier(.2,.85,.3,1) both,dgnHolo 2.2s linear infinite;
+  box-shadow:0 0 26px rgba(255,200,60,.8),0 0 42px rgba(255,110,220,.55),inset 0 0 24px rgba(255,255,255,.35);}
+.dgn-reveal.fail{border-color:#6b6280;background:linear-gradient(165deg,rgba(40,36,56,.92),rgba(14,10,20,.96));box-shadow:none;animation:dgnShake .4s both;}
+.dgn-rev-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;}
+.dgn-rev-ic{font-size:30px;line-height:1.05;filter:drop-shadow(0 0 8px rgba(255,255,255,.45));}
+.dgn-reveal.mythic .dgn-rev-ic{font-size:40px;filter:drop-shadow(0 0 10px #ffe066);}
+.dgn-reveal b{font-size:11.6px;font-weight:900;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.55);}
+.dgn-reveal.mythic b{font-size:14px;color:#fff8d8;text-shadow:0 0 10px #ff9a3c,0 0 18px #ffd24a,0 2px 0 #3a1400;}
+.dgn-rev-name{font-size:11px;font-weight:900;color:#fff;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.28);}
+.dgn-rev-name.g-mythic{color:#ffe066;border-color:#ffe066;text-shadow:0 0 6px rgba(255,180,60,.9);}
+.dgn-reveal>span, .dgn-rev-in>span{font-size:8.4px;font-weight:800;color:#f3e9ff;line-height:1.35;text-shadow:0 1px 0 rgba(0,0,0,.5);}
+.dgn-rev-badge{font-style:normal;font-size:8.6px;font-weight:900;padding:2px 8px;border-radius:999px;color:#3a1400;
+  background:linear-gradient(180deg,#fff2a8,#ffc23c);box-shadow:0 0 10px rgba(255,190,60,.8);}
+.dgn-rev-rays{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;z-index:0;pointer-events:none;opacity:.85;
+  background:repeating-conic-gradient(from 0deg,rgba(255,240,170,.85) 0deg 10deg,rgba(255,240,170,0) 10deg 22deg,rgba(255,130,220,.6) 22deg 30deg,rgba(255,130,220,0) 30deg 44deg);
+  -webkit-mask-image:radial-gradient(circle,#000 12%,transparent 68%);mask-image:radial-gradient(circle,#000 12%,transparent 68%);
+  animation:dgnSpin 5s linear infinite;}
+.dgn-rev-holo{position:absolute;inset:-40%;z-index:1;pointer-events:none;opacity:.35;
+  background:conic-gradient(from 0deg,#ff6ad5,#ffe066,#6fe8b0,#6fd6ff,#c78bff,#ff6ad5);animation:dgnSpin 3.2s linear infinite;}
+@keyframes dgnSpin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+@keyframes dgnFlip{0%{transform:rotateY(85deg) scale(.72);opacity:0;filter:brightness(2.2);}62%{transform:rotateY(0deg) scale(1.07);opacity:1;filter:brightness(1.3);}100%{transform:rotateY(0deg) scale(1);opacity:1;filter:none;}}
+@keyframes dgnShake{0%{transform:translateX(-6px);}30%{transform:translateX(5px);}60%{transform:translateX(-3px);}100%{transform:translateX(0);}}
+
+/* 전체 플래시 (희귀 당첨 시 금색·무지개) */
+.dgn-flash{position:fixed;inset:0;z-index:190;pointer-events:none;opacity:0;}
+.dgn-flash.show{animation:dgnFlash .9s ease-out both;}
+.dgn-flash.ok{background:radial-gradient(circle at 50% 45%,rgba(180,230,255,.85),rgba(140,200,255,0) 70%);}
+.dgn-flash.fail{background:radial-gradient(circle at 50% 45%,rgba(80,60,110,.6),rgba(20,10,30,0) 70%);}
+.dgn-flash.mythic{background:radial-gradient(circle at 50% 45%,rgba(255,250,210,.98),rgba(255,220,80,.75) 26%,rgba(255,110,220,.5) 46%,rgba(110,230,255,.35) 62%,rgba(0,0,0,0) 80%);animation:dgnFlash 1.5s ease-out both,dgnHoloFlash 1.5s linear both;}
+@keyframes dgnFlash{0%{opacity:0;}12%{opacity:1;}100%{opacity:0;}}
+@keyframes dgnHoloFlash{0%{filter:hue-rotate(0deg);}100%{filter:hue-rotate(360deg);}}
+
+@media (max-width:360px){
+  .dgn-wallet>span{font-size:8px;}
+  .dgn-wallet b{font-size:9.6px;}
+  .dgn-attr-card>span{font-size:7px;}
+  .dgn-myth>span{font-size:6.8px;}
+}
+@media (max-height:720px){
+  .dgn-attr{padding:4px 6px;}
+  .dgn-banner{padding:5px 8px;}
+  .dgn-slot{padding:4px 1px 3px;}
+}
 </style>
 </head>
 <body>
@@ -5938,6 +6185,33 @@ body.kb-open #poModal .po-card{max-height:calc(100dvh - 20px - var(--kb,0px));}
       </div>
       <div class="skg-foot">중복 스킨은 <b>🍃 리프 환급</b> (레어 +1,500 · 에픽 +4,000 · 레전드리 +12,000 · 미스틱 +30,000) · 장착 스킨은 <b>락의 심연 · 리허설 브레이크</b> 전투에 즉시 적용!</div>
     </div>
+  </div>
+  <!-- v28.33 · 🛡️ 던전 장비 (DUNGEON GEAR) — 장비 장착(5칸 · 2/3/5세트) · 장비 상점(일반만 · 속성 선택) · 장비 합성(👑 희귀 ×2 확률) -->
+  <div class="skg dgn" id="dgnEquip" aria-hidden="true">
+    <div class="skg-card dgn-card" id="dgnCard">
+      <div class="skg-head">
+        <div class="skg-title"><b>🛡️ 던전 장비</b><span>DUNGEON GEAR · 락의 심연 · 리허설 브레이크</span></div>
+        <button class="skg-x" id="dgnClose" type="button" data-dgn="close">닫기 ✕</button>
+      </div>
+      <div class="dgn-wallet">
+        <span class="dgn-w1">🍃 <b id="dgnRiff">0</b></span>
+        <span class="dgn-w2">🪨 <b id="dgnStone">0</b></span>
+        <span class="dgn-w3">🔮 <b id="dgnShard">0</b></span>
+        <span class="dgn-w4">🔥 <b id="dgnCore">0</b></span>
+      </div>
+      <div class="skg-tabs dgn-tabs">
+        <button class="skg-tab sel" type="button" data-dgn="tab" data-tab="equip" id="dgnTabEquip">👤 장비 장착</button>
+        <button class="skg-tab" type="button" data-dgn="tab" data-tab="shop" id="dgnTabShop">🛒 장비 상점</button>
+        <button class="skg-tab" type="button" data-dgn="tab" data-tab="fuse" id="dgnTabFuse">🔨 장비 합성</button>
+      </div>
+      <div class="skg-body dgn-body" id="dgnBody">
+        <div class="skg-pane show dgn-pane" id="dgnPaneEquip"></div>
+        <div class="skg-pane dgn-pane" id="dgnPaneShop"></div>
+        <div class="skg-pane dgn-pane" id="dgnPaneFuse"></div>
+      </div>
+      <div class="dgn-foot" id="dgnFoot"></div>
+    </div>
+    <div class="dgn-flash" id="dgnFlash"></div>
   </div>
 <script>
 /* SPRITE DATA v23.1 — her six BLACK-HAIR drawings (IMG_3374), baked
@@ -40587,6 +40861,8 @@ const ACCT_KEYS = [
   'angrypick.pid.v1',         /* 🎯 토리피크 순위표 player_id (브라우저·기기가 바뀌어도 같은 순위표 줄 유지) */
   /* v28.32 — ✨ 스킬·데미지 폰트 스킨 뽑기 (보유 스킨 · 장착 스킨 · 뽑기 횟수 · 중복은 리프 환급) */
   'pixelmusic.skins.v1',
+  /* v28.33 — 🛡️ 던전 장비 (5칸 장착 · 보유 장비 · 등급/속성 · 합성/희귀 기록) */
+  'pixelmusic.dungeonEquip.v1',
 ];
 /* v28.20 — 🎯 토리피크 동기화 키 (reconcile 안전장치가 이 두 키만 따로 본다) */
 const PICK_ACCT_KEYS = ['angrypick.v3', 'angrypick.pid.v1'];
@@ -44799,9 +45075,10 @@ window.__abyssInputBlocked = function () { return abyssTouchBlocked(); };
       const modal = document.getElementById('raModal'); const rbM = document.getElementById('rbModal'); const t = ev.target;
       const rbMi = document.getElementById('rbMini'); const rbOf = document.getElementById('rbOffline');   /* v28.04 — 미니 합주 바 · 오프라인 보상 팝업은 허용 */
       const skG = document.getElementById('skGacha');   /* v28.32 — ✨ 스킨 뽑기 오버레이(최상위 z-index 160)도 허용 */
+      const dgnE = document.getElementById('dgnEquip');   /* v28.33 — 🛡️ 던전 장비 오버레이(최상위 z-index 165)도 허용 */
       const inModal = !!((modal && t && modal.contains && modal.contains(t)) || (rbM && t && rbM.contains && rbM.contains(t))
         || (rbMi && t && rbMi.contains && rbMi.contains(t)) || (rbOf && t && rbOf.contains && rbOf.contains(t))
-        || (skG && t && skG.contains && skG.contains(t)));
+        || (skG && t && skG.contains && skG.contains(t)) || (dgnE && t && dgnE.contains && dgnE.contains(t)));
       if (abyssTouchBlocked() && !inModal) { kill(ev); return; }
       const infoRecently = (performance.now() - (window._raInfoClosedAt || -1e9)) < RA_CLOSE_GUARD_MS;
       if (infoRecently && inModal && modal.contains(t)) {
@@ -45349,7 +45626,8 @@ const RockAbyss = {
     if (Math.abs(this.stick.x) > 0.28) ix = this.stick.x;
     if (Math.abs(this.stick.y) > 0.28) iz = this.stick.y;
     let spx = 220, spz = 140;   /* v28.21 — 🏃 락의 심연 플레이어 이동속도 +25% (176/112 → 220/140) */
-    const attacking = p.atkT >= 0 && p.atkT < 0.26;
+    { const _dgnSp = (window.DungeonEquip ? window.DungeonEquip.moveMul(this) : 1); if (_dgnSp !== 1) { spx *= _dgnSp; spz *= _dgnSp; } }   /* v28.33 — 🚀 광폭 질주 이속 */
+    const attacking = p.atkT >= 0 && p.atkT < 0.26 / (window.DungeonEquip ? window.DungeonEquip.atkMul(this) : 1);   /* v28.33 — 🚀 광폭 질주 공속 */
     if (attacking) { spx *= 0.34; spz *= 0.34; }
     if (p.dashT > 0) {
       p.dashT -= dt;
@@ -45413,7 +45691,7 @@ const RockAbyss = {
     if (p.stepT <= 0) p.step = 0;
     p.step = (p.step % 3) + 1;
     p.stepT = 0.95;
-    this.cds.atk = cls.id === 'swordsman' ? 0.30 : (cls.id === 'bass' ? 0.31 : 0.30);
+    this.cds.atk = (cls.id === 'swordsman' ? 0.30 : (cls.id === 'bass' ? 0.31 : 0.30)) / (window.DungeonEquip ? window.DungeonEquip.atkMul(this) : 1);   /* v28.33 — 🚀 광폭 질주 공속 */
     p.atkT = 0; p.atkDur = 0.42;
     /* 근처 적 자동 조준(방향) — 앞에 적이 있으면 그쪽을 본다 */
     const tgt = this.nearestEnemyInFront(p.x, 420, p.dir);
@@ -45595,13 +45873,13 @@ const RockAbyss = {
     if (!e.heavy) e.kx += dir * kb;
     else if (e.boss) e.kx += dir * kb * 0.04;
     this.popup(e.x + (Math.random() - 0.5) * 18, e.z, e.hgt * 0.86, String(d), opt.col || '#ffffff', d >= 40 ? 1.35 : 1, 0.85, { kind: 'dmg', crit: d >= 40 });   /* v28.32 — 데미지 폰트 스킨 */
-    this.combo += 1; this.comboT = 2.6;
-    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
-    if (this.combo > this.roomMaxCombo) this.roomMaxCombo = this.combo;
+    if (!opt.dot) { this.combo += 1; this.comboT = 2.6;   /* v28.33 — 🔥 화상 도트 틱은 콤보를 올리지 않음 */
+      if (this.combo > this.maxCombo) this.maxCombo = this.combo; }
+    if (!opt.dot && this.combo > this.roomMaxCombo) this.roomMaxCombo = this.combo;
     this.hitstop = Math.max(this.hitstop, opt.stop == null ? 0.045 : opt.stop);
     this.shake = Math.max(this.shake, opt.shake == null ? 0.16 : opt.shake);
     this.sparks(e.x, e.z, e.hgt * 0.5, opt.col || '#ffe9a8', d >= 40 ? 12 : 7);
-    this.sfxHit(d >= 40, !!opt.big);
+    if (!opt.dot) this.sfxHit(d >= 40, !!opt.big);   /* v28.33 — 화상 도트 틱은 타격음 없음 */
     if (e.boss) {
       this.paintBoss();
       /* v28.19 — 💿 트랙 99 광폭화 HP 40% 이하 (기존 보스 50% 그대로) */
@@ -45609,6 +45887,7 @@ const RockAbyss = {
       if (e.hp <= e.maxHp * _enr && e.phase === 1) this.bossEnrage(e);
     }
     if (e.hp <= 0) this.killEnemy(e);
+    try { if (window.DungeonEquip) window.DungeonEquip.onHit(this, e, d, opt); } catch (er) { }   /* v28.33 — 🛡️ 던전 장비 4속성(흡혈·화상·연쇄 번개) */
   },
 
   killEnemy(e) {
@@ -48133,7 +48412,8 @@ const RehearsalBreak = {
     if (Math.abs(this.stick.y) > 0.28) iz = this.stick.y;
     if (!ix && !iz && this.auto && !this.cleared) { ix = this.autoDir.x; iz = this.autoDir.z; }
     let spx = 176, spz = 112;
-    const attacking = p.atkT >= 0 && p.atkT < 0.26;
+    { const _dgnSp = (window.DungeonEquip ? window.DungeonEquip.moveMul(this) : 1); if (_dgnSp !== 1) { spx *= _dgnSp; spz *= _dgnSp; } }   /* v28.33 — 🚀 광폭 질주 이속 */
+    const attacking = p.atkT >= 0 && p.atkT < 0.26 / (window.DungeonEquip ? window.DungeonEquip.atkMul(this) : 1);   /* v28.33 — 🚀 광폭 질주 공속 */
     if (attacking) { spx *= 0.34; spz *= 0.34; }
     if (p.dashT > 0) {
       p.dashT -= dt;
@@ -48185,7 +48465,7 @@ const RehearsalBreak = {
     if (p.stepT <= 0) p.step = 0;
     p.step = (p.step % 3) + 1;
     p.stepT = 0.95;
-    this.cds.atk = 0.30;
+    this.cds.atk = 0.30 / (window.DungeonEquip ? window.DungeonEquip.atkMul(this) : 1);   /* v28.33 — 🚀 광폭 질주 공속 */
     p.atkT = 0; p.atkDur = 0.42;
     const tgt = this.nearestEnemyInFront(p.x, 420, p.dir);
     if (tgt) { const side = Math.sign(tgt.e.x - p.x); if (side !== 0 && Math.abs(tgt.e.x - p.x) > 10) p.dir = side; }
@@ -48374,13 +48654,14 @@ const RehearsalBreak = {
     const dir = Math.sign(opt.dir || (this.player ? this.player.dir : 1)) || 1;
     if (!e.heavy) e.kx += dir * kb; else e.kx += dir * kb * 0.04;
     this.popup(e.x + (Math.random() - 0.5) * 18, e.z, e.hgt * 0.86, String(d) + (crit ? '!' : ''), opt.col || '#ffffff', (crit || d >= 40) ? 1.35 : 1, 0.85, { kind: 'dmg', crit: !!crit });   /* v28.32 — 데미지 폰트 스킨 */
-    this.combo += 1; this.comboT = 2.6;
-    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+    if (!opt.dot) { this.combo += 1; this.comboT = 2.6;   /* v28.33 — 🔥 화상 도트 틱은 콤보를 올리지 않음 */
+      if (this.combo > this.maxCombo) this.maxCombo = this.combo; }
     this.hitstop = Math.max(this.hitstop, opt.stop == null ? 0.045 : opt.stop);
     this.shake = Math.max(this.shake, opt.shake == null ? 0.16 : opt.shake);
     this.sparks(e.x, e.z, e.hgt * 0.5, opt.col || '#ffe9a8', d >= 40 ? 12 : 7);
-    this.sfxHit(d >= 40, !!opt.big);
+    if (!opt.dot) this.sfxHit(d >= 40, !!opt.big);   /* v28.33 — 화상 도트 틱은 타격음 없음 */
     if (e.hp <= 0) this.killEnemy(e);
+    try { if (window.DungeonEquip) window.DungeonEquip.onHit(this, e, d, opt); } catch (er) { }   /* v28.33 — 🛡️ 던전 장비 4속성(흡혈·화상·연쇄 번개) */
   },
   killEnemy(e) {
     if (e.dead) return;
@@ -54101,7 +54382,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 4 STAGES · v28.32'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 4 STAGES · v28.33'; }
     raPaintStageUi();
   }
 
@@ -57078,6 +57359,1094 @@ try {
           }
           return { n: n, r: n ? Math.round(sr / n) : 0, g: n ? Math.round(sg / n) : 0, b: n ? Math.round(sb / n) : 0, pink: pr, blue: pb, green: pg, hueBuckets: Object.keys(hues).length, url: cv.toDataURL ? cv.toDataURL('image/png') : '' };
         }
+      };
+    }
+  } catch (e) { }
+})();
+
+/* ============================================================
+   v28.33 · 🛡️ 던전 장비 (DUNGEON GEAR) — 장비 상점 · 합성 · 희귀(속성×2) · 던전 전용 캐릭터 창(5칸)
+   ------------------------------------------------------------
+   · 새 재화 절대 없음 — 기존 🍃 리프 + 기존 강화재료 3종(🪨 심연의 강화석 · 🔮 불협화음 파편 · 🔥 디스토션 코어)만 사용
+   · 4속성(기존 스탯과 겹침 0): 🩸 흡혈(lifesteal) · 🔥 화상(burn) · ⚡ 연쇄 번개(chain) · 🚀 광폭 질주(haste)
+   · 5부위: ⚔️ 무기 · 👕 상의 · 👖 하의 · 👟 신발 · 💍 악세  (별도 전용 무기 슬롯 없음 — 향후 레이드 무기도 원래 '무기' 칸에!)
+   · 등급 4단계 + 최종 희귀: ⚪ 일반(상점 구매 가능한 유일한 등급 · 10,000🍃) → 🔵 레어 → 🟢 유니크 → 🟣 에픽 → 👑 희귀(합성 확률 · 효과 ×2.0)
+       등급 효과 배율: 일반 ×1.0 · 레어 ×1.1 · 유니크 ×1.2 · 에픽 ×1.3 · 희귀 ×2.0
+   · 세트 효과 2 / 3 / 5세트 (1세트부터 기본 효과 발동 · 2세트 ×1.5 · 3세트 ×2.0 · 5세트 ×3.0 + 특수 발동!)
+   · 만능 레이드 무기: isRaidWildcard(raid:true · attr:'all') → 다른 4부위가 가진 모든 속성에 각각 +1
+       (예: 피흡 상의 + 피흡 하의 + 이속 신발 + 이속 악세 + 레이드 무기 = 피흡 3세트 + 이속 3세트 동시 발동!)
+   · 장비 상점: ⚪ 일반만 · 부위(5) + 속성(4) 선택 구매 (10,000🍃 · 구매 확인창)
+   · 장비 합성:
+       일반→레어   장비 2개 +  5,000🍃 + 🪨5                      → 100%
+       레어→유니크 장비 3개 + 15,000🍃 + 🪨15 + 🔮5               → 100%
+       유니크→에픽 장비 4개 + 40,000🍃 + 🔮15 + 🔥3               → 100%
+       에픽→희귀   장비 5개 + 100,000🍃 + 🪨30 + 🔮25 + 🔥10      → 25% 확률 👑 희귀(효과 ×2!) · 실패 시 기준 에픽 1개 보존
+   · 합성 결과: 부위 = 첫 번째로 고른 '기준' 장비의 부위 · 속성 = 다수 속성 계승 (동률 시 무작위 · 기준 속성이 동률이면 기준 우선)
+   · 저장: localStorage 'pixelmusic.dungeonEquip.v1' → ACCT_KEYS(35키) 서버 백업·복구
+   · 적용: 락의 심연 · 리허설 브레이크 전투 공용 (hitEnemy → onHit · killEnemy → onKill · step → burn/haste tick · stepPlayer 이속/공속 · render 오버레이)
+     마을에는 영향 없음 (RockAbyss / RehearsalBreak 전투에만 연결)
+   ============================================================ */
+(function installV2833DungeonEquip() {
+  'use strict';
+  if (window.__v2833Installed) return;
+  window.__v2833Installed = true;
+
+  var KEY = 'pixelmusic.dungeonEquip.v1';
+  var SHOP_PRICE = 10000;
+
+  var SLOTS = [
+    { id: 'weapon', name: '무기', ic: '⚔️' },
+    { id: 'top',    name: '상의', ic: '👕' },
+    { id: 'bottom', name: '하의', ic: '👖' },
+    { id: 'shoes',  name: '신발', ic: '👟' },
+    { id: 'acc',    name: '악세', ic: '💍' }
+  ];
+  var SLOT_BY_ID = {}; SLOTS.forEach(function (s) { SLOT_BY_ID[s.id] = s; });
+  var ATTR_ORDER = ['lifesteal', 'burn', 'chain', 'haste'];
+  var ATTRS = {
+    lifesteal: { id: 'lifesteal', name: '흡혈', ic: '🩸', col: '#ff6b8a',
+      tag: '공격 피해의 일정 %를 HP로 즉시 회복',
+      set: '2세트 흡혈%↑ · 3세트 더↑ · 5세트 초과 회복분만큼 추가 피해 폭발!',
+      per: function (m) { return '흡혈 ' + fmt1(0.8 * m) + '%'; } },
+    burn: { id: 'burn', name: '화상', ic: '🔥', col: '#ff9a3c',
+      tag: '타격 시 적에게 화상 지속 도트 중첩',
+      set: '2세트 화상 피해↑ · 3세트 최대 중첩·지속↑ · 5세트 최대 중첩 시 화상 대폭발!',
+      per: function (m) { return '화상 1중첩 초당 ' + fmt1(6 * m) + '%'; } },
+    chain: { id: 'chain', name: '연쇄 번개', ic: '⚡', col: '#ffe14a',
+      tag: '타격 시 확률로 주변 적에게 튀는 번개 추가타',
+      set: '2세트 확률↑ · 3세트 연쇄 횟수↑ · 5세트 연쇄·피해 대폭↑ + 보라/노랑 번개!',
+      per: function (m) { return '연쇄 ' + fmt1(15 * m) + '% · 피해 ' + fmt1(30 * m) + '%'; } },
+    haste: { id: 'haste', name: '광폭 질주', ic: '🚀', col: '#6ee7ff',
+      tag: '적 처치 시 이동속도·공격속도 폭증 (스택 중첩!)',
+      set: '2세트 이속·공속↑ · 3세트 최대 중첩↑ · 5세트 상시 가속 버프 + 던전 초고속 쾌감!',
+      per: function (m) { return '스택당 이속 ' + fmt1(6 * m) + '% · 공속 ' + fmt1(5 * m) + '%'; } }
+  };
+  var GRADES = {
+    common: { id: 'common', name: '일반', ic: '⚪', mul: 1.0, rank: 0, col: '#cfd6e4' },
+    rare:   { id: 'rare',   name: '레어', ic: '🔵', mul: 1.1, rank: 1, col: '#69c6ff' },
+    unique: { id: 'unique', name: '유니크', ic: '🟢', mul: 1.2, rank: 2, col: '#5fe38a' },
+    epic:   { id: 'epic',   name: '에픽', ic: '🟣', mul: 1.3, rank: 3, col: '#c47bff' },
+    mythic: { id: 'mythic', name: '희귀', ic: '👑', mul: 2.0, rank: 4, col: '#ffd24a' }
+  };
+  var GRADE_ORDER = ['common', 'rare', 'unique', 'epic', 'mythic'];
+  var FUSIONS = [
+    { id: 'c2r', from: 'common', to: 'rare',   need: 2, riff: 5000,   mats: { stone: 5 },                    rate: 1.0,  label: '일반 → 레어' },
+    { id: 'r2u', from: 'rare',   to: 'unique', need: 3, riff: 15000,  mats: { stone: 15, shard: 5 },         rate: 1.0,  label: '레어 → 유니크' },
+    { id: 'u2e', from: 'unique', to: 'epic',   need: 4, riff: 40000,  mats: { shard: 15, core: 3 },          rate: 1.0,  label: '유니크 → 에픽' },
+    { id: 'e2m', from: 'epic',   to: 'mythic', need: 5, riff: 100000, mats: { stone: 30, shard: 25, core: 10 }, rate: 0.25, label: '에픽 → 희귀 도전!' }
+  ];
+  var TIER_MUL = [1.0, 1.5, 2.0, 3.0];
+  var TIER_NAME = ['1세트', '2세트', '3세트', '5세트'];
+  var MAT_IC = { stone: '🪨', shard: '🔮', core: '🔥' };
+  var MAT_NM = { stone: '강화석', shard: '파편', core: '코어' };
+
+  /* ---------- 유틸 ---------- */
+  function fmt(n) { return Math.round(+n || 0).toLocaleString('ko-KR'); }
+  function fmt1(n) { var v = Math.round((+n || 0) * 10) / 10; return String(v); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function curRiff() { return (typeof state !== 'undefined' && state) ? (state.riff | 0) : 0; }
+  function spendRiff(cost) {
+    if (typeof addRiff === 'function') addRiff(-cost);
+    else if (typeof state !== 'undefined' && state) { state.riff = Math.max(0, (state.riff | 0) - cost); try { saveRiff(); updateRiffHud(); } catch (e) { } }
+  }
+  function mats() { return (typeof AbyssMats !== 'undefined' && AbyssMats) ? AbyssMats.load() : { stone: 0, shard: 0, core: 0 }; }
+  function addMats(g) { if (typeof AbyssMats !== 'undefined' && AbyssMats) return AbyssMats.add(g); return null; }
+
+  /* ---------- 저장 상태 ---------- */
+  var st = null, _calc = null;
+  function freshState() { return { v: 1, seq: 0, inv: [], equipped: { weapon: null, top: null, bottom: null, shoes: null, acc: null }, crafts: 0, mythics: 0, at: 0 }; }
+  function normState(raw) {
+    var s = freshState();
+    if (raw && typeof raw === 'object') {
+      if (Array.isArray(raw.inv)) raw.inv.forEach(function (it) {
+        if (!it || !SLOT_BY_ID[it.slot] || !GRADES[it.grade]) return;
+        var raid = !!it.raid || it.attr === 'all';
+        var attr = raid ? 'all' : it.attr;
+        if (!raid && !ATTRS[attr]) return;
+        var id = String(it.id || '');
+        if (!id || s.inv.some(function (x) { return x.id === id; })) { s.seq++; id = 'e' + s.seq; }
+        else { var num = parseInt(id.replace(/[^0-9]/g, ''), 10); if (!isNaN(num) && num > s.seq) s.seq = num; }
+        var o = { id: id, slot: it.slot, attr: attr, grade: it.grade };
+        if (raid) o.raid = true;
+        s.inv.push(o);
+      });
+      if (raw.equipped && typeof raw.equipped === 'object') {
+        SLOTS.forEach(function (sl) {
+          var id = raw.equipped[sl.id];
+          if (id && s.inv.some(function (x) { return x.id === id && x.slot === sl.id; })) s.equipped[sl.id] = id;
+        });
+      }
+      s.seq = Math.max(s.seq | 0, raw.seq | 0);
+      s.crafts = Math.max(0, raw.crafts | 0); s.mythics = Math.max(0, raw.mythics | 0); s.at = +raw.at || 0;
+    }
+    return s;
+  }
+  function load() {
+    if (st) return st;
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
+    st = normState(raw);
+    return st;
+  }
+  function save() { try { st.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } _calc = null; }
+  function itemById(id) { if (!id) return null; var s = load(); for (var i = 0; i < s.inv.length; i++) if (s.inv[i].id === id) return s.inv[i]; return null; }
+  function mkItem(s, slot, attr, grade, raid) {
+    s.seq = (s.seq | 0) + 1;
+    var it = { id: 'e' + s.seq, slot: slot, attr: raid ? 'all' : attr, grade: grade };
+    if (raid) it.raid = true;
+    return it;
+  }
+  function addItem(slot, attr, grade, raid) {
+    var s = load();
+    var it = mkItem(s, slot, raid ? 'all' : attr, grade, !!raid);
+    s.inv.push(it); save();
+    return it;
+  }
+  function removeFrom(s, id) {
+    s.inv = s.inv.filter(function (x) { return x.id !== id; });
+    SLOTS.forEach(function (sl) { if (s.equipped[sl.id] === id) s.equipped[sl.id] = null; });
+  }
+  function removeItem(id) { var s = load(); removeFrom(s, id); save(); }
+  function isEquipped(id) { var s = load(); return SLOTS.some(function (sl) { return s.equipped[sl.id] === id; }); }
+  function equipItem(id) {
+    var s = load(); var it = itemById(id); if (!it) return { ok: false, msg: '없는 장비예요' };
+    s.equipped[it.slot] = it.id; save();
+    return { ok: true, item: it };
+  }
+  function unequipSlot(slot) { var s = load(); if (!s.equipped[slot]) return { ok: false }; s.equipped[slot] = null; save(); return { ok: true }; }
+
+  /* ---------- 세트 · 속성 계산 ---------- */
+  function tierOf(n) { return n >= 5 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1; }
+  function calc() {
+    if (_calc) return _calc;
+    var s = load();
+    var counts = { lifesteal: 0, burn: 0, chain: 0, haste: 0 };
+    var pc = { lifesteal: 0, burn: 0, chain: 0, haste: 0 };
+    var gsum = { lifesteal: 0, burn: 0, chain: 0, haste: 0 };
+    var wild = false, gear = [];
+    SLOTS.forEach(function (sl) {
+      var it = itemById(s.equipped[sl.id]); if (!it) return;
+      gear.push(it);
+      if (it.raid) { wild = true; return; }
+      if (counts[it.attr] != null) { counts[it.attr]++; pc[it.attr]++; gsum[it.attr] += GRADES[it.grade].mul; }
+    });
+    /* v28.34 대비 — 만능 레이드 무기(raid): 다른 4부위가 가진 모든 속성에 각각 +1 */
+    if (wild) ATTR_ORDER.forEach(function (k) { if (counts[k] > 0) counts[k] += 1; });
+    var out = { counts: counts, pieces: pc, tier: {}, avg: {}, wild: wild, gear: gear, attrs: {}, active: [] };
+    ATTR_ORDER.forEach(function (k) {
+      var n = counts[k], t = tierOf(n), avg = pc[k] > 0 ? gsum[k] / pc[k] : 0;
+      out.tier[k] = t; out.avg[k] = Math.round(avg * 100) / 100;
+      if (n < 1) return;
+      var tm = TIER_MUL[t];
+      out.active.push(k);
+      if (k === 'lifesteal') {
+        out.attrs.lifesteal = { pct: Math.round(0.8 * n * tm * avg * 100) / 100, five: t === 3 };
+      } else if (k === 'burn') {
+        out.attrs.burn = { dpsPct: Math.round(6 * tm * avg * 10) / 10, maxStacks: [3, 4, 6, 8][t], dur: [3, 3.5, 4.5, 5.5][t], five: t === 3 };
+      } else if (k === 'chain') {
+        out.attrs.chain = { chancePct: Math.min(100, Math.round(15 * [1, 25 / 15, 35 / 15, 50 / 15][t] * avg * 10) / 10), jumps: [1, 1, 2, 4][t], dmgPct: Math.round([30, 45, 60, 95][t] * avg * 10) / 10, five: t === 3 };
+      } else if (k === 'haste') {
+        out.attrs.haste = { stackMovePct: Math.round([6, 9, 12, 15][t] * avg * 10) / 10, stackAtkPct: Math.round([5, 8, 11, 14][t] * avg * 10) / 10, maxStacks: [3, 4, 6, 8][t], dur: [4, 4, 4.5, 5][t], permMovePct: t === 3 ? Math.round(20 * avg * 10) / 10 : 0, permAtkPct: t === 3 ? Math.round(15 * avg * 10) / 10 : 0, five: t === 3 };
+      }
+    });
+    _calc = out;
+    return out;
+  }
+
+  /* ---------- 전투 런타임 ---------- */
+  var stats = window.__dgnStats = { heals: 0, healDone: 0, overflow: 0, overflowDmg: 0, burnApplied: 0, burnTicks: 0, burnDamage: 0, burnBursts: 0, chainProcs: 0, chainHits: 0, chainDamage: 0, hasteKills: 0, hasteMaxStacks: 0 };
+  function rtOf(g) { if (!g) return null; if (!g.__dgnRt) g.__dgnRt = { fx: [], haste: { stacks: 0, t: 0 } }; return g.__dgnRt; }
+  function resetRt(g) { if (g) g.__dgnRt = { fx: [], haste: { stacks: 0, t: 0 } }; }
+
+  function onHit(g, e, d, opt) {
+    opt = opt || {};
+    if (!g || !g.player || g.phase !== 'play') return;
+    if (window.__dgnNoProc) return;
+    var c = calc();
+    var p = g.player;
+    /* 🩸 흡혈 — 공격 피해의 일정 %를 HP로 즉시 회복 (5세트: 초과 회복분만큼 추가 피해 폭발!) */
+    if (c.counts.lifesteal >= 1 && !opt.noLifesteal && p && !p.dead && d > 0) {
+      var L = c.attrs.lifesteal;
+      var heal = Math.max(1, Math.round(d * L.pct / 100));
+      var room = Math.max(0, p.maxHp - p.hp);
+      var got = Math.min(room, heal);
+      if (got > 0) {
+        p.hp = Math.min(p.maxHp, p.hp + got);
+        stats.heals++; stats.healDone += got;
+        try { g.popup(p.x, p.z, 168, '🩸 +' + got, '#7dffa8', 0.95, 0.75); } catch (er) { }
+      }
+      var over = heal - got;
+      if (L.five && over > 0 && e) overflowBurst(g, e, over);
+    }
+    if (opt.noProc || !e || e.dead) return;
+    /* 🔥 화상 — 타격 시 화상 도트 중첩 */
+    if (c.counts.burn >= 1) applyBurn(g, e, d, c);
+    /* ⚡ 연쇄 번개 — 확률로 주변 적에게 튀는 번개 추가타 */
+    if (c.counts.chain >= 1 && !opt.dot) maybeChain(g, e, d, c);
+  }
+
+  function overflowBurst(g, e, amount) {
+    var dmg = Math.max(1, Math.round(amount));
+    var r = 130, arr = g.aliveEnemies();
+    for (var i = 0; i < arr.length; i++) {
+      var o = arr[i];
+      if (Math.hypot(o.x - e.x, (o.z - e.z) * 1.15) > r + (o.rad || 20)) continue;
+      g.hitEnemy(o, dmg, { noProc: true, noLifesteal: true, col: '#ff7a94', kb: 50, stop: 0, shake: 0.14, dir: Math.sign(o.x - e.x) || 1 });
+    }
+    stats.overflow++; stats.overflowDmg += dmg;
+    try { g.fxRing(e.x, e.z, 18, '#ff7a94'); g.popup(e.x, e.z, (e.hgt || 40) + 20, '🩸 폭발 ' + dmg, '#ff9db0', 1.15, 0.85); } catch (er) { }
+    rtOf(g).fx.push({ type: 'nova', x: e.x, z: e.z, h: 0, t: 0, life: 0.35, col: '#ff7a94', r: r });
+  }
+
+  function applyBurn(g, e, d, c) {
+    var B = c.attrs.burn;
+    if (!e.burn) e.burn = { stacks: [], tick: 0 };
+    var b = e.burn;
+    var dps = Math.max(1, d * B.dpsPct / 100);
+    b.stacks.push({ dps: dps, t: B.dur });
+    if (b.stacks.length > B.maxStacks) b.stacks.splice(0, b.stacks.length - B.maxStacks);
+    stats.burnApplied++;
+    if (b.stacks.length >= B.maxStacks) {
+      if (B.five) {
+        /* 5세트 — 최대 중첩 도달 시 💥 화상 대폭발! (스택 전부 소모) */
+        var sum = 0; for (var i = 0; i < b.stacks.length; i++) sum += b.stacks[i].dps;
+        b.stacks.length = 0; b.tick = 0;
+        var burst = Math.max(1, Math.round(sum * 2));
+        stats.burnBursts++;
+        try { g.fxBurst(e.x, e.z, (e.hgt || 40) * 0.5, '#ff7a1a', 26); g.fxRing(e.x, e.z, 22, '#ffb347'); g.popup(e.x, e.z, (e.hgt || 40) + 24, '💥 화상 폭발 ' + burst, '#ffb347', 1.25, 0.95); } catch (er) { }
+        rtOf(g).fx.push({ type: 'nova', x: e.x, z: e.z, h: 0, t: 0, life: 0.4, col: '#ff9a3c', r: 110 });
+        g.hitEnemy(e, burst, { noProc: true, noLifesteal: true, col: '#ff8a3c', kb: 30, stop: 0.03, shake: 0.18, dir: 1 });
+        return;
+      }
+      for (var j = 0; j < b.stacks.length; j++) b.stacks[j].t = B.dur;   /* 최대 중첩 유지 — 지속시간 갱신 */
+    }
+  }
+
+  function zap(g, cur, best, d, C) {
+    var rt = rtOf(g);
+    rt.fx.push({ type: 'bolt', x1: cur.x, z1: cur.z, h1: (cur.hgt || 40) * 0.6, x2: best.x, z2: best.z, h2: (best.hgt || 40) * 0.6, t: 0, life: 0.3,
+      col: C.five ? '#c78bff' : '#ffe14a', col2: C.five ? '#fff27a' : '#ffffff', five: C.five, seed: Math.random() * 1000 });
+    var cdmg = Math.max(1, Math.round(d * C.dmgPct / 100));
+    stats.chainHits++; stats.chainDamage += cdmg;
+    g.hitEnemy(best, cdmg, { noProc: true, noLifesteal: true, col: C.five ? '#fff27a' : '#ffe14a', kb: 50, stop: 0.02, shake: 0.14, dir: Math.sign(best.x - cur.x) || 1 });
+    return cdmg;
+  }
+
+  function maybeChain(g, e, d, c) {
+    var C = c.attrs.chain;
+    if (Math.random() * 100 >= C.chancePct) return;
+    var hitSet = [e], cur = e, any = 0;
+    for (var i = 0; i < C.jumps; i++) {
+      var best = null, bd = 1e9;
+      var arr = g.aliveEnemies();
+      for (var j = 0; j < arr.length; j++) {
+        var o = arr[j];
+        if (hitSet.indexOf(o) >= 0) continue;
+        var dist = Math.hypot(o.x - cur.x, (o.z - cur.z) * 1.2);
+        if (dist <= 300 && dist < bd) { bd = dist; best = o; }
+      }
+      if (!best) {
+        /* 주변에 다른 적이 없으면 — 첫 번째 연쇄는 원래 적에게 하늘에서 내리꽂는 번개로 되튄다! */
+        if (i === 0 && e && !e.dead) {
+          var rt = rtOf(g);
+          rt.fx.push({ type: 'bolt', x1: e.x + (Math.random() - 0.5) * 46, z1: e.z, h1: (e.hgt || 40) + 96, x2: e.x, z2: e.z, h2: (e.hgt || 40) * 0.5, t: 0, life: 0.3,
+            col: C.five ? '#c78bff' : '#ffe14a', col2: C.five ? '#fff27a' : '#ffffff', five: C.five, seed: Math.random() * 1000 });
+          var cd = Math.max(1, Math.round(d * C.dmgPct / 100));
+          stats.chainHits++; stats.chainDamage += cd; any++;
+          g.hitEnemy(e, cd, { noProc: true, noLifesteal: true, col: C.five ? '#fff27a' : '#ffe14a', kb: 30, stop: 0.02, shake: 0.14, dir: 1 });
+        }
+        break;
+      }
+      hitSet.push(best); any++;
+      zap(g, cur, best, d, C);
+      cur = best;
+    }
+    if (any) stats.chainProcs++;
+  }
+
+  function onKill(g, e) {
+    if (!g || g.phase !== 'play' || !g.player) return;
+    var c = calc(); if (c.counts.haste < 1) return;
+    var H = c.attrs.haste, rt = rtOf(g);
+    rt.haste.stacks = Math.min(H.maxStacks, rt.haste.stacks + 1);
+    rt.haste.t = H.dur;
+    stats.hasteKills++; if (rt.haste.stacks > stats.hasteMaxStacks) stats.hasteMaxStacks = rt.haste.stacks;
+    try { g.popup(g.player.x, g.player.z, 218, '🚀 질주 ×' + rt.haste.stacks, '#7ff3ff', 1.0, 0.8); } catch (er) { }
+  }
+
+  function moveMul(g) {
+    var c = calc(); if (c.counts.haste < 1 || !c.attrs.haste) return 1;
+    var rt = g ? rtOf(g) : null, H = c.attrs.haste;
+    var stk = (rt && rt.haste.t > 0) ? rt.haste.stacks : 0;
+    return Math.max(1, Math.min(3, 1 + (H.permMovePct + stk * H.stackMovePct) / 100));
+  }
+  function atkMul(g) {
+    var c = calc(); if (c.counts.haste < 1 || !c.attrs.haste) return 1;
+    var rt = g ? rtOf(g) : null, H = c.attrs.haste;
+    var stk = (rt && rt.haste.t > 0) ? rt.haste.stacks : 0;
+    return Math.max(1, Math.min(3, 1 + (H.permAtkPct + stk * H.stackAtkPct) / 100));
+  }
+
+  function tick(g, dt) {
+    if (!g) return;
+    var rt = rtOf(g);
+    if (rt.fx.length) { for (var i = 0; i < rt.fx.length; i++) rt.fx[i].t += dt; rt.fx = rt.fx.filter(function (f) { return f.t < f.life; }); }
+    if (rt.haste.t > 0) { rt.haste.t -= dt; if (rt.haste.t <= 0) { rt.haste.stacks = 0; rt.haste.t = 0; } }
+    if (g.phase !== 'play' || g.exitAsk || !g.player) return;
+    if (DE._open) return;
+    try { if (window.SkinGacha && window.SkinGacha.isOpen && window.SkinGacha.isOpen()) return; } catch (e) { }
+    var c = calc(); if (c.counts.burn < 1) return;
+    var arr = g.enemies || [];
+    for (var k = 0; k < arr.length; k++) {
+      var e = arr[k]; if (!e || e.dead || !e.burn || !e.burn.stacks || !e.burn.stacks.length) continue;
+      var b = e.burn;
+      for (var j = 0; j < b.stacks.length; j++) b.stacks[j].t -= dt;
+      b.stacks = b.stacks.filter(function (s) { return s.t > 0; });
+      if (!b.stacks.length) continue;
+      b.tick += dt;
+      var guard = 0;
+      while (b.tick >= 0.5 && guard++ < 4) {
+        b.tick -= 0.5;
+        var dmg = 0; for (var q = 0; q < b.stacks.length; q++) dmg += b.stacks[q].dps * 0.5;
+        dmg = Math.max(1, Math.round(dmg));
+        stats.burnTicks++; stats.burnDamage += dmg;
+        try { g.hitEnemy(e, dmg, { dot: true, noProc: true, noLifesteal: true, col: '#ff9840', kb: 0, stop: 0, shake: 0, dir: 1 }); } catch (er) { }
+        if (e.dead) break;
+      }
+    }
+  }
+
+  /* ---------- 전투 오버레이 드로잉 (render 뒤 호출 · 캔버스 위) ---------- */
+  function drawBolt(c, x1, y1, x2, y2, f, a, sc) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    var seg = 6, sd = f.seed || 1;
+    function rnd(i) { var x = Math.sin(sd * 12.9898 + i * 78.233) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }
+    function path() {
+      c.beginPath(); c.moveTo(x1, y1);
+      for (var k = 1; k < seg; k++) { var t = k / seg; var off = rnd(k) * 14 * sc * Math.sin(t * Math.PI); c.lineTo(x1 + dx * t + nx * off, y1 + dy * t + ny * off); }
+      c.lineTo(x2, y2);
+    }
+    c.save(); c.globalAlpha = a; c.lineCap = 'round'; c.lineJoin = 'round';
+    if (f.five) { c.globalAlpha = a * 0.8; c.strokeStyle = '#c78bff'; c.lineWidth = (8.5) * sc; c.shadowColor = '#c78bff'; c.shadowBlur = 18 * sc; path(); c.stroke(); c.globalAlpha = a; }
+    c.shadowColor = f.col; c.shadowBlur = 14 * sc;
+    c.strokeStyle = f.col; c.lineWidth = (f.five ? 7 : 5) * sc; path(); c.stroke();
+    c.shadowBlur = 8 * sc; c.strokeStyle = f.col2 || '#ffffff'; c.lineWidth = (f.five ? 3.4 : 2.4) * sc; path(); c.stroke();
+    c.globalAlpha = a; c.fillStyle = f.col2 || '#ffffff'; c.shadowColor = f.col; c.shadowBlur = 12 * sc;
+    c.beginPath(); c.arc(x2, y2, (f.five ? 6 : 4.2) * sc * (0.6 + 0.4 * a), 0, 6.283); c.fill();
+    c.restore();
+  }
+  function drawNova(c, x, y, f, a, sc) {
+    var rr = (1 - a) * (f.r || 110) * sc + 10 * sc;
+    c.save(); c.globalAlpha = Math.max(0, Math.min(1, a * 0.9)); c.strokeStyle = f.col; c.lineWidth = 4 * sc * a + 1;
+    c.shadowColor = f.col; c.shadowBlur = 16 * sc;
+    c.beginPath(); c.ellipse(x, y, rr, rr * 0.42, 0, 0, 6.283); c.stroke();
+    c.restore();
+  }
+  function overlay(g) {
+    if (!g || g.mini) return;
+    var cv = g.dom && g.dom.cv; if (!cv || !cv.getContext) return;
+    var v = g.view; if (!v || !v.sc) return;
+    var r = cv.getBoundingClientRect ? cv.getBoundingClientRect() : null; if (r && (r.width < 4 || r.height < 4)) return;
+    var c = cv.getContext('2d');
+    var sc = v.sc, camX = v.camX, groundY = v.groundY;
+    var SX = function (x) { return (x - camX) * sc; };
+    var SY = function (z, h) { return (groundY + z - (h || 0)) * sc; };
+    var rt = rtOf(g), tt = g.t || 0;
+    var i;
+    /* ① 연쇄 번개 · 폭발 노바 */
+    for (i = 0; i < rt.fx.length; i++) {
+      var f = rt.fx[i]; var a = Math.max(0, 1 - f.t / f.life);
+      if (f.type === 'bolt') drawBolt(c, SX(f.x1), SY(f.z1, f.h1), SX(f.x2), SY(f.z2, f.h2), f, a, sc);
+      else if (f.type === 'nova') drawNova(c, SX(f.x), SY(f.z, f.h || 0), f, a, sc);
+    }
+    /* ② 🔥 화상 — 불타는 적 머리 위 불꽃 + 중첩 배지 */
+    var en = g.enemies || [];
+    for (i = 0; i < en.length; i++) {
+      var e = en[i]; if (!e || e.dead || !e.burn || !e.burn.stacks || !e.burn.stacks.length) continue;
+      var ex = SX(e.x); if (ex < -50 || ex > v.cw + 50) continue;
+      var ey = SY(e.z, (e.hgt || 40) + 16) - (Math.sin(tt * 9 + i * 1.7) + 1) * 2.4 * sc;
+      c.save();
+      c.globalAlpha = 0.95; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = Math.round(15 * sc) + 'px sans-serif'; c.shadowColor = '#ff7a1a'; c.shadowBlur = 10 * sc;
+      c.fillText('🔥', ex, ey);
+      c.font = '900 ' + Math.max(7, Math.round(8.6 * sc)) + 'px sans-serif'; c.fillStyle = '#ffb347'; c.shadowColor = '#3a1400'; c.shadowBlur = 3 * sc;
+      c.fillText('×' + e.burn.stacks.length, ex + 13 * sc, ey - 9 * sc);
+      c.restore();
+    }
+    /* ③ 🚀 광폭 질주 — 속도 잔상 + 스택 배지 */
+    var cH = calc();
+    if (cH.counts.haste >= 1 && cH.attrs.haste && g.player) {
+      var H = cH.attrs.haste, p = g.player;
+      var stk = rt.haste.t > 0 ? rt.haste.stacks : 0;
+      var px = SX(p.x), pyz = SY(p.z, 0);
+      c.save();
+      if (stk > 0) {
+        var dir = p.dir || 1;
+        var hc = H.five ? '#c78bff' : '#6ee7ff', hc2 = H.five ? '#fff27a' : '#d8fbff';
+        c.lineCap = 'round';
+        for (var s = 0; s < Math.min(6, 1 + stk); s++) {
+          var yy = pyz - (12 + s * 9) * sc;
+          var x0 = px - dir * (24 + s * 3) * sc, fl = (14 + s * 6 + ((tt * 60 + s * 17) % 12)) * sc;
+          c.globalAlpha = 0.55; c.strokeStyle = s % 2 ? hc2 : hc; c.lineWidth = 2.2 * sc; c.shadowColor = hc; c.shadowBlur = 9 * sc;
+          c.beginPath(); c.moveTo(x0, yy); c.lineTo(x0 - dir * fl, yy); c.stroke();
+        }
+        c.globalAlpha = 0.28; c.fillStyle = hc; c.shadowBlur = 14 * sc;
+        for (var g2 = 1; g2 <= Math.min(3, stk); g2++) {
+          c.beginPath(); c.ellipse(px - dir * g2 * 13 * sc, pyz - 34 * sc, 11 * sc, 30 * sc, 0, 0, 6.283); c.fill();
+        }
+      }
+      if (stk > 0 || H.five) {
+        var bx = px, by = SY(p.z, 180 + (p.h || 0));
+        var btxt = (stk > 0 ? '🚀 ×' + stk : '🚀 상시');
+        c.globalAlpha = 0.96; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = '900 ' + Math.max(8, Math.round(10.5 * sc)) + 'px sans-serif';
+        var tw = c.measureText(btxt).width;
+        c.shadowBlur = 0; c.fillStyle = 'rgba(8,14,30,.72)';
+        var pw = tw + 12 * sc, ph = 16 * sc, rx = bx - pw / 2, ry = by - 6 * sc - ph / 2;
+        if (c.roundRect) { c.beginPath(); c.roundRect(rx, ry, pw, ph, ph / 2); c.fill(); } else c.fillRect(rx, ry, pw, ph);
+        c.strokeStyle = H.five ? '#c78bff' : '#6ee7ff'; c.lineWidth = 1.4 * sc; if (c.roundRect) { c.beginPath(); c.roundRect(rx, ry, pw, ph, ph / 2); c.stroke(); }
+        c.fillStyle = stk > 0 ? '#7ff3ff' : '#c9bcff'; c.shadowColor = '#0a2a44'; c.shadowBlur = 6 * sc;
+        c.fillText(btxt, bx, by - 6 * sc + 0.5 * sc);
+      }
+      c.restore();
+    }
+  }
+
+  /* ================= UI 렌더 ================= */
+  var ui = { tab: 'equip', shopSlot: 'weapon', shopAttr: 'lifesteal', shopAsk: false, fuseStage: 0, fuseSel: [], fuseAsk: false, fuseResult: null, msg: '', msgOk: false };
+
+  function setTab(tab) { ui.tab = (tab === 'shop' || tab === 'fuse') ? tab : 'equip'; ui.msg = ''; ui.msgOk = false; ui.shopAsk = false; ui.fuseAsk = false; renderAll(); }
+
+  function renderWallet() {
+    var m = mats();
+    var a = document.getElementById('dgnRiff'); if (a) a.textContent = curRiff().toLocaleString('ko-KR');
+    var b = document.getElementById('dgnStone'); if (b) b.textContent = (m.stone | 0).toLocaleString('ko-KR');
+    var c2 = document.getElementById('dgnShard'); if (c2) c2.textContent = (m.shard | 0).toLocaleString('ko-KR');
+    var d = document.getElementById('dgnCore'); if (d) d.textContent = (m.core | 0).toLocaleString('ko-KR');
+  }
+  function renderTabs() {
+    var map = { equip: ['dgnTabEquip', 'dgnPaneEquip'], shop: ['dgnTabShop', 'dgnPaneShop'], fuse: ['dgnTabFuse', 'dgnPaneFuse'] };
+    Object.keys(map).forEach(function (k) {
+      var tb = document.getElementById(map[k][0]), pn = document.getElementById(map[k][1]);
+      if (tb) tb.classList.toggle('sel', ui.tab === k);
+      if (pn) pn.classList.toggle('show', ui.tab === k);
+    });
+  }
+  function setBadges(t) {
+    var out = '';
+    var levels = [[1, '2세트'], [2, '3세트'], [3, '5세트']];
+    for (var i = 0; i < levels.length; i++) out += '<i class="dgn-setb' + (t >= levels[i][0] ? ' on' : '') + '">' + levels[i][1] + '</i>';
+    return out;
+  }
+  function attrNow(k, c) {
+    var a = c.attrs[k]; if (!a) return '';
+    if (k === 'lifesteal') return '🩸 흡혈 <b>' + fmt1(a.pct) + '%</b> — 공격 피해의 ' + fmt1(a.pct) + '%를 HP로 회복' + (a.five ? ' · <em>5세트: 초과 회복분만큼 💥 추가 피해 폭발!</em>' : '');
+    if (k === 'burn') return '🔥 화상 1중첩 초당 <b>' + fmt1(a.dpsPct) + '%</b> · 최대 <b>' + a.maxStacks + '중첩</b> · <b>' + a.dur + '초</b>' + (a.five ? ' · <em>5세트: 최대 중첩 시 💥 화상 대폭발!</em>' : '');
+    if (k === 'chain') return '⚡ 연쇄 <b>' + fmt1(a.chancePct) + '%</b> · <b>' + a.jumps + '연쇄</b> · 피해 <b>' + fmt1(a.dmgPct) + '%</b>' + (a.five ? ' · <em>5세트: 보라·노랑 번개!</em>' : '');
+    return '🚀 이속 <b>+' + fmt1(a.stackMovePct) + '%</b> · 공속 <b>+' + fmt1(a.stackAtkPct) + '%</b> ×최대 <b>' + a.maxStacks + '중첩</b>' + (a.five ? ' · <em>5세트: 상시 이속 +' + fmt1(a.permMovePct) + '% · 공속 +' + fmt1(a.permAtkPct) + '%</em>' : '');
+  }
+  function itemLabel(it) {
+    if (!it) return '';
+    var g = GRADES[it.grade], sl = SLOT_BY_ID[it.slot];
+    if (it.raid) return '👑 레이드 만능 무기';
+    var A = ATTRS[it.attr];
+    return g.ic + ' ' + g.name + ' ' + A.ic + ' ' + A.name + ' ' + sl.ic + ' ' + sl.name;
+  }
+  function itemRowHtml(it) {
+    var eq = isEquipped(it.id);
+    var g = GRADES[it.grade], isRaid = !!it.raid;
+    var sl = SLOT_BY_ID[it.slot];
+    var A = isRaid ? null : ATTRS[it.attr];
+    var nm = isRaid ? '👑 레이드 만능 무기' : (A.ic + ' ' + g.name + ' ' + A.name + ' ' + sl.name);
+    var sub = isRaid ? ('4속성 올인원 와일드카드 — 모든 속성 +1 · 효과 ×' + g.mul.toFixed(1)) : (sl.ic + ' ' + sl.name + ' · ' + A.per(g.mul) + ' · 등급 효과 ×' + g.mul.toFixed(2));
+    return '<div class="dgn-item g-' + it.grade + (eq ? ' eq' : '') + (isRaid ? ' mythic' : '') + '" data-item="' + it.id + '">' +
+      '<span class="dgn-it-g">' + (isRaid ? '👑' : g.ic) + '</span>' +
+      '<div class="dgn-it-inf"><b><i class="dgcol g-' + it.grade + '">' + esc(nm) + '</i>' + (eq ? ' <em class="dgn-eqtag">장착 중</em>' : '') + '</b><span>' + esc(sub) + '</span></div>' +
+      '<button type="button" class="skg-act' + (eq ? ' on' : '') + '" data-dgn="item" data-id="' + it.id + '">' + (eq ? '해제' : '장착') + '</button></div>';
+  }
+
+  function renderEquip() {
+    var el = document.getElementById('dgnPaneEquip'); if (!el) return;
+    var s = load(), c = calc();
+    var slots = '';
+    for (var i = 0; i < SLOTS.length; i++) {
+      var sl = SLOTS[i], it = itemById(s.equipped[sl.id]);
+      if (it) {
+        var isRaid = !!it.raid;
+        slots += '<button type="button" class="dgn-slot on g-' + it.grade + '" data-dgn="slot" data-slot="' + sl.id + '" data-slot-test="' + sl.id + '">' +
+          '<em>' + sl.ic + '</em><b>' + sl.name + '</b>' +
+          '<span class="dgn-slot-it">' + (isRaid ? '👑 만능' : (it.raid ? '👑' : GRADES[it.grade].ic) + ' ' + ATTRS[it.attr].ic + ' ' + ATTRS[it.attr].name) + '</span>' +
+          '<i class="dgn-slot-x">탭→해제</i></button>';
+      } else {
+        slots += '<button type="button" class="dgn-slot" data-dgn="slot" data-slot="' + sl.id + '" data-slot-test="' + sl.id + '">' +
+          '<em>' + sl.ic + '</em><b>' + sl.name + '</b><span class="dgn-slot-empty">비어 있음</span></button>';
+      }
+    }
+    var statRows = '';
+    for (var a = 0; a < ATTR_ORDER.length; a++) {
+      var k = ATTR_ORDER[a], A = ATTRS[k], n = c.counts[k], t = c.tier[k];
+      statRows += '<div class="dgn-attr ' + (n > 0 ? 'on' : 'off') + '" data-attr-row="' + k + '">' +
+        '<div class="dgn-attr-h"><i>' + A.ic + '</i><b>' + A.name + '</b><span class="dgn-attr-cnt">' + (n > 0 ? TIER_NAME[t] + ' (' + n + ')' : '0세트') + '</span></div>' +
+        '<div class="dgn-attr-now">' + (n > 0 ? attrNow(k, c) : esc(A.tag) + (c.wild ? ' <em>— 만능 무기: 다른 부위에 이 속성이 있으면 +1!</em>' : '')) + '</div>' +
+        '<div class="dgn-attr-set"><span>세트 강화</span>' + setBadges(t) + '</div></div>';
+    }
+    var inv = s.inv.slice().sort(function (x, y) {
+      var r = GRADES[y.grade].rank - GRADES[x.grade].rank; if (r) return r;
+      var e1 = isEquipped(x.id) ? 0 : 1, e2 = isEquipped(y.id) ? 0 : 1; if (e1 !== e2) return e1 - e2;
+      var s1 = SLOTS.findIndex(function (z) { return z.id === x.slot; }), s2 = SLOTS.findIndex(function (z) { return z.id === y.slot; });
+      return s1 - s2 || (parseInt(x.id.replace(/[^0-9]/g, ''), 10) || 0) - (parseInt(y.id.replace(/[^0-9]/g, ''), 10) || 0);
+    });
+    var invHtml = inv.length ? inv.map(itemRowHtml).join('') : '<div class="dgn-fempty">아직 보유한 장비가 없어요 — 🛒 <b>장비 상점</b>에서 ⚪ 일반 장비를 10,000🍃에 사거나 🔨 <b>장비 합성</b>으로 등급을 올려 보세요!</div>';
+    el.innerHTML =
+      '<div class="dgn-hint">같은 속성 <b>2 / 3 / 5세트</b>를 모으면 세트 효과가 강화돼요! 장착된 칸을 탭하면 해제 · 보유 장비를 탭하면 바로 장착!</div>' +
+      '<div class="dgn-slots" id="dgnSlots">' + slots + '</div>' +
+      '<div class="dgn-stats" id="dgnStats">' + statRows + '</div>' +
+      '<div class="dgn-shop-h">🎒 보유 장비 <em>(' + s.inv.length + '개)</em></div>' +
+      '<div class="dgn-items" id="dgnItems">' + invHtml + '</div>' +
+      (ui.msg ? '<div class="skg-msg' + (ui.msgOk ? ' ok' : '') + '">' + esc(ui.msg) + '</div>' : '');
+  }
+
+  function renderShop() {
+    var el = document.getElementById('dgnPaneShop'); if (!el) return;
+    var riff = curRiff();
+    var selSlot = SLOT_BY_ID[ui.shopSlot] ? ui.shopSlot : 'weapon';
+    var selAttr = ATTRS[ui.shopAttr] ? ui.shopAttr : 'lifesteal';
+    var A = ATTRS[selAttr], S = SLOT_BY_ID[selSlot];
+    var slots = SLOTS.map(function (s) {
+      return '<button type="button" class="dgn-chip' + (s.id === selSlot ? ' sel' : '') + '" data-dgn="shopSlot" data-slot="' + s.id + '" data-shop-slot="' + s.id + '">' + s.ic + ' ' + s.name + '</button>';
+    }).join('');
+    var attrs = ATTR_ORDER.map(function (k) {
+      var a = ATTRS[k];
+      return '<button type="button" class="dgn-attr-card' + (k === selAttr ? ' sel' : '') + '" data-dgn="shopAttr" data-attr="' + k + '" data-shop-attr="' + k + '">' +
+        '<i>' + a.ic + '</i><b>' + a.name + '</b><span>' + esc(a.tag) + '</span><em>' + esc(a.per(1)) + '</em></button>';
+    }).join('');
+    var ok = riff >= SHOP_PRICE;
+    var h = '';
+    h += '<div class="dgn-banner myth"><b>👑 최종 단계 합성 시 각 속성별 희귀 장비(효과 ×2!) 확률 획득!</b><span>🟣 에픽 5개 + 100,000🍃 + 🪨30 🔮25 🔥10 → 25% 확률로 👑 희귀(효과 ×2.0) · 실패 시 에픽 1개 보존 · 새 재화 0개!</span></div>';
+    h += '<div class="dgn-note">🛒 상점은 <b>⚪ 일반 등급만</b> 판매해요 — 🔵 레어 · 🟢 유니크 · 🟣 에픽 · 👑 희귀는 <b>🔨 장비 합성</b>으로만!</div>';
+    h += '<div class="dgn-shop-h">① 부위 선택 <em>(5부위 중 택1)</em></div><div class="dgn-chips" id="dgnShopSlots">' + slots + '</div>';
+    h += '<div class="dgn-shop-h">② 원하는 속성 선택 <em>(4속성 중 택1)</em></div><div class="dgn-attr-grid" id="dgnShopAttrs">' + attrs + '</div>';
+    h += '<div class="dgn-pickbox"><span>🛒</span><div><b>⚪ 일반 ' + A.ic + ' ' + A.name + ' ' + S.ic + ' ' + S.name + '</b><span>' + esc(A.per(1)) + ' · ' + esc(A.set) + '</span></div><strong>10,000 🍃</strong></div>';
+    if (ui.shopAsk) {
+      h += '<div class="skg-confirm show" id="dgnShopConfirm"><b>🛒 ⚪ 일반 ' + A.ic + ' ' + A.name + ' ' + S.ic + ' ' + S.name + '을(를) 10,000 🍃에 구매할까요?</b>' +
+        '<span>보유 🍃 ' + riff.toLocaleString('ko-KR') + ' → 구매 후 ' + Math.max(0, riff - SHOP_PRICE).toLocaleString('ko-KR') + ' · 새 재화 0개!</span>' +
+        '<div class="skg-cfrow"><button type="button" class="skg-cbtn" data-dgn="shopCancel" id="dgnShopCancel">취소</button>' +
+        '<button type="button" class="skg-cbtn pri" data-dgn="shopGo" id="dgnShopGo">🛒 구매!</button></div></div>';
+    } else {
+      h += '<button type="button" class="dgn-buy' + (ok ? '' : ' off') + '" data-dgn="shopAsk" id="dgnBuyBtn">🛒 일반 장비 구매하기 · 10,000 🍃</button>';
+    }
+    if (ui.msg) h += '<div class="skg-msg' + (ui.msgOk ? ' ok' : '') + '" id="dgnShopMsg">' + esc(ui.msg) + '</div>';
+    el.innerHTML = h;
+  }
+
+  function mythicPreview(k) {
+    var avg = GRADES.mythic.mul, tm = TIER_MUL[3], n = 5;
+    if (k === 'lifesteal') return '🩸 흡혈 <b>' + fmt1(0.8 * n * tm * avg) + '%</b> + 5세트 초과 회복분 💥 폭발!';
+    if (k === 'burn') return '🔥 화상 1중첩 초당 <b>' + fmt1(6 * tm * avg) + '%</b> · 최대 8중첩 · 5.5초 + 최대 중첩 시 💥 대폭발!';
+    if (k === 'chain') return '⚡ 연쇄 <b>' + Math.min(100, 50 * avg) + '%</b> · <b>4연쇄</b> · 피해 <b>' + fmt1(95 * avg) + '%</b> + 보라·노랑 번개!';
+    return '🚀 스택당 이속 <b>+' + fmt1(15 * avg) + '%</b> · 공속 <b>+' + fmt1(14 * avg) + '%</b> ×최대 8중첩 + 상시 이속 +' + fmt1(20 * avg) + '% · 공속 +' + fmt1(15 * avg) + '%';
+  }
+
+  function fusePool(grade) {
+    var s = load();
+    return s.inv.filter(function (x) { return x.grade === grade && !x.raid && !isEquipped(x.id); });
+  }
+  function fuseNeed() {
+    var Fx = FUSIONS[ui.fuseStage | 0] || FUSIONS[0], m = mats(), riff = curRiff(), pool = fusePool(Fx.from);
+    var miss = [];
+    if (pool.length < Fx.need) miss.push(GRADES[Fx.from].ic + ' ' + GRADES[Fx.from].name + ' 장비 ' + Fx.need + '개 필요 (보유 ' + pool.length + ')');
+    if (riff < Fx.riff) miss.push('🍃 ' + Fx.riff.toLocaleString('ko-KR') + ' 필요 (보유 ' + riff.toLocaleString('ko-KR') + ')');
+    ['stone', 'shard', 'core'].forEach(function (k) { var need = Fx.mats[k] | 0; if (need > (m[k] | 0)) miss.push(MAT_IC[k] + ' ' + MAT_NM[k] + ' ' + need + ' 필요 (보유 ' + (m[k] | 0) + ')'); });
+    return miss;
+  }
+  function fuseResolve(items) {
+    if (!items || !items.length) return null;
+    var cnt = {}, order = [];
+    items.forEach(function (it) { if (cnt[it.attr] == null) { cnt[it.attr] = 0; order.push(it.attr); } cnt[it.attr]++; });
+    var max = 0; order.forEach(function (k) { if (cnt[k] > max) max = cnt[k]; });
+    var tied = order.filter(function (k) { return cnt[k] === max; });
+    var base = items[0];
+    var pick = tied.length === 1 ? tied[0] : (tied.indexOf(base.attr) >= 0 ? base.attr : tied[Math.floor(Math.random() * tied.length)]);
+    return { attr: pick, slot: base.slot, base: base, tied: tied, cnt: cnt, max: max };
+  }
+  function fusePreviewInfo(fi) {
+    var Fx = FUSIONS[fi], ids = ui.fuseSel || [];
+    if (ids.length !== Fx.need) return null;
+    var items = ids.map(itemById).filter(Boolean); if (items.length !== Fx.need) return null;
+    var r = fuseResolve(items);
+    return { attr: r.attr, slot: r.slot, tied: r.tied, needTie: r.tied.length > 1, baseId: items[0].id };
+  }
+  function revealHtml() {
+    var r = ui.fuseResult; if (!r) return '';
+    var it = r.item, g = GRADES[it.grade], A = ATTRS[it.attr], sl = SLOT_BY_ID[it.slot];
+    if (r.success) {
+      var myth = g.id === 'mythic';
+      return '<div class="dgn-reveal ' + (myth ? 'mythic' : 'ok g-' + g.id) + '" id="dgnReveal" data-reveal="' + (myth ? 'mythic' : g.id) + '">' +
+        (myth ? '<div class="dgn-rev-rays"></div><div class="dgn-rev-holo"></div>' : '') +
+        '<div class="dgn-rev-in"><div class="dgn-rev-ic">' + (myth ? '👑' : g.ic) + '</div>' +
+        '<b>' + (myth ? '👑👑👑 희귀 장비 획득!! 🎉' : g.ic + ' ' + g.name + ' 장비 획득!') + '</b>' +
+        '<div class="dgn-rev-name g-' + g.id + '">' + A.ic + ' ' + (myth ? '희귀 ' : g.name + ' ') + A.name + ' ' + sl.ic + ' ' + sl.name + '</div>' +
+        '<span>' + (myth ? '속성 효과 ×2.0! — ' + esc(A.per(2.0)) + ' · ' + esc(A.set) : esc(A.per(g.mul)) + ' · 등급 효과 ×' + g.mul.toFixed(2)) + '</span>' +
+        (myth ? '<em class="dgn-rev-badge">👑 희귀 전용 — 같은 속성 기본 효과의 ×2!</em>' : '') +
+        '</div></div>';
+    }
+    return '<div class="dgn-reveal fail" id="dgnReveal" data-reveal="fail"><div class="dgn-rev-in"><div class="dgn-rev-ic">😢</div>' +
+      '<b>아쉽게도 실패…</b><div class="dgn-rev-name">' + g.ic + ' ' + g.name + ' ' + A.ic + ' ' + A.name + ' ' + sl.ic + ' ' + sl.name + ' 1개 보존</div>' +
+      '<span>기준 장비 1개는 그대로 남았어요 (나머지 ' + r.consumed + '개 소모) — 다시 도전!</span></div></div>';
+  }
+
+  function renderFuse() {
+    var el = document.getElementById('dgnPaneFuse'); if (!el) return;
+    var s = load(), m = mats(), riff = curRiff();
+    var fi = Math.max(0, Math.min(FUSIONS.length - 1, ui.fuseStage | 0));
+    var Fx = FUSIONS[fi];
+    var pool = fusePool(Fx.from);
+    ui.fuseSel = (ui.fuseSel || []).filter(function (id) { return pool.some(function (x) { return x.id === id; }); });
+    if (ui.fuseSel.length > Fx.need) ui.fuseSel = ui.fuseSel.slice(0, Fx.need);
+    var h = '';
+    /* 👑 희귀 장비 도감 미리보기 (4속성 ×2) */
+    h += '<div class="dgn-banner myth"><b>👑 희귀 장비 도감 미리보기 — 4속성 ×2 효과!</b><span>👑 희귀 = 같은 속성 기본 효과의 <b>×2.0</b> · 에픽 마지막 단계 합성(25%)으로만 획득!</span></div>';
+    h += '<div class="dgn-mythgrid">' + ATTR_ORDER.map(function (k) {
+      var A = ATTRS[k];
+      return '<div class="dgn-myth" data-myth="' + k + '"><b>👑 희귀 ' + A.ic + ' ' + A.name + '</b><span>' + mythicPreview(k) + '</span></div>';
+    }).join('') + '</div>';
+    /* 합성 단계 선택 */
+    h += '<div class="dgn-shop-h">합성 단계 선택 <em>(등급이 오를수록 필요 장비 개수 ↑)</em></div><div class="dgn-fstages">' + FUSIONS.map(function (f, i) {
+      var cost = f.need + '개 + ' + f.riff.toLocaleString('ko-KR') + '🍃' + ['stone', 'shard', 'core'].filter(function (k) { return f.mats[k]; }).map(function (k) { return ' + ' + MAT_IC[k] + f.mats[k]; }).join('');
+      return '<button type="button" class="dgn-fstage' + (i === fi ? ' sel' : '') + '" data-dgn="fstage" data-i="' + i + '" data-fstage="' + i + '">' +
+        '<span class="dgn-fs-n">' + (i + 1) + '</span>' +
+        '<span class="dgn-fs-t"><b>' + GRADES[f.from].ic + ' ' + GRADES[f.from].name + ' → ' + (f.to === 'mythic' ? '👑 희귀' : GRADES[f.to].ic + ' ' + GRADES[f.to].name) + '</b>' +
+        '<span>' + cost + '</span></span>' +
+        '<span class="dgn-fs-r' + (f.rate < 1 ? ' myth' : '') + '">' + (f.rate >= 1 ? '100% 성공' : Math.round(f.rate * 100) + '% 확률!') + '</span></button>';
+    }).join('') + '</div>';
+    /* 필요 재료 */
+    var miss = fuseNeed();
+    h += '<div class="dgn-freq" id="dgnFuseReq">필요: <b>' + GRADES[Fx.from].ic + ' ' + GRADES[Fx.from].name + ' 장비 ' + Fx.need + '개</b> (모은 ' + pool.length + '/' + Fx.need + ' · 보유 ' + pool.length + ') · <b>🍃 ' + Fx.riff.toLocaleString('ko-KR') + '</b>' +
+      ['stone', 'shard', 'core'].filter(function (k) { return Fx.mats[k]; }).map(function (k) { var need = Fx.mats[k] | 0, have = m[k] | 0; return ' · <b class="' + (have < need ? 'bad' : '') + '">' + MAT_IC[k] + ' ' + need + '</b> (보유 ' + have + ')'; }).join('') +
+      (Fx.rate < 1 ? ' · <b class="myth" style="color:#ffe066">👑 희귀 25% 확률!</b>' : ' · <b>100% 성공</b>') + '</div>';
+    /* 합성할 장비 고르기 */
+    if (pool.length) {
+      var picks = pool.map(function (it) {
+        var idx = ui.fuseSel.indexOf(it.id);
+        var sel = idx >= 0, base = idx === 0;
+        var g = GRADES[it.grade], A = ATTRS[it.attr], sl = SLOT_BY_ID[it.slot];
+        return '<button type="button" class="dgn-fpick' + (sel ? ' sel' : '') + '" data-dgn="fitem" data-id="' + it.id + '" data-fpick="' + it.id + '">' +
+          (idx >= 0 ? (idx + 1) + '. ' : '') + g.ic + ' ' + A.ic + ' ' + A.name + ' ' + sl.ic + sl.name + (base ? '<i class="dgn-fbase">기준</i>' : '') + '</button>';
+      }).join('');
+      h += '<div class="dgn-shop-h">합성할 ' + GRADES[Fx.from].ic + ' ' + GRADES[Fx.from].name + ' 장비 선택 <em>(' + ui.fuseSel.length + '/' + Fx.need + ' · 첫 선택이 기준!)</em>' +
+        '<button type="button" class="dgn-mini-btn" data-dgn="fauto" id="dgnFAuto" style="margin-left:auto">⚡ 자동 선택</button></div>';
+      h += '<div class="dgn-fpicks" id="dgnFPicks">' + picks + '</div>';
+    } else {
+      h += '<div class="dgn-fempty">' + GRADES[Fx.from].ic + ' ' + GRADES[Fx.from].name + ' 장비가 없어요 — 🛒 <b>장비 상점</b>에서 사거나 이전 단계 합성으로 모아 주세요!</div>';
+    }
+    /* 결과 미리보기 */
+    var pv = fusePreviewInfo(fi);
+    if (pv) {
+      var A2 = ATTRS[pv.attr], S2 = SLOT_BY_ID[pv.slot];
+      h += '<div class="dgn-prev" id="dgnFusePrev"><b>예상 결과: ' + (Fx.to === 'mythic' ? '👑 희귀' : GRADES[Fx.to].ic + ' ' + GRADES[Fx.to].name) + ' ' + A2.ic + ' ' + A2.name + ' ' + S2.ic + ' ' + S2.name + '</b>' +
+        '<span>부위 = <em>기준 장비</em>(첫 선택)의 부위 · 속성 = <em>다수 속성 계승</em>' + (pv.needTie ? ' — <em>동률(' + pv.tied.map(function (k) { return ATTRS[k].ic + ATTRS[k].name; }).join('/') + ') → 무작위!</em>' : '') + '</span>' +
+        (Fx.rate < 1 ? '<span>🎲 <em>25% 확률로 👑 희귀 획득!</em> 실패(75%) 시 <em>기준 에픽 1개 보존</em> · 나머지 4개 + 재료 소모 (새 재화 0개!)</span>' : '<span>✅ <em>100% 성공</em> — 같은 등급 ' + Fx.need + '개가 ' + (Fx.to === 'mythic' ? '희귀' : GRADES[Fx.to].name) + ' 1개로 합쳐져요!</span>') + '</div>';
+    }
+    if (ui.fuseAsk) {
+      h += '<div class="skg-confirm show" id="dgnFuseConfirm"><b>🔨 ' + GRADES[Fx.from].ic + ' ' + GRADES[Fx.from].name + ' 장비 ' + Fx.need + '개를 합성할까요?</b>' +
+        '<span>' + (Fx.rate < 1 ? '👑 희귀 <b>25% 확률</b> 도전! 실패 시 기준 에픽 1개 보존 · ' : '100% 성공! ') + '🍃 ' + Fx.riff.toLocaleString('ko-KR') + ' 소모' + (pv ? ' · 결과: ' + A2.ic + ' ' + A2.name + ' ' + S2.name : '') + '</span>' +
+        '<div class="skg-cfrow"><button type="button" class="skg-cbtn" data-dgn="fuseCancel" id="dgnFuseCancel">취소</button>' +
+        '<button type="button" class="skg-cbtn pri" data-dgn="fuseGo" id="dgnFuseGo">🔨 합성!</button></div></div>';
+    } else {
+      var ready = ui.fuseSel.length === Fx.need && miss.length === 0;
+      h += '<button type="button" class="dgn-fuse-btn' + (ready ? '' : ' off') + '" data-dgn="fuseAsk" id="dgnFuseBtn">🔨 합성하기' + (Fx.rate < 1 ? ' (👑 희귀 25% 도전!)' : '') + '</button>';
+    }
+    if (ui.msg) h += '<div class="skg-msg' + (ui.msgOk ? ' ok' : '') + '" id="dgnFuseMsg">' + esc(ui.msg) + '</div>';
+    if (ui.fuseResult) h += revealHtml();
+    el.innerHTML = h;
+  }
+
+  function renderFoot() {
+    var el = document.getElementById('dgnFoot'); if (!el) return;
+    var c = calc(), parts = [];
+    if (c.counts.lifesteal) parts.push('🩸' + fmt1(c.attrs.lifesteal.pct) + '%');
+    if (c.counts.burn) parts.push('🔥' + fmt1(c.attrs.burn.dpsPct) + '%');
+    if (c.counts.chain) parts.push('⚡' + fmt1(c.attrs.chain.chancePct) + '%');
+    if (c.counts.haste) parts.push('🚀+' + fmt1(c.attrs.haste.stackMovePct) + '%');
+    el.innerHTML = (parts.length ? '지금 장착 효과: <b>' + parts.join(' · ') + '</b><br>' : '') +
+      '새 재화 0개 — <b>🍃 리프</b>와 <b>🪨🔮🔥 강화재료 3종</b>만 사용 · 🏘 마을에는 영향 없음 (락의 심연 · 리허설 브레이크 전용)';
+  }
+
+  function renderAll() {
+    renderWallet(); renderTabs(); renderEquip(); renderShop(); renderFuse(); renderFoot();
+  }
+
+  /* ================= 동작 ================= */
+  function toggleItem(id) {
+    var it = itemById(id); if (!it) return;
+    if (isEquipped(id)) { unequipSlot(it.slot); ui.msg = '해제: ' + itemLabel(it); ui.msgOk = true; }
+    else { equipItem(id); ui.msg = '장착: ' + itemLabel(it); ui.msgOk = true; }
+    try { if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
+    renderAll(); paintEntries();
+  }
+  function toggleSlot(slot) {
+    var s = load(); if (!s.equipped[slot]) return;
+    var it = itemById(s.equipped[slot]);
+    unequipSlot(slot); ui.msg = '해제: ' + itemLabel(it); ui.msgOk = true;
+    try { if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
+    renderAll(); paintEntries();
+  }
+  function doBuy() {
+    var riff = curRiff();
+    if (riff < SHOP_PRICE) { ui.msg = '🍃 리프가 부족해요 (필요 10,000 · 보유 ' + riff.toLocaleString('ko-KR') + ')'; ui.msgOk = false; ui.shopAsk = false; renderAll(); return { ok: false }; }
+    spendRiff(SHOP_PRICE);
+    var it = addItem(ui.shopSlot, ui.shopAttr, 'common', false);
+    ui.shopAsk = false;
+    ui.msg = '✅ ' + itemLabel(it) + ' 구매 완료! (보유 🍃 ' + curRiff().toLocaleString('ko-KR') + ')';
+    ui.msgOk = true;
+    try { if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
+    renderAll(); paintEntries();
+    try { if (window.RockAbyss && RockAbyss.paintMats) RockAbyss.paintMats(); } catch (e) { }
+    return { ok: true, item: it };
+  }
+  function toggleFuseItem(id) {
+    var Fx = FUSIONS[ui.fuseStage | 0] || FUSIONS[0];
+    var i = ui.fuseSel.indexOf(id);
+    if (i >= 0) ui.fuseSel.splice(i, 1);
+    else { if (ui.fuseSel.length >= Fx.need) ui.fuseSel.shift(); ui.fuseSel.push(id); }
+    ui.fuseAsk = false; ui.msg = '';
+    try { if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
+    renderAll();
+  }
+  function autoSelectFuse() {
+    var Fx = FUSIONS[ui.fuseStage | 0] || FUSIONS[0];
+    var pool = fusePool(Fx.from);
+    var byAttr = {};
+    pool.forEach(function (it) { (byAttr[it.attr] = byAttr[it.attr] || []).push(it); });
+    var groups = ATTR_ORDER.filter(function (k) { return byAttr[k] && byAttr[k].length; }).map(function (k) { return byAttr[k]; });
+    groups.sort(function (a, b) { return b.length - a.length; });
+    var out = [];
+    groups.forEach(function (g) { g.forEach(function (it) { if (out.length < Fx.need) out.push(it.id); }); });
+    ui.fuseSel = out; ui.fuseAsk = false; ui.msg = '';
+    renderAll();
+    return out.slice();
+  }
+  function playFuseFx(success, mythic) {
+    var fl = document.getElementById('dgnFlash');
+    if (fl) {
+      fl.className = 'dgn-flash'; void fl.offsetWidth;
+      fl.className = 'dgn-flash show ' + (mythic ? 'mythic' : success ? 'ok' : 'fail');
+      setTimeout(function () { try { fl.className = 'dgn-flash'; } catch (e) { } }, mythic ? 1500 : 900);
+    }
+    try {
+      if (mythic) {
+        if (typeof sfxCheer === 'function') sfxCheer();
+        [784, 988, 1175, 1568, 1976].forEach(function (f, i) { try { tone(f, 0.24, 'square', 0.045, i * 0.09); } catch (e) { } });
+        [261, 392, 523].forEach(function (f, i) { try { tone(f, 0.3, 'triangle', 0.04, 0.5 + i * 0.08); } catch (e) { } });
+      } else if (success) {
+        [523, 659, 784, 1046].forEach(function (f, i) { try { tone(f, 0.16, 'square', 0.035, i * 0.07); } catch (e) { } });
+      } else {
+        try { tone(240, 0.3, 'sawtooth', 0.04, 0, 120); } catch (e) { }
+      }
+    } catch (e) { }
+  }
+  function doFuse(force) {
+    var fi = Math.max(0, Math.min(FUSIONS.length - 1, ui.fuseStage | 0)), Fx = FUSIONS[fi];
+    var ids = (ui.fuseSel || []).slice();
+    if (ids.length !== Fx.need) { ui.msg = '합성할 ' + GRADES[Fx.from].name + ' 장비를 ' + Fx.need + '개 골라 주세요 (현재 ' + ids.length + '개)'; ui.msgOk = false; ui.fuseAsk = false; renderAll(); return { ok: false, reason: 'select' }; }
+    var miss = fuseNeed();
+    if (miss.length) { ui.msg = '❌ ' + miss.join(' · '); ui.msgOk = false; ui.fuseAsk = false; renderAll(); return { ok: false, reason: 'lack', miss: miss }; }
+    var items = ids.map(itemById).filter(Boolean);
+    if (items.length !== Fx.need) { ui.msg = '장비를 찾을 수 없어요'; ui.msgOk = false; renderAll(); return { ok: false }; }
+    var res = fuseResolve(items);
+    spendRiff(Fx.riff);
+    var mg = {}; ['stone', 'shard', 'core'].forEach(function (k) { if (Fx.mats[k]) mg[k] = -(Fx.mats[k] | 0); });
+    addMats(mg);
+    var s = load();
+    ids.forEach(function (id) { removeFrom(s, id); });
+    var roll = (force === true) ? 0 : (force === false) ? 0.999999 : Math.random();
+    var success = roll < Fx.rate;
+    var outItem = null;
+    if (success) {
+      outItem = mkItem(s, res.slot, res.attr, Fx.to, false);
+      s.inv.push(outItem);
+      s.crafts = (s.crafts | 0) + 1; if (Fx.to === 'mythic') s.mythics = (s.mythics | 0) + 1;
+    } else {
+      outItem = res.base;   /* 실패 — 기준 장비 1개 보존 */
+      s.inv.push(outItem);
+    }
+    save();
+    ui.fuseAsk = false; ui.fuseSel = [];
+    ui.fuseResult = { success: success, stage: fi, item: outItem, from: Fx.from, to: Fx.to, rate: Fx.rate, consumed: Fx.need - (success ? 0 : 1), attr: res.attr, slot: res.slot };
+    ui.msg = success ? ('🎉 합성 성공! ' + itemLabel(outItem)) : ('😢 아쉽게도 실패… ' + itemLabel(outItem) + ' 1개는 보존됐어요!');
+    ui.msgOk = success;
+    try { playFuseFx(success, success && Fx.to === 'mythic'); } catch (e) { }
+    renderAll(); paintEntries();
+    try { if (window.RockAbyss && RockAbyss.paintMats) RockAbyss.paintMats(); } catch (e) { }
+    return { ok: true, success: success, item: JSON.parse(JSON.stringify(outItem)), attr: res.attr, slot: res.slot, consumed: ui.fuseResult.consumed };
+  }
+
+  function handleAction(act, t) {
+    if (act === 'close') { DE.close(); return; }
+    if (act === 'tab') { setTab(t.getAttribute('data-tab')); return; }
+    if (act === 'item') { toggleItem(t.getAttribute('data-id')); return; }
+    if (act === 'slot') { toggleSlot(t.getAttribute('data-slot')); return; }
+    if (act === 'shopSlot') { ui.shopSlot = t.getAttribute('data-slot'); ui.shopAsk = false; ui.msg = ''; renderAll(); return; }
+    if (act === 'shopAttr') { ui.shopAttr = t.getAttribute('data-attr'); ui.shopAsk = false; ui.msg = ''; renderAll(); return; }
+    if (act === 'shopAsk') { ui.shopAsk = true; ui.msg = ''; renderAll(); return; }
+    if (act === 'shopCancel') { ui.shopAsk = false; renderAll(); return; }
+    if (act === 'shopGo') { doBuy(); return; }
+    if (act === 'fstage') { ui.fuseStage = Math.max(0, Math.min(FUSIONS.length - 1, +t.getAttribute('data-i') | 0)); ui.fuseSel = []; ui.fuseAsk = false; ui.fuseResult = null; ui.msg = ''; renderAll(); return; }
+    if (act === 'fitem') { toggleFuseItem(t.getAttribute('data-id')); return; }
+    if (act === 'fauto') { autoSelectFuse(); return; }
+    if (act === 'fuseAsk') {
+      var Fx = FUSIONS[ui.fuseStage | 0] || FUSIONS[0];
+      if (ui.fuseSel.length !== Fx.need || fuseNeed().length) { ui.msg = ui.fuseSel.length !== Fx.need ? ('합성할 장비를 ' + Fx.need + '개 골라 주세요') : ('❌ ' + fuseNeed().join(' · ')); ui.msgOk = false; renderAll(); return; }
+      ui.fuseAsk = true; ui.msg = ''; renderAll(); return;
+    }
+    if (act === 'fuseCancel') { ui.fuseAsk = false; renderAll(); return; }
+    if (act === 'fuseGo') { doFuse(); return; }
+  }
+
+  /* ================= 공개 객체 · 열기/닫기 ================= */
+  var DE = {
+    KEY: KEY, SHOP_PRICE: SHOP_PRICE,
+    _open: false, from: '',
+    isOpen: function () { return !!this._open; },
+    open: function (from) {
+      if (this._open) return;
+      this._open = true; this.from = from || '';
+      ui.shopAsk = false; ui.fuseAsk = false; ui.fuseResult = null; ui.msg = ''; ui.msgOk = false;
+      var m = document.getElementById('dgnEquip');
+      if (m) { m.classList.add('show'); m.setAttribute('aria-hidden', 'false'); }
+      window._dgnOpenedAt = performance.now();
+      renderAll();
+      try { if (typeof unlockAudio === 'function') unlockAudio(); if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
+    },
+    close: function () {
+      if (!this._open) return;
+      this._open = false;
+      var m = document.getElementById('dgnEquip');
+      if (m) { m.classList.remove('show'); m.setAttribute('aria-hidden', 'true'); }
+      window._dgnClosedAt = performance.now();
+      ui.shopAsk = false; ui.fuseAsk = false; ui.msg = '';
+      try { paintEntries(); } catch (e) { }
+      try { if (RB && RB.growOpen) RB.renderGrow(); } catch (e) { }
+      try { if (typeof sfxBlip === 'function') sfxBlip(); } catch (e) { }
+    },
+    calc: calc, moveMul: moveMul, atkMul: atkMul, onHit: onHit, onKill: onKill, tick: tick
+  };
+  window.DungeonEquip = DE;
+
+  /* ================= 진입 버튼 (선택 화면 · 전투 HUD · 성장 패널) ================= */
+  var RA = window.RockAbyss, RB = window.RehearsalBreak;
+  function attrChips(c) {
+    return ATTR_ORDER.map(function (k) { var n = c.counts[k]; return ATTRS[k].ic + (n ? n : '·'); }).join(' ');
+  }
+  function paintAbyssEquipRow() {
+    var inner = document.querySelector('#raSelect .ra-sel-inner'); if (!inner) return;
+    var row = document.getElementById('raEquipRow');
+    if (!row) {
+      row = document.createElement('div'); row.id = 'raEquipRow'; row.className = 'ra-eq-row';
+      var skin = document.getElementById('raSkinRow'), forge = document.getElementById('raForgeRow');
+      if (skin && skin.parentNode === inner) inner.insertBefore(row, skin.nextSibling);
+      else if (forge && forge.parentNode === inner) inner.insertBefore(row, forge.nextSibling);
+      else { var matsEl = inner.querySelector('#raSelMats'); if (matsEl && matsEl.parentNode === inner) inner.insertBefore(row, matsEl.nextSibling); else inner.appendChild(row); }
+    }
+    var c = calc();
+    row.innerHTML = '<button type="button" class="ra-eq-btn" data-ra="equip" id="raEquipBtn">' +
+      '<span class="ra-fb-ic">🛡️</span><b>던전 장비</b>' +
+      '<em class="ra-fb-lv">5칸 · 2/3/5세트 · 👑희귀×2</em>' +
+      '<em class="ra-fb-aura">' + attrChips(c) + '</em>' +
+      '<span class="ra-fb-go">열기 ›</span></button>';
+  }
+  function paintRbEquipRow() {
+    var inner = document.querySelector('#rbSelect .ra-sel-inner'); if (!inner) return;
+    var row = document.getElementById('rbEquipRow');
+    if (!row) {
+      row = document.createElement('div'); row.id = 'rbEquipRow'; row.className = 'rb-eq-skinrow';
+      var skin = document.getElementById('rbSkinRow'), g = inner.querySelector('#rbSelGrow');
+      if (skin && skin.parentNode === inner) inner.insertBefore(row, skin.nextSibling);
+      else if (g && g.parentNode === inner) inner.insertBefore(row, g.nextSibling);
+      else inner.insertBefore(row, inner.firstChild);
+    }
+    var c = calc();
+    row.innerHTML = '<button type="button" class="rb-eq-btn" data-rb="equip" id="rbEquipBtn">' +
+      '<span class="ra-fb-ic">🛡️</span><b>던전 장비</b>' +
+      '<em>5칸 · 2/3/5세트 · 🛒상점 · 🔨합성</em>' +
+      '<span>' + attrChips(c) + ' ›</span></button>';
+  }
+  function injectRbEquipCard() {
+    var host = RB && RB.dom && RB.dom.grow; if (!host) return;
+    var inner = host.querySelector('.rb-grow-inner'); if (!inner) return;
+    if (document.getElementById('rbEquipCard')) return;
+    var c = calc();
+    var html = '<div class="rb-eq-card" id="rbEquipCard">' +
+      '<span class="ra-fb-ic">🛡️</span>' +
+      '<div class="rb-sk-info"><b>🛡️ 던전 장비 · 5칸 세트</b><span>' + attrChips(c) + ' — 🛒 상점 · 🔨 합성 · 👑 희귀 ×2!</span></div>' +
+      '<button type="button" data-rb="equip" id="rbEquipBtn2">열기 ›</button></div>';
+    var link = inner.querySelector('.rb-grow-link') || inner.querySelector('.rb-sel-link');
+    if (link && link.parentNode === inner) link.insertAdjacentHTML('beforebegin', html); else inner.insertAdjacentHTML('beforeend', html);
+  }
+  function injectHudButtons() {
+    var raFoot = document.querySelector('#raModal .ra-foot');
+    if (raFoot && !document.getElementById('raHudEquip')) {
+      var b = document.createElement('button'); b.id = 'raHudEquip'; b.type = 'button'; b.className = 'dgn-hud-btn'; b.setAttribute('data-ra', 'equip');
+      b.textContent = '🛡️ 장비';
+      var matsEl = document.getElementById('raHudMats');
+      if (matsEl && matsEl.parentNode === raFoot) raFoot.insertBefore(b, matsEl); else raFoot.appendChild(b);
+    }
+    var rbFoot = document.querySelector('#rbModal .ra-foot');
+    if (rbFoot && !document.getElementById('rbHudEquip')) {
+      var b2 = document.createElement('button'); b2.id = 'rbHudEquip'; b2.type = 'button'; b2.className = 'dgn-hud-btn'; b2.setAttribute('data-rb', 'equip');
+      b2.textContent = '🛡️ 장비';
+      var rc = document.getElementById('rbRiffChip');
+      if (rc && rc.parentNode === rbFoot) rbFoot.insertBefore(b2, rc); else rbFoot.appendChild(b2);
+    }
+  }
+  function paintEntries() {
+    try {
+      paintAbyssEquipRow(); paintRbEquipRow();
+      if (RB && RB.growOpen && document.getElementById('rbEquipCard')) { var c = document.getElementById('rbEquipCard'); if (c && c.parentNode) c.parentNode.removeChild(c); injectRbEquipCard(); }
+    } catch (e) { }
+  }
+  paintEntries();
+  injectHudButtons();
+
+  /* ================= 모달 이벤트 ================= */
+  (function wireModal() {
+    var m = document.getElementById('dgnEquip'); if (!m) return;
+    m.addEventListener('click', function (ev) {
+      var tgt = ev.target;
+      if (tgt === m) { if (ev.cancelable) ev.preventDefault(); DE.close(); return; }
+      var t = tgt && tgt.closest ? tgt.closest('[data-dgn]') : null;
+      if (!t || !m.contains(t)) return;
+      if (ev.cancelable) ev.preventDefault(); if (ev.stopPropagation) ev.stopPropagation();
+      var act = t.getAttribute('data-dgn');
+      if (performance.now() - (window._dgnOpenedAt || -1e9) < 180 && act === 'close') return;
+      try { handleAction(act, t); } catch (e) { try { console.warn('[dgn]', e && e.message); } catch (er) { } }
+    });
+    m.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  })();
+  window.addEventListener('keydown', function (e) {
+    if (!DE.isOpen()) return;
+    if (e.key === 'Escape') { if (e.cancelable) e.preventDefault(); e.stopPropagation(); DE.close(); }
+  }, true);
+  window.addEventListener('storage', function (e) { if (e && e.key === KEY) { st = null; _calc = null; try { paintEntries(); if (DE.isOpen()) renderAll(); } catch (er) { } } });
+
+  /* ================= 전투 래퍼 (RockAbyss · RehearsalBreak 공용) ================= */
+  function wrapGame(g) {
+    if (!g) return;
+    var oStep = g.step;
+    if (typeof oStep === 'function') g.step = function (dt) {
+      if (DE.isOpen()) return;
+      var r = oStep.apply(this, arguments);
+      try { tick(this, dt); } catch (e) { }
+      return r;
+    };
+    var oRender = g.render;
+    if (typeof oRender === 'function') g.render = function () {
+      var r = oRender.apply(this, arguments);
+      try { overlay(this); } catch (e) { }
+      return r;
+    };
+    var oStart = g.startRun;
+    if (typeof oStart === 'function') g.startRun = function () {
+      if (DE.isOpen()) return;
+      try { resetRt(this); } catch (e) { }
+      return oStart.apply(this, arguments);
+    };
+    var oKill = g.killEnemy;
+    if (typeof oKill === 'function') g.killEnemy = function (e) {
+      var was = !!(e && e.dead);
+      var r = oKill.apply(this, arguments);
+      try { if (!was && e && e.dead) onKill(this, e); } catch (er) { }
+      return r;
+    };
+    ['onEscape', 'pressAtk', 'pressJump', 'useSkill', 'toggleGrow'].forEach(function (n) {
+      if (typeof g[n] !== 'function') return;
+      var o = g[n];
+      g[n] = function () {
+        if (DE.isOpen()) { if (n === 'onEscape') DE.close(); return; }
+        return o.apply(this, arguments);
+      };
+    });
+  }
+  wrapGame(RA); wrapGame(RB);
+
+  if (RA) {
+    var oBuildA = RA.buildSelect;
+    RA.buildSelect = function () { var r = oBuildA.apply(this, arguments); try { paintAbyssEquipRow(); injectHudButtons(); } catch (e) { } return r; };
+    var oClickA = RA.onModalClick;
+    RA.onModalClick = function (ev) {
+      try {
+        var tgt = ev.target, t = tgt && tgt.closest ? tgt.closest('[data-ra]') : null;
+        if (t && this.dom && this.dom.modal && this.dom.modal.contains(t) && t.getAttribute('data-ra') === 'equip') {
+          if (ev.cancelable) ev.preventDefault(); if (ev.stopPropagation) ev.stopPropagation();
+          if (typeof abyssOpenedRecently === 'function' && abyssOpenedRecently()) return;
+          var now = performance.now();
+          if (now - (window._raInfoClosedAt || -1e9) < RA_CLOSE_GUARD_MS) return;
+          if (now - (window._raForgeClosedAt || -1e9) < RA_CLOSE_GUARD_MS) return;
+          if (now - (window._raDiffAskClosedAt || -1e9) < RA_CLOSE_GUARD_MS) return;
+          if (now - (window._skClosedAt || -1e9) < RA_CLOSE_GUARD_MS) return;
+          if (now - (window._dgnClosedAt || -1e9) < RA_CLOSE_GUARD_MS) return;
+          DE.open('abyss'); return;
+        }
+      } catch (e) { try { console.warn('[dgn-ra]', e && e.message); } catch (er) { } }
+      return oClickA.apply(this, arguments);
+    };
+    try { RA.buildSelect(); } catch (e) { }
+  }
+  if (RB) {
+    var oBuildB = RB.buildSelect;
+    RB.buildSelect = function () { var r = oBuildB.apply(this, arguments); try { paintRbEquipRow(); injectHudButtons(); } catch (e) { } return r; };
+    var oGrowB = RB.renderGrow;
+    RB.renderGrow = function () { var r = oGrowB.apply(this, arguments); try { injectRbEquipCard(); } catch (e) { } return r; };
+    var oClickB = RB.onModalClick;
+    RB.onModalClick = function (ev) {
+      try {
+        var tgt = ev.target, t = tgt && tgt.closest ? tgt.closest('[data-rb]') : null;
+        if (t && this.dom && this.dom.modal && this.dom.modal.contains(t) && t.getAttribute('data-rb') === 'equip') {
+          if (ev.cancelable) ev.preventDefault(); if (ev.stopPropagation) ev.stopPropagation();
+          if (this._justOpened && this._justOpened()) return;
+          if (performance.now() - (window._skClosedAt || -1e9) < 450) return;
+          if (performance.now() - (window._dgnClosedAt || -1e9) < 450) return;
+          DE.open('rehearsal'); return;
+        }
+      } catch (e) { try { console.warn('[dgn-rb]', e && e.message); } catch (er) { } }
+      return oClickB.apply(this, arguments);
+    };
+    try { RB.buildSelect(); } catch (e) { }
+  }
+
+  /* ================= __pxw.v2833 검수 훅 ================= */
+  try {
+    if (window.__pxw) {
+      window.__pxw.v2833 = {
+        key: KEY, price: SHOP_PRICE, slots: SLOTS, attrs: ATTRS, grades: GRADES, fusions: FUSIONS, tierMul: TIER_MUL,
+        state: function () { return JSON.parse(JSON.stringify(load())); },
+        reset: function () { try { localStorage.removeItem(KEY); } catch (e) { } st = null; _calc = null; try { paintEntries(); if (DE.isOpen()) renderAll(); } catch (e) { } return JSON.parse(JSON.stringify(load())); },
+        calc: function () { return JSON.parse(JSON.stringify(calc())); },
+        grant: function (o) { o = o || {}; var it = addItem(o.slot || 'weapon', o.attr || 'lifesteal', o.grade || 'common', !!o.raid); _calc = null; paintEntries(); if (DE.isOpen()) renderAll(); return JSON.parse(JSON.stringify(it)); },
+        equip: function (id) { var r = equipItem(id); _calc = null; paintEntries(); if (DE.isOpen()) renderAll(); return r; },
+        unequip: function (slot) { var r = unequipSlot(slot); _calc = null; paintEntries(); if (DE.isOpen()) renderAll(); return r; },
+        buy: doBuy, fuse: doFuse, canFuse: fuseNeed, riff: curRiff,
+        setRiff: function (v) { if (typeof state !== 'undefined' && state) { state.riff = Math.max(0, v | 0); try { saveRiff(); updateRiffHud(); } catch (e) { } } renderAll(); return curRiff(); },
+        mats: function () { return JSON.parse(JSON.stringify(mats())); },
+        addMats: function (g) { addMats(g); renderAll(); return JSON.parse(JSON.stringify(mats())); },
+        open: function (from) { DE.open(from || 'hook'); }, close: function () { DE.close(); }, isOpen: function () { return DE.isOpen(); },
+        tab: setTab,
+        setShop: function (slot, attr) { if (slot) ui.shopSlot = slot; if (attr) ui.shopAttr = attr; ui.shopAsk = false; renderAll(); return { slot: ui.shopSlot, attr: ui.shopAttr }; },
+        shop: function () { return { slot: ui.shopSlot, attr: ui.shopAttr, ask: !!ui.shopAsk }; },
+        setStage: function (i) { ui.fuseStage = Math.max(0, Math.min(FUSIONS.length - 1, i | 0)); ui.fuseSel = []; ui.fuseAsk = false; ui.fuseResult = null; ui.msg = ''; renderAll(); return ui.fuseStage; },
+        selectFuse: function (ids) { ui.fuseSel = (ids || []).slice(); ui.fuseAsk = false; renderAll(); return ui.fuseSel.slice(); },
+        fuseSel: function () { return (ui.fuseSel || []).slice(); },
+        autoSelect: autoSelectFuse,
+        ui: function () { return JSON.parse(JSON.stringify({ tab: ui.tab, shopAsk: ui.shopAsk, fuseAsk: ui.fuseAsk, fuseStage: ui.fuseStage, fuseSel: ui.fuseSel, fuseResult: ui.fuseResult ? { success: ui.fuseResult.success, to: ui.fuseResult.to, item: ui.fuseResult.item, attr: ui.fuseResult.attr, slot: ui.fuseResult.slot } : null, msg: ui.msg, msgOk: ui.msgOk })); },
+        moveMul: function (g) { return moveMul(g); }, atkMul: function (g) { return atkMul(g); },
+        resetRt: function (g) { resetRt(g || RA); return true; },
+        stats: function () { return JSON.parse(JSON.stringify(stats)); },
+        resetStats: function () { for (var k in stats) stats[k] = 0; },
+        rt: function (g) { var gg = g || RA; return (gg && gg.__dgnRt) ? JSON.parse(JSON.stringify(gg.__dgnRt)) : null; },
+        entry: function () { return { abyssBtn: !!document.getElementById('raEquipBtn'), abyssHud: !!document.getElementById('raHudEquip'), rbBtn: !!document.getElementById('rbEquipBtn'), rbHud: !!document.getElementById('rbHudEquip'), rbCard: !!document.getElementById('rbEquipCard') }; },
+        injectHud: injectHudButtons, paintEntries: paintEntries,
+        itemLabel: itemLabel
       };
     }
   } catch (e) { }
