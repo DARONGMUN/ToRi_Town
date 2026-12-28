@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.38 — 🧺 돗자리 펫 배치 v2: 누울 때 펫 6마리 전부 보이게 (캐릭터 실루엣 프리 슬롯 풀 + 최고 적합 배정 · 좌 3 / 우 3 · 겹침 0 · 얼굴 침범 0 · 1~3마리 v28.04 그대로) — 다롱 님 2026-12-29 "펫 누울 때 5개밖에 안 보여 6개 다 보이게 해줘" (IMG_4344) · v28.37 의 6마리 배치에서 왼쪽 위(i=3)와 왼쪽 가운데(i=4) 슬롯이 같은 좌표로 클램프돼 6번째 펫이 통째로 겹쳐 보이던 버그 수정 · 이제 돗자리 52×36 격자에서 누운 캐릭터 실루엣(10종 합집합) 밖의 빈 슬롯(왼쪽 세로 · 아래 왼쪽 · 오른쪽 위 3열/2열 · 오른쪽 아래 · 위/아래 여백)을 CHAR_U 에 맞춰 계산하고, 펫 키 목록에 대해 최고 적합(배율 합+최솟값) 배정 + 힐클라임 · PICNIC.petLayout(x,y,keys) → [{x,y,fit,slot}] · petSlots() 호환 유지 · petFitScale(key,n) 1~3마리 그대로 · 그리기 코드는 슬롯별 fit 사용(내 화면·이웃 화면) · __pxw.v2838 검수 훅 · 저장 키 변화 0 (ACCT_KEYS 36키 그대로) -->
 <!-- ToRi_Town v28.37 — 🐾 펫 6칸 리프 확장 · ♾️ 동행 펫 각성 무한(∞) · ✂️ 던전·장비·스킨 UI 1줄 다이어트 — 다롱 님 2026-12-28 확정: "동행펫 칸 리프 확장 3→6칸" · "동행펫 각성도 무한으로 늘려줘" · "그리고 너무 자세한 설명들 간략하게 만들어줘 텍스트가 많아" · 🐾 펫 칸: 기본 3칸 + 리프 순차 확장 4칸 100,000 · 5칸 250,000 · 6칸 500,000 (총 850,000) · 저장은 기존 pixelmusic.shop.v3.petSlots (ACCT_KEYS 36키 그대로 · 새 저장 키 0) · 잡화점 펫 탭 상단 펫 칸 바(3 / 6칸 · 칸 핍 6개 · +1칸 · 100,000🍃 → 250,000🍃 → 500,000🍃 · 확인창 #petSlotAsk 0.4초 고스트 가드 · 리프 부족 차단) · 마을 동행 최대 6마리 좌우 2열 부채꼴 대형(petSlotsAt 4~6마리) · 돗자리 누울 때 최대 6마리 안쪽 2열 3행(PICNIC.petSlots · petFitScale n) · 미니룸도 4~6마리 · 리허설 브레이크 동행 펫 최대 6마리(RB_PET_MAX 6 · petCap() = 내 펫 칸 수) · 성장 패널 동행 중인 펫 줄 6/6마리까지 실제 장착 펫 이름 전부 표시 · 전투 슬롯 6자리 · ♾️ 동행 펫 각성 상한 Lv.20 → ∞ 무한 해제(RB_AWAKE_CAP 99999 · RB_AWAKE_PRISM_LV 20 프리즘 유지 · 기존 공식 base+add*Lv+quad*Lv² 그대로 계속 · Lv.21/22/25/30+ 레벨업 · UI "∞ 무한 각성" · MAX 배지/상한 차단 제거 · NaN/Infinity 0) · ✂️ #raModal · #rbModal · #dgnEquip · #skGacha 긴 설명 1줄 다이어트(기능·수치·핵심 규칙 100% 보존 · 390×844/320×700 가로 넘침 0 · 문구 잘림 0) · v28.36 락의 심연 선택 화면 가독성 개편 · 던전 장비 모드별 장착 5칸 · v28.35 5구역 · v28.34 72종 무기 · v28.33 던전 장비 · v28.32 스킨 · v28.31 마창사 1080° · v28.30 모션 32종 · v28.29 2×2 · v28.28 8직업 · v28.27 4구역 · v28.25 +100 · v28.24 누운 자세 투톤 · v28.23 히든 칭호 16 · v28.22 BGM · 배토리 복구 버튼 전부 보존 · __pxw.v2837 검수 훅 -->
 <!-- ToRi_Town v28.36 — 🧹 락의 심연 첫 선택 화면 가독성 개편 — 다롱 님: "창 가독성이 뭔가 떨어지네 밑에 합주연동 설명을 없애고 입장을 위쪽으로 옮기자" · 💪 합주 성장 연동 박스(#raSelGrow) 완전 제거(내부 스탯 연동·계산 로직 100% 그대로) · 새 순서: 구역 카드(1~4구역 2×2 + 5구역 풀폭) → 구역 설명 1줄 → 난이도 바둑판(노말~레전드)+전용 난이도 안내 1줄 → [🌃 N구역 · OO 입장!] 메인 CTA(첫 화면 상단 · 선택 직업·난이도 서브라벨 실시간 갱신) → [무기 단련][던전 장비][스킨 뽑기] 3열 바둑판 → 직업 그리드 #1~#8(+#9~#10 준비 중) → 선택 직업 스킬 설명 박스 · 390×844 첫 화면에 구역·난이도·입장!·기능 3종·직업 10칸 전부 · 320×700 구역→난이도→입장! 스크롤 0 · 가로 넘침 0 · 문구 잘림 0 · 🛡️ 던전 장비 장착 5칸 모드 분리 — 다롱 님: "아 그리고 락의 심연하고 리허설 브레이크 장비 다르게 착용할 수 있게 해줘!" · equipped(🔥 락의 심연) / equippedRehearsal(💪 리허설 브레이크) · 보유 인벤토리(inv) 공용 · 기존 저장본에 equippedRehearsal 이 없으면 equipped 복사값 자동 마이그레이션 · 어느 한 모드에서라도 장착 중인 장비는 합성 재료에서 보호 · #dgnEquip 장착 탭 상단 [🔥 락의 심연 장착]/[💪 리허설 브레이크 장착] 토글(열 때 DungeonEquip.from 에 맞춰 자동 선택) · 보유 장비 카드에 심연 장착중/리허설 장착중 배지 · 락의 심연 전투 = equipped 기준 · 리허설 브레이크 전투 = equippedRehearsal 기준 실시간 적용 · ACCT_KEYS 36키 그대로 · 새 저장 키 0 · v28.35 5구역 옥상 네온 사인 스테이지 · v28.34 72종 무기 아트 · v28.33 던전 장비 · v28.32 스킨 뽑기 · v28.31 마창사 스탠드 1080° · v28.30 모션 32종 · v28.29 2×2 · v28.28 8직업 · v28.27 4구역 · v28.25 +100 · v28.24 누운 자세 투톤 · v28.23 히든 칭호 16 · v28.22 BGM · 배토리 복구 버튼 전부 보존 · __pxw.v2836 검수 훅 -->
 <!-- ToRi_Town v28.35 — 🌃 5구역 · 옥상 네온 사인 스테이지 (Rooftop Neon Sign Stage · 보스 네온 로드 NEON LORD · 체급 c0 ×1.75=263) — 락의 심연 입장 구역 선택 카드 5개(1~4구역 2×2 + 5구역 하단 전체 폭 NEW 강조 배너 · ABYSS OF ROCK · 5 STAGES · v28.35) · 확정 스프라이트 5종 그대로 임베드(네온 사인 슬라임 neonslime ×0.68=102 · 루프탑 까마귀 crow ×0.80=120 · 고장 난 가로등 봇 lampbot ×0.95=142 · 우산 케이블 고스트 umbrellaghost ×0.86=129 · 네온 로드 neonlord ×1.75=263 · rad 73 · bodyW 62 · bodyH 32) · 방 3개(ROOM 1 네온 사인 슬라임×3·루프탑 까마귀×2·꼬마 음표악마 3종 → ROOM 2 고장 난 가로등 봇×2·우산 케이블 고스트×2·네온 사인 슬라임×2·꼬마 음표악마 3종 → ROOM 3 네온 로드) · 보스 고유 패턴 3종(① 깨진 네온 크라운 번개 낙하+스파크 장판 ② 부러진 네온 기타 스윕 ③ 정전 스파크 폭주 — 광폭화 HP 40% 이하 · ⚡ 5F BLACKOUT 간판 깜빡임 · 슬라임/까마귀 소환 · 패턴 가속) · 고정 배율 RA_NEON_MOD = { hp: 78, atk: 9.0, hpGrowK: 0, atkGrowK: 0 }(성장 비례 OFF · 노말 네온 로드 HP 78,000 = 1,000 × 78 = 4구역 50,000의 ×1.56 · 패턴 216~243 · 접촉 72~81) · 보상 강화재료 ×3.8(RA_NEON_REW · 1구역 ×1.0 · 2구역 ×1.45 · 3구역 ×2.0 · 4구역 ×2.8보다 상위 · 리프 0) · 5구역 전용 난이도 pixelmusic.abyssDiff5.v1(노말 1단계부터 · ACCT_KEYS 동기화 포함 → 36키 · 1~4구역과 해금 분리) · 옥상 네온 배경 3종(딥 네이비 밤하늘 #040a20 · 도시 스카이라인 · 물탱크·실외기·난간·사다리 옥상 구조물 · 젖은 콘크리트 네온 반사 웅덩이 · 깜빡이고 금 간 네온 간판 OP[E]N·N[E]ON·LI[V]E·ROOF·5F · 잔잔한 비/지직 스파크 오버레이) · 🐛 수정: 배토리 접속 시 거대 아메리카노 자동 발동(Cafe.giantFix) 제거 — tori.fix.giant.v1 이 ACCT_KEYS 밖이라 데이터 초기화·불러오기마다 30분 거대 버프가 다시 걸리던 버그 · 일반 카페 주문/버프 저장(pixelmusic.cafeBuff.v1)은 그대로 · v28.34 72종 무기 아트 · v28.33 던전 장비 · v28.32 스킨 뽑기(리프 환급) · v28.31 마창사 스탠드 1080° · v28.30 8직업 모션 32종 · v28.29 2×2 바둑판·에코 ×1.75 · v28.28 8직업 · v28.25 +100 · v28.24 누운 자세 투톤 · v28.23 히든 칭호 16 · v28.22 BGM · 배토리 복구 버튼 전부 그대로 -->
@@ -14339,6 +14340,13 @@ const PICNIC = {
      · 1번 오른쪽 아래 모서리(다리·발밑) · 2번 왼쪽 아래 모서리(머리카락 끝자락 — 얼굴 최대한 바깥) · 3번 오른쪽 위(몸통 뒤/옆)
      · 펫 그림 실제 크기(petGeo × petSize × CHAR_U × 0.92 × petFitScale)로 테두리 안쪽에 클램프
      · VIP 실사 기타처럼 돗자리 높이(36px)보다 큰 펫은 petFitScale 로 살짝 줄여 꼭대기까지 테두리 안에 들어온다 */
+  /* v28.38 — 🧺 돗자리 펫 배치 v2 (4~6마리): 캐릭터 실루엣을 피한 슬롯 풀 + 최고 적합 배정
+     기존(v28.37) 문제: 6마리일 때 왼쪽 위(i=3)와 왼쪽 가운데(i=4)가 같은 좌표로 클램프돼
+     6번째 펫이 통째로 겹쳐 보였고, 실사 기타처럼 키 큰 펫은 오른쪽에서 서로 겹쳤다.
+     해법: 돗자리 52×36 격자에서 '누운 캐릭터 실루엣(10종 합집합 · CHAR_U 1.29 기준)' 밖의
+     빈 사각형을 CHAR_U 에 맞춰 계산(freeSlots) → 펫을 가장 잘 들어가는 슬롯에 배정(greedy + 힐클라임).
+     · 슬롯은 전부 실루엣 밖 → 캐릭터에게 가려짐 0 · 얼굴 박스 침범 0 · 슬롯끼리 겹침 0
+     · 1~3마리는 v28.04/v28.37 배치(petFitScale 클램프) 그대로 */
   petFitScale(key, n) {
     try {
       const g = (typeof petGeo === 'function') ? petGeo(key) : null; if (!g) return 1;
@@ -14346,50 +14354,245 @@ const PICNIC = {
       const sz = (typeof petSize === 'function') ? petSize(key) : 1;
       const hh = g.hh * sz * u, ww = g.cw * sz * u;
       const cnt = Math.max(1, Math.min(6, n | 0 || 1));
-      /* v28.37 — 4~6마리: 좌우 2열 3행으로 돗자리 안쪽에 들어가도록 추가 축소 */
-      const many = cnt <= 3 ? 1 : (cnt === 4 ? 0.88 : cnt === 5 ? 0.80 : 0.74);
-      const roomH = (36 - 3.2 * 2 - 1.4) * Math.min(1, many + 0.06);   /* 기존 28.2 · 4~6마리 24.1~25.9 */
-      const roomW = 9.8 * Math.min(1, many + 0.04);
-      const lo = cnt <= 3 ? 0.55 : 0.42;   /* 4~6마리는 실사 기타도 돗자리 안에 들어오도록 조금 더 허용 */
-      return Math.min(1, Math.max(lo, Math.min(roomH / hh, roomW / ww)));
+      /* v28.38 — 4~6마리는 새 슬롯 배치(petLayoutLocal)의 배율을 그대로 쓴다 */
+      if (cnt >= 4 && typeof this.petLayoutLocal === 'function') {
+        const ks = []; for (let i = 0; i < cnt; i++) ks.push(key);
+        const L = this.petLayoutLocal(ks);
+        if (L && L[0] && L[0].fit > 0) return L[0].fit;
+      }
+      const roomH = (36 - 3.2 * 2 - 1.4);   /* 28.2 (1~3마리 v28.04 그대로) */
+      const roomW = 9.8;
+      return Math.min(1, Math.max(0.55, Math.min(roomH / hh, roomW / ww)));
     } catch (e) { return 1; }
   },
-  petSlots(x, y, keys) {
-    const m = this.at(x, y) || this.mats.find(q => Math.abs(q.x + q.w / 2 - x) < 60 && Math.abs(q.y + q.h / 2 - y) < 60);
-    const ks = (keys && keys.length) ? keys : [];
-    const n = Math.max(1, Math.min(6, ks.length || 1));
-    if (!m) {
-      /* 안전망 — 돗자리 밖이면 좌우 2열 3행으로 옹기종기 */
-      const out0 = [];
-      for (let i = 0; i < 6; i++) { const row = Math.floor(i / 2), side = (i % 2 === 0) ? -1 : 1; out0.push([x + side * (18 + row * 12), y + (row === 0 ? 10 : -10 * row)]); }
-      return out0;
+  /* 누운 캐릭터 10종(A·B × 코디 5) 실루엣 합집합 — CHAR_U 1.29 기준 52×36 격자 ('#'=불투명) */
+  bodyMaskBase: [
+      '....................................................',
+      '....................................................',
+      '....................................................',
+      '....................................................',
+      '.............##########.............................',
+      '...........#################........................',
+      '.........####################.......................',
+      '........######################......................',
+      '........######################......................',
+      '.......#########################....................',
+      '.......#########################....................',
+      '......###########################...................',
+      '......##########################....................',
+      '.......#########################....................',
+      '......##########################....................',
+      '......##########################....................',
+      '......###########################...................',
+      '......##########################....................',
+      '......##########################...#................',
+      '.....##################################.............',
+      '.....###################################............',
+      '......###################################...........',
+      '......######################################........',
+      '.......#######################################......',
+      '........#######################################.....',
+      '.......########################################.....',
+      '........#######################################.....',
+      '............###################################.....',
+      '..............################################......',
+      '...............###############################......',
+      '...............###############################......',
+      '..................####.###....##..###########.......',
+      '....................................................',
+      '....................................................',
+      '....................................................',
+      '....................................................'
+    ],
+  _bmCache: { s: -1, m: null },
+  bodyMask() {
+    const s = Math.max(0.55, Math.min(1.35, (typeof CHAR_U === 'number' ? CHAR_U : 1.29) / 1.29));
+    if (this._bmCache.s === s) return this._bmCache.m;
+    const base = this.bodyMaskBase, m = new Uint8Array(52 * 36);
+    for (let y = 0; y < 36; y++) {
+      for (let x = 0; x < 52; x++) {
+        const bx = Math.floor((x + 0.5 - 26) / s + 26), by = Math.floor((y + 0.5 - 18) / s + 18);
+        if (bx >= 0 && bx < 52 && by >= 0 && by < 36 && base[by].charAt(bx) === '#') m[y * 52 + x] = 1;
+      }
     }
+    this._bmCache = { s: s, m: m };
+    return m;
+  },
+  /* 실루엣 밖 빈 사각형 슬롯 풀 (돗자리 로컬 좌표 0..52 × 0..36 · 발밑 y = 슬롯 y1) */
+  freeSlots(mask) {
+    const blocked = (x0, y0, x1, y1) => {
+      const X0 = Math.max(0, Math.floor(x0)), X1 = Math.min(51, Math.ceil(x1));
+      const Y0 = Math.max(0, Math.floor(y0)), Y1 = Math.min(35, Math.ceil(y1));
+      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) if (mask[y * 52 + x]) return true;
+      return false;
+    };
+    const spanL = (y0, y1) => { let lim = 52; for (let y = y0; y <= y1; y++) for (let x = 0; x < lim; x++) if (mask[y * 52 + x]) { lim = x; break; } return lim; };
+    const spanR = (y0, y1) => { let lim = -1; for (let y = y0; y <= y1; y++) for (let x = 51; x > lim; x--) if (mask[y * 52 + x]) { lim = x; break; } return lim; };
+    const S = [];
+    const add = (name, x0, y0, x1, y1) => { if (x1 - x0 >= 1.6 && y1 - y0 >= 1.6) S.push({ name: name, x0: x0, y0: y0, x1: x1, y1: y1 }); };
+    /* 왼쪽 세로 · 왼쪽 아래 */
+    add('LTA', 0.4, 0.4, spanL(0, 18) - 0.35, 18.9);
+    add('LTB', 0.4, 19.4, spanL(19, 26) - 0.35, 26.9);
+    add('LBL', 0.4, 27.4, spanL(27, 35) - 0.35, 35.6);
+    add('LBL2', 0.4, 28.4, spanL(28, 35) - 0.35, 35.6);
+    /* 오른쪽 위 큰 빈 블록 — 3열(기타 랙) 또는 2열(넓은 펫) */
+    const x17 = spanR(0, 17) + 1.0 + 0.35, x18 = spanR(0, 18) + 1.0 + 0.35;
+    const cw = (51.6 - x17) / 3;
+    add('RA', x17, 0.4, x17 + cw - 0.35, 17.95);
+    add('RB', Math.max(x18, x17 + cw + 0.05), 0.4, x17 + 2 * cw - 0.35, (x17 + cw + 0.05 >= x18) ? 18.9 : 17.95);
+    add('RC', Math.max(x18, x17 + 2 * cw + 0.05), 0.4, 51.6, (x17 + 2 * cw + 0.05 >= x18) ? 18.9 : 17.95);
+    const mid = (x17 + 51.6) / 2;
+    add('RX1', x17, 0.4, mid - 0.35, 17.95);
+    add('RX2', Math.max(x18, mid + 0.05), 0.4, 51.6, (mid + 0.05 >= x18) ? 18.9 : 17.95);
+    /* 오른쪽 아래 세로 칸 */
+    add('RLT', spanR(19, 35) + 1.35, 19.4, 51.6, 35.6);
+    add('RLA', spanR(28, 35) + 1.35, 28.4, 51.6, 35.6);
+    add('RLB', spanR(19, 23) + 1.35, 19.4, 51.6, 23.9);
+    /* 머리 위 · 다리 아래 여백 (짧고 넓은 펫용) */
+    if (!blocked(12, 0, 22, 3)) add('T1', 12.4, 0.4, 22.4, 3.9);
+    if (!blocked(23, 0, 31, 4)) add('T2', 23.4, 0.4, 31.6, 4.9);
+    if (!blocked(12, 32, 24, 35)) add('H1', 12.4, 32.2, 24.4, 35.6);
+    if (!blocked(25, 32, 44, 35)) add('H2', 25.4, 32.2, 44.4, 35.6);
+    return S;
+  },
+  _layCache: { sig: '', res: null },
+  petLayoutLocal(keys) {
+    const ks = (keys || []).filter(k => k).slice(0, 6);
+    if (!ks.length) return [];
+    const sig = (typeof CHAR_U === 'number' ? CHAR_U.toFixed(3) : '1.2') + '|' + ks.join(',');
+    if (this._layCache.sig === sig) return this._layCache.res;
+    const res = this._solveLocal(ks);
+    this._layCache = { sig: sig, res: res };
+    return res;
+  },
+  _slotScore(F, C, as) {
+    const n = as.length; let sum = 0, mn = 9, sq = 0;
+    for (let i = 0; i < n; i++) { const a = as[i]; if (a < 0) return -1e9; const f = F[i][a]; sum += f; if (f < mn) mn = f; sq += f * f; }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (as[i] === as[j] || C[as[i]][as[j]]) return -1e9; }
+    return sum + 0.5 * mn + 0.15 * sq;
+  },
+  _solveLocal(ks) {
+    const n = ks.length;
+    const u = (typeof CHAR_U === 'number' ? CHAR_U : 1.29) * 0.92;
+    const D = ks.map(k => {
+      let g = null; try { g = (typeof petGeo === 'function') ? petGeo(k) : null; } catch (e) { }
+      const sz = (typeof petSize === 'function') ? petSize(k) : 1;
+      return g ? { w: Math.max(0.5, g.cw * sz * u), h: Math.max(0.5, g.hh * sz * u) } : { w: Math.max(1, 8 * sz * u), h: Math.max(1, 9 * sz * u) };
+    });
+    const S = this.freeSlots(this.bodyMask());
+    const ns = S.length;
+    if (!ns || n > ns) return null;
+    const F = D.map(d => S.map(sl => Math.min(1, (sl.x1 - sl.x0) / d.w, (sl.y1 - sl.y0) / d.h)));
+    const C = S.map((a, i) => S.map((b, j) => i !== j && !(a.x1 + 0.25 <= b.x0 || b.x1 + 0.25 <= a.x0 || a.y1 + 0.25 <= b.y0 || b.y1 + 0.25 <= a.y0)));
+    const evl = (as) => this._slotScore(F, C, as);
+    let best = null, bestSc = -1e9, seed = 2838;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    const idx = ks.map((_, i) => i);
+    const orders = [
+      idx.slice().sort((a, b) => D[b].w * D[b].h - D[a].w * D[a].h),
+      idx.slice().sort((a, b) => D[b].h / D[b].w - D[a].h / D[a].w),
+      idx.slice().sort((a, b) => D[a].h / D[a].w - D[b].h / D[b].w),
+    ];
+    for (let t = 0; t < 24; t++) {
+      let order;
+      if (t < 3) order = orders[t];
+      else { order = idx.slice(); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tm = order[i]; order[i] = order[j]; order[j] = tm; } }
+      const as = []; for (let i = 0; i < n; i++) as.push(-1);
+      const used = []; let ok = true;
+      for (const i of order) {
+        const cand = [];
+        for (let j = 0; j < ns; j++) {
+          if (used.indexOf(j) >= 0) continue;
+          let clash = false; for (let uu = 0; uu < used.length; uu++) if (C[j][used[uu]]) { clash = true; break; }
+          if (!clash) cand.push(j);
+        }
+        if (!cand.length) { ok = false; break; }
+        let pick = cand[0];
+        if (t < 3) { for (let q = 1; q < cand.length; q++) if (F[i][cand[q]] > F[i][pick]) pick = cand[q]; }
+        else { cand.sort((a, b) => F[i][b] - F[i][a]); const top = cand.slice(0, Math.min(3, cand.length)); pick = (rnd() < 0.45) ? top[Math.floor(rnd() * top.length)] : top[0]; }
+        as[i] = pick; used.push(pick);
+      }
+      if (!ok) continue;
+      let sc = evl(as), improved = true, guard = 0;
+      while (improved && guard++ < 12) {
+        improved = false;
+        for (let i = 0; i < n; i++) for (let j = 0; j < ns; j++) {
+          if (j === as[i]) continue;
+          const old = as[i]; as[i] = j; const s2 = evl(as);
+          if (s2 > sc + 1e-9) { sc = s2; improved = true; } else as[i] = old;
+        }
+        for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) {
+          const t2 = as[i]; as[i] = as[k]; as[k] = t2; const s2 = evl(as);
+          if (s2 > sc + 1e-9) { sc = s2; improved = true; } else { as[k] = as[i]; as[i] = t2; }
+        }
+      }
+      if (sc > bestSc) { bestSc = sc; best = as.slice(); }
+    }
+    if (!best) return null;
+    return best.map((j, i) => {
+      const sl = S[j], f = F[i][j], d = D[i];
+      const pw = d.w * f, ph = d.h * f, cx2 = (sl.x0 + sl.x1) / 2;
+      return { x: cx2, y: sl.y1, fit: f, slot: sl.name, w: pw, h: ph, l: cx2 - pw / 2, r: cx2 + pw / 2, t: sl.y1 - ph, b: sl.y1 };
+    });
+  },
+  /* v28.04~v28.37 — 1~3마리 모서리 배치 (그대로 보존) */
+  _legacySlots(m, ks) {
+    const n = Math.max(1, Math.min(6, ks.length || 1));
     const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
     const geoOf = (k) => { try { return (k && typeof petGeo === 'function') ? petGeo(k) : null; } catch (e) { return null; } };
     const szOf = (k) => { try { return (typeof petSize === 'function') ? petSize(k) : 1; } catch (e) { return 1; } };
     const pad = 3.2;            /* 돗자리 테두리 2px + 안쪽 여백 */
     const out = [];
-    /* v28.37 — 최대 6마리: 오른쪽·왼쪽 2열 × 위·가운데·아래 3행 (얼굴 박스 cx-13..cx+1.5 를 비우고 돗자리 테두리 안쪽)
-       순서: 0 오른아래 · 1 왼아래 · 2 오른위 · 3 왼위 · 4 왼가운데 · 5 오른가운데 (1~3마리는 v28.04 그대로) */
     for (let i = 0; i < 6; i++) {
       const k = ks[i], g = geoOf(k), sz = szOf(k);
       const u = Math.max(0.2, (typeof CHAR_U === 'number' ? CHAR_U : 1.2) * 0.92);
-      const fit = (typeof this.petFitScale === 'function') ? this.petFitScale(k, n) : 1;   /* 실제 그려지는 배율과 동일 */
+      const fit = (typeof this.petFitScale === 'function') ? this.petFitScale(k, n) : 1;
       const hw = g ? Math.max(2.6, (g.cw * sz * u * fit) / 2) : 4;
       const vitH = g ? (g.hh * sz * u * fit) : 9;
-      const xl = m.x + pad + hw, xr = m.x + m.w - pad - hw;         /* 펫 중심이 움직일 수 있는 안쪽 범위 */
-      const yLo = m.y + pad + vitH, yHi = m.y + m.h - pad;          /* 꼭대기(위 테두리 안쪽) ~ 발밑(아래 테두리 안쪽) */
+      const xl = m.x + pad + hw, xr = m.x + m.w - pad - hw;
+      const yLo = m.y + pad + vitH, yHi = m.y + m.h - pad;
       const xrS = Math.max(xl, xr), yHiS = Math.max(yLo, yHi);
       const yMid = Math.max(yLo, Math.min(yHiS, cy + 2));
       let px2, py2;
-      if (i === 0) { px2 = xrS; py2 = yHiS; }                        /* 1번: 오른쪽 아래 모서리 (다리·발밑) */
-      else if (i === 1) { px2 = xl; py2 = yHiS; }                    /* 2번: 왼쪽 아래 모서리 (머리카락 끝자락 — 얼굴 바깥) */
-      else if (i === 2) { px2 = Math.max(xl, Math.min(xrS, cx + 14)); py2 = Math.min(yHiS, Math.max(yLo, cy - 9)); }   /* 3번: 오른쪽 위 */
-      else if (i === 3) { px2 = xl; py2 = yLo; }                     /* 4번: 왼쪽 위 모서리 */
-      else if (i === 4) { px2 = xl; py2 = yMid; }                    /* 5번: 왼쪽 가운데 */
-      else { px2 = xrS; py2 = yMid; }                                /* 6번: 오른쪽 가운데 */
+      if (i === 0) { px2 = xrS; py2 = yHiS; }
+      else if (i === 1) { px2 = xl; py2 = yHiS; }
+      else if (i === 2) { px2 = Math.max(xl, Math.min(xrS, cx + 14)); py2 = Math.min(yHiS, Math.max(yLo, cy - 9)); }
+      else if (i === 3) { px2 = xl; py2 = yLo; }
+      else if (i === 4) { px2 = xl; py2 = yMid; }
+      else { px2 = xrS; py2 = yMid; }
       out.push([Math.round(px2 * 10) / 10, Math.round(py2 * 10) / 10]);
     }
+    return out;
+  },
+  /* v28.38 — 펫 배치(위치 + 배율). 반환 [{x,y,fit,slot,l,r,t,b}] 또는 null(돗자리 밖) */
+  petLayout(x, y, keys) {
+    const ks = (keys && keys.length) ? keys : [];
+    const m = this.at(x, y) || this.mats.find(q => Math.abs(q.x + q.w / 2 - x) < 60 && Math.abs(q.y + q.h / 2 - y) < 60);
+    if (!m) return null;
+    if (ks.length >= 4) {
+      const loc = (typeof this.petLayoutLocal === 'function') ? this.petLayoutLocal(ks) : null;
+      if (loc && loc.length === ks.length) return loc.map(p => ({ x: m.x + p.x, y: m.y + p.y, fit: p.fit, slot: p.slot, l: m.x + p.l, r: m.x + p.r, t: m.y + p.t, b: m.y + p.b }));
+    }
+    const sl = this._legacySlots(m, ks);
+    const n = Math.max(1, Math.min(6, ks.length || 1));
+    const out = [];
+    for (let i = 0; i < sl.length; i++) {
+      const fit = ks[i] ? this.petFitScale(ks[i], n) : 1;
+      out.push({ x: sl[i][0], y: sl[i][1], fit: fit, slot: 'legacy' + i });
+    }
+    return out;
+  },
+  petSlots(x, y, keys) {
+    const ks = (keys && keys.length) ? keys : [];
+    const L = this.petLayout(x, y, ks);
+    if (!L) {
+      /* 안전망 — 돗자리 밖이면 좌우 2열 3행으로 옹기종기 */
+      const out0 = [];
+      for (let i = 0; i < 6; i++) { const row = Math.floor(i / 2), side = (i % 2 === 0) ? -1 : 1; out0.push([x + side * (18 + row * 12), y + (row === 0 ? 10 : -10 * row)]); }
+      return out0;
+    }
+    const out = L.map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]);
+    while (out.length < 6) out.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
     return out;
   },
   /* ---------- 바닥 그림 (걸을 수 있는 미니 돗자리 — props 패스에서는 그리지 않는다) ---------- */
@@ -15763,6 +15966,9 @@ const Pet = {
         else p.dir = dy < 0 ? 'up' : 'down';
       } else {
         p.moving = 0; p.hop = 0;
+        /* v28.38 — 돗자리에 누워 있을 때는 슬롯 좌표에 정확히 안착(오차 2.2px 이하에서 스냅)
+           → 슬롯 사이 좁은 간격(0.4px)에서도 펫끼리·캐릭터와 겹치지 않는다 */
+        if (player.lying) { p.x = a[0]; p.y = a[1]; }
         const px2 = player.x - p.x, py2 = player.y - p.y;
         if (Math.abs(px2) > 4 && Math.abs(px2) > Math.abs(py2)) p.dir = px2 < 0 ? 'right' : 'left';
         else p.dir = py2 < 0 ? 'up' : 'down';
@@ -24275,6 +24481,7 @@ function render(t, dt) {
       const qKeys = (Array.isArray(q.pets) && q.pets.length) ? q.pets.filter(k => petKeyOk(k)).slice(0, PET_MAX)
         : ((q.pet && petKeyOk(q.pet)) ? [q.pet] : []);
       if (qKeys.length && !q.sit) {
+        const qLay = (q.lying && typeof PICNIC !== 'undefined' && PICNIC.petLayout) ? PICNIC.petLayout(q.x, q.y, qKeys) : null;
         const at = (q.lying && typeof PICNIC !== 'undefined') ? PICNIC.petSlots(q.x, q.y, qKeys) : petSlotsAt(q.x, q.y, q.dir, qKeys);
         for (let qi = 0; qi < qKeys.length; qi++) {
           const a = at[qi];
@@ -24284,7 +24491,7 @@ function render(t, dt) {
             y: qy,
             draw: () => {
               const ph = (!q.lying && q.moving) ? Math.abs(Math.sin(performance.now() / 150)) * 2.4 : 0;
-              const fitQ = (q.lying && typeof PICNIC !== 'undefined' && PICNIC.petFitScale) ? PICNIC.petFitScale(qKey, qKeys.length) : 1;   /* v28.04 · v28.37 n마리 */
+              const fitQ = (qLay && qLay[qi] && qLay[qi].fit) ? qLay[qi].fit : ((q.lying && typeof PICNIC !== 'undefined' && PICNIC.petFitScale) ? PICNIC.petFitScale(qKey, qKeys.length) : 1);   /* v28.04 · v28.38 슬롯 배율 */
               try { petDraw(ctx, qx, qy, qKey, CHAR_U * 0.92 * fitQ, t, q.moving, ph, q.dir); } catch (e) { }
             },
           });
@@ -24456,13 +24663,16 @@ function render(t, dt) {
     /* v27.48 — 🐾 내 펫 (v27.58 — 물체로 변신 중에도 그대로 따라온다)
        v27.59 — 최대 3마리, 한 마리씩 제 발밑 y 로 정렬한다 */
     if (typeof Pet !== 'undefined' && Pet.has()) {
-      for (const pp of Pet.pets) {
+      /* v28.38 — 누워 있을 때는 슬롯별 배율(petLayout)을 그대로 쓴다 (4~6마리 새 배치 · 1~3마리는 같은 값) */
+      const lieLay = (player.lying && typeof PICNIC !== 'undefined' && PICNIC.petLayout) ? PICNIC.petLayout(player.x, player.y, Pet.pets.map(q => q.key)) : null;
+      for (let pi = 0; pi < Pet.pets.length; pi++) {
+        const pp = Pet.pets[pi];
         list.push({
           y: pp.y,
           draw: () => {
             const hop = pp.moving ? Math.abs(Math.sin(pp.hop)) * 2.4 : 0;
-            /* v28.04 — 누워서 돗자리 안쪽에 들어간 펫: 큰 실사 기타는 돗자리 높이에 맞게 살짝 축소 */
-            const fit = (player.lying && typeof PICNIC !== 'undefined' && PICNIC.petFitScale) ? PICNIC.petFitScale(pp.key, Pet.pets.length) : 1;
+            /* v28.04 ... v28.38 — 누워서 돗자리 슬롯에 들어간 펫: 그 슬롯의 배율 */
+            const fit = (lieLay && lieLay[pi] && lieLay[pi].fit) ? lieLay[pi].fit : ((player.lying && typeof PICNIC !== 'undefined' && PICNIC.petFitScale) ? PICNIC.petFitScale(pp.key, Pet.pets.length) : 1);
             try { petDraw(ctx, pp.x, pp.y, pp.key, CHAR_U * 0.92 * fit, t, pp.moving, hop, pp.dir); } catch (e) { }
           },
         });
@@ -60100,6 +60310,27 @@ try {
     };
   } catch (e) { }
 })();
+
+/* ============================================================
+   v28.38 · 🧺 돗자리 펫 배치 v2 검수 훅
+   ============================================================ */
+try {
+  if (window.__pxw) window.__pxw.v2838 = {
+    version: '28.38',
+    slots: () => PICNIC.freeSlots(PICNIC.bodyMask()).map(s => ({ name: s.name, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, w: s.x1 - s.x0, h: s.y1 - s.y0 })),
+    mask: () => { const m = PICNIC.bodyMask(); const rows = []; for (let y = 0; y < 36; y++) { let r = ''; for (let x = 0; x < 52; x++) r += m[y * 52 + x] ? '#' : '.'; rows.push(r); } return rows; },
+    layout: (keys) => (PICNIC.petLayoutLocal(keys) || []).map(p => ({ key: p.key, slot: p.slot, fit: p.fit, x: p.x, y: p.y, w: p.w, h: p.h, l: p.l, r: p.r, t: p.t, b: p.b })),
+    cur: () => {
+      const m = PICNIC.mats.find(q => q.id === player.lieMat) || null;
+      const ks = (typeof Pet !== 'undefined') ? Pet.pets.map(p => p.key) : [];
+      const L = (player.lying ? (PICNIC.petLayout(player.x, player.y, ks) || []) : []);
+      return { lying: !!player.lying, pose: player.liePose || null, keys: ks, charU: CHAR_U, mat: m,
+        lay: L.map((p, i) => ({ key: ks[i], slot: p.slot, fit: p.fit, x: p.x, y: p.y, l: p.l, r: p.r, t: p.t, b: p.b })) };
+    },
+    legacySlots: (keys) => { const m = PICNIC.mats[1]; return PICNIC._legacySlots(m, keys || []); },
+    petBox: (k, fit) => { const g = petGeo(k), sz = petSize(k), u = CHAR_U * 0.92 * fit; const w = g.cw * sz * u, h = g.hh * sz * u; return { w: w, h: h, fit: fit }; },
+  };
+} catch (e) { }
 </script>
 </body>
 </html>
