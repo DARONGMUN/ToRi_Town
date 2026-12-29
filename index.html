@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.41 — ⚡ 옵시디언·블러드골드 오라에서 흑요석 마름모 결정 쐐기 제거 — 다롱 님 확정(IMG_4347 · #5 마창사 · 6구역 설원): "응응 번개만 남기게 해줘! 오라보다 저게 더 눈에 띄여서" · +75~+99 ⚡ 옵시디언·블러드골드 무기 오라의 어두운 흑요석 마름모 결정 쐐기(wuObsidianShards)만 제거(함수 정의 + wuDrawWeaponAura 호출) → 크림슨·리얼 골드 번개 아크(wuBoltArcs obsidian) · 리얼 골드 스파크(wuMythicSparks) · 실루엣·엣지 글로우 · 불꽃 혀·불티·리본·스타 글린트 등 나머지 오라 100% 유지 · 다른 곳(강화 연출 fcBurstHtml · 미리보기 · 리허설 브레이크 · 캐릭터 창)에 wuObsidianShards 별도 호출 0건 확인(전부 wuDrawWeaponAura 경유) · v28.40 6구역 설원·전 구역 4방·ELITE·🔥 화상 +50% · v28.39 LazyBoot·오라 캐시·절전 · ACCT_KEYS 37키 그대로 · 선택 화면 타이틀 ABYSS OF ROCK · 6 STAGES · v28.41 · __pxw.v2841 검수 훅 -->
 <!-- ToRi_Town v28.40 — ❄️ 6구역 설원 페스티벌 스테이지 오픈 + 전 구역 4방 통일 + ELITE + 🔥 화상 +50% 상성 — 다롱 님 확정: "4방으로 늘리자" · "기존에 있던 보스 이외에 덩치가 큰 몹에게 엘리트 부여 해줘" · "음표애들은 모든 스테이지에서" · "속성도 부여했으니 얼음쪽으로 가면 불속성이 더 강화될듯!" · ❄️ 6구역(RA_SNOW_STAGE · id snow): 스노우볼 슬라임(×0.68=102) · 프로스트 펭귄 로커(×0.82=123) · 오로라 아이스 고스트(×0.86=129) · 아이스 스피커 골렘(×0.95=142 · ELITE) · 보스 글래시어 킹(×1.75=263) — 확정 스프라이트 5종 그대로 WebP q86 임베드(LazyBoot 지연 디코드 유지) · 고정 배율 RA_SNOW_MOD { hp:112, atk:11.0 }(노말 글래시어 킹 HP 112,000) · 강화재료 ×5.2 · 난이도 pixelmusic.abyssDiff6.v1(ACCT_KEYS 37키) · 패턴 3종(화이트아웃 · 블리자드 스윕 · HP 40% 이하 프로스트 노바 폭주!) · 설원 오로라 배경(오로라 리본 커튼 · 눈 덮인 산맥/소나무 · 얼어붙은 스피커 타워 · 얼음 간판 SNOW/FEST/LIVE/AURORA/6F · 눈보라 입자) · 🔥 6구역 화상(burn) 속성 장비 장착 시 공격 피해 +50%(×1.5 · 화상 도트·폭발·연쇄에도 일관) + #raElemBadge 상성 배지 · ⚔️ 전 구역(1~6구역) 4방 통일: ROOM 1 일반(꼬마 음표악마 + 소형) → ROOM 2 중간(중형 + 꼬마 음표악마) → ROOM 3 ELITE(ELITE · 음표악마 + 구역 덩치 제일 큰 몹 ELITE) → ROOM 4 BOSS · 전 구역 ELITE 몹: 1구역 고장난 앰프 골렘 · 2구역 와우 페달 게 · 3구역 CD 플레이어 거북이 · 4구역 에코 모니터 드론 · 5구역 고장 난 가로등 봇 · 6구역 아이스 스피커 골렘(금색 체력바 · ELITE · [몹 이름] 라벨 · 추가 강화재료 드랍) · 구역 카드 1~6 2열×3행(2×3) 바둑판(390×844 1화면 유지) · 방 진행 핍(#raRoomPips) · v28.39 LazyBoot·오라 캐시·절전 구조 100% 유지 · __pxw.v2840 검수 훅 -->
 <!-- ToRi_Town v28.39 — 🧊 첫 로딩 끊김 해소 & 아이폰 발열 최적화 — 다롱 님 2026-12-29 "토리타운도 새로운게 생기면서 첫 시작에 약간 끊기는 것 같아! 발열도 좀 있고!" → "최적화 패치 바로진행!!" · ① 첫 로딩 지연 디코드(LazyBoot): 스크립트 평가 때 한꺼번에 디코드되던 던전 직업 스트립·몬스터(1~5구역)·리허설·누운 자세 10종(20장)·실사펫 6장·무기 오라 마스크·마창사 스탠드 = Image 92장 / 4.2MB base64 → 첫 화면 1장(임팩트 로고)만, 나머지는 선택 화면·스테이지·누울 때 즉시 + 마을 입장 뒤 유휴 시간(requestIdleCallback)에 한 장씩 · buildSelect 파싱 시점 10여 회 호출(직업 스트립 data URI 8개 innerHTML 재구축) → 닫혀 있으면 dirty 표시만 · 리허설 브레이크 imgCache 공유(중복 Image 14장 제거) · ② 발열: 무기 불꽃 오라 shadowBlur(프레임당 ~90회 · 던전 shadowBlur 의 95%) → 간이 글로우(넓은 glow 혀/선) · 무기 실루엣·엣지 글로우는 절반 해상도 1회 블러 캐시 · rAF 절전: document.hidden 정지 + 던전·리듬·모달이 화면을 덮으면 뒤 마을 렌더 스킵(4fps 상태만) · 미니맵 getBoundingClientRect 캐시 · ③ 기능·화질·저장 키(ACCT_KEYS 36키) 100% 보존 · __pxw.v2839 검수 훅 -->
 <!-- ToRi_Town v28.38 — 🧺 돗자리 펫 배치 v2: 누울 때 펫 6마리 전부 보이게 (캐릭터 실루엣 프리 슬롯 풀 + 최고 적합 배정 · 좌 3 / 우 3 · 겹침 0 · 얼굴 침범 0 · 1~3마리 v28.04 그대로) — 다롱 님 2026-12-29 "펫 누울 때 5개밖에 안 보여 6개 다 보이게 해줘" (IMG_4344) · v28.37 의 6마리 배치에서 왼쪽 위(i=3)와 왼쪽 가운데(i=4) 슬롯이 같은 좌표로 클램프돼 6번째 펫이 통째로 겹쳐 보이던 버그 수정 · 이제 돗자리 52×36 격자에서 누운 캐릭터 실루엣(10종 합집합) 밖의 빈 슬롯(왼쪽 세로 · 아래 왼쪽 · 오른쪽 위 3열/2열 · 오른쪽 아래 · 위/아래 여백)을 CHAR_U 에 맞춰 계산하고, 펫 키 목록에 대해 최고 적합(배율 합+최솟값) 배정 + 힐클라임 · PICNIC.petLayout(x,y,keys) → [{x,y,fit,slot}] · petSlots() 호환 유지 · petFitScale(key,n) 1~3마리 그대로 · 그리기 코드는 슬롯별 fit 사용(내 화면·이웃 화면) · __pxw.v2838 검수 훅 · 저장 키 변화 0 (ACCT_KEYS 36키 그대로) -->
@@ -52908,41 +52909,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       if (window.__wuAuraAudit) { window.__wuAuraAudit.bolts = (window.__wuAuraAudit.bolts || 0) + 1; window.__wuAuraAudit.boltSegs = (window.__wuAuraAudit.boltSegs || 0) + (pts.length - 1); }
     }
   }
-  /* v28.25 — ⚡ 옵시디언·블러드골드: 흑요석 결정 쐐기 (뒤판 · 어두운 결정 source-over + 골드 테두리) */
-  function wuObsidianShards(c, anchors, W, H, k, tm, P, S, T, G) {
-    var n = anchors.length; if (!n) return;
-    var cnt = Math.min(6, n);
-    c.save();
-    c.globalCompositeOperation = 'source-over';
-    for (var j = 0; j < cnt; j++) {
-      var a = anchors[(j * 2) % n];
-      var px = -W / 2 + a[0] * W, py = -H + a[1] * H;
-      if (wuInRect(G, px, py)) continue;
-      var ox = px - G.cx, oy = py - G.cy, ol = Math.sqrt(ox * ox + oy * oy) || 1; ox /= ol; oy /= ol;
-      var ang = Math.atan2(oy * 0.6 - 0.65, ox) + (j % 2 ? 0.24 : -0.24);
-      var dx = Math.cos(ang), dy = Math.sin(ang);
-      if (py > -0.28 * H && dy > -0.4) { dy = -0.5; dx = (dx < 0 ? -1 : 1) * Math.sqrt(Math.max(0.06, 1 - dy * dy)); }
-      var len = (34 + 11 * Math.sin(tm * 2.0 + j * 1.4)) * k * Math.pow(S, 0.75);
-      var w0 = Math.max(2.6 * k, 5.4 * k * Math.pow(S, 0.5));
-      var bx = -dy, by = dx;
-      var tipx = px + dx * len, tipy = py + dy * len;
-      if (tipy > -0.08 * H || wuInRect(G, tipx, tipy) || wuInRect(G, px + dx * len * 0.5, py + dy * len * 0.5)) continue;
-      c.beginPath();
-      c.moveTo(px, py);
-      c.lineTo(px + dx * len * 0.42 + bx * w0, py + dy * len * 0.42 + by * w0);
-      c.lineTo(tipx, tipy);
-      c.lineTo(px + dx * len * 0.42 - bx * w0, py + dy * len * 0.42 - by * w0);
-      c.closePath();
-      c.fillStyle = 'rgba(16,6,28,0.90)'; c.globalAlpha = 0.88; c.fill();
-      /* v28.39 — 🧊 shadowBlur 제거: 넓은 옅은 글로우 테두리 + 본 테두리 */
-      c.save(); c.strokeStyle = P.hot; c.globalAlpha = 0.28; c.lineWidth = Math.max(2.6, 4.6 * k); c.shadowBlur = 0; c.stroke();
-      c.strokeStyle = P.hot; c.globalAlpha = 0.95; c.lineWidth = Math.max(0.9, 1.7 * k); c.stroke(); c.restore();
-      c.globalAlpha = 0.72; c.strokeStyle = P.mid; c.lineWidth = Math.max(0.6, 0.9 * k);
-      c.beginPath(); c.moveTo(px + dx * len * 0.16, py + dy * len * 0.16); c.lineTo(px + dx * len * 0.92, py + dy * len * 0.92); c.stroke();
-      if (window.__wuAuraAudit) window.__wuAuraAudit.shards = (window.__wuAuraAudit.shards || 0) + 1;
-    }
-    c.restore();
-  }
+  /* v28.41 — ⚡ 흑요석 결정 쐐기 함수(wuObsidianShards) 제거 — 다롱 님 "번개만 남기게 해줘" (번개 아크·골드 스파크·오라만 유지) */
   /* v28.25 — 👑 홀로그램 락의 신: 미세한 골드 왕관 + 골드·화이트 스타 글린트 (앞판 · 얼굴 보호 박스 바깥 클립) */
   function wuHoloRoyalFx(c, anchors, W, H, k, tm, P, S, T, G) {
     var gold = '#ffd76a', goldHot = '#fff3c4', goldGlow = '#ffb347';
@@ -53037,7 +53004,7 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
         if (T.prism) wuPrismCrossGlints(c, anchors, W, H, k, tm, P, S, T, G);    /* v28.12 — 🌈 4각 크로스 글린트 */
         if (T.cosmic) wuBoltArcs(c, anchors, W, H, k, tm, P, S, T, G, 'cosmic');       /* v28.25 🌌 보라·네온 시안 번개 아크 */
         if (T.obsidian) wuBoltArcs(c, anchors, W, H, k, tm, P, S, T, G, 'obsidian');   /* v28.25 ⚡ 크림슨·리얼 골드 번개 아크 */
-        if (T.obsidian) wuObsidianShards(c, anchors, W, H, k, tm, P, S, T, G);          /* v28.25 ⚡ 옵시디언 결정 쐐기 (앞판 · 번개 뒤 다크 흑요석 + 골드 테두리) */
+        /* v28.41 — ⚡ 옵시디언 결정 쐐기 제거: 크림슨·리얼 골드 번개 아크(wuBoltArcs) · 골드 스파크 · 나머지 오라만 유지 */
         if (T.holo) wuHoloRoyalFx(c, anchors, W, H, k, tm, P, S, T, G);                /* v28.25 👑 골드 왕관·스타 글린트 */
         c.restore();
       }
@@ -55390,7 +55357,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.40'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.41'; }
     raPaintStageUi();
   }
 
@@ -60437,7 +60404,7 @@ try {
 
   function raV2836Title() {
     var t = document.querySelector('#raSelect .ra-sel-title span');
-    if (t && t.textContent !== 'ABYSS OF ROCK · 6 STAGES · v28.40') t.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.40';
+    if (t && t.textContent !== 'ABYSS OF ROCK · 6 STAGES · v28.41') t.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.41';
   }
 
   /* ⑤ buildSelect 마지막 래퍼 — 다른 모든 래퍼(구역·난이도·스킨·장비·3열 묶기) 뒤에 실행 */
@@ -61486,6 +61453,14 @@ Object.assign(RockAbyss, {
     };
   } catch (e) { }
 })();
+/* ================= __pxw.v2841 검수 훅 ================= */
+try {
+  if (window.__pxw) window.__pxw.v2841 = {
+    version: '28.41',
+    obsidianShardsRemoved: (typeof wuObsidianShards === 'undefined'),
+    aura: () => (window.__wuAuraAudit || null),
+  };
+} catch (e) { }
 
 </script>
 </body>
