@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.42 — 🎵 락의 심연 6구역 무보컬 락 BGM + 리허설 브레이크 구역 BGM (AbyssBgm) — assets/audio/ra_zone{1..6}_*.mp3 (1구역 backstage · 2구역 pedalboard · 3구역 records · 4구역 echo · 5구역 neon · 6구역 snow) 를 base64 임베드 없이 외부 정적 파일 fetch → decodeAudioData → AudioBufferSourceNode(loop=true) 메모리 루프로 재생 · Lazy: 첫 로딩 때 0곡 요청, 그 구역에 실제 입장할 때 딱 1회 fetch + decode 후 구역별 버퍼 캐시 · 마을 BGM 설정(음소거·볼륨)과 연동 · 같은 구역 방 1→4 이동은 끊김 없이 계속 · 구역 전환만 크로스페이드 · 퇴장/모달 닫기/패배·승리 시 페이드 아웃 + VillageBgm.release · document.hidden 시 정지 후 복귀 시 이어 재생 · ACCT_KEYS 37키 그대로(새 저장 키 0) · v28.41 흑요석 쐐기 제거 · v28.40 6구역·4방·ELITE·화상 +50% · v28.39 LazyBoot·절전 · 선택 화면 타이틀 ABYSS OF ROCK · 6 STAGES · v28.42 · __pxw.v2842 검수 훅 -->
 <!-- ToRi_Town v28.41 — ⚡ 옵시디언·블러드골드 오라에서 흑요석 마름모 결정 쐐기 제거 — 다롱 님 확정(IMG_4347 · #5 마창사 · 6구역 설원): "응응 번개만 남기게 해줘! 오라보다 저게 더 눈에 띄여서" · +75~+99 ⚡ 옵시디언·블러드골드 무기 오라의 어두운 흑요석 마름모 결정 쐐기(wuObsidianShards)만 제거(함수 정의 + wuDrawWeaponAura 호출) → 크림슨·리얼 골드 번개 아크(wuBoltArcs obsidian) · 리얼 골드 스파크(wuMythicSparks) · 실루엣·엣지 글로우 · 불꽃 혀·불티·리본·스타 글린트 등 나머지 오라 100% 유지 · 다른 곳(강화 연출 fcBurstHtml · 미리보기 · 리허설 브레이크 · 캐릭터 창)에 wuObsidianShards 별도 호출 0건 확인(전부 wuDrawWeaponAura 경유) · v28.40 6구역 설원·전 구역 4방·ELITE·🔥 화상 +50% · v28.39 LazyBoot·오라 캐시·절전 · ACCT_KEYS 37키 그대로 · 선택 화면 타이틀 ABYSS OF ROCK · 6 STAGES · v28.41 · __pxw.v2841 검수 훅 -->
 <!-- ToRi_Town v28.40 — ❄️ 6구역 설원 페스티벌 스테이지 오픈 + 전 구역 4방 통일 + ELITE + 🔥 화상 +50% 상성 — 다롱 님 확정: "4방으로 늘리자" · "기존에 있던 보스 이외에 덩치가 큰 몹에게 엘리트 부여 해줘" · "음표애들은 모든 스테이지에서" · "속성도 부여했으니 얼음쪽으로 가면 불속성이 더 강화될듯!" · ❄️ 6구역(RA_SNOW_STAGE · id snow): 스노우볼 슬라임(×0.68=102) · 프로스트 펭귄 로커(×0.82=123) · 오로라 아이스 고스트(×0.86=129) · 아이스 스피커 골렘(×0.95=142 · ELITE) · 보스 글래시어 킹(×1.75=263) — 확정 스프라이트 5종 그대로 WebP q86 임베드(LazyBoot 지연 디코드 유지) · 고정 배율 RA_SNOW_MOD { hp:112, atk:11.0 }(노말 글래시어 킹 HP 112,000) · 강화재료 ×5.2 · 난이도 pixelmusic.abyssDiff6.v1(ACCT_KEYS 37키) · 패턴 3종(화이트아웃 · 블리자드 스윕 · HP 40% 이하 프로스트 노바 폭주!) · 설원 오로라 배경(오로라 리본 커튼 · 눈 덮인 산맥/소나무 · 얼어붙은 스피커 타워 · 얼음 간판 SNOW/FEST/LIVE/AURORA/6F · 눈보라 입자) · 🔥 6구역 화상(burn) 속성 장비 장착 시 공격 피해 +50%(×1.5 · 화상 도트·폭발·연쇄에도 일관) + #raElemBadge 상성 배지 · ⚔️ 전 구역(1~6구역) 4방 통일: ROOM 1 일반(꼬마 음표악마 + 소형) → ROOM 2 중간(중형 + 꼬마 음표악마) → ROOM 3 ELITE(ELITE · 음표악마 + 구역 덩치 제일 큰 몹 ELITE) → ROOM 4 BOSS · 전 구역 ELITE 몹: 1구역 고장난 앰프 골렘 · 2구역 와우 페달 게 · 3구역 CD 플레이어 거북이 · 4구역 에코 모니터 드론 · 5구역 고장 난 가로등 봇 · 6구역 아이스 스피커 골렘(금색 체력바 · ELITE · [몹 이름] 라벨 · 추가 강화재료 드랍) · 구역 카드 1~6 2열×3행(2×3) 바둑판(390×844 1화면 유지) · 방 진행 핍(#raRoomPips) · v28.39 LazyBoot·오라 캐시·절전 구조 100% 유지 · __pxw.v2840 검수 훅 -->
 <!-- ToRi_Town v28.39 — 🧊 첫 로딩 끊김 해소 & 아이폰 발열 최적화 — 다롱 님 2026-12-29 "토리타운도 새로운게 생기면서 첫 시작에 약간 끊기는 것 같아! 발열도 좀 있고!" → "최적화 패치 바로진행!!" · ① 첫 로딩 지연 디코드(LazyBoot): 스크립트 평가 때 한꺼번에 디코드되던 던전 직업 스트립·몬스터(1~5구역)·리허설·누운 자세 10종(20장)·실사펫 6장·무기 오라 마스크·마창사 스탠드 = Image 92장 / 4.2MB base64 → 첫 화면 1장(임팩트 로고)만, 나머지는 선택 화면·스테이지·누울 때 즉시 + 마을 입장 뒤 유휴 시간(requestIdleCallback)에 한 장씩 · buildSelect 파싱 시점 10여 회 호출(직업 스트립 data URI 8개 innerHTML 재구축) → 닫혀 있으면 dirty 표시만 · 리허설 브레이크 imgCache 공유(중복 Image 14장 제거) · ② 발열: 무기 불꽃 오라 shadowBlur(프레임당 ~90회 · 던전 shadowBlur 의 95%) → 간이 글로우(넓은 glow 혀/선) · 무기 실루엣·엣지 글로우는 절반 해상도 1회 블러 캐시 · rAF 절전: document.hidden 정지 + 던전·리듬·모달이 화면을 덮으면 뒤 마을 렌더 스킵(4fps 상태만) · 미니맵 getBoundingClientRect 캐시 · ③ 기능·화질·저장 키(ACCT_KEYS 36키) 100% 보존 · __pxw.v2839 검수 훅 -->
@@ -18475,6 +18476,363 @@ const VillageBgm = {
 };
 
 /* ============================================================
+   v28.42 — 🎵 락의 심연 · 리허설 브레이크 구역별 BGM (AbyssBgm)
+   ------------------------------------------------------------
+   · 6구역의 무보컬 락 BGM 을 assets/audio/ra_zone{1..6}_*.mp3 정적 파일로 두고,
+     VillageBgm(v28.22) 과 같은 AudioBuffer 메모리 루프로 재생한다:
+       fetch → arrayBuffer(raw 보관) → decodeAudioData
+         → AudioBufferSourceNode(loop = true) → voice GainNode(페이드 인/아웃) → out GainNode(볼륨) → destination
+     (base64 로 index.html 에 넣지 않는다 — HTML 용량 증가 0)
+   · Lazy: 첫 페이지 로딩 때는 6곡 중 한 곡도 받지 않는다. 그 구역에 실제로 들어갈 때
+     딱 한 번 fetch + decodeAudioData 하고, 디코딩한 버퍼는 구역별로 메모리에 캐시한다.
+     (AudioContext 가 새로 만들어지면 남겨 둔 raw 로 다시 디코딩만 — 재요청 0)
+   · 음소거·볼륨: 마을 BGM 과 같은 설정(SoundSet.st.bgm.on · vol)을 따른다.
+     재생 중에는 VillageBgm.duck('abyss' | 'rehearsal', true) 로 마을 BGM 을 누른다.
+   · 같은 구역에서 방이 바뀌면(ROOM 1→4) 아무것도 하지 않는다 — 끊김 없이 계속.
+     구역이 달라질 때만(리허설 스테이지 6→7 등) 크로스페이드.
+   · 탭이 백그라운드(document.hidden) 면 소스를 멈추고 위치를 기억했다가 돌아오면 그 위치부터
+     다시 페이드 인. 퇴장·모달 닫기·패배·승리 시 페이드 아웃 후 정지 + VillageBgm.release.
+   ============================================================ */
+const RA_BGM_FILES = [
+  { zone: 1, file: 'ra_zone1_backstage.mp3', title: '1구역 · 지하 백스테이지' },
+  { zone: 2, file: 'ra_zone2_pedalboard.mp3', title: '2구역 · 페달보드 미로' },
+  { zone: 3, file: 'ra_zone3_records.mp3', title: '3구역 · 레코드 창고' },
+  { zone: 4, file: 'ra_zone4_echo.mp3', title: '4구역 · 지하 에코 방음실' },
+  { zone: 5, file: 'ra_zone5_neon.mp3', title: '5구역 · 옥상 네온 사인' },
+  { zone: 6, file: 'ra_zone6_snow.mp3', title: '6구역 · 설원 페스티벌' },
+];
+const RA_BGM_VER = '?v=2842';
+const RA_BGM_FADE_IN = 0.5;       /* 구역 진입 페이드 인 (초) */
+const RA_BGM_FADE_OUT = 0.45;     /* 퇴장 페이드 아웃 (초) */
+const RA_BGM_CROSS = 0.5;         /* 구역 전환 크로스페이드 (초) */
+
+const AbyssBgm = {
+  want: 0, owner: '', token: 0,
+  voice: null, out: null, outCtx: null,
+  raw: {}, buf: {}, bufCtx: {}, pending: {}, dur: {},
+  fetchCount: {}, decodeCount: {}, fetchLog: [],
+  paused: false, pausedOffset: 0, pausedZone: 0,
+  made: 0, error: '', lastStop: 0,
+
+  /* ---------- 구역 ↔ 트랙 ---------- */
+  zoneInfo(zone) { return RA_BGM_FILES[Math.max(0, Math.min(RA_BGM_FILES.length - 1, ((zone | 0) || 1) - 1))]; },
+  url(zone) { const t = RA_BGM_FILES[(zone | 0) - 1]; return t ? (AUDIO_DIR + t.file + RA_BGM_VER) : ''; },
+  trackUrl(zone) { return this.url(zone || this.want || (this.voice ? this.voice.zone : 0)); },
+  /* 락의 심연 스테이지 id('abyss','pedal','cd','echo','neon','snow') → 1~6 */
+  zoneOfStageId(id) {
+    try {
+      if (typeof RA_STAGES !== 'undefined') {
+        for (let i = 0; i < RA_STAGES.length; i++) if (RA_STAGES[i].id === id) return (i % RA_BGM_FILES.length) + 1;
+      }
+    } catch (e) { }
+    return 1;
+  },
+  /* 리허설 브레이크 스테이지 n → 1~6 순환 */
+  rbZone(stageN) { const n = Math.max(1, (stageN | 0) || 1); return ((n - 1) % RA_BGM_FILES.length) + 1; },
+
+  /* ---------- 설정·상태 ---------- */
+  settings() {
+    let on = true, vol = 78;
+    try {
+      if (typeof SoundSet !== 'undefined' && SoundSet && SoundSet.st && SoundSet.st.bgm) {
+        on = SoundSet.st.bgm.on !== false;
+        const v = +SoundSet.st.bgm.vol; if (isFinite(v)) vol = Math.max(0, Math.min(100, v));
+      }
+    } catch (e) { }
+    const level = (typeof VILLAGE_BGM_MAX === 'number' ? VILLAGE_BGM_MAX : 1.22) * vol / 100;
+    return { on: on, vol: vol, level: level };
+  },
+  hidden() { try { return !!(typeof document !== 'undefined' && document.hidden); } catch (e) { return false; } },
+  allowed() {
+    try { if (typeof state !== 'undefined' && state && (state.entered === false || state.sound === false)) return false; } catch (e) { }
+    const s = this.settings();
+    return s.on && s.level > 0.0005;
+  },
+  wanted() { return !!(this.want && this.owner && this.allowed()); },
+
+  /* ---------- 출력 버스 (볼륨 gain) ---------- */
+  outNode(a) {
+    if (this.out && this.outCtx === a) return this.out;
+    let g = null;
+    try { g = a.createGain(); g.gain.value = 0.0001; g.connect(a.destination); } catch (e) { return null; }
+    this.out = g; this.outCtx = a;
+    return g;
+  },
+  applyLevel(ramp) {
+    const a = (typeof ac === 'function') ? ac() : null; if (!a) return;
+    const out = this.outNode(a); if (!out) return;
+    const tgt = Math.max(0.0001, this.settings().level);
+    const t = a.currentTime, r = Math.max(0.01, ramp == null ? 0.15 : ramp);
+    try {
+      out.gain.cancelScheduledValues(t);
+      out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), t);
+      out.gain.exponentialRampToValueAtTime(tgt, t + r);
+    } catch (e) { }
+  },
+
+  /* ---------- 지연 로딩 + 디코드 캐시 (구역별 1회 fetch) ---------- */
+  ensureBuffer(zone) {
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (!a) return Promise.reject(new Error('abyss bgm: no audiocontext'));
+    if (this.buf[zone] && this.bufCtx[zone] === a && this.buf[zone].duration > 0) return Promise.resolve(this.buf[zone]);
+    if (this.pending[zone]) return this.pending[zone];
+    const self = this;
+    const p = (async () => {
+      try {
+        if (!self.raw[zone]) {
+          const url = self.url(zone);
+          self.fetchCount[zone] = (self.fetchCount[zone] || 0) + 1;
+          self.fetchLog.push({ zone: zone, url: url, at: Date.now() });
+          const res = await fetch(url, { cache: 'default' });
+          if (!res || !res.ok) throw new Error('abyss bgm http ' + (res ? res.status : '?') + ' z' + zone);
+          self.raw[zone] = await res.arrayBuffer();
+        }
+        /* decodeAudioData 는 넘긴 ArrayBuffer 를 비워 버린다 — 복사본을 넘기고 raw 는 남긴다
+           (AudioContext 가 교체되면 같은 raw 로 다시 디코딩 — 네트워크 재요청 0) */
+        const copy = self.raw[zone].slice(0);
+        self.decodeCount[zone] = (self.decodeCount[zone] || 0) + 1;
+        const buf = await new Promise((ok, bad) => {
+          let settled = false;
+          const done = (b) => { if (!settled) { settled = true; ok(b); } };
+          const fail = (e) => { if (!settled) { settled = true; bad(e || new Error('decode')); } };
+          try {
+            const r = a.decodeAudioData(copy, done, fail);
+            if (r && r.then) r.then(done, fail);
+          } catch (e) { fail(e); }
+        });
+        if (!buf || !(buf.duration > 0)) throw new Error('abyss bgm decode empty z' + zone);
+        self.buf[zone] = buf; self.bufCtx[zone] = a; self.dur[zone] = buf.duration;
+        delete self.pending[zone];
+        return buf;
+      } catch (e) {
+        delete self.pending[zone];
+        self.error = String((e && e.message) || e);
+        throw e;
+      }
+    })();
+    this.pending[zone] = p;
+    return p;
+  },
+
+  /* ---------- 재생 ---------- */
+  offset() {
+    const v = this.voice;
+    if (v && v.ctx && v.ctx.state !== 'closed') {
+      try {
+        const dur = v.dur || 0;
+        if (dur > 0) { let o = (v.ctx.currentTime - v.startedAt) % dur; if (o < 0) o += dur; return o; }
+      } catch (e) { }
+    }
+    return this.pausedOffset || 0;
+  },
+  rememberOffset() {
+    if (this.voice) { this.pausedOffset = this.offset(); this.pausedZone = this.voice.zone; }
+    return this.pausedOffset || 0;
+  },
+  fadeVoice(v, f) {
+    if (!v) return;
+    const a = v.ctx; if (!a) { this.killVoice(v); return; }
+    const ff = Math.max(0.02, f == null ? RA_BGM_FADE_OUT : f);
+    try { v.src.onended = null; } catch (e) { }
+    try {
+      const g = v.gain.gain, t = a.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(Math.max(0.0001, g.value), t);
+      g.exponentialRampToValueAtTime(0.0001, t + ff);
+      v.src.stop(t + ff + 0.04);
+    } catch (e) { try { v.src.stop(); } catch (er) { } }
+    setTimeout(() => {
+      try { v.gain.disconnect(); } catch (e) { }
+      try { v.src.disconnect(); } catch (e) { }
+    }, Math.ceil((ff + 0.12) * 1000));
+  },
+  killVoice(v) {
+    if (!v) return;
+    try { v.src.onended = null; } catch (e) { }
+    try { v.src.stop(); } catch (e) { }
+    try { v.gain.disconnect(); } catch (e) { }
+    try { v.src.disconnect(); } catch (e) { }
+  },
+  makeVoice(buf, zone, fadeIn, offset) {
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (!a) return false;
+    const out = this.outNode(a); if (!out) return false;
+    const dur = buf.duration || 0; if (!(dur > 0)) return false;
+    const old = this.voice; this.voice = null;
+    /* 구역 전환(크로스페이드): 이전 곡은 페이드 아웃하며 겹쳐 사라진다 */
+    if (old) { if (old.ctx && old.ctx.state !== 'closed') this.fadeVoice(old, RA_BGM_CROSS); else this.killVoice(old); }
+    try {
+      const src = a.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const g = a.createGain();
+      const now = a.currentTime;
+      const f = Math.max(0.02, Math.min(2, fadeIn == null ? RA_BGM_FADE_IN : fadeIn));
+      let o = (typeof offset === 'number' && isFinite(offset)) ? offset : 0;
+      o = ((o % dur) + dur) % dur;
+      if (o > dur - 0.05) o = 0;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(1, now + f);
+      src.connect(g); g.connect(out);
+      const v = { zone: zone, src: src, gain: g, ctx: a, startedAt: now - o, startOffset: o, dur: dur, fadeIn: f };
+      src.onended = () => { if (this.voice === v) this.voice = null; };
+      src.start(now, o);
+      this.voice = v; this.made++;
+      this.pausedOffset = o; this.pausedZone = zone;
+      this.applyLevel(0.05);
+      this.paused = false;
+      return true;
+    } catch (e) {
+      this.error = String((e && e.message) || e);
+      return false;
+    }
+  },
+  startVoice(zone, fadeIn, offset) {
+    const self = this;
+    const token = ++this.token;
+    this.paused = false;
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (!a) return;
+    if (a.state === 'suspended' || a.state === 'interrupted') { try { const pr = a.resume(); if (pr && pr.catch) pr.catch(() => { }); } catch (e) { } }
+    this.ensureBuffer(zone).then((buf) => {
+      if (token !== self.token) return;                 /* 그새 다른 구역/정지 요청이 들어옴 */
+      if (!self.wanted()) { self.paused = true; return; }
+      if (self.hidden()) { self.paused = true; return; }
+      self.makeVoice(buf, zone, fadeIn, offset);
+    }).catch(() => { });
+  },
+
+  /* 구역 재생 요청 (같은 구역이 이미 울리고 있으면 아무것도 다시 하지 않는다 — 방 전환·같은 구역 재진입) */
+  play(zone, owner) {
+    zone = Math.max(1, Math.min(RA_BGM_FILES.length, zone | 0 || 1));
+    const own = owner || this.owner || 'abyss';
+    this.want = zone; this.owner = own;
+    try { if (typeof VillageBgm !== 'undefined') VillageBgm.duck(own, true); } catch (e) { }
+    if (!this.allowed()) { this.suspend(true); return false; }
+    if (this.hidden()) { this.paused = true; return false; }
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (this.voice && this.voice.zone === zone && this.voice.ctx === a) return true;
+    const off = (this.pausedZone === zone) ? this.pausedOffset : 0;
+    this.startVoice(zone, RA_BGM_FADE_IN, off);
+    return true;
+  },
+  /* 현재 구역이 그대로면 유지, 달라졌으면 크로스페이드 */
+  setZone(zone) {
+    zone = Math.max(1, Math.min(RA_BGM_FILES.length, zone | 0 || 1));
+    if (!this.owner) return false;
+    if (this.want === zone) return false;
+    this.want = zone;
+    if (!this.allowed() || this.hidden()) { this.paused = true; return true; }
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (this.voice && this.voice.zone === zone && this.voice.ctx === a) return true;
+    this.startVoice(zone, RA_BGM_FADE_IN, 0);
+    return true;
+  },
+  /* 페이드 아웃 후 정지 + VillageBgm.release */
+  stop(owner) {
+    if (owner && this.owner && owner !== this.owner) return false;
+    const key = owner || this.owner || 'abyss';
+    this.token++;
+    this.want = 0; this.owner = ''; this.paused = false; this.pausedOffset = 0; this.pausedZone = 0;
+    const v = this.voice; this.voice = null;
+    if (v) {
+      const a = v.ctx;
+      if (a && a.state === 'running') this.fadeVoice(v, RA_BGM_FADE_OUT); else this.killVoice(v);
+    }
+    try { if (typeof VillageBgm !== 'undefined') VillageBgm.release(key); } catch (e) { }
+    this.lastStop = Date.now();
+    return true;
+  },
+  /* 탭 숨김·음소거: 소스만 멈추고 위치를 기억 (want 유지 → 돌아오면 그 위치부터) */
+  suspend(keepWant) {
+    if (this.voice) { this.rememberOffset(); const v = this.voice; this.voice = null; this.killVoice(v); }
+    this.token++;
+    this.paused = true;
+    if (!keepWant) { this.want = 0; this.owner = ''; }
+  },
+  resume() {
+    if (!this.want || !this.owner || !this.allowed() || this.hidden()) return false;
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (!a) return false;
+    if (this.voice && this.voice.ctx === a) {
+      const s = this.settings();
+      if (!this.out || Math.abs(this.out.gain.value - s.level) > 0.03) this.applyLevel(0.15);
+      return true;
+    }
+    const z = this.want;
+    const off = (this.pausedZone === z) ? this.pausedOffset : 0;
+    if (a.state === 'suspended' || a.state === 'interrupted') { try { const p = a.resume(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+    this.startVoice(z, RA_BGM_FADE_IN, off);
+    return true;
+  },
+  /* 탭 전환 */
+  onHidden() { if (this.want && this.voice) this.rememberOffset(); this.suspend(true); },
+  onShown() { this.paused = false; if (this.want && this.allowed() && !this.voice) this.resume(); },
+  /* 배경음악 설정(켬/끔·볼륨)이 바뀌면 SoundSet.apply 가 부른다 */
+  syncSound() {
+    if (!this.want) return;
+    if (!this.allowed()) { this.suspend(true); return; }
+    if (!this.voice) { if (!this.hidden()) this.resume(); }
+    else this.applyLevel(0.15);
+  },
+  /* AudioContext 가 새로 만들어졌을 때 (AudioRevive.rebuild) */
+  revive() {
+    if (!this.want) return false;
+    const a = (typeof ac === 'function') ? ac() : null;
+    if (this.voice && this.voice.ctx !== a) {
+      const v = this.voice; this.voice = null; this.killVoice(v); this.token++;
+      if (this.allowed() && !this.hidden()) this.resume();
+      return true;
+    }
+    return false;
+  },
+  /* 리허설 브레이크: 전체화면으로 플레이 중일 때만 그 스테이지 구역(1~6 순환)의 곡 */
+  syncRb() {
+    try {
+      if (typeof RehearsalBreak === 'undefined' || !RehearsalBreak) return;
+      const RB = RehearsalBreak;
+      if (RB.open && RB.phase === 'play' && !RB.mini) {
+        const z = this.rbZone(RB.stage);
+        if (this.owner === 'rehearsal' && this.want) this.setZone(z); else this.play(z, 'rehearsal');
+      } else if (this.owner === 'rehearsal') {
+        this.stop('rehearsal');
+      }
+    } catch (e) { }
+  },
+  state() {
+    const a = (typeof ac === 'function') ? ac() : null;
+    const s = this.settings();
+    const v = this.voice;
+    const cachedZones = Object.keys(this.buf).map(Number).filter(z => this.buf[z] && this.buf[z].duration > 0).sort();
+    const readyZones = cachedZones.filter(z => this.bufCtx[z] === a);
+    const ftotal = Object.keys(this.fetchCount).reduce((n, k) => n + (this.fetchCount[k] | 0), 0);
+    return {
+      version: '28.42', owner: this.owner, want: this.want, zone: this.want,
+      playingZone: v ? v.zone : 0, currentZone: v ? v.zone : this.want,
+      url: this.url(v ? v.zone : this.want),
+      playing: !!(v && a && v.ctx === a && a.state === 'running'),
+      voiceAlive: !!v, paused: !!this.paused, hidden: this.hidden(),
+      loading: !!(this.want && this.pending[this.want]),
+      cachedZones: cachedZones, cachedCount: cachedZones.length, readyCount: readyZones.length,
+      fetched: Object.keys(this.fetchCount).map(Number).sort(),
+      fetchCount: Object.assign({}, this.fetchCount), fetchTotal: ftotal, fetchLog: this.fetchLog.slice(),
+      decoded: Object.assign({}, this.decodeCount),
+      level: s.level, vol: s.vol, bgmOn: s.on, allowed: this.allowed(),
+      offset: this.offset(), duration: (v && v.dur) || 0,
+      outGain: (this.out && this.outCtx === a) ? +this.out.gain.value.toFixed(4) : 0,
+      ctxState: a ? a.state : 'none', made: this.made, error: this.error || '',
+    };
+  },
+};
+try {
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    const onVis = () => { try { if (document.hidden) AbyssBgm.onHidden(); else AbyssBgm.onShown(); } catch (e) { } };
+    document.addEventListener('visibilitychange', onVis);
+    document.addEventListener('webkitvisibilitychange', onVis);
+    document.addEventListener('resume', () => { try { AbyssBgm.onShown(); } catch (e) { } });
+  }
+} catch (e) { }
+
+/* ============================================================
    BUSKING — a sheet's own audio file
    No card, no iframe: the song simply plays from `assets/audio/`.
    The synth melody of the same sheet is the fallback when the file
@@ -18700,6 +19058,8 @@ const SoundSet = {
       if (!this.st.bgm.on) VillageBgm.stop(true);
       else VillageBgm.apply(0.2);
     } catch (e) { }
+    /* v28.42 — 🎵 던전·리허설 BGM 도 같은 배경음악 켬/끔·볼륨 설정을 따른다 (음소거 중엔 조용히, 켜면 이어서) */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.syncSound(); } catch (e) { }
     if (!a) return;
     for (const kind of ['sfx', 'perf']) {
       const n = this.node(a, kind);
@@ -18867,6 +19227,8 @@ const AudioRevive = {
     try {
       if (typeof VillageBgm !== 'undefined') { VillageBgm.bus = null; VillageBgm.comp = null; VillageBgm.clamp = null; VillageBgm.resetMedia(); }
     } catch (e) { }
+    /* v28.42 — 새 AudioContext 에서는 던전·리허설 BGM 소스도 다시 만든다 (raw 로 재디코드 · 재요청 0) */
+    try { if (typeof AbyssBgm !== 'undefined') { AbyssBgm.out = null; AbyssBgm.outCtx = null; AbyssBgm.revive(); } } catch (e) { }
     try { if (typeof Jukebox !== 'undefined' && Jukebox.resetMedia) Jukebox.resetMedia(); } catch (e) { }
     const a = (typeof ac === 'function') ? ac() : null;
     if (!a) return 0;
@@ -18921,6 +19283,8 @@ const AudioRevive = {
         if (!VillageBgm.timer) VillageBgm.ensure(); else VillageBgm.apply(0.2);
       }
     } catch (e) { }
+    /* v28.42 — 탭으로 돌아왔을 때 던전·리허설 BGM 도 그 위치부터 다시 (wanted() 일 때만, 이미 울리면 그대로) */
+    try { if (typeof AbyssBgm !== 'undefined' && AbyssBgm.wanted()) AbyssBgm.resume(); } catch (e) { }
     try {
       if (typeof RhythmAudio !== 'undefined' && RhythmAudio.handle && RhythmAudio.handle.started && RhythmAudio.handle.done) {
         RhythmAudio.revive(true);
@@ -18966,6 +19330,8 @@ const AudioRevive = {
         RhythmAudio.stop(true);
       }
     } catch (e) { }
+    /* v28.42 — 락의 심연·리허설 BGM: 탭을 떠나면 소스만 멈추고 위치를 기억한다 (돌아오면 이어서) */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.suspend(true); } catch (e) { }
     try {
       if (typeof BuskAudio !== 'undefined' && BuskAudio.playing && BuskAudio.handle) {
         const h = BuskAudio.handle;
@@ -46036,6 +46402,8 @@ const RockAbyss = {
     /* v28.01 — 방금 닫힘 기록: 이후 450ms 동안 마을 HUD·캔버스·조이스틱으로 터치가 관통하지 못한다 */
     window.abyssOpen = false;
     window._abyssClosedAt = performance.now();
+    /* v28.42 — 🎵 모달 닫기 / 마을 복귀: 구역 BGM 페이드 아웃 후 정지 + 마을 BGM 복귀 */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.stop('abyss'); } catch (e) { }
     try { if (typeof VillageBgm !== 'undefined') VillageBgm.release('abyss'); } catch (e) { }
   },
 
@@ -46069,6 +46437,8 @@ const RockAbyss = {
   toClassSelect() {
     if (this.dom.info) this.dom.info.classList.remove('show'); this.infoId = null;
     this.phase = 'select'; this.dom.modal.classList.add('sel'); this.showSelect(true); this.showResultBox(false); this.buildSelect();
+    /* v28.42 — 결과 화면에서 선택 화면으로 돌아오면 마을 BGM 은 다시 잠시 누른다 (구역 곡은 다시 도전 때) */
+    try { if (typeof VillageBgm !== 'undefined') VillageBgm.duck('abyss', true); } catch (e) { }
   },
 
   /* ================= v28.01 · 강화재료 사용처 안내 카드 ================= */
@@ -46199,6 +46569,9 @@ const RockAbyss = {
     this.showSelect(false); this.showResultBox(false); this.askExit(false);
     this.paintSkillButtons();
     this.loadRoom(0);
+    /* v28.42 — 🎵 그 구역(스테이지)의 락 BGM 을 0.5초 페이드 인. 같은 구역이면 끊지 않고 계속,
+       다른 방으로 넘어가도 그대로 — 방 전환은 이 곡에 아무것도 하지 않는다 */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.play(AbyssBgm.zoneOfStageId(this.stage), 'abyss'); } catch (e) { }
     this.last = performance.now();
     setTimeout(() => { try { this.fit(); } catch (e) { } }, 20);
     this.paintMats();
@@ -46721,6 +47094,8 @@ const RockAbyss = {
   finishRun(win) {
     if (this.phase !== 'play') return;
     this.phase = 'result'; this.resultWin = !!win;
+    /* v28.42 — 🎵 패배·승리: 구역 BGM 페이드 아웃 후 정지 + 마을 BGM 복귀 (VillageBgm.release('abyss')) */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.stop('abyss'); } catch (e) { }
     this.holdAtk = false; this.askExit(false);
     this.dom.go.classList.remove('show');
     this.dom.bossBar.classList.remove('show');
@@ -48890,6 +49265,8 @@ const RehearsalBreak = {
     window._rbClosedAt = performance.now();
     window._abyssClosedAt = performance.now();
     try { RehSave.save(this.save); } catch (e) { }
+    /* v28.42 — 🎵 리허설 브레이크 종료: 구역 BGM 페이드 아웃 후 정지 */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.stop('rehearsal'); } catch (e) { }
     try { if (typeof VillageBgm !== 'undefined') VillageBgm.release('rehearsal'); } catch (e) { }
   },
 
@@ -49239,6 +49616,8 @@ const RehearsalBreak = {
     this.banner('STAGE ' + n + (elite ? ' · 👹 엘리트 음표악마!' : ''),
       '<small>' + (elite ? '👹 엘리트 음표악마' : (this.auto ? 'AUTO 자동 사냥' : 'AUTO OFF · 직접 조작')) + '</small>', 1.6);
     this.paintHud();
+    /* v28.42 — 🎵 리허설 스테이지 구역(1~6 순환)의 락 BGM — 같은 구역이면 끊김 없이 유지, 구역이 바뀔 때만 크로스페이드 */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.syncRb(); } catch (e) { }
     try { sfxBlip(); } catch (e) { }
   },
   spawnEnemy(s) {
@@ -50769,6 +51148,8 @@ Object.assign(RehearsalBreak, {
     this.last = performance.now();
     if (!this.raf) this.raf = requestAnimationFrame(tt => this.loop(tt));
     try { RehSave.save(this.save); } catch (e) { }
+    /* v28.42 — 🎵 미니 합주 바(마을)로 나오면 구역 BGM 은 페이드 아웃 후 정지 — 마을 BGM 이 돌아온다 */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.stop('rehearsal'); } catch (e) { }
     try { if (typeof VillageBgm !== 'undefined') VillageBgm.release('rehearsal'); } catch (e) { }
     try { if (typeof toast === 'function') toast('🏠 마을로 나왔어요 · 위 미니 합주 바로 AUTO 사냥이 계속돼요! (탭=복귀 · ✕=완전 종료)', 3200); } catch (e) { }
     try { sfxBlip(); } catch (e) { }
@@ -50792,6 +51173,8 @@ Object.assign(RehearsalBreak, {
     setTimeout(() => { try { this.fit(); } catch (e) { } }, 20);
     if (!this.raf) this.raf = requestAnimationFrame(tt => this.loop(tt));
     try { if (typeof VillageBgm !== 'undefined') VillageBgm.duck('rehearsal', true); } catch (e) { }
+    /* v28.42 — 🎵 미니 바에서 전체화면으로 복귀: 그 스테이지 구역 곡을 이어서 */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.syncRb(); } catch (e) { }
     try { if (typeof unlockAudio === 'function') unlockAudio(); } catch (e) { }
     try { sfxBlip(); } catch (e) { }
     return true;
@@ -50812,6 +51195,8 @@ Object.assign(RehearsalBreak, {
     window._rbClosedAt = performance.now();
     window._abyssClosedAt = performance.now();
     try { RehSave.save(this.save); } catch (e) { }
+    /* v28.42 — 🎵 완전 종료: 구역 BGM 정지 */
+    try { if (typeof AbyssBgm !== 'undefined') AbyssBgm.stop('rehearsal'); } catch (e) { }
     try { if (typeof VillageBgm !== 'undefined') VillageBgm.release('rehearsal'); } catch (e) { }
     try { if (typeof toast === 'function') toast('💥 합주를 종료했어요 · 레벨·경험치·리프는 저장돼요', 2400); } catch (e) { }
     try { sfxBlip(); } catch (e) { }
@@ -55357,7 +55742,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.41'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.42'; }
     raPaintStageUi();
   }
 
@@ -60404,7 +60789,7 @@ try {
 
   function raV2836Title() {
     var t = document.querySelector('#raSelect .ra-sel-title span');
-    if (t && t.textContent !== 'ABYSS OF ROCK · 6 STAGES · v28.41') t.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.41';
+    if (t && t.textContent !== 'ABYSS OF ROCK · 6 STAGES · v28.42') t.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.42';
   }
 
   /* ⑤ buildSelect 마지막 래퍼 — 다른 모든 래퍼(구역·난이도·스킨·장비·3열 묶기) 뒤에 실행 */
@@ -61459,6 +61844,34 @@ try {
     version: '28.41',
     obsidianShardsRemoved: (typeof wuObsidianShards === 'undefined'),
     aura: () => (window.__wuAuraAudit || null),
+  };
+} catch (e) { }
+
+/* ================= __pxw.v2842 검수 훅 ================= */
+try {
+  if (window.__pxw) window.__pxw.v2842 = {
+    version: '28.42',
+    tracks: RA_BGM_FILES.map(t => ({ zone: t.zone, file: t.file, url: AbyssBgm.url(t.zone), title: t.title })),
+    zoneOfStageId: (id) => AbyssBgm.zoneOfStageId(id),
+    rbZone: (n) => AbyssBgm.rbZone(n),
+    state: () => AbyssBgm.state(),
+    zone: () => (AbyssBgm.voice ? AbyssBgm.voice.zone : AbyssBgm.want),
+    playingZone: () => (AbyssBgm.voice ? AbyssBgm.voice.zone : 0),
+    trackUrl: () => AbyssBgm.trackUrl(),
+    url: (z) => AbyssBgm.url(z),
+    playing: () => AbyssBgm.state().playing,
+    cachedZones: () => AbyssBgm.state().cachedZones,
+    cachedCount: () => AbyssBgm.state().cachedCount,
+    fetched: () => AbyssBgm.state().fetched,
+    fetchCount: (z) => AbyssBgm.fetchCount[z | 0] || 0,
+    fetchLog: () => AbyssBgm.fetchLog.slice(),
+    decodeCount: (z) => AbyssBgm.decodeCount[z | 0] || 0,
+    voice: () => (AbyssBgm.voice ? { zone: AbyssBgm.voice.zone, startedAt: AbyssBgm.voice.startedAt, startOffset: AbyssBgm.voice.startOffset, dur: AbyssBgm.voice.dur, fadeIn: AbyssBgm.voice.fadeIn } : null),
+    made: () => AbyssBgm.made,
+    syncRb: () => AbyssBgm.syncRb(),
+    engine: () => AbyssBgm,
+    files: RA_BGM_FILES.map(t => t.file),
+    ver: RA_BGM_VER, fadeIn: RA_BGM_FADE_IN, fadeOut: RA_BGM_FADE_OUT, cross: RA_BGM_CROSS,
   };
 } catch (e) { }
 
