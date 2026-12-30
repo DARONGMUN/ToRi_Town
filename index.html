@@ -1,4 +1,5 @@
-<!-- ToRi_Town v28.43 — 🗺️🎵 동쪽 맵 확장(80→104타일 · +24타일) + 오솔길 + 마을 BGM D안 교체 & 낚시터·캠핑존 E안 크로스페이드 + 락의 심연 BGM 이어 재생(Resume Position) · LRU 3구역 — 다롱 님 확정: "➡️ 오른쪽(동쪽)으로 넉넉히 확장 + 오솔길 연결" · "빠르면 16초 좀 길면 30초에 끝나거든?" · ① 마을 메인 BGM = D안(bgm-village.mp3?v=2843 · 107.4초) · 낚시터·캠핑존 전용 BGM = E안(bgm-nature-zone.mp3?v=2843 · 97.1초 · 외부 정적 파일 fetch→decodeAudioData 메모리 루프 · base64 임베드 0) · 첫 로딩 때 E안 요청 0 (경계 6타일 앞 x>74타일에서 지연 로딩 1회) · 오솔길 경계 x=80타일 ±2.5 히스테리시스(진입 x>82.5 · 이탈 x<77.5)에서 VillageBgm(D) ↔ E안 1.1초 크로스페이드 · 음소거·볼륨(SoundSet.st.bgm)·document.hidden·VillageBgm.duck(abyss/rehearsal 등) 완전 연동 (들어갈 땐 D·E 둘 다 duck · 나올 땐 서 있는 구역 곡만 복귀) · ② VIL_W 80→104 · POND(연못·부두·찌·낚시 자리)·CAMP(모닥불·텐트·통나무 의자 4·기둥·구역·입구)·PICNIC 돗자리 6장·상호작용 3·미니맵·전체 지도·충돌·walkRects·NIGHT 모닥불/가로등 전부 +22타일 이동 · 새 오솔길 4구간(가로 x78~90 y29~30 · 세로 x90~91 y31~42 · 서쪽 x78~79 y31~51 · 캠핑 입구 x78~84 y51~52) + 양옆 나무·덤불·가로등 9·목재 이정표(← 마을 광장 / 낚시터·캠핑존 →) · 기존 마을 핵심 구역 좌표·외관·충돌 0픽셀 변경 · ③ AbyssBgm.lastOffset[zone] 이어 재생 — 결과 화면(승리·패배)에서 끊지 않고 그대로 이어 재생 · 다시 도전 = 0초 리셋 0 · 직업 변경·모달 닫기·마을 복귀 때만 정지 + 위치 기억 + 현재 구역 마을 BGM 복귀 · 마을 다녀와 재입장도 lastOffset[zone]부터 · 최근 방문 3구역만 AudioBuffer 유지(LRU · 오래된 구역은 버퍼 해제·raw ArrayBuffer 보관→재요청 0 재디코드) · ACCT_KEYS 37키 그대로 · 새 저장 키 0 · v28.42 락의 심연 6구역 BGM · v28.41 흑요석 쐐기 제거 · v28.40 6구역·4방·ELITE·화상 +50% · v28.39 60fps 최적화 · v28.38 돗자리 6펫 · 타이틀 ABYSS OF ROCK · 6 STAGES · v28.43 · __pxw.v2843 검수 훅 -->
+<!-- ToRi_Town v28.44 — 💥 8직업 필살기 2배 초대형 상향 + 🎬 #6 격투가·#7 마법사·#8 도적 두 번째 스킬(s2) 모션 교체 + 🎤 #5 마창사 스탠드 돌리기 범위 1.6배 — 다롱 님 확정: "💥 2배 초대형 필살기 (방 절반~전체급 쾌감!)" · "두번째 스킬이 다 캐릭터가 빙글빙글 도는 것 밖에 없던데 스킬 이름에 맞춰서 다시 조정해줘" · "마창사 스탠드 돌리기 범위 좀 넓여주고" — ① 락의 심연 + 리허설 브레이크 공용 필살기(ult) 8직업 전부 판정·이펙트 2배: #1 귀검사 락스피릿 스톰 |dx|<150→300 · |dz|<112→185 · slashFx 140→280 · fxRing 확산 2.2배 / #2 총검사 베이스 드롭 5중 음파 r 48→96 · dz [0,-30,30,-14,14]→[0,-55,55,-28,28] · life 0.8→1.4 (×540=756px) · fxW 2배 / #3 아처 플라잉 V 레인 zx 90+rand*250→70+rand*560 · zz ±65→±100 · r 40→80 · 9발→14발(0.13→0.085초) · 1발 26→17 (총합 234→238 유지) / #4 거너 풀 볼륨 피드백 빔 r 58→116 · life 0.92→1.5 (×640=960px) · 두께 fxW 2배 / #5 마창사 초고음 피날레 |dx|<160→320 · |dz|<118→185 · 스포트라이트 k:2 · fxRing 확산 2.2배 · slashFx 150→300 · + 스탠드 돌리기(s2) |dx|<122→195 · |dz|<96→145 · slashFx 120→190 · fxRing 20→32 / #6 격투가 슈퍼노바 심벌 |dx|<168→336 · |dz|<122→185 · supernova r 172→330 · fxRing·slashFx 150→300 · 별 반경 92→184 / #7 마법사 심포니 메테오 소형 7발 zx 100+rand*260→80+rand*560 · r 50→95 · 막타 대형 gx 168→320 · r 118→220 / #8 도적 미드나잇 세션 전방 400→800 · 세로 114→185 · 번개 참격 sx·r 190→380 · slashFx 330→660 · w 3.2→4.6 — ② s2 모션 교체(본체 360° 회전 제거 · rot 0° 고정): #6 격투가 스타라이트 어퍼 = 웅크림(sx 1.18·sy 0.78) → 수직 어퍼컷 도약(sx 0.84·sy 1.24 · lift 58 · tilt +12°→−14°) → 착지 스쿼시 · #7 마법사 라벤더 마법진 = 영창 호버(lift 18~22) + 지휘 스웨이(tilt ±6°) + 숨 쉬는 스케일 펄스 · #8 도적 피크 수리검 = 백스텝 투척(x −24 · tilt −12°→+18° · lift 16 · 잔상 3장) · #5 마창사 스탠드 돌리기(standspin 유지) / normPose sx·sy 허용 0.72~1.30 · ③ RA_CLASSES 필살기 설명 갱신 · v28.43 동쪽 맵·D/E BGM·락의 심연 BGM 이어 재생·LRU 3구역 · v28.39 60fps 최적화 · ACCT_KEYS 37키 그대로 · 선택 타이틀 ABYSS OF ROCK · 6 STAGES · v28.44 · __pxw.v2844 검수 훅 -->
+<!-- ToRi_Town v28.43 — 🗺️🎵 동쪽 맵 확장(80→104타일 · +24타일) + 오솔길 + 마을 BGM D안 교체 & 낚시터·캠핑존 E안 크로스페이드 + 락의 심연 BGM 이어 재생(Resume Position) · LRU 3구역 — 다롱 님 확정: "➡️ 오른쪽(동쪽)으로 넉넉히 확장 + 오솔길 연결" · "빠르면 16초 좀 길면 30초에 끝나거든?" · ① 마을 메인 BGM = D안(bgm-village.mp3?v=2843 · 107.4초) · 낚시터·캠핑존 전용 BGM = E안(bgm-nature-zone.mp3?v=2843 · 97.1초 · 외부 정적 파일 fetch→decodeAudioData 메모리 루프 · base64 임베드 0) · 첫 로딩 때 E안 요청 0 (경계 6타일 앞 x>74타일에서 지연 로딩 1회) · 오솔길 경계 x=80타일 ±2.5 히스테리시스(진입 x>82.5 · 이탈 x<77.5)에서 VillageBgm(D) ↔ E안 1.1초 크로스페이드 · 음소거·볼륨(SoundSet.st.bgm)·document.hidden·VillageBgm.duck(abyss/rehearsal 등) 완전 연동 (들어갈 땐 D·E 둘 다 duck · 나올 땐 서 있는 구역 곡만 복귀) · ② VIL_W 80→104 · POND(연못·부두·찌·낚시 자리)·CAMP(모닥불·텐트·통나무 의자 4·기둥·구역·입구)·PICNIC 돗자리 6장·상호작용 3·미니맵·전체 지도·충돌·walkRects·NIGHT 모닥불/가로등 전부 +22타일 이동 · 새 오솔길 4구간(가로 x78~90 y29~30 · 세로 x90~91 y31~42 · 서쪽 x78~79 y31~51 · 캠핑 입구 x78~84 y51~52) + 양옆 나무·덤불·가로등 9·목재 이정표(← 마을 광장 / 낚시터·캠핑존 →) · 기존 마을 핵심 구역 좌표·외관·충돌 0픽셀 변경 · ③ AbyssBgm.lastOffset[zone] 이어 재생 — 결과 화면(승리·패배)에서 끊지 않고 그대로 이어 재생 · 다시 도전 = 0초 리셋 0 · 직업 변경·모달 닫기·마을 복귀 때만 정지 + 위치 기억 + 현재 구역 마을 BGM 복귀 · 마을 다녀와 재입장도 lastOffset[zone]부터 · 최근 방문 3구역만 AudioBuffer 유지(LRU · 오래된 구역은 버퍼 해제·raw ArrayBuffer 보관→재요청 0 재디코드) · ACCT_KEYS 37키 그대로 · 새 저장 키 0 · v28.42 락의 심연 6구역 BGM · v28.41 흑요석 쐐기 제거 · v28.40 6구역·4방·ELITE·화상 +50% · v28.39 60fps 최적화 · v28.38 돗자리 6펫 · 타이틀 ABYSS OF ROCK · 6 STAGES · v28.44 · __pxw.v2843 검수 훅 -->
 <!-- ToRi_Town v28.42 — 🎵 락의 심연 6구역 무보컬 락 BGM + 리허설 브레이크 구역 BGM (AbyssBgm) — assets/audio/ra_zone{1..6}_*.mp3 (1구역 backstage · 2구역 pedalboard · 3구역 records · 4구역 echo · 5구역 neon · 6구역 snow) 를 base64 임베드 없이 외부 정적 파일 fetch → decodeAudioData → AudioBufferSourceNode(loop=true) 메모리 루프로 재생 · Lazy: 첫 로딩 때 0곡 요청, 그 구역에 실제 입장할 때 딱 1회 fetch + decode 후 구역별 버퍼 캐시 · 마을 BGM 설정(음소거·볼륨)과 연동 · 같은 구역 방 1→4 이동은 끊김 없이 계속 · 구역 전환만 크로스페이드 · 퇴장/모달 닫기/패배·승리 시 페이드 아웃 + VillageBgm.release · document.hidden 시 정지 후 복귀 시 이어 재생 · ACCT_KEYS 37키 그대로(새 저장 키 0) · v28.41 흑요석 쐐기 제거 · v28.40 6구역·4방·ELITE·화상 +50% · v28.39 LazyBoot·절전 · 선택 화면 타이틀 ABYSS OF ROCK · 6 STAGES · v28.42 · __pxw.v2842 검수 훅 -->
 <!-- ToRi_Town v28.41 — ⚡ 옵시디언·블러드골드 오라에서 흑요석 마름모 결정 쐐기 제거 — 다롱 님 확정(IMG_4347 · #5 마창사 · 6구역 설원): "응응 번개만 남기게 해줘! 오라보다 저게 더 눈에 띄여서" · +75~+99 ⚡ 옵시디언·블러드골드 무기 오라의 어두운 흑요석 마름모 결정 쐐기(wuObsidianShards)만 제거(함수 정의 + wuDrawWeaponAura 호출) → 크림슨·리얼 골드 번개 아크(wuBoltArcs obsidian) · 리얼 골드 스파크(wuMythicSparks) · 실루엣·엣지 글로우 · 불꽃 혀·불티·리본·스타 글린트 등 나머지 오라 100% 유지 · 다른 곳(강화 연출 fcBurstHtml · 미리보기 · 리허설 브레이크 · 캐릭터 창)에 wuObsidianShards 별도 호출 0건 확인(전부 wuDrawWeaponAura 경유) · v28.40 6구역 설원·전 구역 4방·ELITE·🔥 화상 +50% · v28.39 LazyBoot·오라 캐시·절전 · ACCT_KEYS 37키 그대로 · 선택 화면 타이틀 ABYSS OF ROCK · 6 STAGES · v28.41 · __pxw.v2841 검수 훅 -->
 <!-- ToRi_Town v28.40 — ❄️ 6구역 설원 페스티벌 스테이지 오픈 + 전 구역 4방 통일 + ELITE + 🔥 화상 +50% 상성 — 다롱 님 확정: "4방으로 늘리자" · "기존에 있던 보스 이외에 덩치가 큰 몹에게 엘리트 부여 해줘" · "음표애들은 모든 스테이지에서" · "속성도 부여했으니 얼음쪽으로 가면 불속성이 더 강화될듯!" · ❄️ 6구역(RA_SNOW_STAGE · id snow): 스노우볼 슬라임(×0.68=102) · 프로스트 펭귄 로커(×0.82=123) · 오로라 아이스 고스트(×0.86=129) · 아이스 스피커 골렘(×0.95=142 · ELITE) · 보스 글래시어 킹(×1.75=263) — 확정 스프라이트 5종 그대로 WebP q86 임베드(LazyBoot 지연 디코드 유지) · 고정 배율 RA_SNOW_MOD { hp:112, atk:11.0 }(노말 글래시어 킹 HP 112,000) · 강화재료 ×5.2 · 난이도 pixelmusic.abyssDiff6.v1(ACCT_KEYS 37키) · 패턴 3종(화이트아웃 · 블리자드 스윕 · HP 40% 이하 프로스트 노바 폭주!) · 설원 오로라 배경(오로라 리본 커튼 · 눈 덮인 산맥/소나무 · 얼어붙은 스피커 타워 · 얼음 간판 SNOW/FEST/LIVE/AURORA/6F · 눈보라 입자) · 🔥 6구역 화상(burn) 속성 장비 장착 시 공격 피해 +50%(×1.5 · 화상 도트·폭발·연쇄에도 일관) + #raElemBadge 상성 배지 · ⚔️ 전 구역(1~6구역) 4방 통일: ROOM 1 일반(꼬마 음표악마 + 소형) → ROOM 2 중간(중형 + 꼬마 음표악마) → ROOM 3 ELITE(ELITE · 음표악마 + 구역 덩치 제일 큰 몹 ELITE) → ROOM 4 BOSS · 전 구역 ELITE 몹: 1구역 고장난 앰프 골렘 · 2구역 와우 페달 게 · 3구역 CD 플레이어 거북이 · 4구역 에코 모니터 드론 · 5구역 고장 난 가로등 봇 · 6구역 아이스 스피커 골렘(금색 체력바 · ELITE · [몹 이름] 라벨 · 추가 강화재료 드랍) · 구역 카드 1~6 2열×3행(2×3) 바둑판(390×844 1화면 유지) · 방 진행 핍(#raRoomPips) · v28.39 LazyBoot·오라 캐시·절전 구조 100% 유지 · __pxw.v2840 검수 훅 -->
@@ -46338,34 +46339,34 @@ const RA_CLASSES = [
     skills: {
       s1: { ic: '⚡', name: '파워 코드', cd: 4.5, desc: '전방을 크게 베어 넘긴다 (강한 넉백)' },
       s2: { ic: '💠', name: '일렉 대시', cd: 7, desc: '앞으로 돌진하며 충격파를 남긴다' },
-      ult: { ic: '🌀', name: '락스피릿 스톰', cd: 18, desc: '주변을 휩쓰는 회전 베기 3연타' },
+      ult: { ic: '🌀', name: '락스피릿 스톰', cd: 18, desc: '주변 절반을 휩쓰는 초대형 회전 베기 3연타' },
     } },
   { id: 'bass', num: 2, name: '총검사', sub: '4현 레드 베이스', tag: '음파 · 사거리', ready: true, art: 'bass', col: '#ff6a5a',
     desc: '4현 베이스 음파 사거리형',
     skills: {
       s1: { ic: '🎵', name: '슬랩 뷸러', cd: 4.5, desc: '3연 음파를 연달아 쏜다' },
       s2: { ic: '🔊', name: '디스토션 캐논', cd: 7, desc: '관통하는 굵은 음파 폭발' },
-      ult: { ic: '🎸', name: '베이스 드롭', cd: 18, desc: '전방으로 5중 음파를 퍼붓는다' },
+      ult: { ic: '🎸', name: '베이스 드롭', cd: 18, desc: '전방 광역으로 5중 초대형 음파를 퍼붓는다' },
     } },
   { id: 'archer', num: 3, name: '아처', sub: '플라잉V 기타줄 활', tag: '원거리 · 화살', ready: true, art: 'archer', col: '#ffd166',
     desc: '플라잉V 기타줄 활 · 황금 화살 원거리형',
     skills: {
       s1: { ic: '🏹', name: '트리플 샷', cd: 4.5, desc: '부챗살 3발 화살' },
       s2: { ic: '✨', name: '사운드 피어서', cd: 7, desc: '몬스터를 꿰뚫는 강한 화살' },
-      ult: { ic: '🎼', name: '플라잉 V 레인', cd: 18, desc: '전방에 화살 9발이 쏟아진다' },
+      ult: { ic: '🎼', name: '플라잉 V 레인', cd: 18, desc: '전방 광역에 화살 14발이 쏟아진다' },
     } },
   { id: 'gunner', num: 4, name: '거너', sub: '확성기 음파포', tag: '원거리 · 광역 음파', ready: true, art: 'gunner', col: '#ff9a3d', basicName: '피크 탄환',
     desc: '확성기 음파포 원거리 광역형',
     skills: {
       s1: { ic: '📢', name: '3연속 메가폰 버스트', cd: 4.5, desc: '3연 음파를 연달아 퍼붓는다' },
       s2: { ic: '💥', name: '하울링 충격파', cd: 7, desc: '전방을 크게 밀어내는 강한 넉백 충격파' },
-      ult: { ic: '🔊', name: '풀 볼륨 피드백 빔', cd: 18, desc: '전방을 꿰뚫는 초대형 음파 빔 3연발' },
+      ult: { ic: '🔊', name: '풀 볼륨 피드백 빔', cd: 18, desc: '방 끝까지 꿰뚫는 초대형 음파 빔 3연발' },
     } },
   { id: 'lancer', num: 5, name: '마창사', sub: '마이크 스탠드', tag: '보컬 · 음파', ready: true, art: 'lancer', col: '#ff5a8a', basicName: '샤우팅',
     desc: '스카프 마이크 스탠드 락 보컬리스트',
     skills: {
       s1: { ic: '🗣️', name: '그로울링', cd: 4.5, desc: '묵직한 저음 충격파로 크게 날려버린다 (넉백)' },
-      s2: { ic: '🎤', name: '스탠드 돌리기', cd: 7, desc: '마이크 스탠드를 360°×3바퀴 휘둘러 주변을 쓸어버린다 (광역)' },   /* v28.31 — 스탠드만 3바퀴 회전 */
+      s2: { ic: '🎤', name: '스탠드 돌리기', cd: 7, desc: '마이크 스탠드를 360°×3바퀴 휘둘러 넓은 주변을 쓸어버린다 (광역)' },   /* v28.31 — 스탠드만 3바퀴 회전 */
       ult: { ic: '🎶', name: '초고음 피날레', cd: 18, desc: '스포트라이트와 함께 초대형 음파 폭발!' },
     } },
   /* v28.28 — ⚔️ 신규 3직업 오픈 (다롱 님 2026-12-26 확정) — 번호는 차례대로! 오픈 #1~#8 빈칸 없음 · 준비 중 #9~#10 */
@@ -46374,21 +46375,21 @@ const RA_CLASSES = [
     skills: {
       s1: { ic: '🥁', name: '드럼롤 연타', cd: 4.2, desc: '전방 고속 4연타 콤보 (별빛 타격감)' },
       s2: { ic: '✨', name: '스타라이트 어퍼', cd: 6.5, desc: '솟구치는 별빛 충격파로 넉백+광역 타격' },
-      ult: { ic: '🌟', name: '슈퍼노바 심벌', cd: 18, desc: '거대 황금 별빛 폭발로 주변 초광역 난타!' },
+      ult: { ic: '🌟', name: '슈퍼노바 심벌', cd: 18, desc: '방 절반을 채우는 황금 별빛 초대형 폭발 난타!' },
     } },
   { id: 'mage', num: 7, name: '마법사', sub: '별무늬 스태프', tag: '원거리 · 음표 마법', ready: true, art: 'mage', col: '#b37aff', basicName: '음표 볼트',
     desc: '별무늬 망토 · 높은음자리표 스태프 · 원거리 음표 마법',
     skills: {
       s1: { ic: '🎵', name: '아르페지오 미사일', cd: 4.5, desc: '유도/확산 보라 음표탄 3~4발 연사' },
       s2: { ic: '🌀', name: '라벤더 마법진', cd: 7.0, desc: '전방 바닥에 마법진 전개, 범위 지속/폭발 피해' },
-      ult: { ic: '🎼', name: '심포니 메테오', cd: 18, desc: '하늘에서 거대한 높은음자리표+별빛 마법진 폭격!' },
+      ult: { ic: '🎼', name: '심포니 메테오', cd: 18, desc: '전방 광역에 초대형 높은음자리표+별빛 메테오 폭격!' },
     } },
   { id: 'rogue', num: 8, name: '도적', sub: '쌍피크 번개 도적', tag: '근접 · 보라 번개', ready: true, art: 'rogue', col: '#c45cff', basicName: '쌍피크 참격',
     desc: '차콜 집업 · 보라 번개 Jazz III 쌍피크 고속 암살자',
     skills: {
       s1: { ic: '⚡', name: '섀도우 스텝', cd: 3.8, desc: '전방 순간 돌진 베기 (짧은 무적/관통 잔상)' },
       s2: { ic: '💜', name: '피크 수리검', cd: 6.5, desc: '보라 번개 Jazz III 피크 3개 부채꼴 투척' },
-      ult: { ic: '🌙', name: '미드나잇 세션', cd: 18, desc: '화면을 가르며 보라 번개 5연속 고속 암살 난무!' },
+      ult: { ic: '🌙', name: '미드나잇 세션', cd: 18, desc: '전방 2/3을 가르는 보라 번개 5연속 초대형 암살 난무!' },
     } },
   { id: 'priest', num: 9, name: '프리스트', sub: '앰프 토템', ready: false },
   { id: 'knight', num: 10, name: '나이트', sub: '하드케이스 방패', ready: false },
@@ -47164,10 +47165,11 @@ const RockAbyss = {
         this.flash = 0.8; this.shake = 0.5; this.hitstop = 0.06;
         [0, 0.2, 0.4].forEach((tt, i) => this.after(tt, () => {
           const pp = this.player; if (!pp || pp.dead) return;
-          this.fxRing(pp.x, pp.z, 24, i % 2 ? '#a9e6ff' : '#ffd166');
-          this.slashFx(pp, 140, i ? 1.2 : -1.2, '#7cf0ff', 2.2);
+          this.fxRing(pp.x, pp.z, 24, i % 2 ? '#a9e6ff' : '#ffd166', 2.2);   /* v28.44 — 💥 필살기 2배: fxRing 확산 2.2배 */
+          this.fxRing(pp.x, pp.z, 14, '#7cf0ff', 3.4);
+          this.slashFx(pp, 280, i ? 1.2 : -1.2, '#7cf0ff', 3.0);   /* v28.44 — slashFx 길이 140→280 · 두께 2.2→3.0 */
           for (const e of this.aliveEnemies()) {
-            if (Math.abs(e.x - pp.x) < 150 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 112 + e.rad * 0.3) {
+            if (Math.abs(e.x - pp.x) < 300 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 185 + e.rad * 0.3) {   /* v28.44 — |dx|<150→300 · |dz|<112→185 */
               this.hitEnemy(e, 30, { dir: Math.sign(e.x - pp.x) || 1, kb: 90, stop: 0.04, shake: 0.28, col: '#ffe9a8' });
             }
           }
@@ -47185,9 +47187,9 @@ const RockAbyss = {
         this.shake = 0.42; this.flash = 0.35;
       } else {
         this.flash = 0.5; this.shake = 0.5;
-        [0, -30, 30, -14, 14].forEach((dz, i) => this.after(i * 0.15, () => {
+        [0, -55, 55, -28, 28].forEach((dz, i) => this.after(i * 0.15, () => {   /* v28.44 — 💥 필살기 2배: 5중 음파 dz ±30→±55 · ±14→±28 · r 48→96 · life 0.8→1.4 · fxW 2배 */
           const pp = this.player; if (!pp || pp.dead) return;
-          this.shoot({ kind: 'wave', x: pp.x + pp.dir * 40, z: Math.max(16, Math.min(RA_DEPTH - 14, pp.z + dz)), vx: pp.dir * 540, vz: this.aimVz(pp, 540) * 0.5, r: 48, dmg: 30, life: 0.8, pierce: true, col: i % 2 ? '#ffd166' : '#ff8a5a', big: i === 2 });
+          this.shoot({ kind: 'wave', x: pp.x + pp.dir * 40, z: Math.max(16, Math.min(RA_DEPTH - 14, pp.z + dz)), vx: pp.dir * 540, vz: this.aimVz(pp, 540) * 0.5, r: 96, dmg: 30, life: 1.4, pierce: true, col: i % 2 ? '#ffd166' : '#ff8a5a', big: i === 2, fxW: 2 });
           this.shake = Math.max(this.shake, 0.3);
         }));
       }
@@ -47202,11 +47204,11 @@ const RockAbyss = {
         this.shake = 0.34; this.flash = 0.3;
       } else {
         this.flash = 0.55; this.shake = 0.4;
-        for (let i = 0; i < 9; i++) this.after(i * 0.13, () => {
+        for (let i = 0; i < 14; i++) this.after(i * 0.085, () => {   /* v28.44 — 💥 필살기 2배: 9발→14발(간격 0.13→0.085) · zx 90+rand*250→70+rand*560 · zz ±65→±100 · r 40→80 · 1발 26→17 (총합 234→238 유지) */
           const pp = this.player; if (!pp || pp.dead) return;
-          const zx = pp.x + pp.dir * (90 + Math.random() * 250);
-          const zz = Math.max(18, Math.min(RA_DEPTH - 16, pp.z + (Math.random() - 0.5) * 130));
-          this.zones.push({ kind: 'rain', x: Math.max(12, Math.min(RA_ROOM_W - 12, zx)), z: zz, r: 40, warn: 0.14, active: 0.24, t: 0, dmg: 26, friendly: true, col: '#ffd166' });
+          const zx = pp.x + pp.dir * (70 + Math.random() * 560);
+          const zz = Math.max(18, Math.min(RA_DEPTH - 16, pp.z + (Math.random() - 0.5) * 200));
+          this.zones.push({ kind: 'rain', x: Math.max(12, Math.min(RA_ROOM_W - 12, zx)), z: zz, r: 80, warn: 0.14, active: 0.24, t: 0, dmg: 17, friendly: true, col: '#ffd166' });
         });
       }
     } else if (cls.id === 'gunner') {
@@ -47849,10 +47851,11 @@ const RockAbyss = {
       this.fx.push({ kind: 'spark', x: x, z: z, h: h, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp * 0.5, vh: 60 + Math.random() * 120, t: 0, life: 0.3 + Math.random() * 0.25, col: col, r: 1.5 + Math.random() * 2 });
     }
   },
-  fxRing(x, z, n, col) {
+  fxRing(x, z, n, col, spread) {   /* v28.44 — 💥 5번째 인자 spread: 필살기 확장용 확산 배율 (기본 1 — 기존 호출 100% 불변) */
+    const k = spread || 1;
     for (let i = 0; i < (n || 10); i++) {
-      const a = (i / (n || 10)) * 6.283 + Math.random() * 0.3, sp = 70 + Math.random() * 130;
-      this.fx.push({ kind: 'spark', x: x, z: z, h: 8, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp * 0.45, vh: 40 + Math.random() * 90, t: 0, life: 0.36 + Math.random() * 0.2, col: col, r: 1.6 + Math.random() * 2 });
+      const a = (i / (n || 10)) * 6.283 + Math.random() * 0.3, sp = (70 + Math.random() * 130) * k;
+      this.fx.push({ kind: 'spark', x: x, z: z, h: 8, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp * 0.45, vh: (40 + Math.random() * 90) * (0.7 + 0.3 * k), t: 0, life: 0.36 + Math.random() * 0.2, col: col, r: (1.6 + Math.random() * 2) * (0.85 + 0.15 * k) });
     }
   },
   fxBurst(x, z, h, col, n) {
@@ -48404,7 +48407,7 @@ const RockAbyss = {
         const rings = s.kind === 'beam' ? 5 : 3;
         for (let i = 0; i < rings; i++) {
           c.globalAlpha = Math.max(0, (0.92 - i * 0.2) * a2);
-          c.lineWidth = Math.max(1.4, (s.kind === 'beam' ? 5.5 : (s.big ? 5 : 3.6)) * sc);
+          c.lineWidth = Math.max(1.4, (s.kind === 'beam' ? 5.5 : (s.big ? 5 : 3.6)) * sc * (s.fxW || 1));   /* v28.44 — 필살기 빔·음파 두께 배율 */
           if (s.kind === 'beam') {
             const rr = r * (1.35 - i * 0.2), bx = x - dir * i * r * 0.55;
             c.beginPath(); c.ellipse(bx, y, rr * 0.52, rr, 0, dir > 0 ? -1.08 : Math.PI - 1.08, dir > 0 ? 1.08 : Math.PI + 1.08); c.stroke();
@@ -48459,7 +48462,7 @@ const RockAbyss = {
         c.strokeStyle = s.col; c.shadowColor = s.col; c.shadowBlur = 14;
         for (let i = 0; i < 3; i++) {
           c.globalAlpha = (0.85 - i * 0.24) * Math.max(0, Math.min(1, a));
-          c.lineWidth = Math.max(1.5, (s.big ? 5 : 3.4) * sc - i * 0.6);
+          c.lineWidth = Math.max(1.5, ((s.big ? 5 : 3.4) * (s.fxW || 1)) * sc - i * 0.6);   /* v28.44 — 필살기 음파 호 두께 배율 */
           const rr = r * (1 - i * 0.2) * (s.kind === 'slash' ? 1.15 : 1);
           c.beginPath();
           if (s.kind === 'slash') {
@@ -48737,21 +48740,21 @@ const RockAbyss = {
         else c.ellipse(x, y, r, r * 0.95, 0, Math.PI - a1, Math.PI - a0);
         c.stroke(); c.restore();
       } else if (f.kind === 'spot') {
-        /* v28.07 — 마창사 궁극기 초고음 피날레: 위에서 내려오는 스포트라이트 원뿔 */
+        /* v28.07 — 마창사 궁극기 초고음 피날레: 위에서 내려오는 스포트라이트 원뿔 (v28.44 — f.k 배율 · 초고음 피날레 k:2) */
         const x = SX(f.x), y = SY(f.z, 0);
-        const kk = Math.min(1, f.t / f.life);
+        const kk = Math.min(1, f.t / f.life), sk = f.k || 1;
         const al = Math.sin(Math.min(1, kk * 1.15) * Math.PI);
         if (al > 0.01) {
           c.save(); c.globalCompositeOperation = 'lighter';
-          const lg = c.createLinearGradient(0, y - 280 * sc, 0, y);
+          const lg = c.createLinearGradient(0, y - 280 * sc * sk, 0, y);
           lg.addColorStop(0, 'rgba(255,240,200,0)');
           lg.addColorStop(0.5, 'rgba(255,236,180,' + (0.30 * al).toFixed(3) + ')');
           lg.addColorStop(1, 'rgba(255,214,140,' + (0.10 * al).toFixed(3) + ')');
           c.fillStyle = lg;
-          c.beginPath(); c.moveTo(x - 16 * sc, y - 280 * sc); c.lineTo(x + 16 * sc, y - 280 * sc);
-          c.lineTo(x + 104 * sc, y); c.lineTo(x - 104 * sc, y); c.closePath(); c.fill();
-          c.strokeStyle = 'rgba(255,246,220,' + (0.55 * al).toFixed(3) + ')'; c.lineWidth = Math.max(1.2, 2.2 * sc);
-          c.beginPath(); c.ellipse(x, y, (40 + 96 * kk) * sc, (12 + 24 * kk) * sc, 0, 0, Math.PI * 2); c.stroke();
+          c.beginPath(); c.moveTo(x - 16 * sc * sk, y - 280 * sc * sk); c.lineTo(x + 16 * sc * sk, y - 280 * sc * sk);
+          c.lineTo(x + 104 * sc * sk, y); c.lineTo(x - 104 * sc * sk, y); c.closePath(); c.fill();
+          c.strokeStyle = 'rgba(255,246,220,' + (0.55 * al).toFixed(3) + ')'; c.lineWidth = Math.max(1.2, 2.2 * sc * sk);
+          c.beginPath(); c.ellipse(x, y, (40 + 96 * kk) * sc * sk, (12 + 24 * kk) * sc * sk, 0, 0, Math.PI * 2); c.stroke();
           c.restore();
         }
       } else if (f.kind === 'star') {
@@ -50167,10 +50170,11 @@ const RehearsalBreak = {
         this.flash = 0.8; this.shake = 0.5; this.hitstop = 0.06;
         [0, 0.2, 0.4].forEach((tt, i) => this.after(tt, () => {
           const pp = this.player; if (!pp || pp.dead) return;
-          this.fxRing(pp.x, pp.z, 24, i % 2 ? '#a9e6ff' : '#ffd166');
-          this.slashFx(pp, 140, i ? 1.2 : -1.2, '#7cf0ff', 2.2);
+          this.fxRing(pp.x, pp.z, 24, i % 2 ? '#a9e6ff' : '#ffd166', 2.2);   /* v28.44 — 💥 필살기 2배: fxRing 확산 2.2배 */
+          this.fxRing(pp.x, pp.z, 14, '#7cf0ff', 3.4);
+          this.slashFx(pp, 280, i ? 1.2 : -1.2, '#7cf0ff', 3.0);   /* v28.44 — slashFx 길이 140→280 · 두께 2.2→3.0 */
           for (const e of this.aliveEnemies()) {
-            if (Math.abs(e.x - pp.x) < 150 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 112 + e.rad * 0.3) {
+            if (Math.abs(e.x - pp.x) < 300 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 185 + e.rad * 0.3) {   /* v28.44 — |dx|<150→300 · |dz|<112→185 */
               this.hitEnemy(e, 30 * M, { dir: Math.sign(e.x - pp.x) || 1, kb: 90, stop: 0.04, shake: 0.28, col: '#ffe9a8' });
             }
           }
@@ -50188,9 +50192,9 @@ const RehearsalBreak = {
         this.shake = 0.42; this.flash = 0.35;
       } else {
         this.flash = 0.5; this.shake = 0.5;
-        [0, -30, 30, -14, 14].forEach((dz, i) => this.after(i * 0.15, () => {
+        [0, -55, 55, -28, 28].forEach((dz, i) => this.after(i * 0.15, () => {   /* v28.44 — 💥 필살기 2배: 5중 음파 dz ±30→±55 · ±14→±28 · r 48→96 · life 0.8→1.4 · fxW 2배 */
           const pp = this.player; if (!pp || pp.dead) return;
-          this.shoot({ kind: 'wave', x: pp.x + pp.dir * 40, z: Math.max(16, Math.min(RB_DEPTH - 14, pp.z + dz)), vx: pp.dir * 540, vz: this.aimVz(pp, 540) * 0.5, r: 48, dmg: 30 * M, life: 0.8, pierce: true, col: i % 2 ? '#ffd166' : '#ff8a5a', big: i === 2 });
+          this.shoot({ kind: 'wave', x: pp.x + pp.dir * 40, z: Math.max(16, Math.min(RB_DEPTH - 14, pp.z + dz)), vx: pp.dir * 540, vz: this.aimVz(pp, 540) * 0.5, r: 96, dmg: 30 * M, life: 1.4, pierce: true, col: i % 2 ? '#ffd166' : '#ff8a5a', big: i === 2, fxW: 2 });
           this.shake = Math.max(this.shake, 0.3);
         }));
       }
@@ -50205,11 +50209,11 @@ const RehearsalBreak = {
         this.shake = 0.34; this.flash = 0.3;
       } else {
         this.flash = 0.55; this.shake = 0.4;
-        for (let i = 0; i < 9; i++) this.after(i * 0.13, () => {
+        for (let i = 0; i < 14; i++) this.after(i * 0.085, () => {   /* v28.44 — 💥 필살기 2배: 9발→14발(간격 0.13→0.085) · zx 90+rand*250→70+rand*560 · zz ±65→±100 · r 40→80 · 1발 26→17 (총합 234→238 유지) */
           const pp = this.player; if (!pp || pp.dead) return;
-          const zx = pp.x + pp.dir * (90 + Math.random() * 250);
-          const zz = Math.max(18, Math.min(RB_DEPTH - 16, pp.z + (Math.random() - 0.5) * 130));
-          this.zones.push({ kind: 'rain', x: Math.max(12, Math.min(RB_STAGE_W - 12, zx)), z: zz, r: 40, warn: 0.14, active: 0.24, t: 0, dmg: 26 * M, friendly: true, col: '#ffd166' });
+          const zx = pp.x + pp.dir * (70 + Math.random() * 560);
+          const zz = Math.max(18, Math.min(RB_DEPTH - 16, pp.z + (Math.random() - 0.5) * 200));
+          this.zones.push({ kind: 'rain', x: Math.max(12, Math.min(RB_STAGE_W - 12, zx)), z: zz, r: 80, warn: 0.14, active: 0.24, t: 0, dmg: 17 * M, friendly: true, col: '#ffd166' });
         });
       }
     } else if (cls.id === 'gunner') {
@@ -52917,11 +52921,11 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
         }
       }
     } else {
-      /* 풀 볼륨 피드백 빔 — 전방을 꿰뚫는 초대형 음파 빔 3연발 */
+      /* 풀 볼륨 피드백 빔 — 방 끝까지 꿰뚫는 초대형 음파 빔 3연발 (v28.44 — 💥 2배: r 58→116 · life 0.92→1.5 · 두께 fxW 2배) */
       R.flash = 0.6; R.shake = 0.5;
       for (let i = 0; i < 3; i++) R.after(i * 0.16, () => {
         const pp = R.player; if (!pp || pp.dead) return;
-        R.shoot({ kind: 'beam', x: pp.x + pp.dir * 46, z: pp.z, vx: pp.dir * 640, vz: 0, r: 58, dmg: 42 * M, life: 0.92, pierce: true, col: i % 2 ? '#ffd166' : '#ff8a5a', big: true });
+        R.shoot({ kind: 'beam', x: pp.x + pp.dir * 46, z: pp.z, vx: pp.dir * 640, vz: 0, r: 116, dmg: 42 * M, life: 1.5, pierce: true, col: i % 2 ? '#ffd166' : '#ff8a5a', big: true, fxW: 2 });
         R.shake = Math.max(R.shake || 0, 0.3);
       });
     }
@@ -52952,12 +52956,12 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
     } else if (slot === 's2') {
       /* 스탠드 돌리기 — 스카프 잔상 광역 3연타 */
       R.shake = Math.max(R.shake || 0, 0.25);
-      for (let i = 0; i < 3; i++) R.after(i * 0.16, () => {
+      for (let i = 0; i < 3; i++) R.after(i * 0.16, () => {   /* v28.44 — 🎤 스탠드 돌리기 범위 1.6배: |dx|<122→195 · |dz|<96→145 · slashFx 120→190 · fxRing 20→32 */
         const pp = R.player; if (!pp || pp.dead) return;
-        R.fxRing(pp.x, pp.z, 20, i % 2 ? '#ffd166' : '#ff8ad8');
-        R.slashFx(pp, 120, i * 1.1 - 1.1, '#ffb0e8', 2.0);
+        R.fxRing(pp.x, pp.z, 32, i % 2 ? '#ffd166' : '#ff8ad8');
+        R.slashFx(pp, 190, i * 1.1 - 1.1, '#ffb0e8', 2.4);
         for (const e of R.aliveEnemies()) {
-          if (Math.abs(e.x - pp.x) < 122 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 96 + e.rad * 0.3) {
+          if (Math.abs(e.x - pp.x) < 195 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 145 + e.rad * 0.3) {
             R.hitEnemy(e, 19 * M, { dir: Math.sign(e.x - pp.x) || 1, kb: 70, stop: 0.03, shake: 0.22, col: '#ffb8ea' });
           }
         }
@@ -52967,11 +52971,11 @@ const WU_WEAPON_AURA = {"swordsman":{"fw":375,"fh":300,"mw":187,"mh":150,"n":4,"
       R.flash = 0.8; R.shake = 0.5; R.hitstop = 0.06;
       for (let i = 0; i < 3; i++) R.after(i * 0.2, () => {
         const pp = R.player; if (!pp || pp.dead) return;
-        if (i === 0) { try { R.fx.push({ kind: 'spot', x: pp.x, z: pp.z, h: 0, vx: 0, vz: 0, t: 0, life: 0.78, col: '#fff0c8' }); } catch (e) { } }
-        R.fxRing(pp.x, pp.z, 26, i % 2 ? '#ffe9a8' : '#ff8ad8');
-        R.slashFx(pp, 150, i ? 1.2 : -1.2, '#ffd0f0', 2.2);
+        if (i === 0) { try { R.fx.push({ kind: 'spot', x: pp.x, z: pp.z, h: 0, vx: 0, vz: 0, t: 0, life: 0.78, col: '#fff0c8', k: 2 }); } catch (e) { } }   /* v28.44 — 💥 스포트라이트 폭 2배(k:2) */
+        R.fxRing(pp.x, pp.z, 26, i % 2 ? '#ffe9a8' : '#ff8ad8', 2.2);   /* v28.44 — fxRing 확산 2.2배 */
+        R.slashFx(pp, 300, i ? 1.2 : -1.2, '#ffd0f0', 3.0);   /* v28.44 — slashFx 길이 150→300 */
         for (const e of R.aliveEnemies()) {
-          if (Math.abs(e.x - pp.x) < 160 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 118 + e.rad * 0.3) {
+          if (Math.abs(e.x - pp.x) < 320 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 185 + e.rad * 0.3) {   /* v28.44 — |dx|<160→320 · |dz|<118→185 */
             R.hitEnemy(e, 34 * M, { dir: Math.sign(e.x - pp.x) || 1, kb: 110, stop: 0.04, shake: 0.28, col: '#ffe9a8' });
           }
         }
@@ -56188,7 +56192,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.43'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.44'; }
     raPaintStageUi();
   }
 
@@ -57369,16 +57373,16 @@ function wuFighterSkill(R, p, slot, M) {
     for (let i = 0; i < 5; i++) R.after(i * 0.11, () => {
       const pp = R.player; if (!pp || pp.dead) return;
       if (i === 0) {
-        R.fx.push({ kind: 'supernova', x: pp.x, z: pp.z, h: 70, t: 0, life: 0.85, r: 172, col: '#ffd166', seed: 0.4 });
-        R.fxRing(pp.x, pp.z, 30, '#ffd166'); R.fxRing(pp.x, pp.z, 20, '#ffe066');
+        R.fx.push({ kind: 'supernova', x: pp.x, z: pp.z, h: 70, t: 0, life: 0.85, r: 330, col: '#ffd166', seed: 0.4 });   /* v28.44 — 💥 r 172→330 */
+        R.fxRing(pp.x, pp.z, 48, '#ffd166', 2.2); R.fxRing(pp.x, pp.z, 30, '#ffe066', 3.0);   /* v28.44 — fxRing 2배 */
       }
-      R.slashFx(pp, 150, i % 2 ? 1.2 : -1.2, i % 2 ? '#ffe066' : '#ffb347', 2.2);
+      R.slashFx(pp, 300, i % 2 ? 1.2 : -1.2, i % 2 ? '#ffe066' : '#ffb347', 3.0);   /* v28.44 — slashFx 길이 150→300 */
       for (const e of R.aliveEnemies()) {
-        if (Math.abs(e.x - pp.x) < 168 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 122 + e.rad * 0.3) {
+        if (Math.abs(e.x - pp.x) < 336 + e.rad * 0.3 && Math.abs(e.z - pp.z) < 185 + e.rad * 0.3) {   /* v28.44 — |dx|<168→336 · |dz|<122→185 */
           R.hitEnemy(e, 20 * M, { dir: Math.sign(e.x - pp.x) || 1, kb: i === 4 ? 160 : 60, stop: 0.035, shake: 0.28, col: i % 2 ? '#ffe066' : '#ffd166', big: i === 4 });
         }
       }
-      R.fx.push({ kind: 'star', x: pp.x + Math.cos(i * 1.55) * 92, z: pp.z + Math.sin(i * 1.55) * 30, h: 96, t: 0, life: 0.3, r: 24, col: '#fff3b0', rot: i });
+      R.fx.push({ kind: 'star', x: pp.x + Math.cos(i * 1.55) * 184, z: pp.z + Math.sin(i * 1.55) * 60, h: 96, t: 0, life: 0.3, r: 28, col: '#fff3b0', rot: i });   /* v28.44 — 별 반경 92→184 */
     });
   }
 }
@@ -57412,16 +57416,16 @@ function wuMageSkill(R, p, slot, M) {
   } else {
     /* 🎼 심포니 메테오 — 하늘에서 거대한 높은음자리표 + 별빛 마법진 폭격! */
     R.flash = 0.7; R.shake = 0.5; R.hitstop = 0.05;
-    for (let i = 0; i < 7; i++) R.after(i * 0.12, () => {
+    for (let i = 0; i < 7; i++) R.after(i * 0.12, () => {   /* v28.44 — 💥 소형 메테오 2배: zx 100+rand*260→80+rand*560 · r 50→95 */
       const pp = R.player; if (!pp || pp.dead) return;
-      const zx = Math.max(30, Math.min(RA_ROOM_W - 30, pp.x + pp.dir * (100 + Math.random() * 260)));
+      const zx = Math.max(30, Math.min(RA_ROOM_W - 30, pp.x + pp.dir * (80 + Math.random() * 560)));
       const zz = Math.max(28, Math.min(RA_DEPTH - 22, pp.z + (Math.random() - 0.5) * 130));
-      R.zones.push({ kind: 'meteor', x: zx, z: zz, r: 50, warn: 0.3, active: 0.32, t: 0, dmg: 20 * M, friendly: true, col: i % 2 ? '#8fd3ff' : '#b37aff' });
+      R.zones.push({ kind: 'meteor', x: zx, z: zz, r: 95, warn: 0.3, active: 0.32, t: 0, dmg: 20 * M, friendly: true, col: i % 2 ? '#8fd3ff' : '#b37aff' });
     });
-    R.after(0.95, () => {
+    R.after(0.95, () => {   /* v28.44 — 💥 막타 대형 메테오 2배: gx 168→320 · r 118→220 */
       const pp = R.player; if (!pp || pp.dead) return;
-      const gx = Math.max(60, Math.min(RA_ROOM_W - 60, pp.x + pp.dir * 168));
-      R.zones.push({ kind: 'meteor', x: gx, z: pp.z, r: 118, warn: 0.36, active: 0.5, t: 0, dmg: 64 * M, friendly: true, col: '#e0c8ff', big: true });
+      const gx = Math.max(110, Math.min(RA_ROOM_W - 110, pp.x + pp.dir * 320));
+      R.zones.push({ kind: 'meteor', x: gx, z: pp.z, r: 220, warn: 0.36, active: 0.5, t: 0, dmg: 64 * M, friendly: true, col: '#e0c8ff', big: true });
       R.flash = Math.max(R.flash || 0, 0.55); R.shake = Math.max(R.shake || 0, 0.45);
     });
   }
@@ -57473,17 +57477,17 @@ function wuRogueSkill(R, p, slot, M) {
     R.flash = 0.72; R.shake = 0.5; R.hitstop = 0.05;
     for (let i = 0; i < 5; i++) R.after(i * 0.11, () => {
       const pp = R.player; if (!pp || pp.dead) return;
-      const x0 = pp.x - pp.dir * 26, x1 = pp.x + pp.dir * 400;
+      const x0 = pp.x - pp.dir * 26, x1 = pp.x + pp.dir * 800;   /* v28.44 — 💥 필살기 2배: 전방 400→800 (방의 2/3) · 세로 114→185 */
       const lo = Math.min(x0, x1), hi = Math.max(x0, x1);
       for (const e of R.aliveEnemies()) {
-        if (e.x > lo - e.rad && e.x < hi + e.rad && Math.abs(e.z - pp.z) < 114 + e.rad * 0.3) {
+        if (e.x > lo - e.rad && e.x < hi + e.rad && Math.abs(e.z - pp.z) < 185 + e.rad * 0.3) {
           R.hitEnemy(e, 22 * M, { dir: pp.dir, kb: i === 4 ? 140 : 40, stop: 0.03, shake: 0.28, col: i % 2 ? '#a06bff' : '#c45cff', big: i === 4 });
         }
       }
-      const sx = pp.x + pp.dir * 190;
-      R.fx.push({ kind: 'bolt', x: sx, z: pp.z + (i % 2 ? -22 : 22), h: 92, r: 190, ang: 0, t: 0, life: 0.28, col: i % 2 ? '#a06bff' : '#c45cff', seed: i * 2.3, w: 3.2 });
-      R.slashFx(pp, 330, i % 2 ? 0.9 : -0.9, i % 2 ? '#d98bff' : '#c45cff', 2.4);
-      R.fx.push({ kind: 'star', x: sx, z: pp.z, h: 96, t: 0, life: 0.26, r: 26, col: '#d98bff', rot: i });
+      const sx = pp.x + pp.dir * 380;   /* v28.44 — 번개 참격 이펙트 폭·길이 2배 (190→380) */
+      R.fx.push({ kind: 'bolt', x: sx, z: pp.z + (i % 2 ? -44 : 44), h: 92, r: 380, ang: 0, t: 0, life: 0.28, col: i % 2 ? '#a06bff' : '#c45cff', seed: i * 2.3, w: 4.6 });
+      R.slashFx(pp, 660, i % 2 ? 0.9 : -0.9, i % 2 ? '#d98bff' : '#c45cff', 3.0);
+      R.fx.push({ kind: 'star', x: sx, z: pp.z, h: 96, t: 0, life: 0.26, r: 32, col: '#d98bff', rot: i });
       R.shake = Math.max(R.shake || 0, 0.28);
     });
   }
@@ -57569,8 +57573,8 @@ try {
     z = z || {};
     var o = {
       x: +z.x || 0, lift: +z.lift || 0, tilt: +z.tilt || 0, rot: +z.rot || 0,
-      sx: z.sx == null ? 1 : Math.max(0.90, Math.min(1.12, +z.sx)),
-      sy: z.sy == null ? 1 : Math.max(0.90, Math.min(1.12, +z.sy)),
+      sx: z.sx == null ? 1 : Math.max(0.72, Math.min(1.30, +z.sx)),   /* v28.44 — 어퍼컷 스쿼시(1.18)·스트레치(0.84)·숨쉬는 펄스 허용 */
+      sy: z.sy == null ? 1 : Math.max(0.72, Math.min(1.30, +z.sy)),
       alpha: z.alpha == null ? 1 : Math.max(0.35, Math.min(1, +z.alpha))
     };
     if (o.tilt > 0.52) o.tilt = 0.52; else if (o.tilt < -0.52) o.tilt = -0.52;
@@ -57797,15 +57801,16 @@ try {
       return { x: x, tilt: tilt, lift: lift, sy: 1 + 0.04 * eMax, sx: 1 - 0.03 * eMax };
     }
   });
-  reg('fighter', 's2', {   /* ✨ 스타라이트 어퍼 — 웅크림 → 위로 높이 수직 도약 + 상향 회전 스냅(360°) → 착지 스쿼시 */
+  reg('fighter', 's2', {   /* ✨ 스타라이트 어퍼 (v28.44) — 다롱 님 "두번째 스킬이 다 빙글빙글 도는 것 밖에 없던데" → 본체 회전 0° 고정 · 웅크림(sx 1.18·sy 0.78) → 하늘로 쭉 솟는 어퍼컷 수직 도약(sx 0.84·sy 1.24 · lift 58 · tilt +12°→−14°) → 착지 스쿼시 */
     kind: 'leap', dur: 0.78, ghost: { n: 4, du: 0.05, col: '#ffe066', a: 0.52 },
     fn: function (u) {
-      var rot = TAU * Math.min(1, Math.max(0, (u - 0.14) / 0.46));
-      var sy = 1, sx = 1;
-      if (u < 0.12) { sy = kf(u, [[0, 1], [0.12, 0.92]]); sx = kf(u, [[0, 1], [0.12, 1.06]]); }
-      else if (u >= 0.60) { sy = kf(u, [[0.60, 0.90], [0.70, 1.05], [0.82, 1.0], [1, 1]]); sx = kf(u, [[0.60, 1.11], [0.70, 0.97], [0.82, 1.0], [1, 1]]); }
-      return { rot: rot, lift: kf(u, [[0, 0], [0.12, 0], [0.24, 36], [0.40, 52], [0.60, 0], [1, 0]]),
-        tilt: 0.04 * Math.sin(Math.PI * Math.min(1, u / 0.60)), sy: sy, sx: sx };
+      return {
+        rot: 0,
+        lift: kf(u, [[0, 0], [0.12, 0], [0.24, 34], [0.40, 58], [0.58, 12], [0.64, 0], [1, 0]]),
+        tilt: kf(u, [[0, 0], [0.12, 0.03], [0.20, 0.2094], [0.36, 0.06], [0.46, -0.2443], [0.58, -0.16], [0.64, 0.02], [0.76, 0], [1, 0]]),
+        sx: kf(u, [[0, 1], [0.12, 1.18], [0.20, 0.84], [0.44, 0.88], [0.58, 0.94], [0.64, 1.18], [0.72, 0.98], [0.82, 1.03], [0.92, 1], [1, 1]]),
+        sy: kf(u, [[0, 1], [0.12, 0.78], [0.20, 1.24], [0.44, 1.18], [0.58, 1.06], [0.64, 0.78], [0.72, 1.04], [0.82, 0.98], [0.92, 1], [1, 1]])
+      };
     }
   });
   reg('fighter', 'ult', {   /* 🌟 슈퍼노바 심벌 — 대점프 체공 → 수직 쿵 내려찍기 (SLAM 스쿼시 + 착지 미세 흔들림) */
@@ -57838,15 +57843,16 @@ try {
         sy: 1 + 0.03 * env, sx: 1 - 0.02 * env };
     }
   });
-  reg('mage', 's2', {   /* 🌀 라벤더 마법진 — 제자리 360° 완만한 마법 회전 + 둥실 부양 */
-    kind: 'spin', dur: 0.86, ghost: { n: 3, du: 0.06, col: '#b37aff', a: 0.48 },
+  reg('mage', 's2', {   /* 🌀 라벤더 마법진 (v28.44) — 본체 회전 0° 고정 · 제자리에서 천천히 떠오르는(lift 18~22) 우아한 영창 호버 + 좌우 완만한 지휘 스웨이(tilt ±6°) + 숨 쉬는 스케일 펄스 */
+    kind: 'hover', dur: 0.90, ghost: { n: 3, du: 0.06, col: '#b37aff', a: 0.48 },
     fn: function (u) {
-      var sp = kf(u, [[0, 0], [0.16, 0.05], [0.78, 1], [1, 1]]);
-      var land = u > 0.82;
-      return { rot: TAU * sp, lift: kf(u, [[0, 0], [0.20, 14], [0.62, 18], [0.82, 0], [1, 0]]),
-        tilt: 0.04 * Math.sin(Math.PI * Math.min(1, u / 0.82)),
-        sy: land ? kf(u, [[0.82, 0.92], [0.90, 1.03], [1, 1]]) : 1,
-        sx: land ? kf(u, [[0.82, 1.06], [0.90, 0.98], [1, 1]]) : 1 };
+      var env = Math.sin(Math.PI * Math.min(1, u / 0.94));
+      var sway = Math.sin(TAU * 1.5 * u) * Math.min(1, u / 0.10) * (1 - Math.pow(u, 8));
+      var pulse = Math.sin(TAU * 2 * u) * env;
+      return { rot: 0,
+        lift: (18 + 4 * env) * Math.pow(Math.max(0, env), 0.85),
+        tilt: 0.1047 * sway,
+        sx: 1 - 0.035 * pulse, sy: 1 + 0.045 * pulse };
     }
   });
   reg('mage', 'ult', {   /* 🎼 심포니 메테오 — 높게 공중 부양 + 신비로운 잔상 떨림 → 착지 */
@@ -57877,16 +57883,15 @@ try {
       return { tilt: 0.40 * d, x: 18 * d, lift: 5 * d, sy: 1 - 0.06 * d, sx: 1 + 0.07 * d };
     }
   });
-  reg('rogue', 's2', {   /* 💜 피크 수리검 — 민첩한 백스텝 도약 + 360° 공중 1바퀴 텀블링 */
-    kind: 'flip', dur: 0.70, ghost: { n: 3, du: 0.05, col: '#c45cff', a: 0.50 },
+  reg('rogue', 's2', {   /* 💜 피크 수리검 (v28.44) — 본체 회전 0° 고정 · 민첩한 백스텝 투척: 예비 tilt −12° → 투척 스냅 +18° → 킥백 복귀 + 살짝 낮은 점프(lift 16) · x −24 · 잔상 3장 */
+    kind: 'backstep', dur: 0.62, ghost: { n: 3, du: 0.05, col: '#c45cff', a: 0.50 },
     fn: function (u) {
-      var rot = -TAU * Math.min(1, Math.max(0, (u - 0.08) / 0.52));
-      var land = u >= 0.60;
-      var sy = 1, sx = 1;
-      if (u < 0.08) { sy = kf(u, [[0, 1], [0.08, 1.05]]); sx = kf(u, [[0, 1], [0.08, 0.96]]); }
-      else if (land) { sy = kf(u, [[0.60, 0.91], [0.70, 1.04], [0.82, 1.0], [1, 1]]); sx = kf(u, [[0.60, 1.09], [0.70, 0.97], [0.82, 1.0], [1, 1]]); }
-      return { rot: rot, lift: kf(u, [[0, 0], [0.08, 10], [0.26, 30], [0.46, 14], [0.60, 0], [1, 0]]),
-        x: kf(u, [[0, 0], [0.12, -14], [0.40, -24], [0.62, -10], [0.82, -3], [1, 0]]), sy: sy, sx: sx };
+      return { rot: 0,
+        x: kf(u, [[0, 0], [0.14, -6], [0.22, -14], [0.34, -24], [0.50, -17], [0.64, -10], [0.80, -4], [1, 0]]),
+        lift: kf(u, [[0, 0], [0.14, 0], [0.24, 9], [0.34, 16], [0.50, 8], [0.64, 0], [1, 0]]),
+        tilt: kf(u, [[0, 0], [0.14, -0.2094], [0.22, 0.3142], [0.36, 0.20], [0.52, 0.07], [0.66, -0.03], [0.82, 0], [1, 0]]),
+        sx: kf(u, [[0, 1], [0.14, 1.04], [0.22, 0.95], [0.36, 0.98], [0.64, 1.06], [0.78, 0.99], [1, 1]]),
+        sy: kf(u, [[0, 1], [0.14, 0.96], [0.22, 1.05], [0.36, 1.03], [0.64, 0.94], [0.78, 1.01], [1, 1]]) };
     }
   });
   reg('rogue', 'ult', {   /* 🌙 미드나잇 세션 — 화면 안 초고속 순간이동 잔상 5연속 플리커 + 360° 암살 스핀 */
@@ -61235,7 +61240,7 @@ try {
 
   function raV2836Title() {
     var t = document.querySelector('#raSelect .ra-sel-title span');
-    if (t && t.textContent !== 'ABYSS OF ROCK · 6 STAGES · v28.43') t.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.43';
+    if (t && t.textContent !== 'ABYSS OF ROCK · 6 STAGES · v28.44') t.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.44';
   }
 
   /* ⑤ buildSelect 마지막 래퍼 — 다른 모든 래퍼(구역·난이도·스킨·장비·3열 묶기) 뒤에 실행 */
@@ -62349,6 +62354,51 @@ try {
     interacts: () => SCENES.plaza.interacts.map(i => ({ id: i.id || i.act, x: i.x, y: i.y, w: i.w, h: i.h, name: i.name })),
     files: () => ({ village: VILLAGE_BGM_FILE, nature: NATURE_BGM_FILE, ver: '?v=2843' }),
     fade: VILLAGE_ZONE_FADE,
+  };
+} catch (e) { }
+
+/* ================= __pxw.v2844 검수 훅 ================= */
+try {
+  if (window.__pxw) window.__pxw.v2844 = {
+    version: '28.44',
+    room: () => ({ w: RA_ROOM_W, depth: RA_DEPTH, rbW: RB_STAGE_W, rbDepth: RB_DEPTH }),
+    ults: () => ({
+      swordsman: { hit: { dx: 300, dz: 185 }, hits: 3, dmg: 30, slashLen: 280, fxRingSpread: 2.2 },
+      bass: { waves: 5, dz: [0, -55, 55, -28, 28], r: 96, life: 1.4, speed: 540, fxW: 2, dmg: 30 },
+      archer: { shots: 14, interval: 0.085, zx: [70, 630], zz: 100, r: 80, dmgPer: 17, totalDmg: 238 },
+      gunner: { beams: 3, r: 116, life: 1.5, speed: 640, fxW: 2, dmg: 42 },
+      lancer: { hit: { dx: 320, dz: 185 }, hits: 3, dmg: 34, slashLen: 300, spotK: 2, fxRingSpread: 2.2,
+        s2: { hit: { dx: 195, dz: 145 }, hits: 3, dmg: 19, slashLen: 190, fxRing: 32 } },
+      fighter: { hit: { dx: 336, dz: 185 }, hits: 5, dmg: 20, supernovaR: 330, slashLen: 300 },
+      mage: { small: 7, zx: [80, 640], r: 95, dmgSmall: 20, bigGx: 320, bigR: 220, dmgBig: 64 },
+      rogue: { hits: 5, x1: 800, dz: 185, dmg: 22, boltR: 380, sx: 380, slashLen: 660, boltW: 4.6 },
+    }),
+    prev: () => ({
+      swordsman: { hit: { dx: 150, dz: 112 }, slashLen: 140 },
+      bass: { waves: 5, dz: [0, -30, 30, -14, 14], r: 48, life: 0.8 },
+      archer: { shots: 9, interval: 0.13, zx: [90, 340], zz: 65, r: 40, dmgPer: 26, totalDmg: 234 },
+      gunner: { beams: 3, r: 58, life: 0.92 },
+      lancer: { hit: { dx: 160, dz: 118 }, slashLen: 150, spotK: 1,
+        s2: { hit: { dx: 122, dz: 96 }, slashLen: 120, fxRing: 20 } },
+      fighter: { hit: { dx: 168, dz: 122 }, supernovaR: 172, slashLen: 150 },
+      mage: { small: 7, zx: [100, 360], r: 50, bigGx: 168, bigR: 118 },
+      rogue: { x1: 400, dz: 114, boltR: 190, sx: 190, slashLen: 330 },
+    }),
+    s2motion: () => ({
+      fighter: { rotFixed: 0, kind: 'leap', squash: [1.18, 0.78], stretch: [0.84, 1.24], lift: 58, tiltDeg: [12, -14] },
+      mage: { rotFixed: 0, kind: 'hover', lift: [18, 22], tiltDeg: 6, pulse: true },
+      rogue: { rotFixed: 0, kind: 'backstep', x: -24, tiltDeg: [-12, 18], lift: 16, ghosts: 3 },
+      lancer: { rotFixed: 0, kind: 'standspin' },
+    }),
+    s2maxRot: () => {
+      const out = {};
+      ['fighter', 'mage', 'rogue', 'lancer'].forEach(c => {
+        let mx = 0;
+        for (let i = 0; i <= 40; i++) { const s = window.__pxw.v2830.sample(c, 's2', 1, [i / 40])[0]; if (Math.abs(s.rotDeg) > mx) mx = Math.abs(s.rotDeg); }
+        out[c] = mx;
+      });
+      return out;
+    },
   };
 } catch (e) { }
 
