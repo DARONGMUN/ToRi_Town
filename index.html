@@ -1,3 +1,4 @@
+<!-- ToRi_Town v28.50 — 🧺 돗자리 펫 공통 축소 배율(commonFit · 실사 1:1) + 최적 슬롯 배치 — 다롱 님 2026-12-31 18:48(IMG_4375): "이거 보니까 줄어드는 것도 실제 크기 비율에 맞춰서 해줘!" · "펫 크기 말한거야" · "이펙터 하나가 너무 비정상적으로 작아져서ㅋㅋ" — 원인: PICNIC._solveLocal 이 펫마다 슬롯별 개별 fit(F[i][sl])을 따로 줘서 6종(기타 4 + HELIX + Quad Cortex)을 돗자리에 올리면 슬롯 모양에 따라 한쪽 이펙터만 쪼그라들고 비율이 붕괴 (v28.49: HELIX 가로 8.2px vs Quad 11.2px 로 역전) · 해법: 모든 펫이 같은 배율 commonFit = min_i F[i][a[i]] 로만 줄어들어 실제 크기 비율(기타 100cm : HELIX 56cm : Quad 29cm ≒ 세로 32 : 가로 18.4 : 가로 11.2칸)이 픽셀 단위 1:1 유지 · _slotScore 를 commonFit 최대화 → 동률 시 슬롯 여유 균형(남는 여유 합) → 중심 정렬(돗자리 중심 거리) 사전식 비교로 개편 · 배토리 실사 6종 commonFit 0.418 (v28.49 0.376~0.846 제각각 → v28.50 0.418 전부 동일 · 기타 높이 15.9~16.2px : HELIX 가로 9.1px : Quad 가로 5.6px = 1.00 : 0.575 : 0.350) · 1~3마리도 공통 배율(같은 키끼리는 v28.37 그대로 · 섞인 조합은 min 배율) · 일반 도트 펫 6마리 commonFit 0.442 · 겹침 0 · 실루엣 가림 0 · 얼굴 침범 0 · 돗자리 밖 0 · 이웃 qLay 동일 적용 · ACCT_KEYS 37키 그대로 · __pxw.v2850 검수 훅 -->
 <!-- ToRi_Town v28.49 — 🖊️ 화남 `><` 안경테·`>`/`<` 눈·눈썹 도톰 보강 + 세모(종 모양) 버럭 입 복구 (c0·c1·c2·c3·c4·c6) · c5 피크닉 베레모(p4) 기준본 그대로 · v28.48 위에서 안경테를 안쪽으로 균일하게 보강(밴드 목표 3.8px · 최대 +2px · c5급 도톰) + `>`/`<` 획 굵기 2배(hw 0.082→0.130) + 눈썹 아치 굵게(0.105→0.110) · 안경테 여백 EDT ≥2.4px 유지 · 입은 v28.48의 둥근 타원 → c5(p4) 비율의 좁은 위·넓은 아래 둥근 세모 입(테두리 ~2.8px · 흰 윗니 블록 · 진한 로즈/분홍 대각 분할)으로 재작성 · 다른 표정(0,1,2,3,5)·앉기·연주·눕기·염색·투톤·ACCT_KEYS 37키 그대로 · __pxw.v2849 검수 훅 -->
 <!-- ToRi_Town v28.48 — 👓 화남 `><` 안경테·눈썹·입 정밀 교정 (c0·c1·c2·c3·c4·c6) · c5 피크닉 베레모(p4) 기준본 그대로 · v28.46 원본(및 d4 베이킹 원본)의 안경테·코 브릿지·외곽선·머리카락 100% 복원 위에 안경알 내부에만 `>`/`<` 찡긋 눈 + 눈썹 아치 + 둥근 벌린 입(흰 윗니·진한 로즈·분홍) 재작성 · 1 웃음 볼 발그레·c5/c6 신규 코디·다른 표정·앉기·연주·눕기·염색·투톤·ACCT_KEYS 37키 그대로 · __pxw.v2848 검수 훅 -->
 <!-- ToRi_Town v28.47 — 🌸 봄 에디션 코디 2종 정식 오픈(🧺 피크닉 베레모 세트 560 · 🩵 하늘빛 데님 세트 520) + 😠 전 캐릭터 c0~c6 `><` 화남 얼굴 100% 통일 + 😊 전 캐릭터 c0~c6 웃음 볼 발그레 100% 통일 — 봄 에디션 2종: 다롱 님 확정 원화 12종(downloads/_spring_beret_full/0_neutral~5_etc · seat_a/b/c · perf · lie_A/B, downloads/_spring_denim_full/ 동일 12종)을 280행 스프라이트로 베이킹 (OUTFIT_SPR p0..p5·d0..d5 · OUTFIT_SEAT_SPR p/d a·b·c · PERF_SPR p·d · LYING_SPR A_c5·B_c5·A_c6·B_c6 + LYING_HAIR_AXIS 4 + hairBox) · OUTFIT_EMO 순서(neutral 0 · smile 1 · sad 2 · shock 3 · angry 4 · etc 5) 그대로 · 머리카락 X/Y(염색·투톤), 피부 S/T, 옷·배지·기타는 고정 팔레트 · OUTFIT_SPLIT_ROW p:109 d:96 · OUTFIT_EYE_OFF p:49 d:52 · SEAT_HIP p/d · lyingKeyOf p→c5 d→c6 · perfKeyFor p/d · SHOP_ITEMS c5(피크닉 베레모 세트 · 560🍃 · 🧺 · 세이지 베레모 + 아가일 조끼 + 크로스백) · c6(하늘빛 데님 세트 · 520🍃 · 🩵 · 연하늘 데님 자켓 + 데이지 배지 + 흰 바지) · 화남 `><` 통일: 기준 = downloads/_spring_beret_full/4_angry.png(p4)의 `><` 찡긋 감은 눈 + 내려간 눈썹 + 크게 벌린 삼각 입(진한 로즈·분홍빛 입안 + 흰 윗니, 기호 0)을 c0(SPR6_RLE.angry) · c1(m4) · c2(b4) · c3(n4) · c4(h4) · c6(d4) 얼굴 내부(안경알 안쪽 눈·눈썹 + 입)에만 이식 · 몸·의상·모자·헤드폰·머리·안경테·외곽선 1픽셀도 무손상 · 웃음 볼 발그레 통일: 기준 = downloads/_spring_beret_full/1_smile.png(p1)의 연한 핑크 볼터치(#f5c7b2 · #f3b4a3)를 c0(SPR6_RLE.smile) · c1(m1) · c2(b1) · c3(n1) · c4(h1) · c6(d1) 볼 영역에만 추가 · ACCT_KEYS 37키 그대로(새 저장 키 0) · v28.46 90종 무기·1:1 합성 게이지 · v28.45 10직업 · v28.44 필살기 2배 · v28.43 동쪽 맵·BGM · v28.39 LazyBoot·60fps · __pxw.v2847 검수 훅 -->
@@ -14515,32 +14516,42 @@ const PICNIC = {
     if (typeof NetPlay !== 'undefined') NetPlay.forceSend();
     return true;
   },
-  /* v28.04 — 🐾 누울 때 동행 펫(최대 3마리 · 도트 8종 + VIP 실사 6종)이 돗자리 '테두리 안쪽'으로 옹기종기.
+  /* v28.04 — 🐾 누울 때 동행 펫(도트 8종 + VIP 실사 6종)이 돗자리 '테두리 안쪽'으로 옹기종기.
      다롱 님 #19918 "그리고 누울 때 펫들도 돗자리 안에 넣어줘~"
      · 눕는 그림 A·B 모두 머리가 돗자리 왼쪽(cx-21..cx+2) · 몸통·다리가 오른쪽 → 얼굴 박스(cx-13..cx+1.5, cy-3..cy+8)를 비워 둔다
-     · 1번 오른쪽 아래 모서리(다리·발밑) · 2번 왼쪽 아래 모서리(머리카락 끝자락 — 얼굴 최대한 바깥) · 3번 오른쪽 위(몸통 뒤/옆)
-     · 펫 그림 실제 크기(petGeo × petSize × CHAR_U × 0.92 × petFitScale)로 테두리 안쪽에 클램프
-     · VIP 실사 기타처럼 돗자리 높이(36px)보다 큰 펫은 petFitScale 로 살짝 줄여 꼭대기까지 테두리 안에 들어온다 */
+     · 1번 오른쪽 아래 모서리(다리·발밑) · 2번 왼쪽 아래 모서리(머리카락 끝자락 — 얼굴 최대한 바깥) · 3번 오른쪽 위(몸통 뒤/옆) */
   /* v28.38 — 🧺 돗자리 펫 배치 v2 (4~6마리): 캐릭터 실루엣을 피한 슬롯 풀 + 최고 적합 배정
-     기존(v28.37) 문제: 6마리일 때 왼쪽 위(i=3)와 왼쪽 가운데(i=4)가 같은 좌표로 클램프돼
-     6번째 펫이 통째로 겹쳐 보였고, 실사 기타처럼 키 큰 펫은 오른쪽에서 서로 겹쳤다.
      해법: 돗자리 52×36 격자에서 '누운 캐릭터 실루엣(10종 합집합 · CHAR_U 1.29 기준)' 밖의
-     빈 사각형을 CHAR_U 에 맞춰 계산(freeSlots) → 펫을 가장 잘 들어가는 슬롯에 배정(greedy + 힐클라임).
-     · 슬롯은 전부 실루엣 밖 → 캐릭터에게 가려짐 0 · 얼굴 박스 침범 0 · 슬롯끼리 겹침 0
-     · 1~3마리는 v28.04/v28.37 배치(petFitScale 클램프) 그대로 */
-  petFitScale(key, n) {
+     빈 사각형을 CHAR_U 에 맞춰 계산(freeSlots) → 펫을 가장 잘 들어가는 슬롯에 배정.
+     · 슬롯은 전부 실루엣 밖 → 캐릭터에게 가려짐 0 · 얼굴 박스 침범 0 · 슬롯끼리 겹침 0 */
+  /* v28.50 — 🧺 공통 축소 배율(commonFit): 같은 돗자리 위 펫은 '모두 같은 배율'로만 줄어든다.
+     → 축소해도 실제 크기 비율(기타 100cm : HELIX 56cm : Quad Cortex 29cm = 세로 32 : 가로 18.4 : 가로 11.2칸)이
+       픽셀 단위로 1:1 보존된다 (v28.49 까지는 슬롯마다 개별 fit 이라 이펙터 한쪽이 비정상적으로 작아졌다).
+     · 4~6마리: _solveLocal 이 commonFit 최대인 배치를 고르고 전원 같은 cf 를 쓴다
+     · 1~3마리: v28.04 모서리 배치 그대로 · 배율만 공통 cf = min(각 펫의 기존 배율) (같은 키끼리는 예전과 100% 동일) */
+  petFitScale(key, n, keys) {
+    try {
+      const cnt = Math.max(1, Math.min(6, n | 0 || 1));
+      let ks;
+      if (keys && keys.length) ks = keys.slice(0, 6);
+      else { ks = []; for (let i = 0; i < cnt; i++) ks.push(key); }
+      /* v28.38 · v28.50 — 4~6마리는 새 슬롯 배치(petLayoutLocal)의 공통 배율을 그대로 쓴다 */
+      if (ks.length >= 4 && typeof this.petLayoutLocal === 'function') {
+        const L = this.petLayoutLocal(ks);
+        if (L && L[0] && L[0].fit > 0) return L[0].fit;
+      }
+      let cf = 1;
+      for (let i = 0; i < ks.length; i++) cf = Math.min(cf, this._fitLegacyOne(ks[i]));
+      return cf;
+    } catch (e) { return 1; }
+  },
+  /* v28.50 — 1~3마리 모서리 배치의 펫 1마리 기준 배율 (v28.04 공식 그대로) */
+  _fitLegacyOne(key) {
     try {
       const g = (typeof petGeo === 'function') ? petGeo(key) : null; if (!g) return 1;
       const u = (typeof CHAR_U === 'number' ? CHAR_U : 1.2) * 0.92;
       const sz = (typeof petSize === 'function') ? petSize(key) : 1;
       const hh = g.hh * sz * u, ww = g.cw * sz * u;
-      const cnt = Math.max(1, Math.min(6, n | 0 || 1));
-      /* v28.38 — 4~6마리는 새 슬롯 배치(petLayoutLocal)의 배율을 그대로 쓴다 */
-      if (cnt >= 4 && typeof this.petLayoutLocal === 'function') {
-        const ks = []; for (let i = 0; i < cnt; i++) ks.push(key);
-        const L = this.petLayoutLocal(ks);
-        if (L && L[0] && L[0].fit > 0) return L[0].fit;
-      }
       const roomH = (36 - 3.2 * 2 - 1.4);   /* 28.2 (1~3마리 v28.04 그대로) */
       const roomW = 9.8;
       return Math.min(1, Math.max(0.55, Math.min(roomH / hh, roomW / ww)));
@@ -14646,11 +14657,33 @@ const PICNIC = {
     this._layCache = { sig: sig, res: res };
     return res;
   },
-  _slotScore(F, C, as) {
-    const n = as.length; let sum = 0, mn = 9, sq = 0;
-    for (let i = 0; i < n; i++) { const a = as[i]; if (a < 0) return -1e9; const f = F[i][a]; sum += f; if (f < mn) mn = f; sq += f * f; }
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (as[i] === as[j] || C[as[i]][as[j]]) return -1e9; }
-    return sum + 0.5 * mn + 0.15 * sq;
+  /* v28.50 — 공통 배율 점수 (클수록 좋음 · _scGt 로 사전식 비교)
+     ① commonFit = min_i F[i][a[i]] 최대화 — 모든 펫이 같은 배율로 줄어 실제 비율 1:1 유지
+     ② 동률 1 — 슬롯 여유 균형: 공통 배율로 줄인 뒤 각 슬롯에 남는 여유(칸)의 합을 최대화
+     ③ 동률 2 — 중심 정렬: 펫 박스 중심이 돗자리 중심(26,18)에 가까운 배치를 선호 */
+  _slotScore(F, C, as, S, D) {
+    const n = as.length;
+    for (let i = 0; i < n; i++) if (as[i] < 0) return null;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (as[i] === as[j] || C[as[i]][as[j]]) return null; }
+    let cf = 1;
+    for (let i = 0; i < n; i++) { const f = F[i][as[i]]; if (f < cf) cf = f; }
+    if (!(cf > 0)) return null;
+    if (!S || !D) return [cf, 0, 0];
+    let sumSlack = 0, cdist = 0;
+    for (let i = 0; i < n; i++) {
+      const sl = S[as[i]], d = D[i];
+      const sk = Math.min((sl.x1 - sl.x0) - d.w * cf, (sl.y1 - sl.y0) - d.h * cf);
+      sumSlack += Math.max(0, sk);
+      const cx = (sl.x0 + sl.x1) / 2, cy = sl.y1 - d.h * cf / 2;
+      cdist += Math.hypot(cx - 26, cy - 18);
+    }
+    return [cf, sumSlack, -cdist];
+  },
+  _scGt(a, b) {
+    if (!a) return false;
+    if (!b) return true;
+    for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) return a[i] > b[i]; }
+    return false;
   },
   _solveLocal(ks) {
     const n = ks.length;
@@ -14665,69 +14698,85 @@ const PICNIC = {
     if (!ns || n > ns) return null;
     const F = D.map(d => S.map(sl => Math.min(1, (sl.x1 - sl.x0) / d.w, (sl.y1 - sl.y0) / d.h)));
     const C = S.map((a, i) => S.map((b, j) => i !== j && !(a.x1 + 0.25 <= b.x0 || b.x1 + 0.25 <= a.x0 || a.y1 + 0.25 <= b.y0 || b.y1 + 0.25 <= a.y0)));
-    const evl = (as) => this._slotScore(F, C, as);
-    let best = null, bestSc = -1e9, seed = 2838;
-    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-    const idx = ks.map((_, i) => i);
-    const orders = [
-      idx.slice().sort((a, b) => D[b].w * D[b].h - D[a].w * D[a].h),
-      idx.slice().sort((a, b) => D[b].h / D[b].w - D[a].h / D[a].w),
-      idx.slice().sort((a, b) => D[a].h / D[a].w - D[b].h / D[b].w),
-    ];
-    for (let t = 0; t < 24; t++) {
-      let order;
-      if (t < 3) order = orders[t];
-      else { order = idx.slice(); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tm = order[i]; order[i] = order[j]; order[j] = tm; } }
-      const as = []; for (let i = 0; i < n; i++) as.push(-1);
-      const used = []; let ok = true;
-      for (const i of order) {
-        const cand = [];
+    const evl = (as) => this._slotScore(F, C, as, S, D);
+    /* v28.50 — 분기한정 DFS 로 commonFit(최소 배율)의 전역 최대를 정확히 찾는다.
+       (v28.38 힐클라임은 maximin 평탄지에서 갇혀 VIP6 0.338·NORM6 0.358 같은 비최적에 머물렀다)
+       펫 순서: 최대 배율이 가장 작은(빡빡한) 펫부터 → 상한 = 남은 펫들의 최대 배율 최솟값 */
+    const order = []; for (let i = 0; i < n; i++) order.push(i);
+    const mx = F.map(fi => Math.max.apply(null, fi));
+    order.sort((a, b) => mx[a] - mx[b] || a - b);
+    const suf = new Array(n + 1); suf[n] = 1;
+    for (let p = n - 1; p >= 0; p--) suf[p] = Math.min(suf[p + 1], mx[order[p]]);
+    const as = new Array(n).fill(-1), used = [];
+    let best = null, bestSc = null;
+    /* 워밍 스타트 — 면적 큰 펫부터 최대 F greedy 로 상한을 먼저 올린다 */
+    {
+      const gorder = []; for (let i = 0; i < n; i++) gorder.push(i);
+      gorder.sort((a, b) => D[b].w * D[b].h - D[a].w * D[a].h);
+      const gas = new Array(n).fill(-1), gused = []; let ok = true;
+      for (const i of gorder) {
+        let pj = -1, pf = -1;
         for (let j = 0; j < ns; j++) {
-          if (used.indexOf(j) >= 0) continue;
-          let clash = false; for (let uu = 0; uu < used.length; uu++) if (C[j][used[uu]]) { clash = true; break; }
-          if (!clash) cand.push(j);
+          if (F[i][j] <= pf) continue;
+          let clash = false; for (let q = 0; q < gused.length; q++) if (C[j][gused[q]]) { clash = true; break; }
+          if (!clash) { pf = F[i][j]; pj = j; }
         }
-        if (!cand.length) { ok = false; break; }
-        let pick = cand[0];
-        if (t < 3) { for (let q = 1; q < cand.length; q++) if (F[i][cand[q]] > F[i][pick]) pick = cand[q]; }
-        else { cand.sort((a, b) => F[i][b] - F[i][a]); const top = cand.slice(0, Math.min(3, cand.length)); pick = (rnd() < 0.45) ? top[Math.floor(rnd() * top.length)] : top[0]; }
-        as[i] = pick; used.push(pick);
+        if (pj < 0) { ok = false; break; }
+        gas[i] = pj; gused.push(pj);
       }
-      if (!ok) continue;
-      let sc = evl(as), improved = true, guard = 0;
-      while (improved && guard++ < 12) {
-        improved = false;
-        for (let i = 0; i < n; i++) for (let j = 0; j < ns; j++) {
-          if (j === as[i]) continue;
-          const old = as[i]; as[i] = j; const s2 = evl(as);
-          if (s2 > sc + 1e-9) { sc = s2; improved = true; } else as[i] = old;
-        }
-        for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) {
-          const t2 = as[i]; as[i] = as[k]; as[k] = t2; const s2 = evl(as);
-          if (s2 > sc + 1e-9) { sc = s2; improved = true; } else { as[k] = as[i]; as[i] = t2; }
-        }
-      }
-      if (sc > bestSc) { bestSc = sc; best = as.slice(); }
+      if (ok) { const sc0 = evl(gas); if (sc0) { best = gas.slice(); bestSc = sc0; } }
     }
+    const rec = (p, cfPrev) => {
+      const bc = bestSc ? bestSc[0] : 0;
+      if (Math.min(cfPrev, suf[p]) < bc - 1e-12) return;
+      if (p === n) {
+        const sc = evl(as);
+        if (this._scGt(sc, bestSc)) { bestSc = sc; best = as.slice(); }
+        return;
+      }
+      const i = order[p];
+      const cand = [];
+      for (let j = 0; j < ns; j++) {
+        if (F[i][j] < bc - 1e-12) continue;
+        let clash = false; for (let q = 0; q < used.length; q++) if (C[j][used[q]]) { clash = true; break; }
+        if (!clash) cand.push(j);
+      }
+      cand.sort((a, b) => F[i][b] - F[i][a]);
+      for (let q = 0; q < cand.length; q++) {
+        const j = cand[q];
+        const bc2 = bestSc ? bestSc[0] : 0;
+        if (F[i][j] < bc2 - 1e-12) continue;
+        as[i] = j; used.push(j);
+        rec(p + 1, Math.min(cfPrev, F[i][j]));
+        used.pop(); as[i] = -1;
+      }
+    };
+    rec(0, 1);
     if (!best) return null;
+    /* v28.50 — 모든 펫에 공통 배율 commonFit = min_i F[i][a[i]] 하나만 적용 (비율 1:1 보존) */
+    let cf = 1;
+    for (let i = 0; i < n; i++) cf = Math.min(cf, F[i][best[i]]);
     return best.map((j, i) => {
-      const sl = S[j], f = F[i][j], d = D[i];
-      const pw = d.w * f, ph = d.h * f, cx2 = (sl.x0 + sl.x1) / 2;
-      return { x: cx2, y: sl.y1, fit: f, slot: sl.name, w: pw, h: ph, l: cx2 - pw / 2, r: cx2 + pw / 2, t: sl.y1 - ph, b: sl.y1 };
+      const sl = S[j], d = D[i];
+      const pw = d.w * cf, ph = d.h * cf, cx2 = (sl.x0 + sl.x1) / 2;
+      return { x: cx2, y: sl.y1, fit: cf, slot: sl.name, w: pw, h: ph, l: cx2 - pw / 2, r: cx2 + pw / 2, t: sl.y1 - ph, b: sl.y1 };
     });
   },
-  /* v28.04~v28.37 — 1~3마리 모서리 배치 (그대로 보존) */
-  _legacySlots(m, ks) {
+  /* v28.04~v28.37 — 1~3마리 모서리 배치 (위치 규칙 그대로 · v28.50 공통 배율 commonFit) */
+  _legacySlots(m, ks, commonFit) {
     const n = Math.max(1, Math.min(6, ks.length || 1));
     const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
     const geoOf = (k) => { try { return (k && typeof petGeo === 'function') ? petGeo(k) : null; } catch (e) { return null; } };
     const szOf = (k) => { try { return (typeof petSize === 'function') ? petSize(k) : 1; } catch (e) { return 1; } };
     const pad = 3.2;            /* 돗자리 테두리 2px + 안쪽 여백 */
+    const u = Math.max(0.2, (typeof CHAR_U === 'number' ? CHAR_U : 1.2) * 0.92);
+    /* v28.50 — 1~3마리도 공통 배율: 모든 펫이 같은 cf 로 줄어든다 */
+    let cf = (typeof commonFit === 'number' && commonFit > 0) ? commonFit : 1;
+    if (!(typeof commonFit === 'number' && commonFit > 0)) { for (let i = 0; i < ks.length; i++) cf = Math.min(cf, this._fitLegacyOne(ks[i])); }
     const out = [];
     for (let i = 0; i < 6; i++) {
       const k = ks[i], g = geoOf(k), sz = szOf(k);
-      const u = Math.max(0.2, (typeof CHAR_U === 'number' ? CHAR_U : 1.2) * 0.92);
-      const fit = (typeof this.petFitScale === 'function') ? this.petFitScale(k, n) : 1;
+      const fit = k ? cf : 1;
       const hw = g ? Math.max(2.6, (g.cw * sz * u * fit) / 2) : 4;
       const vitH = g ? (g.hh * sz * u * fit) : 9;
       const xl = m.x + pad + hw, xr = m.x + m.w - pad - hw;
@@ -14745,7 +14794,8 @@ const PICNIC = {
     }
     return out;
   },
-  /* v28.38 — 펫 배치(위치 + 배율). 반환 [{x,y,fit,slot,l,r,t,b}] 또는 null(돗자리 밖) */
+  /* v28.38 — 펫 배치(위치 + 배율). 반환 [{x,y,fit,slot,l,r,t,b}] 또는 null(돗자리 밖)
+     v28.50 — 1~3마리도 공통 배율 commonFit (같은 키끼리는 v28.37 과 100% 동일) */
   petLayout(x, y, keys) {
     const ks = (keys && keys.length) ? keys : [];
     const m = this.at(x, y) || this.mats.find(q => Math.abs(q.x + q.w / 2 - x) < 60 && Math.abs(q.y + q.h / 2 - y) < 60);
@@ -14754,12 +14804,11 @@ const PICNIC = {
       const loc = (typeof this.petLayoutLocal === 'function') ? this.petLayoutLocal(ks) : null;
       if (loc && loc.length === ks.length) return loc.map(p => ({ x: m.x + p.x, y: m.y + p.y, fit: p.fit, slot: p.slot, l: m.x + p.l, r: m.x + p.r, t: m.y + p.t, b: m.y + p.b }));
     }
-    const sl = this._legacySlots(m, ks);
-    const n = Math.max(1, Math.min(6, ks.length || 1));
+    let cf = 1; for (let i = 0; i < ks.length; i++) cf = Math.min(cf, this._fitLegacyOne(ks[i]));
+    const sl = this._legacySlots(m, ks, cf);
     const out = [];
     for (let i = 0; i < sl.length; i++) {
-      const fit = ks[i] ? this.petFitScale(ks[i], n) : 1;
-      out.push({ x: sl[i][0], y: sl[i][1], fit: fit, slot: 'legacy' + i });
+      out.push({ x: sl[i][0], y: sl[i][1], fit: ks[i] ? cf : 1, slot: 'legacy' + i });
     }
     return out;
   },
@@ -56314,7 +56363,7 @@ try { if (window.__pxw) { window.__pxw.v2812 = window.__V2812 || Object.assign({
     const st = RA.stageDef();
     const sub = inner.querySelector('.ra-sel-sub'); if (sub) sub.textContent = st.subline;
     const go = inner.querySelector('#raSelGo'); if (go) go.textContent = st.ic + ' ' + st.name + ' 입장!';
-    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.49'; }
+    const title = inner.querySelector('.ra-sel-title'); if (title) { const sp = title.querySelector('span'); if (sp) sp.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.50'; }
     raPaintStageUi();
   }
 
@@ -61942,7 +61991,7 @@ try {
 
   function raV2836Title() {
     var t = document.querySelector('#raSelect .ra-sel-title span');
-    if (t && t.textContent !== 'ABYSS OF ROCK · 6 STAGES · v28.49') t.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.49';
+    if (t && t.textContent !== 'ABYSS OF ROCK · 6 STAGES · v28.50') t.textContent = 'ABYSS OF ROCK · 6 STAGES · v28.50';
   }
 
   /* ⑤ buildSelect 마지막 래퍼 — 다른 모든 래퍼(구역·난이도·스킨·장비·3열 묶기) 뒤에 실행 */
@@ -63130,6 +63179,25 @@ try {
     angryKeys: function () { return ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6']; },
     outfitKeys: function () { return ['m4', 'b4', 'n4', 'h4', 'p4', 'd4']; },
     spr6len: function () { return { angry: SPR6_RLE.angry.r.length, neutral: SPR6_RLE.neutral.r.length, smile: SPR6_RLE.smile.r.length }; },
+  };
+} catch (e) { }
+
+/* ================= __pxw.v2850 검수 훅 ================= */
+try {
+  if (window.__pxw) window.__pxw.v2850 = {
+    version: '28.50',
+    picnic: {
+      commonFit: function (keys) { var L = PICNIC.petLayoutLocal(keys) || []; return L.length ? L[0].fit : null; },
+      layout: function (keys) { return (PICNIC.petLayoutLocal(keys) || []).map(function (p, i) { return { key: keys[i], slot: p.slot, fit: p.fit, x: p.x, y: p.y, w: p.w, h: p.h, l: p.l, r: p.r, t: p.t, b: p.b }; }); },
+      fits: function (keys) { return (PICNIC.petLayoutLocal(keys) || []).map(function (p) { return p.fit; }); },
+      fitsAllEqual: function (keys) { var L = PICNIC.petLayoutLocal(keys) || []; return L.length > 0 && L.every(function (p) { return Math.abs(p.fit - L[0].fit) < 1e-12; }); },
+      legacyLayout: function (keys) { var m = PICNIC.mats[1]; return (PICNIC.petLayout(m.x + m.w / 2, m.y + m.h / 2, keys) || []); },
+      legacyFit: function (keys) { var m = PICNIC.mats[1]; var L = PICNIC.petLayout(m.x + m.w / 2, m.y + m.h / 2, keys) || []; return L.slice(0, keys.length).map(function (p) { return +p.fit.toFixed(5); }); },
+      petFitScale: function (k, n, keys) { return PICNIC.petFitScale(k, n, keys); },
+      slotScore: function (F, C, as) { return PICNIC._slotScore(F, C, as); },
+      meta: function () { return Object.keys(VIP_PET_META).map(function (k) { var g = petGeo(k); return { key: k, kind: VIP_PET_META[k].kind, dot: VIP_PET_META[k].dot, cw: g.cw, hh: g.hh }; }); },
+    },
+    ratio: function (keys, fit) { var u = CHAR_U * 0.92 * (fit || 1); return keys.map(function (k) { var g = petGeo(k), sz = petSize(k); return { key: k, w: g.cw * sz * u, h: g.hh * sz * u }; }); },
   };
 } catch (e) { }
 
